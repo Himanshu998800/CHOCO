@@ -98,3 +98,17 @@ Acceptance checks (after owner authorizes Studio testing):
 8. Audio polish, master-volume integration, and performance pass.
 
 Do not claim this feature set is complete based on this document alone. The existing project currently has zombie pathfinding, server-validated weapon hits, server-side chocolate mixing, customer pathfinding/purchase flow, and the day/night timer, but the animation/audio assets and full presentation wiring are still outstanding.
+
+
+## 11. Ambient world and hub-interface motion
+
+A small client-side presentation layer now animates only world parts explicitly tagged with `ChocoAmbientMotion`:
+- `Float`: subtle vertical motion for decorative candy and ingredient props.
+- `Pulse`: gentle transparency and attached-light brightness variation for lobby bulbs and jewels.
+- `Spin`: restrained rotation for approved decorative objects.
+
+The motion is cosmetic, client-local, and amplitude-clamped. It does not move gameplay objects, zombie rigs, weapons, shop stock, salvage props, or physics assemblies unless they are explicitly tagged. Existing zombie/customer/weapon animation controllers remain separate.
+
+The hub GUI refinement adds hover/press feedback, panel entrance scaling, a soft panel blur, and matching cocoa/gold gradients. It preserves existing navigation and action handlers. It does not create animation asset IDs; zombie/customer/weapon animation clips still require authored and owner-published Roblox animation assets recorded in `PresentationConfig.luau`.
+
+Acceptance: verify the UI with mouse and touch; close every panel and confirm blur returns to zero; inspect ambient parts for stable base positions and no visible jitter; ensure decorative motion causes no gameplay or mobile performance regressions.
