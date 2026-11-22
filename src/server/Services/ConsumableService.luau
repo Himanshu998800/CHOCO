@@ -118,11 +118,16 @@ local function reviveNearby(player, targetUserId)
 	if (sourceRoot.Position - targetRoot.Position).Magnitude > 16 then return false, "Move closer to your teammate" end
 	local ok, err = pcall(function() target:LoadCharacterAsync() end)
 	if not ok then warn("[CHOCO] Revival failed to load character:", err); return false, "Revival could not complete" end
-	local revivedCharacter = target.Character or target.CharacterAdded:Wait()
-	local revivedRoot = revivedCharacter:WaitForChild("HumanoidRootPart", 6)
-	local revivedHumanoid = revivedCharacter:FindFirstChildOfClass("Humanoid")
-	if not revivedRoot or not revivedHumanoid then return false, "Revived character did not finish loading" end
-	revivedCharacter:PivotTo(sourceRoot.CFrame * CFrame.new(4, 0, 0))
+	local deadline = os.clock() + 8
+	while target.Parent and not target.Character and os.clock() < deadline do task.wait(0.1) end
+	local revivedCharacter = target.Character
+	if not revivedCharacter then return false, "Revived character did not finish loading" end
+	local revivedHumanoid = revivedCharacter:FindFirstChildOfClass("Humanoid") or revivedCharacter:WaitForChild("Humanoid", 6)
+	if not revivedHumanoid then return false, "Revived character did not finish loading" end
+	local revivedRoot = revivedCharacter:FindFirstChild("HumanoidRootPart") or revivedCharacter:WaitForChild("HumanoidRootPart", 6)
+	if revivedRoot and sourceRoot.Parent and sourceHumanoid.Health > 0 then
+		revivedCharacter:PivotTo(sourceRoot.CFrame * CFrame.new(4, 0, 0))
+	end
 	revivedHumanoid.Health = math.max(1, revivedHumanoid.MaxHealth * 0.5)
 	return true, target.DisplayName .. " revived"
 end
@@ -173,7 +178,12 @@ function Service.Use(player, itemId, targetUserId)
 		applyTimedBoost(player, humanoid, itemId, definition)
 		success, message = true, definition.Name .. " activated"
 	elseif definition.Kind == "Revive" then
-		success, message = reviveNearby(player, targetUserId)
+		local ok, revived, result = pcall(reviveNearby, player, targetUserId)
+		if ok then success, message = revived, result
+		else
+			warn("[CHOCO] Revival handler failed:", revived)
+			success, message = false, "Revival could not complete"
+		end
 	end
 	if not success then restore(player, itemId) end
 	useLocks[player] = nil
