@@ -136,3 +136,10 @@
 - CharacterCatalog prices remain unset. Generated character templates must be created in ServerStorage before character appearance replacement can be used.
 - Chocolate recipes/yields/sale prices, loot tables, healing and weapon catalog values, defense recipes/stats/placement zones, Daily Spin rewards, and separate place IDs remain outstanding.
 - No runtime or Play testing has been performed.
+
+
+## Weapon and defense asset blocker — 2026-11-22
+
+- studio/GenerateWeaponDefenseTemplates.luau is authored but not executed. ServerStorage still needs the 16 generated weapon Tools and five defense Models.
+- The generated templates have no combat or economy attributes. ShopCatalog and DefenseConfig remain empty until approved prices, weapon Damage/Range/FireRate, defense MaxHealth, crafting costs, repair costs, and turret stats are supplied.
+- No combat or defense gameplay test has been run.

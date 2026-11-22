@@ -132,3 +132,10 @@ Chocolate sale payout uses GrossPerPlayer: perPlayer = SaleCoins × PartySalePay
 - CustomerConfig now references the generated template name, but spawn pacing remains owner-configured.
 - The Settings/Recipes/Inventory client panel is source-mapped under src/client.
 - The source-mapped MatchmakingService and ChocolateShopDoor scripts are the only active queue/door controllers. Do not manually install the legacy studio scripts with similar responsibilities.
+
+
+## Weapon and defense visual template generation — 2026-11-22
+
+- studio/GenerateWeaponDefenseTemplates.luau reads WeaponRosterConfig and generates 16 stylized chocolate/candy Tool templates under ServerStorage.ChocoChaosWeaponTools. Tool names use the stable roster IDs.
+- The same pass creates five defense Models under ServerStorage.ChocoChaosDefenseTemplates: Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret.
+- Templates are original, non-realistic game props. The generator does not assign Damage, Range, FireRate, MaxHealth, prices, material costs, repair costs, or turret attributes. Runtime purchase/crafting remains fail-closed until the matching catalogs are approved and configured.

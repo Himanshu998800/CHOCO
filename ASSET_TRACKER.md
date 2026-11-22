@@ -78,3 +78,11 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - Added TownHeartConfig and updated TownHeartService for 100 starting HP, 1,000 maximum HP, a floating health bar, and a proximity upgrade path. Upgrade increment and price remain open.
 - CustomerConfig now references the generated Chocolate Customer template; spawn interval and active-customer cap remain unset.
 - The Chocolate Shop pass creates the named production stations and customer points expected by the production and shopper services.
+
+
+### Weapon and defense template pipeline — 2026-11-22
+
+- Added studio/GenerateWeaponDefenseTemplates.luau to create all 16 stylized, non-realistic chocolate/candy Tool templates using WeaponRosterConfig IDs.
+- The same pass creates the five planned defense templates: Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret.
+- Tool and defense templates are visual foundations only. No Damage, Range, FireRate, MaxHealth, crafting costs, repair costs, or shop prices are assigned.
+- The generator has not yet been run in Studio; ServerStorage asset creation remains pending.

@@ -152,3 +152,10 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - ChocoChaosHubGui is mapped into src/client.
 - Use source-mapped MatchmakingService and ChocolateShopDoor. The older studio queue/door scripts are legacy and must not be installed alongside them.
 - No tests or RBXL generation were run.
+
+
+### Weapon and defense asset generation — 2026-11-22
+
+- Added studio/GenerateWeaponDefenseTemplates.luau for 16 stylized candy/chocolate weapon Tools and five defense templates.
+- It uses stable WeaponRosterConfig IDs for Tool names and preserves custom assets.
+- No combat stats, shop prices, defense health, crafting/repair costs, or turret values are assigned. The pass is authored but not executed in Studio.

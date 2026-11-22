@@ -376,3 +376,10 @@ New source work:
 - Updated Studio integration notes to avoid installing duplicate legacy queue and door scripts.
 
 These changes are source-authored and have not been executed in Studio or runtime-tested. Remaining blockers in ASSET_TRACKER.md and BUGS.md remain real.
+
+
+### Weapon and defense template source
+
+- Added an Edit-mode generator for the 16 original stylized candy/chocolate weapon Tools and the five planned defense templates (Wooden Fence, Metal Fence, Spikes, Turret, Advanced Turret).
+- These templates remain visual-only until the owner-approved weapon combat values, shop prices, defense health, crafting/repair costs, and turret stats are configured.
+- The generator is authored but has not yet been executed in Studio.

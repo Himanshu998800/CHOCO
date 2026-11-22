@@ -23,10 +23,13 @@ After the source tree has been merged so its shared config modules are available
 1. studio/Phase1TownHeartHomesRoadPass.luau
 2. studio/Phase1ChocolateShopInteractionPass.luau
 3. studio/GenerateCreatureRigTemplates.luau
+4. studio/GenerateWeaponDefenseTemplates.luau
 
 The creature-rig pass creates generated R6 template models for the 45 zombie roster entries, 33 boss roster entries, Chocoman, Chocogolem, and one Chocolate Customer. It preserves custom templates already present. These are visual/rig foundations only: it deliberately does not assign combat stats, drops, wave schedules, boss schedules, shop prices, or rewards.
 
 The Chocolate Shop pass creates the exact named production stations and customer points used by ChocolateProductionService and NPCShopperService.
+
+The weapon/defense pass creates 16 stylized candy/chocolate Tool templates and five defense Models. It assigns no combat, health, price, or crafting values; those remain disabled until approved config is supplied.
 
 ## Approved Town Heart baseline
 

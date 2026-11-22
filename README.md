@@ -103,3 +103,8 @@ Chocolate sales use the approved GrossPerPlayer payout formula: displayed SaleCo
 - ChocoChaosHubGui is source-mapped under src/client.
 - The source-mapped MatchmakingService and ChocolateShopDoor are authoritative. Do not install legacy queue or door scripts from studio as duplicates.
 - These additions are source-authored only. No Studio execution, Play tests, or RBXL generation has occurred.
+
+
+## Stylized weapon and defense templates
+
+studio/GenerateWeaponDefenseTemplates.luau creates 16 original, stylized chocolate/candy Tool templates and five defense Models (Wooden Fence, Metal Fence, Spikes, Turret, Advanced Turret). The templates intentionally have no combat stats, prices, crafting costs, or health values. ToolTemplate names use WeaponRosterConfig IDs. The pass is authored but has not been executed in Studio.

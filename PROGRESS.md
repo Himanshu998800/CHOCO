@@ -233,3 +233,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Moved the Settings/Recipes/Inventory HUD into src/client so it is included by the Rojo source mapping.
 - Updated Studio integration notes: source-mapped MatchmakingService and ChocolateShopDoor are authoritative; legacy studio scripts must not be installed as duplicate runtime services.
 - No Play tests, RBXL generation, or publishing were run.
+
+
+### Weapon and defense content pipeline — 2026-11-22
+
+- Authored studio/GenerateWeaponDefenseTemplates.luau to create 16 original stylized candy/chocolate weapon Tools and five defense templates: Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret.
+- The generator uses WeaponRosterConfig IDs as Tool names and preserves existing custom templates.
+- It intentionally leaves weapon Damage/Range/FireRate, prices, defense health, crafting/repair costs, and turret stats unset. Purchase and crafting systems remain disabled until approved configs are entered.
+- The pass has not been executed in Studio; generated ServerStorage templates are still pending.
