@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local town = workspace:WaitForChild("ChocoChaos_Phase1"):WaitForChild("Town")
 local zombies = town:WaitForChild("Active Zombies")
 local active = {}
@@ -64,7 +65,10 @@ local function attach(model)
 	local function update()
 		if humanoid.MaxHealth <= 0 then return end
 		local ratio = math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1)
-		fill.Size = UDim2.fromScale(ratio, 1)
+		TweenService:Create(fill, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.fromScale(ratio, 1),
+			BackgroundColor3 = ratio <= 0.25 and Color3.fromRGB(210, 88, 91) or (COLORS[profile] or COLORS.Walker),
+		}):Play()
 		name.Text = string.format("%s  %d%%", tostring(model:GetAttribute("DisplayName") or model.Name), math.floor(ratio * 100 + 0.5))
 	end
 	table.insert(state.Connections, humanoid.HealthChanged:Connect(update))
