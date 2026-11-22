@@ -328,3 +328,16 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Fixed `DefenseService` placement and move alignment. The old code used half the PrimaryPart height as the lift, which could leave custom/generated defenses floating or sunk when their PrimaryPart was not centered at the model base.
 - Placement now uses the complete model bounding-box bottom to align the defense base with the requested ground point while preserving its pivot rotation. The same calculation is used when moving an existing defense.
 - Source-only fix; no Studio sync, Play test, or RBXL generation was performed.
+
+
+### Match interface, weapon presentation, and defense feedback — 2026-11-22
+
+- Kept the existing specialized client panels as the only active interfaces: `ChocoChaosSurvivalHUD`, `ChocoChaosShop`, and `ChocoChaosCrafting`. A duplicate experimental field UI was removed to avoid overlapping hotbars, proximity prompts, and world-click handlers.
+- Improved the existing Healing Shop / Weapon Armory rows to show server-provided item descriptions and weapon class/damage/range summaries, with a responsive panel scale for smaller screens.
+- Improved the existing crafting/defense UI's responsive scale and touch placement ray conversion. The UI continues to call the server-owned Craft/Place/Move/Repair/Load remotes; it does not apply defense state locally.
+- Expanded the existing inventory panel to show live match consumable counts and carried/equipped weapon names.
+- Added cosmetic candy-energy flashes and melee slash feedback to the existing weapon controller. Weapon hits and damage remain server-authoritative; authored animation clips still use owner-published IDs and procedural arm posing remains the fallback.
+- Expanded `studio/GenerateWeaponDefenseTemplates.luau` with more distinct original fantasy silhouettes for heavy-energy launchers, laser weapons, shotgun-style candy blasters, compact pistols, and pulse blasters. Re-run this Studio generator after syncing source to refresh generated templates; custom templates are preserved.
+- Added health bars above placed defenses and retained the turret ammo counter. Turret target scans now run on a 0.1-second accumulator rather than scanning every Heartbeat, reducing idle server work.
+- Fixed a loot reward bug: a weapon granted by a loot table now receives the same validated Damage, Range, FireRate, WeaponClass, WeaponId, and unlimited-ammo attributes as a shop-purchased weapon. Missing roster stats fail safely instead of granting a non-functional Tool.
+- No Studio sync, Play test, or RBXL generation was performed. Do not mark these as runtime-verified until the owner applies the updated source and checks the saved place.
