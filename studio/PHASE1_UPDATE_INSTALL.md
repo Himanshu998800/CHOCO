@@ -203,3 +203,6 @@ The Survival HUD also displays active Speed, Jump, and Damage boost states. Boos
 
 
 The defense placement zones remain invisible server-side bounds. During Crafting UI place/move mode, the client draws local translucent green floor markers and outlines over those bounds. The markers are removed when the action ends or the player exits the workshop/match; they do not change the server validation geometry.
+
+
+The Hub inventory panel summarizes carried weapons and consumable counts. The boss bar has a constrained width for small screens. Turret health and ammo labels are vertically offset so they do not overlap.
