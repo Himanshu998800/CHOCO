@@ -3,6 +3,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.DefenseConfig)
 local MatchState = require(script.Parent.MatchStateService)
+local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 local function active(player)
@@ -129,7 +130,7 @@ function Service.Repair(player, model)
 	if not health or not maximum or health >= maximum then return false, "Defense does not need repair" end
 	local consumed, message = MatchState.TryConsumeTeamResources(recipe.RepairCosts)
 	if not consumed then return false, message end
-	local paid, paymentMessage = MatchState.TrySpendMatchCoins(player, recipe.RepairCoins)
+	local paid, paymentMessage = Data.TrySpendChocoCoins(player, recipe.RepairCoins)
 	if not paid then
 		for resource, amount in pairs(recipe.RepairCosts) do MatchState.AddTeamResource(resource, amount) end
 		return false, paymentMessage

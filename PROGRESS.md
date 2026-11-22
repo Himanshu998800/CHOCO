@@ -172,3 +172,5 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Chocolate stock sales and Choco Coin loot now grant persistent profile currency.
 - Healing and weapon purchases now spend the same persistent Choco Coins wallet shown in the HUD.
 - Daily Spin rewards already use the persistent wallet and now inherit the same earned-total tracking.
+
+- Aligned defense repair purchases with the persistent Choco Coins wallet; material costs are refunded if the coin spend fails.

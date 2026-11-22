@@ -98,3 +98,5 @@ LeaderboardBoardService runs in the lobby Place, reads the configured OrderedDat
 ### Persistent currency contract
 
 PlayerDataService.AddChocoCoins is the single award path for persistent Choco Coins and asynchronously records lifetime earned totals through PlayerStatsService. Refund calls pass recordEarned=false. Chocolate sales, loot, and Daily Spin use this award path. Character Shop and match Healing/Weapon shops use PlayerDataService.TrySpendChocoCoins. The HUD reads the same ChocoCoins player attribute. This flow depends on profile locks/DataStore availability and is untested.
+
+Defense repair coin costs also use PlayerDataService.TrySpendChocoCoins, matching the persistent wallet contract.

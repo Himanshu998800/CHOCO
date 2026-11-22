@@ -102,3 +102,5 @@ LeaderboardBoardService now updates the three physical lobby boards from the glo
 ### Choco Coins wallet
 
 Choco Coins from chocolate sales, loot and Daily Spin now credit the persistent profile wallet. Healing and weapon shops spend that same wallet. PlayerDataService centrally records lifetime coins earned for the global leaderboard; character-shop refunds do not inflate that total.
+
+Defense repair, when configured, also spends persistent Choco Coins rather than a separate match wallet.

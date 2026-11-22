@@ -87,3 +87,5 @@
 
 - Production sales, loot, Daily Spin rewards, character purchases, and match shops now use the persistent profile Choco Coins wallet. Lifetime-earned totals are recorded centrally by PlayerDataService on grants; refunds are excluded.
 - This flow depends on profile loading and DataStore availability. It has not been runtime-tested.
+
+- Defense repair prices remain unconfigured; once configured, the repair handler uses persistent Choco Coins and refunds consumed materials if payment fails.
