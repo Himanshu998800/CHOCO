@@ -171,3 +171,8 @@ The roster/catalog now includes Lollipop Hammer, Cocoa Scepter, Gumdrop Bow, and
 Run `studio/GenerateCustomerRigTemplates.luau` in Studio Edit mode after syncing source. It creates a generic R15 town customer with a chocolate apron and cap in `ServerStorage/ChocoChaosCustomerTemplates/Chocolate Customer`, and preserves a custom template if one already exists. Customer pacing is configured at 22 seconds with a maximum of 3 active shoppers. The client controller provides procedural walk/eat/happy motion until published animation IDs are assigned.
 
 Rare chest loot now includes a 200 AmmoBoxes reward option, matching the 200-box turret reload requirement, so a single successful ammo drop can reload one turret.
+
+
+## Legacy client scripts retired to prevent duplicate input
+
+The following old client scripts are intentionally left as comment-only stubs: `ChocoChaosWeaponInput.client.luau`, `ChocoChaosShopHUD.client.luau`, `ChocoChaosDefenseHUD.client.luau`, and `ChocoChaosConsumables.client.luau`. Their active replacements are respectively `ChocoChaosWeaponController`, `ChocoChaosShop`, `ChocoChaosCrafting`, and `ChocoChaosSurvivalHUD`. Keeping both versions active caused duplicate weapon firing, overlapping shop/defense panels, and double consumable use.
