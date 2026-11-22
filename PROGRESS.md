@@ -303,7 +303,7 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 
 ## New approved feature scope — 2026-11-22
 - Added BAG_VACUUM_SALVAGE_UPGRADES.md covering Starter Sack (6 slots), upgradeable sack tiers, Vacuum Bag (15 zombie capacity), contextual Drop/Throw, home-prop salvage and Scrapper deposits, server-authoritative gun reload/ammo, Town Heart upgrades and shop equipment progression.
-- This is currently a design/acceptance specification. Runtime code and Studio asset integration are not yet complete; do not describe these systems as playable.
+- This scope is partially implemented in source: six-slot carry inventory and home salvage/scrapper now have server services; a Studio generator creates carry tools, pickup props, furniture and the scrapper. Sack storage/upgrades, Vacuum capture/throw, reload, Town Heart/shop upgrades and Studio execution remain incomplete; do not describe the whole scope as playable.
 
 
 ### Defense placement usability — 2026-11-22
@@ -333,3 +333,13 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added Starter Sack equipment grant to active match participants; its independent six-slot sack storage/upgrades are still pending.
 - Connected the service through src/server/Bootstrap.server.luau.
 - Not Studio-synced or Play-tested. No RBXL generated. Vacuum capture/throw, salvage/scrapper, ammo/reload, Sack storage/upgrades, Town Heart tiers and shop equipment upgrades remain pending.
+
+
+## 2026-11-22 — 3D carry/salvage asset and runtime pass
+- Added Studio generator `studio/GenerateCarryAndSalvageModels.luau` for the 3D Starter Sack and Vacuum Bag Tools, seven consumable pickup models, Turret Ammo Box, six salvageable furniture/metal templates, six props in each NPC home, and a Town Scrapper machine.
+- Added `src/shared/Config/SalvageConfig.luau`, `src/server/Services/SalvageService.luau`, and `src/client/ChocoChaosSalvageFeedback.client.luau`.
+- Salvage uses server-checked proximity and one-time claims. Carried Wood/Metal is deposited into the existing shared MatchState team resources at the scrapper; zombie stacks are not deposited.
+- CarryInventoryService now grants the generated Starter Sack Tool when the asset exists and waits briefly for the player's Backpack.
+- Added `studio/3D_ASSET_GENERATION_GUIDE.md` and extended the static readiness audit to check 45 zombies, 33 bosses, 24 weapons, 5 defenses, 100 chocolates, carry tools, item models, salvage props and new services. Corrected stale expected counts (24 weapons and 16 homes).
+- Important: the Studio generator was committed but NOT run here. The actual generated assets are not confirmed in the live place; no screenshots, Play tests or RBXL save were performed.
+- Still pending: Sack's separate 6-slot storage/upgrades, Vacuum zombie capture/15-slot storage/throw, weapon magazine/reload, mobile combat controls, Town Heart tiers, shop equipment upgrades and final visual/animation review.
