@@ -349,3 +349,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Hardened the additive generator so it preserves custom models/folders instead of overwriting them. Corrected upright can/lamp cylinder dimensions and per-home furniture pivot heights so generated props rest at the floor and wall paintings sit above it.
 - Updated the readiness audit for all 24 weapon entries, the current 16-home town plan, the six salvage templates, eight pickup models and both carry Tools.
 - Source review only. Studio execution and visual placement checks are still required before claiming the 3D assets are installed or working in the live place.
+
+
+## 2026-11-22 — premium visual and interface polish source pass
+- Added `studio/Phase1PremiumVisualPass.luau` for additive premium dressing on the current town/lobby, house frontages, bakery market kiosk and generated zombie/boss/character, fantasy weapon and chocolate catalog models.
+- Added `src/client/ChocoChaosAmbientAnimation.client.luau` for low-amplitude local animation of explicitly tagged decorative props.
+- Added `src/client/ChocoChaosUIRefinement.client.luau` for animated hub-panel opening, button hover/press feedback, gradients/strokes and soft background blur while preserving existing hub actions.
+- Updated the 3D generation and animation guides with apply order and verification checklists.
+- Source-only completion: no Roblox Studio execution, Rojo sync, saved RBXL update, screenshots, desktop/mobile Play test or placement review was performed. Do not mark the visual pass as live-installed until applied and checked in Studio.
+- Next verification: run the new premium Studio pass after the existing base generators; inspect all house props, kiosk clearances, spawn arch, generated rig/tool/catalog details; then verify hub GUI mouse/touch flows and ambient motion performance.
