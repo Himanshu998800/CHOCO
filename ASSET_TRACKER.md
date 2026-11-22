@@ -101,3 +101,6 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - Added `studio/Phase1TownLobbyRealismPass.luau` for detailed house architecture, street furniture, sidewalks, landscaping, Town Heart civic plaza, and facade upgrades to the existing lobby service buildings.
 - Expanded `studio/Phase1TownHeartHomesRoadPass.luau` from eight to sixteen additional house positions, targeting up to 32 furnished NPC homes. The second ring checks against existing home pivots; actual count depends on the saved map's clear positions and must be confirmed in Studio.
 - These are additive Studio Edit-mode passes. GitHub source is committed, but the actual saved RBXL has not been changed or visually verified by these commits.
+
+
+- Added `studio/PolishChocoChaos3DAssetModels.luau` to give generated creature rigs layered armor/accessories and generated chocolates presentation trays, metallic edging, and name plaques. Run after the two model generators; Studio execution and visual review remain pending.
