@@ -1,0 +1,205 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.ChocoChaosShared.Config.ConsumableConfig)
+local MatchState = require(script.Parent.MatchStateService)
+
+local Service = {}
+local useLocks = {}
+local boostTokens = {}
+
+local function isActive(player)
+	local state = MatchState.GetState()
+	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+end
+
+local function attributeName(itemId)
+	return "Consumable_" .. itemId
+end
+
+local function countOf(player, itemId)
+	return math.max(0, math.floor(tonumber(player:GetAttribute(attributeName(itemId))) or 0))
+end
+
+local function setCount(player, itemId, amount)
+	player:SetAttribute(attributeName(itemId), math.clamp(math.floor(amount), 0, Config.MaxStack))
+end
+
+function Service.Grant(player, itemId, amount)
+	if not isActive(player) then return false, "Player is not in an active match" end
+	if type(itemId) ~= "string" or not Config.Items[itemId] then return false, "Unknown consumable" end
+	amount = tonumber(amount)
+	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid item amount" end
+	local before = countOf(player, itemId)
+	local after = math.min(Config.MaxStack, before + amount)
+	if after == before then return false, "Inventory stack is full" end
+	setCount(player, itemId, after)
+	return true, after
+end
+
+function Service.GetInventory(player)
+	local inventory = {}
+	for itemId in pairs(Config.Items) do inventory[itemId] = countOf(player, itemId) end
+	return inventory
+end
+
+local function spend(player, itemId)
+	local count = countOf(player, itemId)
+	if count <= 0 then return false end
+	setCount(player, itemId, count - 1)
+	return true
+end
+
+local function restore(player, itemId)
+	setCount(player, itemId, countOf(player, itemId) + 1)
+end
+
+local function applyHeal(player, humanoid, amount)
+	if humanoid.Parent == nil or humanoid.Health <= 0 then return false end
+	if humanoid.Health >= humanoid.MaxHealth then return false end
+	humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + amount)
+	return true
+end
+
+local function applyTimedBoost(player, humanoid, itemId, definition)
+	local character = humanoid.Parent
+	local tokenKey = tostring(player.UserId) .. ":" .. itemId
+	boostTokens[tokenKey] = (boostTokens[tokenKey] or 0) + 1
+	local token = boostTokens[tokenKey]
+	if definition.Kind == "Speed" then
+		local baseline = tonumber(humanoid:GetAttribute("ChocoBaseWalkSpeed")) or humanoid.WalkSpeed
+		humanoid:SetAttribute("ChocoBaseWalkSpeed", baseline)
+		humanoid.WalkSpeed = baseline * definition.Multiplier
+	elseif definition.Kind == "Jump" then
+		if humanoid.UseJumpPower then
+			local baseline = tonumber(humanoid:GetAttribute("ChocoBaseJumpPower")) or humanoid.JumpPower
+			humanoid:SetAttribute("ChocoBaseJumpPower", baseline)
+			humanoid.JumpPower = baseline * definition.Multiplier
+		else
+			local baseline = tonumber(humanoid:GetAttribute("ChocoBaseJumpHeight")) or humanoid.JumpHeight
+			humanoid:SetAttribute("ChocoBaseJumpHeight", baseline)
+			humanoid.JumpHeight = baseline * definition.Multiplier
+		end
+	elseif definition.Kind == "Damage" then
+		player:SetAttribute("ChocoDamageBoostUntil", os.clock() + definition.Duration)
+		player:SetAttribute("ChocoDamageBoostMultiplier", definition.Multiplier)
+	end
+	task.delay(definition.Duration, function()
+		if boostTokens[tokenKey] ~= token then return end
+		if not player.Parent then return end
+		if definition.Kind == "Speed" and humanoid.Parent == character then
+			humanoid.WalkSpeed = tonumber(humanoid:GetAttribute("ChocoBaseWalkSpeed")) or 16
+		elseif definition.Kind == "Jump" and humanoid.Parent == character then
+			if humanoid.UseJumpPower then
+				humanoid.JumpPower = tonumber(humanoid:GetAttribute("ChocoBaseJumpPower")) or 50
+			else
+				humanoid.JumpHeight = tonumber(humanoid:GetAttribute("ChocoBaseJumpHeight")) or 7.2
+			end
+		elseif definition.Kind == "Damage" then
+			player:SetAttribute("ChocoDamageBoostUntil", 0)
+			player:SetAttribute("ChocoDamageBoostMultiplier", 1)
+		end
+	end)
+end
+
+local function reviveNearby(player, targetUserId)
+	local target = tonumber(targetUserId) and Players:GetPlayerByUserId(tonumber(targetUserId))
+	if not target or target == player or not isActive(target) then return false, "Choose an eliminated teammate" end
+	local sourceCharacter = player.Character
+	local sourceRoot = sourceCharacter and sourceCharacter:FindFirstChild("HumanoidRootPart")
+	local sourceHumanoid = sourceCharacter and sourceCharacter:FindFirstChildOfClass("Humanoid")
+	local targetCharacter = target.Character
+	local targetHumanoid = targetCharacter and targetCharacter:FindFirstChildOfClass("Humanoid")
+	local targetRoot = targetCharacter and targetCharacter:FindFirstChild("HumanoidRootPart")
+	if not sourceRoot or not sourceHumanoid or sourceHumanoid.Health <= 0 then return false, "You must be alive to revive a teammate" end
+	if not targetHumanoid or targetHumanoid.Health > 0 or not targetRoot then return false, "That teammate is not eliminated" end
+	if (sourceRoot.Position - targetRoot.Position).Magnitude > 16 then return false, "Move closer to your teammate" end
+	local ok, err = pcall(function() target:LoadCharacterAsync() end)
+	if not ok then warn("[CHOCO] Revival failed to load character:", err); return false, "Revival could not complete" end
+	local revivedCharacter = target.Character or target.CharacterAdded:Wait()
+	local revivedRoot = revivedCharacter:WaitForChild("HumanoidRootPart", 6)
+	local revivedHumanoid = revivedCharacter:FindFirstChildOfClass("Humanoid")
+	if not revivedRoot or not revivedHumanoid then return false, "Revived character did not finish loading" end
+	revivedCharacter:PivotTo(sourceRoot.CFrame * CFrame.new(4, 0, 0))
+	revivedHumanoid.Health = math.max(1, revivedHumanoid.MaxHealth * 0.5)
+	return true, target.DisplayName .. " revived"
+end
+
+function Service.Use(player, itemId, targetUserId)
+	if not isActive(player) then return false, "You are not in an active match" end
+	if type(itemId) ~= "string" or not Config.Items[itemId] then return false, "Unknown consumable" end
+	if useLocks[player] then return false, "Wait a moment before using another item" end
+	local definition = Config.Items[itemId]
+	if countOf(player, itemId) <= 0 then return false, "You do not have this item" end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then return false, "You must be alive to use this item" end
+	if definition.Kind == "Heal" or definition.Kind == "HealOverTime" then
+		if humanoid.Health >= humanoid.MaxHealth then return false, "Your health is already full" end
+	elseif definition.Kind == "Speed" or definition.Kind == "Jump" or definition.Kind == "Damage" then
+		if definition.Kind == "Speed" and humanoid.WalkSpeed >= (tonumber(humanoid:GetAttribute("ChocoBaseWalkSpeed")) or humanoid.WalkSpeed) * definition.Multiplier then return false, "Speed boost is already active" end
+		if definition.Kind == "Jump" and humanoid.UseJumpPower and humanoid.JumpPower >= (tonumber(humanoid:GetAttribute("ChocoBaseJumpPower")) or humanoid.JumpPower) * definition.Multiplier then return false, "Jump boost is already active" end
+		if definition.Kind == "Damage" and (tonumber(player:GetAttribute("ChocoDamageBoostUntil")) or 0) > os.clock() then return false, "Damage boost is already active" end
+	elseif definition.Kind == "Revive" then
+		local target = tonumber(targetUserId) and Players:GetPlayerByUserId(tonumber(targetUserId))
+		local targetHumanoid = target and target.Character and target.Character:FindFirstChildOfClass("Humanoid")
+		if not target or target == player or not isActive(target) or not targetHumanoid or targetHumanoid.Health > 0 then return false, "No eliminated teammate selected" end
+	end
+
+	useLocks[player] = true
+	if not spend(player, itemId) then useLocks[player] = nil; return false, "Item unavailable" end
+	local success, message = false, "Item could not be used"
+	if definition.Kind == "Heal" then
+		success = applyHeal(player, humanoid, definition.HealAmount)
+		message = success and (definition.Name .. " used") or "Healing failed"
+	elseif definition.Kind == "HealOverTime" then
+		success = true
+		message = definition.Name .. " applied"
+		local ticks = math.max(1, math.floor(definition.Ticks or 1))
+		local perTick = definition.HealAmount / ticks
+		task.spawn(function()
+			for _ = 1, ticks do
+				task.wait((definition.Duration or ticks) / ticks)
+				if humanoid.Parent == character and humanoid.Health > 0 then applyHeal(player, humanoid, perTick) else break end
+			end
+		end)
+	elseif definition.Kind == "Speed" or definition.Kind == "Jump" or definition.Kind == "Damage" then
+		applyTimedBoost(player, humanoid, itemId, definition)
+		success, message = true, definition.Name .. " activated"
+	elseif definition.Kind == "Revive" then
+		success, message = reviveNearby(player, targetUserId)
+	end
+	if not success then restore(player, itemId) end
+	useLocks[player] = nil
+	return success, message
+end
+
+function Service.Init()
+	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
+	local remote = remotes:FindFirstChild("UseConsumable") or Instance.new("RemoteFunction")
+	remote.Name, remote.Parent = "UseConsumable", remotes
+	remote.OnServerInvoke = Service.Use
+	local function initialize(player)
+		for itemId in pairs(Config.Items) do
+			if player:GetAttribute(attributeName(itemId)) == nil then setCount(player, itemId, 0) end
+		end
+		if player:GetAttribute("ChocoDamageBoostUntil") == nil then player:SetAttribute("ChocoDamageBoostUntil", 0) end
+		if player:GetAttribute("ChocoDamageBoostMultiplier") == nil then player:SetAttribute("ChocoDamageBoostMultiplier", 1) end
+	end
+	Players.PlayerAdded:Connect(initialize)
+	for _, player in ipairs(Players:GetPlayers()) do initialize(player) end
+	Players.PlayerRemoving:Connect(function(player)
+		useLocks[player] = nil
+		for key in pairs(boostTokens) do
+			if string.sub(key, 1, #tostring(player.UserId) + 1) == tostring(player.UserId) .. ":" then boostTokens[key] = nil end
+		end
+	end)
+	MatchState.MatchEnded:Connect(function()
+		for _, player in ipairs(Players:GetPlayers()) do
+			for itemId in pairs(Config.Items) do setCount(player, itemId, 0) end
+			player:SetAttribute("ChocoDamageBoostUntil", 0)
+			player:SetAttribute("ChocoDamageBoostMultiplier", 1)
+		end
+	end)
+end
+
+return Service
