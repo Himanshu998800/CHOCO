@@ -159,3 +159,8 @@ The weapon controller includes procedural class-specific fallback poses for Mele
 
 
 The client script `src/client/ChocoChaosDefenseFeedback.client.luau` displays server-confirmed results from turret ammo loading and defense repair proximity prompts.
+
+
+## Additional fantasy weapon models
+
+The roster/catalog now includes Lollipop Hammer, Cocoa Scepter, Gumdrop Bow, and Marshmallow Blaster. Their combat values reuse existing roster archetype profiles; the Studio generator creates distinctive candy/fantasy silhouettes for the hammer, scepter, and bow. Re-run `studio/GenerateWeaponDefenseTemplates.luau` in Edit mode after syncing to generate these new Tool templates. Existing custom Tool models are preserved by the generator.
