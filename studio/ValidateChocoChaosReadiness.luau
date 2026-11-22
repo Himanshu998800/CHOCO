@@ -378,9 +378,10 @@ else
 	block("Premium chocolate model polish", tostring(premiumChocolateCount) .. " of 100 catalog models enhanced; run Phase1PremiumVisualPass after chocolate generation")
 end
 
-if homes then
+local premiumHomes = town and town:FindFirstChild("NPC Homes - loot locations")
+if premiumHomes then
 	local missingPremiumHomes = 0
-	for _, home in ipairs(homes:GetChildren()) do
+	for _, home in ipairs(premiumHomes:GetChildren()) do
 		if home:IsA("Model") and not home:FindFirstChild("ChocoChaosPremiumHomeDressing") then
 			missingPremiumHomes += 1
 		end
