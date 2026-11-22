@@ -183,7 +183,6 @@ if road and road:IsA("BasePart") then
 			COLORS.Dark, Enum.Material.Metal)
 	end
 	roadDetailCount += 1
-end
 
 	-- Rain-darkened asphalt catches a little light near the road edges.
 	-- These shallow, non-collidable glints stay clear of the crosswalk and drain grates.
