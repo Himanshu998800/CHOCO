@@ -112,3 +112,6 @@ The motion is cosmetic, client-local, and amplitude-clamped. It does not move ga
 The hub GUI refinement adds hover/press feedback, panel entrance scaling, a soft panel blur, and matching cocoa/gold gradients. It preserves existing navigation and action handlers. It does not create animation asset IDs; zombie/customer/weapon animation clips still require authored and owner-published Roblox animation assets recorded in `PresentationConfig.luau`.
 
 Acceptance: verify the UI with mouse and touch; close every panel and confirm blur returns to zero; inspect ambient parts for stable base positions and no visible jitter; ensure decorative motion causes no gameplay or mobile performance regressions.
+
+
+The gameplay HUD refinement also styles the in-match status panel, active boosts, consumable hotbar, six-slot carry bar, shop and leaderboard screens. It adds small button interactions, panel entrance motion and viewport-aware scaling, without taking ownership of the existing shop, leaderboard or consumable actions.
