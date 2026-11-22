@@ -85,7 +85,8 @@ end
 
 function Service.Place(player, defenseId, position)
 	if not active(player) then return false, "You are not in an active match" end
-	if not inPlacementZone(position) then return false, "Choose a marked defense placement zone" end
+	if typeof(position) ~= "Vector3" or not inPlacementZone(position) then return false, "Choose a marked defense placement zone" end
+	if not nearPosition(player, position, 35) then return false, "Move closer to the placement area" end
 	local recipe = Config.Recipes[defenseId]
 	if type(recipe) ~= "table" or type(recipe.Template) ~= "string" or type(recipe.MaxHealth) ~= "number" or recipe.MaxHealth <= 0 then return false, "Defense placement data is not configured" end
 	local templates = ServerStorage:FindFirstChild("ChocoChaosDefenseTemplates")
@@ -113,7 +114,7 @@ end
 
 function Service.Move(player, model, position)
 	if not active(player) then return false, "You are not in an active match" end
-	if not validModel(model) or not inPlacementZone(position) or not nearPosition(player, model:GetPivot().Position, 20) then return false, "Invalid defense, range or placement zone" end
+	if not validModel(model) or model:GetAttribute("OwnerUserId") ~= player.UserId or typeof(position) ~= "Vector3" or not inPlacementZone(position) or not nearPosition(player, model:GetPivot().Position, 20) or not nearPosition(player, position, 35) then return false, "Invalid defense, range or placement zone" end
 	model:PivotTo(CFrame.new(position))
 	return true
 end
