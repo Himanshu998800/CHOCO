@@ -48,6 +48,21 @@ local function nearCraftingTable(player)
 	local position = tableModel:IsA("Model") and tableModel:GetPivot().Position or (tableModel:IsA("BasePart") and tableModel.Position)
 	return position ~= nil and nearPosition(player, position, 20)
 end
+local function overlapsExistingDefense(template, position, ignoreModel)
+	local newSize = template:GetExtentsSize()
+	for _, existing in ipairs(select(2, getWorld()):GetChildren()) do
+		if existing:IsA("Model") and existing ~= ignoreModel then
+			local existingCf, existingSize = existing:GetBoundingBox()
+			local delta = existingCf.Position - position
+			local combined = (newSize + existingSize) / 2
+			if math.abs(delta.X) < combined.X + 2 and math.abs(delta.Y) < combined.Y + 2 and math.abs(delta.Z) < combined.Z + 2 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function validCosts(costs)
 	if type(costs) ~= "table" or next(costs) == nil then return false end
 	for key, amount in pairs(costs) do
@@ -92,6 +107,7 @@ function Service.Place(player, defenseId, position)
 	local templates = ServerStorage:FindFirstChild("ChocoChaosDefenseTemplates")
 	local template = templates and templates:FindFirstChild(recipe.Template)
 	if not template or not template:IsA("Model") then return false, "Defense template is unavailable" end
+	if overlapsExistingDefense(template, position) then return false, "That placement overlaps another defense" end
 	local clone = template:Clone()
 	clone.Name = defenseId
 	clone:SetAttribute("DefenseId", defenseId)
@@ -117,6 +133,14 @@ end
 function Service.Move(player, model, position)
 	if not active(player) then return false, "You are not in an active match" end
 	if not validModel(model) or model:GetAttribute("OwnerUserId") ~= player.UserId or typeof(position) ~= "Vector3" or not inPlacementZone(position) or not nearPosition(player, model:GetPivot().Position, 20) or not nearPosition(player, position, 35) then return false, "Invalid defense, range or placement zone" end
+	local templateSize = model:GetExtentsSize()
+	local temporaryTemplate = Instance.new("Model")
+	local bounds = Instance.new("Part")
+	bounds.Size = templateSize
+	bounds.Anchored = true
+	bounds.Parent = temporaryTemplate
+	if overlapsExistingDefense(temporaryTemplate, position, model) then temporaryTemplate:Destroy(); return false, "That placement overlaps another defense" end
+	temporaryTemplate:Destroy()
 	local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
 	local lift = primary and primary.Size.Y / 2 or 0
 	model:PivotTo(CFrame.new(position + Vector3.new(0, lift, 0)))
