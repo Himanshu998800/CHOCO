@@ -125,7 +125,7 @@ local function attachZombie(model)
 	end)
 	state.Connections.Action = model:GetAttributeChangedSignal("ChocoActionId"):Connect(function()
 		local action = model:GetAttribute("ChocoAction")
-		if action == "Attack" or action == "HitReact" then playAction(state, action) end
+		if action == "Spawn" or action == "Attack" or action == "HitReact" or action == "Special" then playAction(state, action) end
 	end)
 	state.Connections.Died = humanoid.Died:Connect(function()
 		state.Dead = true
@@ -136,6 +136,12 @@ local function attachZombie(model)
 		local root = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
 		if root and profileName == "Exploder" then makeSpawnPulse(root.Position, true) end
 	end)
+	local initialAction = model:GetAttribute("ChocoAction")
+	if initialAction == "Spawn" or initialAction == "Attack" or initialAction == "HitReact" or initialAction == "Special" then
+		playAction(state, initialAction)
+	else
+		playMovement(state)
+	end
 	state.Connections.Destroying = model.Destroying:Connect(function()
 		state.Destroyed = true
 		for _, connection in pairs(state.Connections) do connection:Disconnect() end
@@ -161,8 +167,16 @@ RunService.RenderStepped:Connect(function()
 	local now = os.clock()
 	for model, state in pairs(activeTracks) do
 		if state.Destroyed or state.Dead or not model.Parent then continue end
-		local locomotionReady = state.Tracks.Idle or state.Tracks.Walk or state.Tracks.Run
-		if locomotionReady then continue end
+		local actionTrack = state.Action and state.Tracks[state.Action]
+		local actionTrackPlaying = actionTrack and actionTrack.IsPlaying
+		local speed = state.LastSpeed or 0
+		local movementTrack
+		if speed > Config.Playback.MovementThreshold then
+			movementTrack = (speed >= Config.Playback.RunSpeedThreshold and state.Tracks.Run) or state.Tracks.Walk
+		else
+			movementTrack = state.Tracks.Idle
+		end
+		if actionTrackPlaying or (state.ActionUntil <= now and movementTrack and movementTrack.IsPlaying) then continue end
 		if state.ActionUntil > 0 and now >= state.ActionUntil then state.ActionUntil = 0; state.Action = nil end
 		local joints = state.Motors
 		for _, joint in pairs(joints) do joint.Transform = CFrame.identity end
@@ -190,6 +204,12 @@ RunService.RenderStepped:Connect(function()
 			if root then root.Transform = CFrame.new(0, -0.18 * progress, 0) * CFrame.Angles(0.2 * progress, 0, 0) end
 			if leftShoulder then leftShoulder.Transform = CFrame.Angles(-0.55 * progress, 0, -0.2) end
 			if rightShoulder then rightShoulder.Transform = CFrame.Angles(-0.55 * progress, 0, 0.2) end
+		elseif state.Action == "Special" and state.ActionUntil > now then
+			local progress = 1 - math.clamp((state.ActionUntil - now) / 0.42, 0, 1)
+			local pulse = math.sin(progress * math.pi)
+			if root then root.Transform = CFrame.new(0, 0.12 * pulse, 0) * CFrame.Angles(-0.3 * pulse, 0, 0) end
+			if leftShoulder then leftShoulder.Transform = CFrame.Angles(-1.25 * pulse, 0, -0.55 * pulse) end
+			if rightShoulder then rightShoulder.Transform = CFrame.Angles(-1.25 * pulse, 0, 0.55 * pulse) end
 		else
 			if root then root.Transform = CFrame.new(0, moving and math.abs(math.sin(phase * 2)) * 0.08 or math.sin(phase) * 0.025, 0) * CFrame.Angles(profile == "Crawler" and -0.28 or 0.035, 0, 0) end
 			if leftHip then leftHip.Transform = CFrame.Angles(swing, 0, 0) end
