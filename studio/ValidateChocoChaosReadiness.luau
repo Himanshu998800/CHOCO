@@ -111,7 +111,7 @@ end
 local clientRoot = StarterPlayer:FindFirstChild("StarterPlayerScripts")
 local clientFolder = clientRoot and clientRoot:FindFirstChild("ChocoChaosClient")
 if clientFolder then
-	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult", "ChocoChaosCarryHUD", "ChocoChaosSalvageFeedback"}) do
+	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult", "ChocoChaosCarryHUD", "ChocoChaosSalvageFeedback", "ChocoChaosAmbientAnimation", "ChocoChaosUIRefinement"}) do
 		local found = false
 		for _, child in ipairs(clientFolder:GetChildren()) do
 			if child.Name == name or child.Name:find(name, 1, true) then found = true break end
@@ -328,6 +328,101 @@ if homes then
 		end
 	end
 	if incompleteHomes == 0 then pass("NPC home salvage props", "Every home has six salvageable furniture/metal props") else block("NPC home salvage props", tostring(incompleteHomes) .. " homes need the additive salvage model pass") end
+end
+
+-- Premium visual pass coverage. These attributes are set only by the Studio pass;
+-- source files existing in GitHub do not count as installed assets in this place.
+local premiumRigCount = 0
+for _, folderName in ipairs({
+	"ChocoChaosZombieTemplates",
+	"ChocoChaosBossTemplates",
+	"ChocoChaosCharacterTemplates",
+	"ChocoChaosCustomerTemplates",
+}) do
+	local folder = ServerStorage:FindFirstChild(folderName)
+	if folder then
+		for _, model in ipairs(folder:GetChildren()) do
+			if model:IsA("Model") and model:GetAttribute("ChocoChaosPremiumVisuals") == true then
+				premiumRigCount += 1
+			end
+		end
+	end
+end
+if premiumRigCount >= 78 then
+	pass("Premium zombie/boss/character model polish", tostring(premiumRigCount) .. " generated rigs enhanced")
+else
+	block("Premium zombie/boss/character model polish", tostring(premiumRigCount) .. " rigs enhanced; run Phase1PremiumVisualPass after all rig generators")
+end
+
+local premiumWeaponCount = 0
+if weaponTemplates then
+	for _, tool in ipairs(weaponTemplates:GetChildren()) do
+		if tool:IsA("Tool") and tool:GetAttribute("ChocoChaosPremiumVisuals") == true then premiumWeaponCount += 1 end
+	end
+end
+if premiumWeaponCount >= 24 then
+	pass("Premium weapon model polish", "All 24 fantasy weapon Tools enhanced")
+else
+	block("Premium weapon model polish", tostring(premiumWeaponCount) .. " of 24 Tools enhanced; run Phase1PremiumVisualPass after weapon generation")
+end
+
+local premiumChocolateCount = 0
+if chocolateCatalog then
+	for _, model in ipairs(chocolateCatalog:GetChildren()) do
+		if model:IsA("Model") and model:GetAttribute("ChocoChaosPremiumVisuals") == true then premiumChocolateCount += 1 end
+	end
+end
+if premiumChocolateCount >= 100 then
+	pass("Premium chocolate model polish", "All 100 catalog designs enhanced")
+else
+	block("Premium chocolate model polish", tostring(premiumChocolateCount) .. " of 100 catalog models enhanced; run Phase1PremiumVisualPass after chocolate generation")
+end
+
+if homes then
+	local missingPremiumHomes = 0
+	for _, home in ipairs(homes:GetChildren()) do
+		if home:IsA("Model") and not home:FindFirstChild("ChocoChaosPremiumHomeDressing") then
+			missingPremiumHomes += 1
+		end
+	end
+	if missingPremiumHomes == 0 then
+		pass("Premium NPC home dressing", "Every existing home has a mailbox/house-number/supply-detail folder")
+	else
+		block("Premium NPC home dressing", tostring(missingPremiumHomes) .. " homes need the premium visual pass")
+	end
+end
+
+if lobby then
+	local marketDressing = lobby:FindFirstChild("ChocoChaosPremiumMarketDressing")
+	local entranceHeader = marketDressing and marketDressing:FindFirstChild("Lobby Entrance Header")
+	local kiosk = lobby:FindFirstChild("Choco Bakery Kiosk")
+	local samples = kiosk and kiosk:FindFirstChild("Chocolate Counter Samples")
+	local polishedSamples = 0
+	if samples then
+		for _, model in ipairs(samples:GetChildren()) do
+			if model:IsA("Model") and model:GetAttribute("ChocoChaosPremiumVisuals") == true then polishedSamples += 1 end
+		end
+	end
+	if marketDressing and entranceHeader and marketDressing:FindFirstChild("Bakery Hanging Bonbon Bulb") then
+		pass("Premium lobby/bakery dressing", "Entrance arch and bakery market detail present")
+	else
+		block("Premium lobby/bakery dressing", "Run Phase1PremiumVisualPass after the Bake Or Die lobby pass")
+	end
+	if polishedSamples > 0 then
+		pass("Visible chocolate sample polish", tostring(polishedSamples) .. " kiosk samples enhanced")
+	else
+		block("Visible chocolate sample polish", "The Bakery Kiosk sample clones need the premium chocolate detail pass")
+	end
+end
+
+local ambientTaggedCount = 0
+for _, item in ipairs(Workspace:GetDescendants()) do
+	if item:IsA("BasePart") and item:GetAttribute("ChocoAmbientMotion") ~= nil then ambientTaggedCount += 1 end
+end
+if ambientTaggedCount >= 10 then
+	pass("Ambient animated world props", tostring(ambientTaggedCount) .. " tagged decorative parts")
+else
+	block("Ambient animated world props", tostring(ambientTaggedCount) .. " tagged parts found; apply the premium pass and sync ChocoChaosAmbientAnimation")
 end
 
 local legacyQueue = ServerScriptService:FindFirstChild("ChocoChaosLobbyQueueService")
