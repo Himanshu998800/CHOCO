@@ -310,3 +310,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 
 - Crafting UI now overlays local green floor markers/outlines over valid invisible placement zones during place/move mode. Markers clear on success, closing the panel, leaving the crafting area, or match end; failed placement keeps the mode active for correction.
 - Updated town layout generator output to match the current source configuration state. No Studio visual test performed.
+
+
+### Readiness and balance audit — 2026-11-22
+
+- Source config comments now identify shop, consumable, defense, and weapon values as draft values awaiting owner balance review.
+- Confirmed the Match Cash economy is blocked because ChocolateRecipeConfig.SaleCoins is empty. Hard blockers also include both PlaceIds at 0, empty zombie waves and boss schedules, empty Daily Spin rewards, unset Town Heart upgrade amount/cost, and pending Studio-generated ServerStorage assets.
+- Added client-only visible build-zone floor markers for defense placement/moving.
+- No Studio Play test or RBXL update was performed.
