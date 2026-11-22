@@ -9,6 +9,7 @@ Run these scripts from Roblox Studio **Edit mode** after syncing `default.projec
 1. `studio/GenerateCreatureRigTemplates.luau`
    - Creates the 45 roster zombie rigs, 33 boss rigs, character rigs and customer rigs in ServerStorage.
    - The rigs use original candy/chocolate silhouettes and R6 joints/Humanoids.
+   - Immediately after this, run `studio/ConfigureCreaturePresentationProfiles.luau` to assign Walker/Runner/Heavy/Crawler/Exploder/Boss presentation profiles. This is visual metadata only and does not change zombie stats.
 2. `studio/PolishChocoChaos3DAssetModels.luau`
    - Adds generated visual detail to the creature, boss, character and customer rigs.
 3. `studio/GenerateChocolateCatalogModels.luau`
@@ -66,7 +67,7 @@ After all previous base map and asset generators/polish passes have been applied
 
 Sync these client scripts from `src/client` with the rest of the Rojo source:
 
-- `ChocoChaosAmbientAnimation.client.luau`: subtle local float/pulse/spin motion for parts explicitly tagged by the premium pass.
+- `ChocoChaosAmbientAnimation.client.luau`: subtle local float/pulse/spin/sway motion for parts explicitly tagged by the premium and cinematic passes.
 - `ChocoChaosUIRefinement.client.luau`: hover/press feedback, panel entrance motion, gradient/stroke polish and a soft background blur for the existing hub GUI. Existing navigation and button actions remain owned by `ChocoChaosHubGui.client.luau`.
 - `ChocoChaosGameplayUIRefinement.client.luau`: matching responsive polish for the in-match status HUD, boosts, consumable bar, carry inventory, shop and leaderboard screens.
 
@@ -86,3 +87,41 @@ The premium scripts are committed source only. They have not been executed in Ro
 
 
 - `ChocoChaosGameplayUIRefinement.client.luau`: consistent cocoa/gold presentation, button hover/press motion and responsive scaling for the match status, consumable hotbar, carry inventory, shop and leaderboard screens. The script does not replace the existing remote calls or button callbacks.
+
+
+## Cinematic world and model detail pass — 2026-11-22
+
+Run this only after the Premium Visual Pass and after creature presentation profiles have been assigned:
+
+- `studio/Phase1CinematicDetailPass.luau`
+  - Adds decorative road crossing paint, reflective lane edges, storm drains and a manhole to the existing Main Road.
+  - Adds rear-wall rainwater pipes, compact exterior utility boxes and condenser details to the existing NPC homes. The home footprint is anchored to each original `House Volume`; the pass does not move the homes or their salvage props.
+  - Adds benches, planters with subtle sway, and market wayfinding signs along the outer lobby promenade, away from the four queue pads and bakery counter.
+  - Adds role-specific candy details to generated zombie/boss/character rigs based on `ChocoAnimationProfile`, ornamental candy-tech detail to the 24 fantasy Tools, and foil seals/maker marks to all 100 chocolates and visible kiosk samples.
+  - It owns only its named folders and does not change map dimensions, collidable gameplay objects, weapon stats, combat behavior, economy, loot or zombie stats.
+
+### Procedural animation and HUD polish in the source tree
+
+Sync these source changes through Rojo after the Studio-only passes:
+
+- `ChocoChaosPresentation.client.luau`: distinct procedural fallback gaits and idle head/torso motion for Walker, Runner, Heavy, Crawler, Exploder and Boss profiles. Published animation tracks still take precedence when configured.
+- `ChocoChaosCustomerPresentation.client.luau`: varied walking, idle look-around, browsing, eating and happy reactions with per-customer phase offsets.
+- `ChocoChaosWeaponController.client.luau`: subtle held-tool idle sway, movement bob and the existing cosmetic use flash/recoil feedback.
+- `ChocoChaosSurvivalHUD.client.luau`: tweened health fill and short damage feedback on the status panel.
+- `ChocoChaosZombieHealth.client.luau`: smoothed overhead zombie health-bar transitions.
+- `ChocoChaosAmbientAnimation.client.luau`: supports `Sway` for decorative foliage in addition to Float/Pulse/Spin.
+
+These procedural animations are visual fallbacks, not replacements for owner-authored Roblox animation clips. `PresentationConfig.luau` still contains blank published animation IDs until the experience owner creates and publishes the clips.
+
+### Cinematic detail review checklist
+
+- Confirm the crossing is aligned to the Chocolate Shop forecourt and road; verify the decorative stripes do not block player movement.
+- Inspect rainpipes, condenser units and utility boxes on every home; ensure they stay clear of salvage prompts, doors and nearby houses.
+- Check benches, planters and wayfinding signs do not intrude into the queue pads, bakery approach, character shop or daily-spin area.
+- Verify each zombie profile receives the intended visual silhouette after `ConfigureCreaturePresentationProfiles.luau` has run.
+- Inspect all Tools in first- and third-person; new pieces must remain decorative and not obscure or distort the existing grip.
+- Confirm foil seals and wrapper details sit correctly on all catalog models and visible bakery samples.
+- Test procedural zombie/customer/weapon animation blending, damage feedback and ambient sway on desktop and mobile; monitor frame time with the full active-zombie count.
+- Run `studio/ValidateChocoChaosReadiness.luau`; clear all new cinematic-detail blockers before considering the pass installed.
+
+This new pass and source refinements are committed but have not been run in Roblox Studio here. Do not treat placement, animations, UI or mobile performance as verified until synced, saved and tested in Studio.
