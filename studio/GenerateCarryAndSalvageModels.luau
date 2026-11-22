@@ -47,9 +47,9 @@ local function clearGenerated(parent, name, attribute)
 	return true
 end
 
-local function part(parent, name, size, cf, color, material, shape, anchored, collide)
+local function part(parent, name, size, cf, color, material, shape, anchored, collide, rotation)
 	local p = Instance.new("Part")
-	p.Name, p.Size, p.CFrame = name, size, cf
+	p.Name, p.Size, p.CFrame = name, size, cf * (rotation or CFrame.identity)
 	p.Color, p.Material, p.Shape = color, material or Enum.Material.SmoothPlastic, shape or Enum.PartType.Block
 	p.Anchored, p.Massless = anchored == true, anchored ~= true
 	p.CanCollide, p.CanTouch, p.CanQuery = collide == true, false, true
@@ -208,13 +208,13 @@ createScrapTemplate("WallPainting", "Wall Painting", "Wood", 1, function(m)
 	return frame
 end)
 createScrapTemplate("MetalCan", "Metal Can", "Metal", 2, function(m)
-	local body = part(m, "Metal Can Body", Vector3.new(0.85, 1.25, 0.85), CFrame.new(0, 0.65, 0), C.Metal, Enum.Material.Metal, Enum.PartType.Cylinder, true, true)
-	part(m, "Can Lid", Vector3.new(0.9, 0.12, 0.9), CFrame.new(0, 1.28, 0), C.Gold, Enum.Material.Metal, Enum.PartType.Cylinder, true, true)
+	local body = part(m, "Metal Can Body", Vector3.new(0.85, 1.25, 0.85), CFrame.new(0, 0.65, 0), C.Metal, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
+	part(m, "Can Lid", Vector3.new(0.9, 0.12, 0.9), CFrame.new(0, 1.28, 0), C.Gold, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
 	return body
 end)
 createScrapTemplate("MetalLamp", "Metal Lamp", "Metal", 2, function(m)
-	local base = part(m, "Lamp Base", Vector3.new(0.9, 0.18, 0.9), CFrame.new(0, 0.1, 0), C.Metal, Enum.Material.Metal, Enum.PartType.Cylinder, true, true)
-	part(m, "Lamp Stem", Vector3.new(0.18, 1.45, 0.18), CFrame.new(0, 0.9, 0), C.Gold, Enum.Material.Metal, Enum.PartType.Cylinder, true, true)
+	local base = part(m, "Lamp Base", Vector3.new(0.9, 0.18, 0.9), CFrame.new(0, 0.1, 0), C.Metal, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
+	part(m, "Lamp Stem", Vector3.new(0.18, 1.45, 0.18), CFrame.new(0, 0.9, 0), C.Gold, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
 	part(m, "Lamp Shade", Vector3.new(1.1, 0.55, 1.1), CFrame.new(0, 1.75, 0), C.Cream, Enum.Material.Metal, Enum.PartType.Ball, true, true)
 	return base
 end)
@@ -251,12 +251,12 @@ if homes then
 		local width = math.max(12, math.min(24, size.X * 0.42))
 		local depth = math.max(12, math.min(24, size.Z * 0.42))
 		local placements = {
-			{"WoodenChair", -width * 0.28, floorY, -depth * 0.18},
-			{"WoodenTable", width * 0.20, floorY, -depth * 0.08},
-			{"MetalCan", -width * 0.28, floorY, depth * 0.28},
-			{"MetalLamp", width * 0.28, floorY, depth * 0.28},
-			{"MetalShelf", width * 0.25, floorY, -depth * 0.30},
-			{"WallPainting", 0, floorY + math.max(3.2, size.Y * 0.45), -depth * 0.46},
+			{"WoodenChair", -width * 0.28, 1.2, -depth * 0.18, floorY},
+			{"WoodenTable", width * 0.20, 1.8, -depth * 0.08, floorY},
+			{"MetalCan", -width * 0.28, 0.65, depth * 0.28, floorY},
+			{"MetalLamp", width * 0.28, 0.1, depth * 0.28, floorY},
+			{"MetalShelf", width * 0.25, 0.2, -depth * 0.30, floorY},
+			{"WallPainting", 0, 3.2, -depth * 0.46, floorY},
 		}
 		for _, placement in ipairs(placements) do
 			local template = scrapTemplates:FindFirstChild(placement[1])
@@ -266,9 +266,7 @@ if homes then
 				clone:SetAttribute("HomeName", home.Name)
 				clone:SetAttribute("SalvageClaimed", false)
 				clone.Parent = generated
-				local primary = clone.PrimaryPart
-				local primaryLocalY = primary and pivot:PointToObjectSpace(primary.Position).Y or 0
-				local localCFrame = CFrame.new(placement[2], placement[3] + primaryLocalY, placement[4])
+				local localCFrame = CFrame.new(placement[2], placement[5] + placement[3], placement[4])
 				clone:PivotTo(pivot * localCFrame)
 				local host = clone.PrimaryPart or clone:FindFirstChildWhichIsA("BasePart", true)
 				if host then
@@ -309,5 +307,5 @@ if town then
 end
 
 print(string.format("[ChocoChaos] Generated carry tools, %d item models, 6 salvage templates, %d furnished salvage homes (%d props), and scrapper model.",
-	#itemStyles + 1, placedHomes, placedProps))
+	8, placedHomes, placedProps))
 print("[ChocoChaos] Run in Edit mode and inspect the NPC home placements before publishing.")
