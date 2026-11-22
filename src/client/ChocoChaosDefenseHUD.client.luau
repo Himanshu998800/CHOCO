@@ -116,7 +116,8 @@ local function showStatus(message)
 end
 
 local function invoke(remote, ...)
-	local ok, a, b = pcall(function() return remote:InvokeServer(...) end)
+	local args = table.pack(...)
+	local ok, a, b = pcall(function() return remote:InvokeServer(table.unpack(args, 1, args.n)) end)
 	if not ok then return false, "Server request failed" end
 	return a, b
 end
