@@ -10,7 +10,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local toast = Instance.new("Frame")
 toast.AnchorPoint = Vector2.new(0.5, 0)
-toast.Position = UDim2.new(0.5, 0, 0, 24)
+toast.Position = UDim2.new(0.5, 0, 0, 116)
 toast.Size = UDim2.new(0.82, 0, 0, 42)
 toast.BackgroundColor3 = Color3.fromRGB(42, 31, 31)
 toast.BackgroundTransparency = 1
