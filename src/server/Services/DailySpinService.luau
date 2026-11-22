@@ -38,10 +38,7 @@ local function chooseReward()
 	return nil
 end
 local function grant(player, reward)
-	if reward.Type == "ChocoCoins" and type(reward.Amount) == "number" and reward.Amount > 0 and reward.Amount == math.floor(reward.Amount) then
-		local ok, result = Data.AddChocoCoins(player, reward.Amount)
-		return ok, ok and ("You won " .. reward.Amount .. " Choco Coins") or result
-	elseif reward.Type == "Character" and type(reward.CharacterId) == "string" and GameConfig.ApprovedCharacters[reward.CharacterId] then
+	if reward.Type == "Character" and type(reward.CharacterId) == "string" and GameConfig.ApprovedCharacters[reward.CharacterId] then
 		if Data.OwnsCharacter(player, reward.CharacterId) then return false, "You already own this character" end
 		local ok, result = Data.RecordPurchasedCharacter(player, reward.CharacterId)
 		return ok, ok and ("You unlocked " .. reward.CharacterId) or result
