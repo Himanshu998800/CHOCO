@@ -114,7 +114,8 @@ local function renderItems()
 		return
 	end
 	for _, itemId in ipairs(itemIds) do
-		local item = items[itemId]
+		local selectedItemId = itemId
+		local item = items[selectedItemId]
 		local row = Instance.new("Frame")
 		row.Size, row.BackgroundColor3 = UDim2.new(1, -4, 0, 58), Color3.fromRGB(64, 46, 47)
 		row.Parent = list
@@ -138,7 +139,7 @@ local function renderItems()
 		buy.Activated:Connect(function()
 			buy.Active = false
 			local remote = activeShop == "Healing" and buyHealing or buyWeapon
-			local ok, success, message = pcall(function() return remote:InvokeServer(itemId) end)
+			local ok, success, message = pcall(function() return remote:InvokeServer(selectedItemId) end)
 			status.Text = ok and (message or (success and "Purchase complete" or "Purchase failed")) or "Shop connection failed"
 			cash.Text = "¢ " .. tostring(player:GetAttribute("MatchCash") or 0)
 			buy.Active = true
