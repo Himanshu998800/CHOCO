@@ -200,3 +200,6 @@ Source hardening: turret scans are throttled to 0.1 seconds; loot-granted weapon
 
 
 The Survival HUD also displays active Speed, Jump, and Damage boost states. Boosts end when their duration expires or the boosted character dies; the server restores baseline movement values and clears the active flags. This remains source-only until Studio Play testing.
+
+
+The defense placement zones remain invisible server-side bounds. During Crafting UI place/move mode, the client draws local translucent green floor markers and outlines over those bounds. The markers are removed when the action ends or the player exits the workshop/match; they do not change the server validation geometry.
