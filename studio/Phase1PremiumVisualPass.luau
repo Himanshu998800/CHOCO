@@ -164,7 +164,7 @@ for _, folderName in ipairs(rigFolderNames) do
 							makeAttached(details, head, "Boss Crown Flare " .. crownSide,
 								Vector3.new(0.25, 0.82, 0.28) * scale,
 								Vector3.new(crownSide * 0.58, 0.74, 0) * scale,
-								accent, Enum.Material.Metal, Enum.PartType.Wedge)
+								accent, Enum.Material.Metal, Enum.PartType.Block)
 						end
 					end
 					model:SetAttribute("ChocoChaosPremiumVisuals", true)
@@ -409,7 +409,7 @@ if lobby then
 			local flag = makePart(details, "Bakery Market Pennant",
 				Vector3.new(3.8, 3.3, 0.22),
 				CFrame.new(x, center.Y + 10.6, frontZ - 1.6) * CFrame.Angles(0, 0, math.rad(180)),
-				flagColors[index], Enum.Material.Fabric, Enum.PartType.Wedge)
+				flagColors[index], Enum.Material.Fabric, Enum.PartType.Block)
 			flag:SetAttribute("ChocoAmbientMotion", "Float")
 			flag:SetAttribute("ChocoAmbientAmplitude", 0.025)
 		end
