@@ -321,3 +321,10 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 
 - Added `studio/ValidateChocoChaosSetup.luau`, a read-only Edit-mode audit that checks place IDs, zombie/boss schedules, weapon roster/shop/tool alignment, defense recipes/templates, chocolate catalog, consumables, loot tables, customer rig/pacing, key town assets, and blank animation/sound slots.
 - It prints PASS/WARN/BLOCK counts and does not modify the map or start a Play session. Current known hard blockers remain MatchPlaceId/LobbyPlaceId = 0, empty ZombieWaveConfig.Waves, and empty BossConfig schedules.
+
+
+### Defense placement alignment fix — 2026-11-22
+
+- Fixed `DefenseService` placement and move alignment. The old code used half the PrimaryPart height as the lift, which could leave custom/generated defenses floating or sunk when their PrimaryPart was not centered at the model base.
+- Placement now uses the complete model bounding-box bottom to align the defense base with the requested ground point while preserving its pivot rotation. The same calculation is used when moving an existing defense.
+- Source-only fix; no Studio sync, Play test, or RBXL generation was performed.
