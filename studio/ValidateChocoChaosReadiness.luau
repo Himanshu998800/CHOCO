@@ -49,6 +49,15 @@ local function rigReady(model)
 		and model:FindFirstChildOfClass("Humanoid") ~= nil
 		and (model.PrimaryPart ~= nil or model:FindFirstChild("HumanoidRootPart") ~= nil)
 end
+local function modelPartCount(model)
+	local count = 0
+	if model then
+		for _, item in ipairs(model:GetDescendants()) do
+			if item:IsA("BasePart") then count += 1 end
+		end
+	end
+	return count
+end
 local function combatAttrs(model)
 	local missing = {}
 	for _, attribute in ipairs({"MaxHealth", "MoveSpeed", "AttackDamage", "AttackRange", "AttackCooldown"}) do
@@ -77,6 +86,7 @@ local ShopCatalog = requireConfig(configFolder, "ShopCatalog")
 local DefenseConfig = requireConfig(configFolder, "DefenseConfig")
 local DailySpinConfig = requireConfig(configFolder, "DailySpinConfig")
 local CharacterCatalog = requireConfig(configFolder, "CharacterCatalog")
+local ChocolateCatalogConfig = requireConfig(configFolder, "ChocolateCatalogConfig")
 local HeartConfig = requireConfig(configFolder, "TownHeartConfig")
 local LeaderboardConfig = requireConfig(configFolder, "LeaderboardConfig")
 
@@ -169,6 +179,9 @@ for _, entry in ipairs(zombieList) do
 	if not rigReady(rig) then missingZombieRigs += 1 elseif #combatAttrs(rig) > 0 then missingZombieStats += 1 end
 end
 if missingZombieRigs == 0 then pass("Zombie rig templates", "All 45 rigged templates found") else block("Zombie rig templates", tostring(missingZombieRigs) .. " of 45 missing or not rigged") end
+local thinZombieRigs = 0
+for _, entry in ipairs(zombieList) do local rig = zombieTemplates and zombieTemplates:FindFirstChild(entry.Name); if rig and modelPartCount(rig) < 12 then thinZombieRigs += 1 end end
+if thinZombieRigs == 0 and missingZombieRigs == 0 then pass("Zombie 3D detail", "All 45 rigs contain multi-part 3D silhouettes") else block("Zombie 3D detail", tostring(thinZombieRigs) .. " rigs have fewer than 12 parts") end
 if missingZombieStats == 0 then pass("Zombie combat attributes", "All templates have required attributes") else block("Zombie combat attributes", tostring(missingZombieStats) .. " templates need health/speed/attack attributes") end
 if type(WaveConfig.Waves) == "table" and next(WaveConfig.Waves) ~= nil then pass("Zombie wave schedule", "Configured") else block("Zombie wave schedule", "ZombieWaveConfig.Waves is empty") end
 
@@ -180,6 +193,9 @@ for _, entry in ipairs(bossList) do
 	if not rigReady(rig) then missingBossRigs += 1 elseif #combatAttrs(rig) > 0 then missingBossStats += 1 end
 end
 if missingBossRigs == 0 then pass("Boss rig templates", "All 33 rigged templates found") else block("Boss rig templates", tostring(missingBossRigs) .. " of 33 missing or not rigged") end
+local thinBossRigs = 0
+for _, entry in ipairs(bossList) do local rig = bossTemplates and bossTemplates:FindFirstChild(entry.Name); if rig and modelPartCount(rig) < 20 then thinBossRigs += 1 end end
+if thinBossRigs == 0 and missingBossRigs == 0 then pass("Boss 3D detail", "All 33 bosses contain multi-part signature silhouettes") else block("Boss 3D detail", tostring(thinBossRigs) .. " bosses have fewer than 20 parts") end
 if missingBossStats == 0 then pass("Boss combat attributes", "All templates have required attributes") else block("Boss combat attributes", tostring(missingBossStats) .. " templates need health/speed/attack attributes") end
 if type(BossConfig.BossesByDay) == "table" and next(BossConfig.BossesByDay) ~= nil and type(BossConfig.FinalBossId) == "string" then pass("Boss schedule", "Regular and final boss identities configured") else block("Boss schedule", "BossConfig needs boss-day mappings and a final boss ID") end
 
@@ -203,7 +219,15 @@ if type(RecipeConfig.SaleCoins) == "table" and next(RecipeConfig.SaleCoins) ~= n
 if RecipeConfig.PayoutBaseMode == "GrossPerPlayer" then pass("Chocolate sale payout", "GrossPerPlayer 100/75/60/50") else block("Chocolate sale payout", "PayoutBaseMode must be GrossPerPlayer") end
 
 local chocolateCatalog = ServerStorage:FindFirstChild("ChocoChaosChocolateCatalog")
-if chocolateCatalog and countChildren(chocolateCatalog) >= 100 then pass("Chocolate catalog", tostring(countChildren(chocolateCatalog)) .. " designs") else block("Chocolate catalog", "Expected 100 ServerStorage chocolate designs") end
+local chocolateEntries = ChocolateCatalogConfig.Chocolates or {}
+if #chocolateEntries == 100 then pass("Chocolate catalog config", "100 stable chocolate IDs configured") else block("Chocolate catalog config", "Expected exactly 100 configured chocolate IDs") end
+if chocolateCatalog and countChildren(chocolateCatalog) >= 100 then pass("Chocolate catalog", tostring(countChildren(chocolateCatalog)) .. " designs") else block("Chocolate catalog", "Expected 100 ServerStorage chocolate designs; run GenerateChocolateCatalogModels") end
+local missingChocolateModels, simpleChocolateModels = 0, 0
+for _, entry in ipairs(chocolateEntries) do
+	local model = chocolateCatalog and chocolateCatalog:FindFirstChild(entry.Id)
+	if not model or not model:IsA("Model") then missingChocolateModels += 1 elseif modelPartCount(model) < 5 then simpleChocolateModels += 1 end
+end
+if missingChocolateModels == 0 and simpleChocolateModels == 0 then pass("Chocolate 3D models", "All 100 catalog entries have multi-part 3D models") else block("Chocolate 3D models", tostring(missingChocolateModels) .. " missing; " .. tostring(simpleChocolateModels) .. " have fewer than five 3D parts") end
 
 local weaponList = WeaponRoster.Weapons or {}
 if #weaponList == 16 then pass("Weapon roster", "16 identities configured") else block("Weapon roster", "Expected 16 weapon entries") end
