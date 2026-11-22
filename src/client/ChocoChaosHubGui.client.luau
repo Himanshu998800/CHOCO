@@ -181,30 +181,57 @@ inventoryEmpty.Position = UDim2.fromOffset(0, 74)
 inventoryEmpty.BackgroundTransparency = 0.12
 inventoryEmpty.TextSize = 13
 inventoryEmpty.Font = Enum.Font.GothamMedium
-inventoryEmpty.Text = "MATCH CONSUMABLES"
+inventoryEmpty.Text = "MATCH INVENTORY"
 inventoryEmpty.TextColor3 = cream
-inventoryEmpty.TextSize = 16
-inventoryEmpty.Font = Enum.Font.GothamBold
 inventoryEmpty.Parent = inventory.body
 corner(inventoryEmpty, 10)
 
 local function refreshInventory()
-    local rows = {"MATCH CONSUMABLES"}
-    local anyItems = false
+    local rows = {"CONSUMABLES"}
+    local hasItems = false
     for itemId, definition in pairs(ConsumableConfig.Items) do
         local count = math.max(0, tonumber(player:GetAttribute("Consumable_" .. itemId)) or 0)
         if count > 0 then
-            anyItems = true
+            hasItems = true
             table.insert(rows, string.format("%s  ×%d", definition.Name or itemId, count))
         end
     end
-    if not anyItems then table.insert(rows, "No consumables yet. Search houses and chests.") end
+    if not hasItems then table.insert(rows, "No consumables yet. Search houses and chests.") end
+
+    local weaponNames = {}
+    local function collectTools(container)
+        if not container then return end
+        for _, child in ipairs(container:GetChildren()) do
+            if child:IsA("Tool") then table.insert(weaponNames, child:GetAttribute("DisplayName") or child.Name) end
+        end
+    end
+    collectTools(player:FindFirstChildOfClass("Backpack"))
+    collectTools(player.Character)
+    table.sort(weaponNames)
+    table.insert(rows, "")
+    table.insert(rows, "WEAPONS")
+    if #weaponNames == 0 then
+        table.insert(rows, "No weapons equipped or carried.")
+    else
+        for _, name in ipairs(weaponNames) do table.insert(rows, "• " .. name) end
+    end
     inventoryEmpty.Text = table.concat(rows, "\n")
 end
 
 for itemId in pairs(ConsumableConfig.Items) do
     player:GetAttributeChangedSignal("Consumable_" .. itemId):Connect(refreshInventory)
 end
+local function watchInventoryContainer(container)
+    if not container then return end
+    container.ChildAdded:Connect(refreshInventory)
+    container.ChildRemoved:Connect(refreshInventory)
+end
+watchInventoryContainer(player:WaitForChild("Backpack"))
+player.CharacterAdded:Connect(function(character)
+    watchInventoryContainer(character)
+    task.defer(refreshInventory)
+end)
+if player.Character then watchInventoryContainer(player.Character) end
 refreshInventory()
 
 local function showPanel(name)
