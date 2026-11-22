@@ -1,10 +1,34 @@
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("ChocoChaosShared").Config.PresentationConfig)
 
 local localPlayer = Players.LocalPlayer
 local activeTracks = {}
 local warnedProfiles = {}
+
+local function makeSpawnPulse(position, isSpecial)
+	local pulse = Instance.new("Part")
+	pulse.Name = isSpecial and "ChocoExploderBurstVisual" or "ChocoZombieSpawnPulse"
+	pulse.Shape = Enum.PartType.Cylinder
+	pulse.Material = Enum.Material.Neon
+	pulse.Color = isSpecial and Color3.fromRGB(255, 112, 65) or Color3.fromRGB(111, 224, 190)
+	pulse.Transparency = 0.22
+	pulse.Anchored = true
+	pulse.CanCollide = false
+	pulse.CanTouch = false
+	pulse.CanQuery = false
+	pulse.Size = Vector3.new(0.22, 1.4, 1.4)
+	pulse.CFrame = CFrame.new(position) * CFrame.Angles(0, 0, math.rad(90))
+	pulse.Parent = workspace
+	local targetSize = isSpecial and Vector3.new(0.22, 18, 18) or Vector3.new(0.22, 6, 6)
+	TweenService:Create(pulse, TweenInfo.new(isSpecial and 0.5 or 0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = targetSize,
+		Transparency = 1,
+	}):Play()
+	Debris:AddItem(pulse, 0.7)
+end
 
 local function validAnimationId(value)
 	return type(value) == "string" and value ~= "" and string.match(value, "^%d+$") ~= nil
@@ -41,6 +65,8 @@ local function attachZombie(model)
 	local profile = Config.Profiles[profileName] or Config.Profiles.Walker
 	local state = {Tracks = {}, Connections = {}}
 	activeTracks[model] = state
+	local initialRoot = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
+	if initialRoot then makeSpawnPulse(initialRoot.Position, model:GetAttribute("ChocoSpawnEffect") == "CocoaBurst" or model:GetAttribute("ChocoSpawnEffect") == "Portal") end
 
 	for clipName, assetId in pairs(profile) do
 		if validAnimationId(assetId) then
@@ -73,6 +99,8 @@ local function attachZombie(model)
 	state.Connections.Died = humanoid.Died:Connect(function()
 		stopTrack(state, "Idle"); stopTrack(state, "Walk"); stopTrack(state, "Run")
 		playTrack(state, "Death")
+		local root = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
+		if root and profileName == "Exploder" then makeSpawnPulse(root.Position, true) end
 	end)
 	state.Connections.Destroying = model.Destroying:Connect(function()
 		for _, connection in pairs(state.Connections) do connection:Disconnect() end
