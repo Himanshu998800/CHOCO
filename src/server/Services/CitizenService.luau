@@ -54,28 +54,34 @@ local function setVisible(state, visible)
 	end
 end
 
-local function movePivot(state, destination, duration)
-	if not state.Model.Parent then return false end
+local function movePivot(state, destination, duration, token)
+	if not state.Model.Parent or token ~= phaseToken then return false end
 	local pivotValue = Instance.new("CFrameValue")
 	pivotValue.Value = state.Model:GetPivot()
 	local connection = pivotValue:GetPropertyChangedSignal("Value"):Connect(function()
-		if state.Model.Parent then state.Model:PivotTo(pivotValue.Value) end
+		if state.Model.Parent and token == phaseToken then state.Model:PivotTo(pivotValue.Value) end
 	end)
 	local tween = TweenService:Create(pivotValue, TweenInfo.new(duration, Enum.EasingStyle.Linear), {Value = destination})
+	local completed = false
+	local completedConnection = tween.Completed:Connect(function() completed = true end)
 	tween:Play()
-	tween.Completed:Wait()
+	while not completed and state.Model.Parent and token == phaseToken do task.wait(0.05) end
+	if token ~= phaseToken then tween:Cancel() end
 	connection:Disconnect()
+	completedConnection:Disconnect()
 	pivotValue:Destroy()
-	return state.Model.Parent ~= nil
+	return completed and state.Model.Parent ~= nil and token == phaseToken
 end
 
-local function hideAtNight(state)
-	if not state.Model.Parent then return end
+local function hideAtNight(state, token)
+	if not state.Model.Parent or token ~= phaseToken then return end
 	state.Busy = true
 	state.Model:SetAttribute("ChocoCitizenWalking", false)
-	movePivot(state, state.HomePivot, 2.5)
-	setVisible(state, false)
-	state.Model:SetAttribute("CitizenSheltered", true)
+	movePivot(state, state.HomePivot, 2.5, token)
+	if token == phaseToken and state.Model.Parent then
+		setVisible(state, false)
+		state.Model:SetAttribute("CitizenSheltered", true)
+	end
 	state.Busy = false
 end
 
@@ -93,7 +99,7 @@ local function roamDuringDay(state, token)
 		local targetPosition = homePosition + offset
 		local target = CFrame.new(targetPosition) * (home - home.Position)
 		state.Model:SetAttribute("ChocoCitizenWalking", true)
-		local moved = movePivot(state, target, math.random(4, 7))
+		local moved = movePivot(state, target, math.random(4, 7), token)
 		state.Model:SetAttribute("ChocoCitizenWalking", false)
 		if not moved then break end
 		task.wait(math.random(2, 5))
@@ -115,7 +121,7 @@ local function onPhase(phase)
 	local token = phaseToken
 	refreshResidents()
 	if phase == "Night" then
-		for _, state in pairs(residents) do task.spawn(hideAtNight, state) end
+		for _, state in pairs(residents) do task.spawn(hideAtNight, state, token) end
 	elseif phase == "Day" then
 		for _, state in pairs(residents) do task.spawn(roamDuringDay, state, token) end
 	end
