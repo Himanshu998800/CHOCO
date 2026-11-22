@@ -407,3 +407,9 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added `studio/3D_ASSET_GENERATION_GUIDE.md` with the complete order for existing 45 zombie rigs, 33 boss rigs, 24 weapon Tools, five defense templates, 100 chocolate models, and the new carry/salvage assets.
 - Expanded `ValidateChocoChaosReadiness.luau` to check carry/salvage assets and runtime services, and corrected the stale weapon roster count to 24 and NPC home expectation to 16.
 - The generator has not been executed in Roblox Studio in this session. Visual placement, tool grip, prompts, and multiplayer runtime remain unverified. Vacuum capture/throw, Sack storage, weapon reload, Town Heart tiers and shop upgrades are still pending.
+
+
+### 3D asset generator review — 2026-11-22
+- Hardened the additive generator so it preserves custom models/folders instead of overwriting them. Corrected upright can/lamp cylinder dimensions and per-home furniture pivot heights so generated props rest at the floor and wall paintings sit above it.
+- Updated the readiness audit for all 24 weapon entries, the current 16-home town plan, the six salvage templates, eight pickup models and both carry Tools.
+- Source review only. Studio execution and visual placement checks are still required before claiming the 3D assets are installed or working in the live place.
