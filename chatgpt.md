@@ -267,3 +267,12 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Fixed weapon purchases to validate roster combat stats before charging Match Cash, and apply authoritative damage/range/fire-rate/class attributes to purchased Tools. Previously the stats validation happened after payment and could charge for a weapon whose stats were missing.
 - Improved the crafting/defense interface for mobile world taps and limited its open button to the crafting-table area. All defense placement, repairs, and turret loading remain server validated.
 - Studio sync and runtime testing are still required; no claim of verified Play-mode success.
+
+
+### Customer schedule and combat animation wiring — 2026-11-22
+
+- NPC shoppers now spawn only during Day, follow a path to the counter, browse, buy available chocolate, play Eat/Happy action states, and leave. Night and match-end events destroy active customers and invalidate their movement tasks. Path waypoint waits now have a timeout so a stuck customer cannot permanently consume an active-customer slot.
+- Added customer animation profile slots and a client controller for Walk/Eat/Happy clips. IDs remain blank until the owner publishes assets; customers still move and run their lifecycle without custom clips.
+- Zombie spawn and attack actions now increment the action sequence attributes. The client presentation controller listens for action sequence changes and plays configured Spawn/Attack/HitReact clips where available.
+- Melee weapons now use a server-side forward cone check with line-of-sight against active zombie models rather than behaving like a narrow hitscan ray. Damage and cooldown remain server authoritative.
+- These are source changes and still need Studio sync and runtime testing.
