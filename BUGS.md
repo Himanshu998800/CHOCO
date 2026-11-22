@@ -117,3 +117,11 @@
 - The updated lobby collections pass must be rerun during Codex RBXL generation so its static weapon display captions use the exact owner-provided names.
 
 - NPC sale payout interpretation is now resolved as GrossPerPlayer. Remaining sales blockers are recipe SaleCoins values, customer spawn configuration, and the customer rig.
+
+
+## Critical source audit fixes — 2026-11-22
+
+- Fixed BossService initialization in Bootstrap.server.luau. Before this fix, the service was required but never subscribed to DayNightService.NightStarted, preventing scheduled boss spawns.
+- Fixed the Day 333 final boss comparison to use GameConfig.Survival.MaximumDay. The previous lookup used a nonexistent top-level GameConfig.MaximumDay.
+- Fixed ShopService.PurchaseWeapon to spend the persistent Choco Coins profile wallet, matching the approved wallet contract. It previously spent MatchState.MatchCoins, which was not credited by the current approved reward flow.
+- These fixes have not been runtime-tested. Keep test/play mode deferred until the owner asks.

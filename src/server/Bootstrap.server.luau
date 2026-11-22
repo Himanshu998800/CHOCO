@@ -38,6 +38,7 @@ local lobby = worldRoot and worldRoot:FindFirstChild("Lobby")
 if town then
 	TownHeart.Init()
 	Zombies.Init(DayNight)
+	Bosses.Init(DayNight)
 	ChocolateProduction.Init()
 	Shops.Init()
 	Combat.Init()

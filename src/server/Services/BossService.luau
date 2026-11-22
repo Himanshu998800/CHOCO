@@ -9,7 +9,7 @@ local spawnedDays = {}
 
 local function spawnForNight(day, _, isBossNight)
 	local bossId
-	if day == GameConfig.MaximumDay then
+	if day == GameConfig.Survival.MaximumDay then
 		bossId = Config.FinalBossId
 	elseif isBossNight then
 		bossId = Config.BossesByDay[day]

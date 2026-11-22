@@ -133,3 +133,11 @@ WeaponRosterConfig now contains the exact 16 master-prompt names: Knife; Sword; 
 The lobby collections pass now uses the exact WeaponRosterConfig names for all 16 static weapon display models.
 
 NPC sale payout is now set to GrossPerPlayer: each player receives the displayed chocolate price multiplied by 100%, 75%, 60%, or 50% for parties of 1, 2, 3, or 4. Recipe sale prices and customer spawn settings remain missing.
+
+
+### Source audit fixes — 2026-11-22
+
+- Bootstrap now initializes BossService with DayNightService so configured boss nights and the Day 333 boss event can run.
+- BossService reads the Day 333 limit from GameConfig.Survival.MaximumDay.
+- Weapon purchases now spend the persistent Choco Coins profile wallet, consistent with the approved wallet flow used by healing, characters, production, loot, and Daily Spin.
+- These are source-level fixes only; no gameplay tests or RBXL generation have been run.

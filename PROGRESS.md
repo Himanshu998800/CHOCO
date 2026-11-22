@@ -214,3 +214,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Corrected the 16 static weapon display names in Phase1LobbyCollectionsPass to match the exact WeaponRosterConfig names.
 
 - Resolved NPC sale payout base from the owner's master-prompt rule: GrossPerPlayer. Each player receives the displayed chocolate price multiplied by the party-size percentage (100/75/60/50% for 1/2/3/4 players).
+
+
+### Full-game source audit — 2026-11-22
+
+- Fixed a critical bootstrap omission: BossService was required but never initialized, so scheduled boss nights and the Day 333 boss hook could not receive NightStarted events.
+- Fixed the Day 333 final-boss boundary to read GameConfig.Survival.MaximumDay, matching the actual configuration schema.
+- Fixed weapon purchases to spend the same persistent Choco Coins wallet as healing, character purchases, production sales, loot, and Daily Spin. The previous call used the separate match-only wallet, which had no active reward source and could make every weapon purchase fail.
+- These are static source corrections only. No Play session, test, or RBXL generation was run.
