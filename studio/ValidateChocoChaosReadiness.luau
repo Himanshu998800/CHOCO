@@ -111,7 +111,7 @@ end
 local clientRoot = StarterPlayer:FindFirstChild("StarterPlayerScripts")
 local clientFolder = clientRoot and clientRoot:FindFirstChild("ChocoChaosClient")
 if clientFolder then
-	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult", "ChocoChaosCarryHUD", "ChocoChaosSalvageFeedback", "ChocoChaosAmbientAnimation", "ChocoChaosUIRefinement"}) do
+	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult", "ChocoChaosCarryHUD", "ChocoChaosSalvageFeedback", "ChocoChaosAmbientAnimation", "ChocoChaosUIRefinement", "ChocoChaosGameplayUIRefinement"}) do
 		local found = false
 		for _, child in ipairs(clientFolder:GetChildren()) do
 			if child.Name == name or child.Name:find(name, 1, true) then found = true break end
