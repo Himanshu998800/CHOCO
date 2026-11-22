@@ -12,7 +12,7 @@ local state = {
 	IsBloodMoon = false, IsBossNight = false, Participants = {},
 	TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0},
 	MatchCoins = {}, CreatureDrops = {}, UnlockedRecipes = {},
-	PlayerChocolate = {}, ChocolateStock = {}, CraftedDefenses = {},
+	PlayerChocolate = {}, ChocolateStock = {}, CraftedDefenses = {}, LootedLocations = {},
 }
 Service.MatchStarted, Service.MatchEnded = started.Event, ended.Event
 
@@ -144,6 +144,17 @@ function Service.AddCraftedDefense(defenseId, amount)
 	return true, state.CraftedDefenses[defenseId]
 end
 function Service.GetCraftedDefenses() return copyMap(state.CraftedDefenses) end
+function Service.HasLootedLocation(locationId)
+	return state.LootedLocations[locationId] == true
+end
+function Service.MarkLootedLocation(locationId)
+	if not state.Active or not validId(locationId) or state.LootedLocations[locationId] then return false end
+	state.LootedLocations[locationId] = true
+	return true
+end
+function Service.UnmarkLootedLocation(locationId)
+	state.LootedLocations[locationId] = nil
+end
 function Service.ConsumeCraftedDefense(defenseId, amount)
 	amount = tonumber(amount)
 	local count = state.CraftedDefenses[defenseId] or 0
@@ -210,7 +221,7 @@ function Service.StartFromTeleport(player)
 		state.Day, state.Phase = 1, "Day"
 		state.TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0}
 		state.MatchCoins, state.CreatureDrops, state.UnlockedRecipes = {}, {}, {}
-		state.PlayerChocolate, state.ChocolateStock, state.CraftedDefenses = {}, {}, {}
+		state.PlayerChocolate, state.ChocolateStock, state.CraftedDefenses, state.LootedLocations = {}, {}, {}, {}
 		state.Participants[player.UserId] = player
 		started:Fire(snapshot())
 	end

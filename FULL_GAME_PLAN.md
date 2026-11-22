@@ -284,3 +284,10 @@ The repository now contains a configurable zombie AI engine and Town Heart damag
 - Added turret AI that targets visible active zombies, respects each turret's configured Range/Damage/FireRate, and consumes one ammo box per shot.
 - Added a crafting/defense client panel for crafting, placing, moving, repairing, and loading a turret.
 - DefenseConfig is empty and DefensePlacementZones, ChocoChaosDefenseTemplates, Crafting Table, and weapon Tool templates are not yet configured. The services therefore reject unconfigured craft/place/purchase actions rather than inventing balance values.
+
+
+### House and rare-chest loot source foundation
+
+- Added server-owned search prompts to NPC homes and rare-chest containers, with per-match one-time loot tracking.
+- Loot reward types are data-driven: shared resources, match Choco Coins, finished chocolate, healing, and weapon Tools. All rewards are granted by the server.
+- LootConfig is intentionally empty; home drop amounts, weights/chances, healing amounts, weapon rewards, and rare-chest spawn schedules remain unapproved/unconfigured. The existing town has home models but no rare-chest population pass yet.

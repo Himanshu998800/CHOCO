@@ -75,3 +75,8 @@ ChocolateRecipeConfig and ShopCatalog are empty. Prices, healing effects, weapon
 ### Combat and defenses
 
 CombatService now handles server-validated hitscan weapon fire. Tool templates must provide Damage, Range, and FireRate; the server enforces match membership, equipped tool, UnlimitedAmmo, fire-rate limits, server raycasts, and zombie-only damage. DefenseService provides craft/place/move/repair/turret-load APIs, and TurretService targets visible active zombies and consumes one AmmoBox per shot after the approved 200-box load. A client crafting/defense panel is included. DefenseConfig, weapon Tools, defense templates, the Crafting Table and placement zones are not configured yet. These systems remain untested.
+
+
+### Loot
+
+LootService adds server-owned search prompts to NPC homes and supports future rare chests. It tracks each location once per match and grants configured shared resources, match coins, finished chocolate, healing, or weapon Tools. LootConfig is empty; amounts, weighted chances, healing values, weapon rewards, and rare chest spawn rules are intentionally not guessed. No tests have been run.

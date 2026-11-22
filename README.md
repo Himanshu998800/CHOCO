@@ -44,3 +44,8 @@ Configuration tables for zombie waves, chocolate recipes, and shop catalogs are 
 ## Combat and defense source modules
 
 CombatService handles server-side hitscan damage with unlimited player ammo; each Tool must define Damage, Range, and FireRate. DefenseService provides data-driven crafting, placement, movement, repair, and turret loading. TurretService uses server-side targeting and the approved 200-ammo-box load. A client crafting/defense panel is included. These systems require configured weapon/defense templates, stats, recipes, and placement zones; no balance values are guessed.
+
+
+## Loot source module
+
+LootService adds server-side home search prompts, one-time-per-match loot tracking, weighted loot table selection, and validated rewards. LootConfig remains empty until reward values, drop weights, healing, weapon rewards, and rare chest rules are approved.

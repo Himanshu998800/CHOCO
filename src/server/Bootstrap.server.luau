@@ -18,6 +18,7 @@ local Shops = require(services.ShopService)
 local Combat = require(services.CombatService)
 local Defense = require(services.DefenseService)
 local Turrets = require(services.TurretService)
+local Loot = require(services.LootService)
 
 PlayerData.Init()
 Leaderboards.Init()
@@ -35,6 +36,7 @@ if town then
 	Combat.Init()
 	Defense.Init()
 	Turrets.Init()
+	Loot.Init()
 end
 if lobby then
 	Matchmaking.Init()

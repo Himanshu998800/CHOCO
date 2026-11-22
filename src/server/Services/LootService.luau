@@ -1,0 +1,122 @@
+local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.ChocoChaosShared.Config.LootConfig)
+local MatchState = require(script.Parent.MatchStateService)
+
+local Service = {}
+local resultRemote
+
+local function inMatch(player)
+	local state = MatchState.GetState()
+	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+end
+local function findHost(model)
+	return model:FindFirstChild("Foundation", true) or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
+end
+local function chooseEntry(tableConfig)
+	if type(tableConfig) ~= "table" or type(tableConfig.Entries) ~= "table" then return nil end
+	local total = 0
+	for _, entry in ipairs(tableConfig.Entries) do
+		if type(entry) == "table" and type(entry.Weight) == "number" and entry.Weight > 0 then total += entry.Weight end
+	end
+	if total <= 0 then return nil end
+	local roll = math.random() * total
+	for _, entry in ipairs(tableConfig.Entries) do
+		if type(entry) == "table" and type(entry.Weight) == "number" and entry.Weight > 0 then
+			roll -= entry.Weight
+			if roll <= 0 then return entry end
+		end
+	end
+	return nil
+end
+
+local function grant(player, reward)
+	if type(reward) ~= "table" then return false, "Loot reward is invalid" end
+	local rewardType = reward.Type
+	if rewardType == "Resource" then
+		if type(reward.Id) ~= "string" or type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Resource reward is not configured" end
+		local ok, value = MatchState.AddTeamResource(reward.Id, reward.Amount)
+		return ok, ok and (reward.Id .. " +" .. reward.Amount) or value
+	elseif rewardType == "ChocoCoins" then
+		if type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Coin reward is not configured" end
+		local ok, value = MatchState.AddMatchCoins(player, reward.Amount)
+		return ok, ok and ("Choco Coins +" .. reward.Amount) or value
+	elseif rewardType == "Chocolate" then
+		if type(reward.Id) ~= "string" or type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Chocolate reward is not configured" end
+		local ok, value = MatchState.AddPlayerChocolate(player, reward.Id, reward.Amount)
+		return ok, ok and (reward.Id .. " +" .. reward.Amount) or value
+	elseif rewardType == "Healing" then
+		if type(reward.HealAmount) ~= "number" or reward.HealAmount <= 0 then return false, "Healing reward is not configured" end
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if not humanoid or humanoid.Health <= 0 or humanoid.Health >= humanoid.MaxHealth then return false, "Healing is not needed right now" end
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + reward.HealAmount)
+		return true, "Healing chocolate used"
+	elseif rewardType == "Weapon" then
+		if type(reward.ToolTemplate) ~= "string" then return false, "Weapon reward is not configured" end
+		local folder = ServerStorage:FindFirstChild("ChocoChaosWeaponTools")
+		local template = folder and folder:FindFirstChild(reward.ToolTemplate)
+		local backpack = player:FindFirstChildOfClass("Backpack")
+		if not template or not template:IsA("Tool") or not backpack then return false, "Weapon reward asset is unavailable" end
+		if backpack:FindFirstChild(template.Name) or (player.Character and player.Character:FindFirstChild(template.Name)) then return false, "You already have this weapon" end
+		local tool = template:Clone()
+		tool:SetAttribute("UnlimitedAmmo", true)
+		tool.Parent = backpack
+		return true, "Weapon found: " .. template.Name
+	end
+	return false, "Unknown loot reward type"
+end
+
+function Service.Search(player, model, tableConfig)
+	if not inMatch(player) then return false, "You are not in an active match" end
+	if not model or not model:IsA("Model") then return false, "Loot location unavailable" end
+	local host = findHost(model)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not host or not root or (root.Position - host.Position).Magnitude > 14 then return false, "Move closer to search" end
+	local locationId = tostring(model:GetAttribute("LootLocationId") or ((model.Parent and model.Parent.Name or "Loot") .. ":" .. model.Name))
+	if MatchState.HasLootedLocation(locationId) then return false, "This location has already been searched" end
+	local entry = chooseEntry(tableConfig)
+	if not entry then return false, "No loot table configured for this location" end
+	if not MatchState.MarkLootedLocation(locationId) then return false, "This location has already been searched" end
+	local ok, message = grant(player, entry.Reward)
+	if not ok then MatchState.UnmarkLootedLocation(locationId); return false, message end
+	return true, message
+end
+
+local function attachPrompt(model, tableConfig, action)
+	local host = findHost(model)
+	if not host then return end
+	local prompt = host:FindFirstChild("ChocoChaosLootPrompt")
+	if prompt then prompt:Destroy() end
+	prompt = Instance.new("ProximityPrompt")
+	prompt.Name, prompt.ActionText, prompt.ObjectText = "ChocoChaosLootPrompt", action, model.Name
+	prompt.HoldDuration, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = 0.4, 10, false
+	prompt.Parent = host
+	prompt.Triggered:Connect(function(player)
+		local ok, message = Service.Search(player, model, tableConfig)
+		if resultRemote then resultRemote:FireClient(player, ok, message) end
+	end)
+end
+
+function Service.Init()
+	local root = workspace:WaitForChild("ChocoChaos_Phase1")
+	local town = root:FindFirstChild("Town")
+	if not town then return end
+	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
+	resultRemote = remotes:FindFirstChild("LootResult") or Instance.new("RemoteEvent")
+	resultRemote.Name, resultRemote.Parent = "LootResult", remotes
+
+	local homes = town:FindFirstChild("NPC Homes - loot locations")
+	if homes then
+		for _, model in ipairs(homes:GetChildren()) do
+			if model:IsA("Model") then attachPrompt(model, Config.Homes[model.Name], "Search Home") end
+		end
+	end
+	local chests = town:FindFirstChild("Rare Chests")
+	if chests then
+		for _, model in ipairs(chests:GetChildren()) do
+			if model:IsA("Model") then attachPrompt(model, Config.Chests[model.Name], "Open Chest") end
+		end
+	end
+end
+return Service

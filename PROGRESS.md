@@ -128,3 +128,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added a crafting/defense client panel with craft, place, move, repair, and turret-load actions.
 - DefenseConfig remains empty; no defense recipes, health, costs, repair prices, placement zones, or templates have been fabricated. Weapon Tools also need configured attributes and templates.
 - No gameplay tests were run.
+
+
+### Loot source work — 2026-11-22
+
+- Added LootService with server-side proximity checks, one-search-per-location-per-match tracking, weighted loot-table selection, and validated reward handling.
+- Added home search prompts and support for a future Rare Chests folder.
+- Supported reward contracts: shared resource, match Choco Coins, finished chocolate, instant healing, and unlimited-ammo weapon Tool.
+- Added client loot result notifications and LootConfig schema. LootConfig remains empty because reward amounts, weights/chances, healing amounts, weapon rewards, and chest spawn rules have not been approved.
+- No gameplay test was run.

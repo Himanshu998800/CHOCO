@@ -53,3 +53,10 @@
 - Defense crafting requires a physical Town.Crafting Table. Placement requires Town.DefensePlacementZones with authored zone parts and ServerStorage.ChocoChaosDefenseTemplates with matching models.
 - Turrets require configured IsTurret recipes and Damage/Range/FireRate attributes. The service loads exactly 200 team AmmoBoxes and consumes one per shot.
 - Combat and turret AI are source-only and have not been tested in Roblox Studio.
+
+
+## Loot blockers — 2026-11-22
+
+- LootConfig is empty. House/chest reward tables, resource quantities, weighted chances, healing values, and weapon rewards need approved data before searches grant loot.
+- A Rare Chests folder and chest placement/spawn pass do not exist yet. The service supports that folder when it is authored.
+- Home prompts are source-authored but not applied to the live Studio scene or runtime-tested.

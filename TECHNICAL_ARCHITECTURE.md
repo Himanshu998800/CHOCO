@@ -67,3 +67,10 @@ Matchmaking, rejoin, production, shop purchases, profile persistence, and combat
 CombatService accepts aim direction only; origin is taken from the server-observed character head/root. It requires active match membership, an equipped Tool marked UnlimitedAmmo, and positive Damage/Range/FireRate attributes. Server raycasts exclude the shooter and only damage models parented to Town.Active Zombies. Weapon input is client-side, but hit validation and damage are server-side.
 
 DefenseService exposes server-authoritative craft/place/move/repair/load APIs. Crafting requires proximity to Town.Crafting Table. Placement is restricted to parts under Town.DefensePlacementZones. Templates are loaded from ServerStorage.ChocoChaosDefenseTemplates. Defense recipes, health, costs, repair prices, and tool attributes are data-driven and remain unconfigured. TurretService targets line-of-sight active zombies and consumes one ammo box per shot; loading a turret consumes exactly 200 shared AmmoBoxes. These modules have not been runtime-tested.
+
+
+### Loot service contract
+
+LootService attaches ProximityPrompts to NPC home models and, when present, models under Town.Rare Chests. The server validates match membership and proximity, selects from a weighted LootConfig table, marks the location as searched once per match, and grants one configured reward. Supported reward types are Resource, ChocoCoins, Chocolate, Healing, and Weapon. LootedLocations is temporary match state and survives same-server rejoin.
+
+LootConfig is empty pending approved reward quantities, odds/weights, healing amounts, weapon rewards, and rare-chest schedules. The Rare Chests folder and its placement/spawn system have not been authored. This service has not been runtime-tested.
