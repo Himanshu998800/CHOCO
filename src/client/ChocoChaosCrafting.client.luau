@@ -17,6 +17,16 @@ local mouse = player:GetMouse()
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "ChocoChaosCrafting", false, 25
 gui.Parent = player:WaitForChild("PlayerGui")
+local uiScale = Instance.new("UIScale")
+uiScale.Parent = gui
+local function updateScale()
+	local camera = workspace.CurrentCamera
+	if not camera then return end
+	local viewport = camera.ViewportSize
+	uiScale.Scale = math.clamp(math.min(viewport.X / 900, viewport.Y / 650), 0.68, 1)
+end
+updateScale()
+if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale) end
 local open = Instance.new("TextButton")
 open.AnchorPoint, open.Position, open.Size = Vector2.new(0, 1), UDim2.new(0, 16, 1, -70), UDim2.fromOffset(145, 42)
 open.BackgroundColor3, open.TextColor3 = Color3.fromRGB(76, 43, 35), Color3.fromRGB(255, 231, 192)
@@ -144,7 +154,7 @@ actionButton("MOVE TARGET", function() pendingAction = "MoveSelect"; pendingPlac
 local function raycastAt(screenPosition)
 	local camera = workspace.CurrentCamera
 	if not camera then return nil, nil end
-	local ray = camera:ViewportPointToRay(screenPosition.X, screenPosition.Y)
+	local ray = camera:ScreenPointToRay(screenPosition.X, screenPosition.Y)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = {player.Character}
