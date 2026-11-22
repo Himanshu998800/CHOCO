@@ -64,6 +64,31 @@ local pad = Instance.new("UIPadding"); pad.PaddingTop = UDim.new(0, 8); pad.Padd
 local pendingPlacement
 local pendingAction
 local pendingMoveModel
+local zoneHighlights = {}
+local function setBuildZoneHighlights(enabled)
+	for _, highlight in ipairs(zoneHighlights) do
+		if highlight.Parent then highlight:Destroy() end
+	end
+	table.clear(zoneHighlights)
+	if not enabled then return end
+	local town = root:FindFirstChild("Town")
+	local zones = town and town:FindFirstChild("DefensePlacementZones")
+	if not zones then return end
+	for _, zone in ipairs(zones:GetChildren()) do
+		if zone:IsA("BasePart") and zone:GetAttribute("ChocoChaosGeneratedBuildZone") == true then
+			local highlight = Instance.new("Highlight")
+			highlight.Name = "LocalDefenseBuildZoneHighlight"
+			highlight.Adornee = zone
+			highlight.FillColor = Color3.fromRGB(96, 214, 151)
+			highlight.FillTransparency = 0.84
+			highlight.OutlineColor = Color3.fromRGB(147, 255, 190)
+			highlight.OutlineTransparency = 0.08
+			highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+			highlight.Parent = workspace
+			table.insert(zoneHighlights, highlight)
+		end
+	end
+end
 local refresh
 local function actionButton(name, callback)
 	local button = Instance.new("TextButton")
@@ -125,7 +150,8 @@ local function row(recipe, count)
 		if count <= 0 then return end
 		pendingPlacement = recipe.Id
 		pendingAction, pendingMoveModel = "Place", nil
-		status.Text = "Click inside a marked defense placement zone."
+		setBuildZoneHighlights(true)
+		status.Text = "BUILD ZONES HIGHLIGHTED  •  click or tap a green area."
 	end)
 end
 refresh = function()
@@ -161,9 +187,12 @@ local function handleWorldAction(targetPart, worldPosition)
 	if not panel.Visible then return end
 	if pendingPlacement then
 		local id = pendingPlacement
-		pendingPlacement = nil
 		local ok, success, message = pcall(function() return place:InvokeServer(id, worldPosition) end)
 		status.Text = ok and (message or (success and "Placed" or "Placement failed")) or "Placement request failed"
+		if ok and success then
+			pendingPlacement = nil
+			setBuildZoneHighlights(false)
+		end
 		task.defer(refresh)
 	elseif pendingAction == "Repair" or pendingAction == "Load" then
 		local target = getSelectedDefense(targetPart)
@@ -178,11 +207,13 @@ local function handleWorldAction(targetPart, worldPosition)
 		if not target then status.Text = "Select a placed defense"; return end
 		pendingMoveModel = target
 		pendingAction = "MovePlace"
-		status.Text = "Now choose the new position inside a marked zone."
+		setBuildZoneHighlights(true)
+		status.Text = "BUILD ZONES HIGHLIGHTED  •  choose the new position."
 	elseif pendingAction == "MovePlace" and pendingMoveModel then
 		local target = pendingMoveModel
 		pendingMoveModel, pendingAction = nil, nil
 		local ok, success, message = pcall(function() return move:InvokeServer(target, worldPosition) end)
+		setBuildZoneHighlights(false)
 		status.Text = ok and (message or (success and "Moved" or "Move failed")) or "Move request failed"
 	end
 end
@@ -208,19 +239,33 @@ local function nearCraftingTable()
 end
 
 open.Visible = false
-open.Activated:Connect(function() panel.Visible = not panel.Visible; if panel.Visible then refresh() end end)
-close.Activated:Connect(function() panel.Visible = false end)
+open.Activated:Connect(function() panel.Visible = not panel.Visible; if panel.Visible then refresh() else pendingPlacement = nil; pendingAction = nil; setBuildZoneHighlights(false) end end)
+close.Activated:Connect(function() panel.Visible = false; pendingPlacement = nil; pendingAction = nil; setBuildZoneHighlights(false) end)
 UserInputService.InputBegan:Connect(function(input, processed)
 	if not processed and input.KeyCode == Enum.KeyCode.E and open.Visible then
 		panel.Visible = not panel.Visible
-		if panel.Visible then refresh() end
+		if panel.Visible then refresh() else pendingPlacement = nil; pendingAction = nil; setBuildZoneHighlights(false) end
 	elseif not processed and input.KeyCode == Enum.KeyCode.Escape then
 		panel.Visible = false
+		pendingPlacement = nil
+		pendingAction = nil
+		setBuildZoneHighlights(false)
 	end
 end)
 RunService.Heartbeat:Connect(function()
 	local near = nearCraftingTable()
 	open.Visible = near and not panel.Visible
-	if panel.Visible and not near then panel.Visible = false end
+	if panel.Visible and not near then
+		panel.Visible = false
+		pendingPlacement = nil
+		pendingAction = nil
+		setBuildZoneHighlights(false)
+	end
 end)
-player:GetAttributeChangedSignal("InChocoMatch"):Connect(function() if not player:GetAttribute("InChocoMatch") then panel.Visible = false; open.Visible = false end end)
+player:GetAttributeChangedSignal("InChocoMatch"):Connect(function()
+	if not player:GetAttribute("InChocoMatch") then
+		panel.Visible, open.Visible = false, false
+		pendingPlacement, pendingAction = nil, nil
+		setBuildZoneHighlights(false)
+	end
+end)
