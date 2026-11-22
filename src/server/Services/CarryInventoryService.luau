@@ -6,6 +6,7 @@ local MatchState = require(script.Parent.MatchStateService)
 local Service = {}
 local inventories = {}
 local selected = {}
+local watchedPlayers = {}
 
 local function active(player)
 	local state = MatchState.GetState()
@@ -53,26 +54,38 @@ function Service.AddItem(player, id, name, category, amount)
 	end
 	amount = tonumber(amount)
 	if not amount or amount < 1 or amount ~= math.floor(amount) then return false, "Invalid amount" end
-	local slots, remaining = inventory(player), amount
+	local slots = inventory(player)
+	local capacity = 0
+	for i = 1, Config.SlotCount do
+		local slot = slots[i]
+		if not slot then
+			capacity += Config.StackLimit
+		elseif slot.Id == id and slot.Category == category then
+			capacity += math.max(0, Config.StackLimit - slot.Amount)
+		end
+	end
+	if capacity < amount then
+		return false, "Not enough free space. Six slots maximum; each stack holds twelve.", snapshot(player)
+	end
+	local remaining = amount
 	for i = 1, Config.SlotCount do
 		local slot = slots[i]
 		if slot and slot.Id == id and slot.Category == category and slot.Amount < Config.StackLimit then
 			local add = math.min(remaining, Config.StackLimit - slot.Amount)
 			slot.Amount += add
 			remaining -= add
-			if remaining == 0 then publish(player); return true, snapshot(player) end
 		end
 	end
 	for i = 1, Config.SlotCount do
+		if remaining <= 0 then break end
 		if not slots[i] then
 			local add = math.min(remaining, Config.StackLimit)
 			slots[i] = {Id = id, Name = string.sub(tostring(name or id), 1, 48), Category = category, Amount = add}
 			remaining -= add
-			if remaining == 0 then publish(player); return true, snapshot(player) end
 		end
 	end
-	if remaining < amount then publish(player) end
-	return false, "Six slots maximum; each stack holds twelve. Remaining: " .. remaining, snapshot(player)
+	publish(player)
+	return true, snapshot(player)
 end
 
 function Service.SelectSlot(player, index)
@@ -144,14 +157,13 @@ function Service.Init()
 	bind("SelectInventorySlot", Service.SelectSlot)
 	bind("DropInventoryItem", Service.DropItem)
 	local function setupPlayer(player)
-		if active(player) then
-			inventory(player)
-			giveStarterSack(player)
-			publish(player)
+		if not watchedPlayers[player.UserId] then
+			watchedPlayers[player.UserId] = true
+			player.CharacterAdded:Connect(function()
+				task.defer(function() if active(player) then inventory(player); giveStarterSack(player); publish(player) end end)
+			end)
 		end
-		player.CharacterAdded:Connect(function()
-			task.defer(function() if active(player) then giveStarterSack(player); publish(player) end end)
-		end)
+		if active(player) then inventory(player); giveStarterSack(player); publish(player) end
 	end
 	MatchState.MatchStarted:Connect(function()
 		for _, player in ipairs(MatchState.GetParticipants()) do setupPlayer(player) end
@@ -163,7 +175,7 @@ function Service.Init()
 		local folder = workspace:FindFirstChild("ChocoChaosCarryPickups")
 		if folder then folder:ClearAllChildren() end
 	end)
-	Players.PlayerRemoving:Connect(function(player) inventories[player.UserId], selected[player.UserId] = nil, nil end)
+	Players.PlayerRemoving:Connect(function(player) inventories[player.UserId], selected[player.UserId], watchedPlayers[player.UserId] = nil, nil, nil end)
 end
 
 return Service
