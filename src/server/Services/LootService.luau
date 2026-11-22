@@ -4,6 +4,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.LootConfig)
 local MatchState = require(script.Parent.MatchStateService)
 local Consumables = require(script.Parent.ConsumableService)
+local WeaponRoster = require(ReplicatedStorage.ChocoChaosShared.Config.WeaponRosterConfig)
+local weaponStats = {}
+for _, entry in ipairs(WeaponRoster.Weapons) do weaponStats[entry.Id] = entry end
 
 local Service = {}
 local resultRemote
@@ -63,8 +66,17 @@ local function grant(player, reward)
 		local backpack = player:FindFirstChildOfClass("Backpack")
 		if not template or not template:IsA("Tool") or not backpack then return false, "Weapon reward asset is unavailable" end
 		if backpack:FindFirstChild(template.Name) or (player.Character and player.Character:FindFirstChild(template.Name)) then return false, "You already have this weapon" end
+		local stats = weaponStats[reward.ToolTemplate]
+		if not stats or type(stats.Damage) ~= "number" or type(stats.Range) ~= "number" or type(stats.FireRate) ~= "number" then
+			return false, "Weapon combat stats are unavailable"
+		end
 		local tool = template:Clone()
 		tool:SetAttribute("UnlimitedAmmo", true)
+		tool:SetAttribute("Damage", stats.Damage)
+		tool:SetAttribute("Range", stats.Range)
+		tool:SetAttribute("FireRate", stats.FireRate)
+		tool:SetAttribute("WeaponClass", stats.Class or "Blaster")
+		tool:SetAttribute("WeaponId", reward.ToolTemplate)
 		tool.Parent = backpack
 		return true, "Weapon found: " .. template.Name
 	end
