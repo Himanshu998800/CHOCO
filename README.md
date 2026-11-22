@@ -54,3 +54,8 @@ LootService adds server-side home search prompts, one-time-per-match loot tracki
 ## Character shop and Daily Spin
 
 CharacterShopService handles persistent character purchases and selection. CharacterAppearanceService applies rigged templates when supplied. DailySpinService enforces a 24-hour MemoryStore cooldown and weighted rewards. Character prices/rigs and daily rewards are intentionally unconfigured; no values are guessed.
+
+
+## Queue mode and production layout
+
+The four touch pads are Solo (1), Duo (2), Trio (3), and Squad (4), with a 20-second countdown. Match and rejoin data carry the mode. Chocolate production uses the functional stations inside the main Chocolate Shop; the incremental Studio pass creates the required parts. The town pass adds a Crafting Table/resource meter. Defense placement remains disabled until DefensePlacementZones is populated.

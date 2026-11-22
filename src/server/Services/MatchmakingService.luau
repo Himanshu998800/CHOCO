@@ -28,7 +28,7 @@ local function queuePayload(queue)
 	local names = {}
 	for _, player in ipairs(queue.players) do table.insert(names, player.DisplayName) end
 	return {
-		Index = queue.index, Count = #queue.players, Capacity = Config.Matchmaking.MaxPlayers,
+		Index = queue.index, Count = #queue.players, Capacity = queue.mode.Capacity, Mode = queue.mode.Name,
 		HostUserId = queue.host and queue.host.UserId or nil,
 		HostName = queue.host and queue.host.DisplayName or nil,
 		Difficulty = queue.difficulty, Countdown = queue.deadline and math.max(0, math.ceil(queue.deadline - os.clock())) or nil,
@@ -39,21 +39,22 @@ local function publish(queue)
 	local payload = queuePayload(queue)
 	queue.model:SetAttribute("QueueCount", payload.Count)
 	queue.model:SetAttribute("QueueCapacity", payload.Capacity)
+	queue.model:SetAttribute("QueueMode", payload.Mode)
 	queue.model:SetAttribute("QueueHostUserId", payload.HostUserId or 0)
 	queue.model:SetAttribute("QueueDifficulty", payload.Difficulty or "")
 	for _, player in ipairs(queue.players) do send(player, payload) end
-	if queue.title then queue.title.Text = "MATCH QUEUE " .. queue.index end
+	if queue.title then queue.title.Text = string.upper(queue.mode.Name) .. " MODE" end
 	if queue.status then
 		if queue.error then
 			queue.status.Text = queue.error
 		elseif queue.launching then
-			queue.status.Text = "DEPLOYING..."
+			queue.status.Text = "DEPLOYING " .. string.upper(queue.mode.Name) .. "..."
 		elseif payload.Count == 0 then
-			queue.status.Text = "TOUCH TO JOIN • 4 PLAYER MAX"
+			queue.status.Text = "TOUCH TO JOIN • " .. string.upper(queue.mode.Name) .. " • " .. queue.mode.Capacity .. " MAX"
 		elseif not queue.difficulty then
-			queue.status.Text = string.format("%d/4 • HOST: CHOOSE DIFFICULTY", payload.Count)
+			queue.status.Text = string.format("%d/%d • HOST: CHOOSE DIFFICULTY", payload.Count, payload.Capacity)
 		elseif payload.Count > 0 then
-			queue.status.Text = string.format("%d/4 • %s • %ss", payload.Count, queue.difficulty, payload.Countdown or 0)
+			queue.status.Text = string.format("%d/%d • %s • %ss", payload.Count, payload.Capacity, queue.difficulty, payload.Countdown or 0)
 		end
 	end
 end
@@ -121,7 +122,7 @@ local function launch(queue)
 		startCountdown(queue)
 		return
 	end
-	local sessionCreated = Rejoin.CreateSession(matchId, accessCode, privateServerId, Config.Matchmaking.MatchPlaceId, queue.difficulty, players)
+	local sessionCreated = Rejoin.CreateSession(matchId, accessCode, privateServerId, Config.Matchmaking.MatchPlaceId, queue.difficulty, queue.mode.Name, players)
 	if not sessionCreated then
 		queue.launching = false
 		queue.error = "COULD NOT REGISTER REJOIN SESSION"
@@ -137,6 +138,7 @@ local function launch(queue)
 		Difficulty = queue.difficulty,
 		QueueIndex = queue.index,
 		ExpectedPartySize = #players,
+		Mode = queue.mode.Name,
 	})
 	for _, player in ipairs(players) do launchingQueue[player] = queue end
 	local ok, result = pcall(function()
@@ -189,12 +191,12 @@ local function addPlayer(queue, player)
 		return
 	end
 	if queueByPlayer[player] then
-		send(player, {Index = queue.index, Count = #queue.players, Capacity = Config.Matchmaking.MaxPlayers, Error = "ALREADY IN A QUEUE"})
+		send(player, {Index = queue.index, Count = #queue.players, Capacity = queue.mode.Capacity, Mode = queue.mode.Name, Error = "ALREADY IN A QUEUE"})
 		return
 	end
 	if queue.launching then return end
-	if #queue.players >= Config.Matchmaking.MaxPlayers then
-		send(player, {Index = queue.index, Count = #queue.players, Capacity = Config.Matchmaking.MaxPlayers, Error = "QUEUE FULL"})
+	if #queue.players >= queue.mode.Capacity then
+		send(player, {Index = queue.index, Count = #queue.players, Capacity = queue.mode.Capacity, Mode = queue.mode.Name, Error = "QUEUE FULL"})
 		return
 	end
 	local character = player.Character
@@ -209,7 +211,7 @@ local function addPlayer(queue, player)
 	if first then startCountdown(queue) else publish(queue) end
 end
 
-local function makeBillboard(floor, index)
+local function makeBillboard(floor, index, mode)
 	local existing = floor:FindFirstChild("Queue Pad Floating Display")
 	if existing then existing:Destroy() end
 	local gui = Instance.new("BillboardGui")
@@ -223,12 +225,12 @@ local function makeBillboard(floor, index)
 	local title = Instance.new("TextLabel")
 	title.Name, title.Position, title.Size = "Title", UDim2.fromOffset(8, 5), UDim2.new(1, -16, 0, 31)
 	title.BackgroundTransparency, title.TextColor3, title.Font, title.TextSize = 1, Color3.fromRGB(255, 205, 119), Enum.Font.GothamBold, 22
-	title.Text = "MATCH QUEUE " .. index
+	title.Text = string.upper(mode.Name) .. " MODE"
 	title.Parent = card
 	local status = Instance.new("TextLabel")
 	status.Name, status.Position, status.Size = "Status", UDim2.fromOffset(8, 40), UDim2.new(1, -16, 0, 38)
 	status.BackgroundTransparency, status.TextColor3, status.Font, status.TextSize = 1, Color3.fromRGB(255, 235, 198), Enum.Font.GothamBold, 15
-	status.TextWrapped, status.Text = true, "TOUCH TO JOIN • 4 PLAYER MAX"
+	status.TextWrapped, status.Text = true, "TOUCH TO JOIN • " .. string.upper(mode.Name) .. " • " .. mode.Capacity .. " MAX"
 	status.Parent = card
 	return title, status
 end
@@ -244,7 +246,8 @@ function Service.Init()
 	for _, model in ipairs(folder:GetChildren()) do
 		if model:IsA("Model") then
 			local index = tonumber(model.Name:match("(%d+)$"))
-			if index and index >= 1 and index <= 4 then
+			local mode = index and Config.Matchmaking.PadModes[index]
+			if index and mode then
 				local join = model:FindFirstChild("Touch to Join " .. index)
 				local walls = model:FindFirstChild("Invisible Queue Walls")
 				local floor = model:FindFirstChild("Square Pad Floor")
@@ -257,8 +260,8 @@ function Service.Init()
 					prompt.HoldDuration, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = 0, 10, false
 					prompt.Parent = sign
 				end
-				local title, status = makeBillboard(floor, index)
-				local queue = {index = index, model = model, join = join, walls = walls, floor = floor, players = {}, token = 0, title = title, status = status}
+				local title, status = makeBillboard(floor, index, mode)
+				local queue = {index = index, mode = mode, model = model, join = join, walls = walls, floor = floor, players = {}, token = 0, title = title, status = status}
 				queues[index] = queue
 				setWalls(queue, false)
 				join.CanTouch, floor.CanTouch = true, true

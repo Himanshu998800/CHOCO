@@ -157,6 +157,20 @@ function Service.GetState(player)
 end
 
 function Service.Init()
+	local town = getWorld()
+	local craftingTable = town and town:FindFirstChild("Crafting Table")
+	local meter = craftingTable and craftingTable:FindFirstChild("Team Resource Meter", true)
+	local meterText = meter and meter:FindFirstChild("Value")
+	if meterText and meterText:IsA("TextLabel") then
+		task.spawn(function()
+			while meterText.Parent do
+				local resources = MatchState.GetTeamResources()
+				meterText.Text = string.format("WOOD %d  •  METAL %d  •  AMMO %d",
+					resources.Wood or 0, resources.Metal or 0, resources.AmmoBoxes or 0)
+				task.wait(1)
+			end
+		end)
+	end
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
 		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")

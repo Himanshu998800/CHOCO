@@ -37,7 +37,7 @@ local function check()
 	local ok, session = pcall(function() return findMatch:InvokeServer() end)
 	if not ok or type(session) ~= "table" or not session.Available then panel.Visible = false; return end
 	title.Text = "MATCH AVAILABLE"
-	details.Text = "Difficulty: " .. tostring(session.Difficulty) .. (session.EmptySecondsRemaining and ("  •  Rejoin window: " .. session.EmptySecondsRemaining .. "s") or "  •  Team still active")
+	details.Text = "Mode: " .. tostring(session.Mode) .. "  •  Difficulty: " .. tostring(session.Difficulty) .. (session.EmptySecondsRemaining and ("  •  Rejoin window: " .. session.EmptySecondsRemaining .. "s") or "  •  Team still active")
 	panel.Visible = true
 end
 join.Activated:Connect(function()

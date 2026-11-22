@@ -168,4 +168,45 @@ for _, side in ipairs({-1, 1}) do
 		CFrame.new(side * 7.1, 0.31, -191.5), Color3.fromRGB(207, 160, 89), Enum.Material.Metal)
 end
 
-return "Town visual pass complete: 24 furnished NPC homes, brass-edged main road, a defined Town Heart plaza, and a direct Chocolate Shop forecourt approach. Resident models remain static displays.";
+
+-- Functional crafting station at the outer edge of the Town Heart plaza.
+local oldCraftingTable = town:FindFirstChild("Crafting Table")
+if oldCraftingTable then oldCraftingTable:Destroy() end
+local craftingTable = Instance.new("Model")
+craftingTable.Name = "Crafting Table"
+craftingTable.Parent = town
+part(craftingTable, "Crafting Table Base", Vector3.new(16, 2, 12),
+	CFrame.new(105, 1.2, 0), Color3.fromRGB(71, 43, 35), Enum.Material.WoodPlanks)
+local worktop = part(craftingTable, "Crafting Table Worktop", Vector3.new(17, 0.8, 13),
+	CFrame.new(105, 2.6, 0), Color3.fromRGB(136, 89, 57), Enum.Material.WoodPlanks)
+for _, offset in ipairs({Vector3.new(-6,0,-4),Vector3.new(6,0,-4),Vector3.new(-6,0,4),Vector3.new(6,0,4)}) do
+	part(craftingTable, "Crafting Table Leg", Vector3.new(1.4, 2.5, 1.4),
+		CFrame.new(105 + offset.X, 1.25, offset.Z), Color3.fromRGB(66, 40, 34), Enum.Material.Wood)
+end
+part(craftingTable, "Crafting Anvil", Vector3.new(6, 2.4, 4),
+	CFrame.new(101, 4.1, -1), Color3.fromRGB(79, 83, 87), Enum.Material.Metal)
+part(craftingTable, "Crafting Hammer Handle", Vector3.new(0.8, 3.2, 0.8),
+	CFrame.new(110, 4.3, 2), Color3.fromRGB(92, 57, 39), Enum.Material.Wood)
+part(craftingTable, "Crafting Hammer Head", Vector3.new(3.5, 1.2, 1.6),
+	CFrame.new(110, 6, 2), Color3.fromRGB(99, 104, 108), Enum.Material.Metal)
+local resourceMeter = Instance.new("BillboardGui")
+resourceMeter.Name, resourceMeter.Adornee = "Team Resource Meter", worktop
+resourceMeter.Size, resourceMeter.StudsOffsetWorldSpace = UDim2.fromOffset(280, 58), Vector3.new(0, 3.5, 0)
+resourceMeter.AlwaysOnTop, resourceMeter.Parent = true, worktop
+local meterText = Instance.new("TextLabel")
+meterText.Name, meterText.Size = "Value", UDim2.fromScale(1, 1)
+meterText.BackgroundColor3, meterText.BackgroundTransparency = Color3.fromRGB(53, 31, 29), 0.08
+meterText.TextColor3, meterText.Font, meterText.TextSize = Color3.fromRGB(255, 231, 192), Enum.Font.GothamBold, 14
+meterText.Text = "WOOD 0  •  METAL 0  •  AMMO 0"
+meterText.Parent = resourceMeter
+local meterCorner = Instance.new("UICorner")
+meterCorner.CornerRadius, meterCorner.Parent = UDim.new(0, 9), meterText
+
+local placementZones = town:FindFirstChild("DefensePlacementZones")
+if not placementZones then
+	placementZones = Instance.new("Folder")
+	placementZones.Name = "DefensePlacementZones"
+	placementZones.Parent = town
+end
+
+return "Town visual pass complete: 24 furnished NPC homes, brass-edged main road, Town Heart plaza, direct Chocolate Shop approach, a functional Crafting Table with team-resource meter, and an empty DefensePlacementZones folder awaiting approved zone placement. Resident models remain static displays.";

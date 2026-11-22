@@ -68,3 +68,10 @@
 - Character selection is not persisted; purchased character IDs and Choco Coins are the only approved profile fields. On a new session, the first owned character is selected by default.
 - DailySpinConfig has no reward entries. The 24-hour MemoryStore cooldown and weighted reward handler are authored but cannot grant anything until rewards are approved.
 - MemoryStore cooldown and character avatar replacement have not been runtime-tested.
+
+
+## Integration findings — 2026-11-22
+
+- Runtime matchmaking had been treating all four pads as four-player queues. It is now aligned to Solo/Duo/Trio/Squad capacities 1/2/3/4 and a 20-second countdown. Match PlaceId is still zero, so launch remains disabled.
+- Chocolate production station lookup now targets the main Chocolate Shop interior fixtures. The Studio pass must be applied to create the exact named station parts before production interactions can work.
+- Crafting Table is now included in the town visual pass. DefensePlacementZones exists but is empty, so placement remains disabled until legal zones are authored.

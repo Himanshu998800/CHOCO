@@ -30,12 +30,12 @@ local function findSession(userId)
 	return session
 end
 
-function Service.CreateSession(matchId, accessCode, privateServerId, placeId, difficulty, players)
+function Service.CreateSession(matchId, accessCode, privateServerId, placeId, difficulty, mode, players)
 	local userIds = {}
 	for _, player in ipairs(players) do table.insert(userIds, player.UserId) end
 	local session = {
 		MatchId = matchId, AccessCode = accessCode, PrivateServerId = privateServerId,
-		PlaceId = placeId, Difficulty = difficulty, UserIds = userIds,
+		PlaceId = placeId, Difficulty = difficulty, Mode = mode, UserIds = userIds,
 		ActiveUserIds = {}, EmptySince = nil, Closed = false, CreatedAt = os.time(),
 	}
 	local ok, err = pcall(function() sessions:SetAsync(matchId, session, SESSION_TTL) end)
@@ -141,7 +141,7 @@ function Service.Init()
 		local session, message = findSession(player.UserId)
 		if not session then return nil, message end
 		return {
-			Available = true, MatchId = session.MatchId, Difficulty = session.Difficulty,
+			Available = true, MatchId = session.MatchId, Difficulty = session.Difficulty, Mode = session.Mode,
 			PlaceId = session.PlaceId,
 			EmptySecondsRemaining = session.EmptySince and math.max(0, Config.Matchmaking.RejoinEmptyServerSeconds - (os.time() - session.EmptySince)) or nil,
 		}
@@ -156,7 +156,7 @@ function Service.Init()
 		if not session then return false, message end
 		local options = Instance.new("TeleportOptions")
 		options.ReservedServerAccessCode = session.AccessCode
-		options:SetTeleportData({Schema = "CHOCO_MATCH_V1", MatchId = session.MatchId, Difficulty = session.Difficulty, IsRejoin = true})
+		options:SetTeleportData({Schema = "CHOCO_MATCH_V1", MatchId = session.MatchId, Difficulty = session.Difficulty, Mode = session.Mode, IsRejoin = true})
 		local ok, err = pcall(function() TeleportService:TeleportAsync(session.PlaceId, {player}, options) end)
 		if not ok then warn("[ChocoChaos] Rejoin teleport failed:", err); return false, "Could not rejoin. Try again." end
 		return true

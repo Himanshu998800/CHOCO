@@ -147,3 +147,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added Character Shop and Daily Spin client panels.
 - CharacterCatalog currently lists Chocoman and Chocogolem, but prices and rigged character templates are absent. DailySpinConfig has no rewards, so the spin remains disabled until approved rewards are supplied.
 - No tests were run.
+
+
+### Queue and production integration correction — 2026-11-22
+
+- Aligned runtime matchmaking with the physical queue modes: Solo 1, Duo 2, Trio 3, Squad 4; 20-second countdown; host difficulty selection.
+- Matchmaking, reserved-server session records, rejoin teleport data, MatchState, and the queue client now carry the selected mode.
+- Fixed production station lookup to use the actual Chocolate Shop interior. The incremental Studio pass now creates the required scrapper bowl, mixer bowl, and stock table top.
+- The town visual pass now creates the functional Crafting Table and a visible team resource meter. DefensePlacementZones folder is created but remains empty until placement areas are approved.
+- No runtime tests were run.

@@ -87,3 +87,8 @@ LootService adds server-owned search prompts to NPC homes and supports future ra
 CharacterShopService uses persistent PurchasedCharacters and Choco Coins, validates proximity/prices, and selects owned characters. CharacterAppearanceService can apply a rigged model from ServerStorage.ChocoChaosCharacterTemplates; selected character is session-only and defaults to the first owned character on a new session. CharacterCatalog lists Chocoman and Chocogolem, but prices and rigged templates are missing.
 
 DailySpinService uses a MemoryStore-backed 24-hour cooldown and weighted rewards for Choco Coins or approved characters. DailySpinConfig is empty, so the spin UI is disabled until rewards are approved. No tests have been run.
+
+
+### Queue and station integration
+
+Runtime queues now match the four physical pad modes: Solo 1, Duo 2, Trio 3, Squad 4, with a 20-second countdown and host difficulty selection. Mode is included in match and rejoin teleport data. ProductionService now targets named stations inside the main Chocolate Shop; the incremental Studio pass creates those parts. Town pass adds the Crafting Table/resource meter. DefensePlacementZones is still empty. MatchPlaceId remains unconfigured, so match launch is disabled.

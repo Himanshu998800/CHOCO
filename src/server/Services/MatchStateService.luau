@@ -8,7 +8,7 @@ local started, ended = Instance.new("BindableEvent"), Instance.new("BindableEven
 local emptyToken = 0
 local rejoinService
 local state = {
-	Active = false, MatchId = nil, Difficulty = nil, Day = 1, Phase = "Lobby",
+	Active = false, MatchId = nil, Difficulty = nil, Mode = nil, Day = 1, Phase = "Lobby",
 	IsBloodMoon = false, IsBossNight = false, Participants = {},
 	TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0},
 	MatchCoins = {}, CreatureDrops = {}, UnlockedRecipes = {},
@@ -28,7 +28,7 @@ local function snapshot()
 	local members = {}
 	for id, player in pairs(state.Participants) do members[tostring(id)] = player.Name end
 	return {
-		Active = state.Active, MatchId = state.MatchId, Difficulty = state.Difficulty,
+		Active = state.Active, MatchId = state.MatchId, Difficulty = state.Difficulty, Mode = state.Mode,
 		Day = state.Day, Phase = state.Phase, IsBloodMoon = state.IsBloodMoon,
 		IsBossNight = state.IsBossNight, Participants = members,
 		TeamResources = copyMap(state.TeamResources),
@@ -205,6 +205,9 @@ function Service.StartFromTeleport(player)
 	local data = joinData and joinData.TeleportData
 	if type(data) ~= "table" or data.Schema ~= "CHOCO_MATCH_V1" then return false end
 	if not table.find(Config.Matchmaking.HostDifficulties, data.Difficulty) then return false end
+	local validMode = false
+	for _, mode in pairs(Config.Matchmaking.PadModes) do if mode.Name == data.Mode then validMode = true break end end
+	if not validMode then return false end
 	local matchId = tostring(data.MatchId or game.JobId)
 	if state.Active and state.MatchId ~= matchId then return false end
 	if rejoinService then
@@ -217,7 +220,7 @@ function Service.StartFromTeleport(player)
 	if state.Active then
 		state.Participants[player.UserId] = player
 	else
-		state.Active, state.MatchId, state.Difficulty = true, matchId, data.Difficulty
+		state.Active, state.MatchId, state.Difficulty, state.Mode = true, matchId, data.Difficulty, data.Mode
 		state.Day, state.Phase = 1, "Day"
 		state.TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0}
 		state.MatchCoins, state.CreatureDrops, state.UnlockedRecipes = {}, {}, {}
@@ -230,6 +233,7 @@ function Service.StartFromTeleport(player)
 	player:SetAttribute("InChocoMatch", true)
 	player:SetAttribute("MatchDay", state.Day)
 	player:SetAttribute("MatchDifficulty", state.Difficulty)
+	player:SetAttribute("MatchMode", state.Mode or "")
 	player:SetAttribute("MatchChocoCoins", state.MatchCoins[player.UserId])
 	return true
 end

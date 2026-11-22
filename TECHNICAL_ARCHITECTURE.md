@@ -81,3 +81,10 @@ LootConfig is empty pending approved reward quantities, odds/weights, healing am
 CharacterShopService uses PlayerDataService for persistent Choco Coins and PurchasedCharacters. It validates shop proximity, price, approval, and rig template availability before purchase. CharacterAppearanceService applies a rigged model from ServerStorage.ChocoChaosCharacterTemplates on spawn. SelectedCharacter is session-only; first owned character is the fallback on a new session, preserving the approved persistence boundary.
 
 DailySpinService uses MemoryStoreHashMap with an atomic 24-hour cooldown and weighted rewards. Supported reward types are ChocoCoins and approved characters. DailySpinConfig is empty pending approved reward entries. Character rig replacement and MemoryStore cooldown have not been runtime-tested.
+
+
+### Queue modes and station map
+
+Matchmaking PadModes are Solo=1, Duo=2, Trio=3, Squad=4. The countdown is 20 seconds. Mode is included in reserved-session records and teleport data, validated by MatchStateService, and surfaced in the queue/rejoin UI.
+
+ChocolateProductionService resolves Creature Scrapper Bowl, Chocolate Mixer Bowl, and Chocolate Stock Tables Top under Town.Chocolate Shop.Chocolate Shop Phase1 Upgrade.Interior Fixtures. The incremental Studio shop pass creates these parts. DefenseService resolves a Town model named Crafting Table; the town visual pass creates it and a resource meter. Placement requires zone parts under Town.DefensePlacementZones, which is currently an empty folder.

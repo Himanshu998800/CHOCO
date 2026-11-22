@@ -299,3 +299,12 @@ The repository now contains a configurable zombie AI engine and Town Heart damag
 - Added a character appearance adapter that can replace the player's avatar with a rigged model from ServerStorage.ChocoChaosCharacterTemplates. Purchased character IDs remain persistent; the selected character itself is not persisted and defaults to the first owned character on a new session.
 - Added a 24-hour MemoryStore-backed Daily Spin cooldown and weighted reward engine for Choco Coins or approved characters.
 - Added Character Shop and Daily Spin client panels. CharacterCatalog lists the approved Chocoman and Chocogolem names, but no prices or rig assets are configured. DailySpinConfig has no reward entries yet, so the spin correctly stays disabled.
+
+
+### Queue-mode and production-station integration correction
+
+- Unified runtime matchmaking with the physical four-pad design: Pad 1 Solo (1 player), Pad 2 Duo (2), Pad 3 Trio (3), Pad 4 Squad (4). All use a 20-second countdown and the host selects difficulty.
+- Match and rejoin teleport data now carry the selected mode.
+- Corrected ChocolateProductionService to look for the functional machines inside the main Chocolate Shop's Chocolate Shop Phase1 Upgrade / Interior Fixtures, not the static lobby exhibit models.
+- The Studio shop pass now creates the named Creature Scrapper Bowl, Chocolate Mixer Bowl, and Chocolate Stock Tables Top parts. The town pass adds the functional Crafting Table and a shared resource meter.
+- DefensePlacementZones is created but intentionally empty; approved placement areas still need to be marked.

@@ -20,7 +20,9 @@ end
 local function nearFacility(player, partName, distance)
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = root and root:FindFirstChild("Town")
-	local facilities = town and town:FindFirstChild("Chocolate Shop Starting Facilities")
+	local shop = town and town:FindFirstChild("Chocolate Shop")
+	local upgrade = shop and shop:FindFirstChild("Chocolate Shop Phase1 Upgrade")
+	local facilities = upgrade and upgrade:FindFirstChild("Interior Fixtures")
 	local part = facilities and facilities:FindFirstChild(partName)
 	local character = player.Character
 	local humanoidRoot = character and character:FindFirstChild("HumanoidRootPart")

@@ -46,7 +46,7 @@ end
 stateRemote.OnClientEvent:Connect(function(data)
 	if type(data) ~= "table" then return end
 	panel.Visible = true
-	title.Text = string.format("QUEUE %d  •  %d/%d", data.Index or 0, data.Count or 0, data.Capacity or 4)
+	title.Text = string.format("%s MODE  •  %d/%d", string.upper(data.Mode or ("QUEUE " .. tostring(data.Index or 0))), data.Count or 0, data.Capacity or 4)
 	currentHost = data.HostUserId == player.UserId
 	local timer = data.Countdown and (" • " .. data.Countdown .. "s") or ""
 	status.Text = (data.Error or (currentHost and "YOU ARE HOST • CHOOSE DIFFICULTY" or ("HOST: " .. (data.HostName or "Waiting"))))

@@ -182,5 +182,48 @@ for index = 1, 5 do
 		Enum.Material.SmoothPlastic, Enum.PartType.Ball).CanCollide = false
 end
 
+
+-- Functional production stations inside the main Chocolate Shop.
+-- Interaction logic is server-owned by ChocolateProductionService.
+local scrapperX, mixerX, stationZ = center.X - 24, center.X + 24, center.Z - 2
+part(interior, "Creature Scrapper Base", Vector3.new(13, 2, 11),
+	CFrame.new(scrapperX, 1.2, stationZ), darkCocoa, Enum.Material.Metal)
+part(interior, "Creature Scrapper Housing", Vector3.new(11, 7, 9),
+	CFrame.new(scrapperX, 5.5, stationZ), cocoa, Enum.Material.Metal)
+part(interior, "Creature Scrapper Intake", Vector3.new(9, 2, 7),
+	CFrame.new(scrapperX, 10, stationZ), gold, Enum.Material.Metal)
+local scrapperBowl = part(interior, "Creature Scrapper Bowl", Vector3.new(8, 1.2, 6),
+	CFrame.new(scrapperX, 11.6, stationZ), Color3.fromRGB(103, 58, 40), Enum.Material.WoodPlanks)
+scrapperBowl.CanCollide = true
+part(interior, "Scrapper Safety Rim", Vector3.new(8.5, 0.5, 6.5),
+	CFrame.new(scrapperX, 12.4, stationZ), gold, Enum.Material.Metal)
+
+part(interior, "Chocolate Mixer Base", Vector3.new(13, 2, 11),
+	CFrame.new(mixerX, 1.2, stationZ), darkCocoa, Enum.Material.Metal)
+part(interior, "Chocolate Mixer Pedestal", Vector3.new(7, 7, 7),
+	CFrame.new(mixerX, 5.5, stationZ), cocoa, Enum.Material.Metal)
+local mixerBowl = part(interior, "Chocolate Mixer Bowl", Vector3.new(10, 3, 10),
+	CFrame.new(mixerX, 10.2, stationZ), Color3.fromRGB(177, 151, 117), Enum.Material.Metal, Enum.PartType.Ball)
+mixerBowl.CanCollide = true
+part(interior, "Mixer Chocolate Surface", Vector3.new(7.5, 1.4, 7.5),
+	CFrame.new(mixerX, 11.2, stationZ), Color3.fromRGB(91, 44, 32), Enum.Material.SmoothPlastic, Enum.PartType.Ball).CanCollide = false
+part(interior, "Mixer Paddle Shaft", Vector3.new(0.8, 8, 0.8),
+	CFrame.new(mixerX, 14, stationZ), gold, Enum.Material.Metal)
+part(interior, "Mixer Paddle", Vector3.new(7, 0.8, 1.4),
+	CFrame.new(mixerX, 12, stationZ), gold, Enum.Material.Metal)
+
+part(interior, "Chocolate Stock Tables Base", Vector3.new(18, 2.5, 8),
+	CFrame.new(center.X, 1.5, center.Z - 10), cocoa, Enum.Material.WoodPlanks)
+local stockTop = part(interior, "Chocolate Stock Tables Top", Vector3.new(19, 0.6, 9),
+	CFrame.new(center.X, 3.05, center.Z - 10), gold, Enum.Material.Marble)
+for index = 1, 4 do
+	local sample = part(interior, "Stock Display Chocolate " .. index, Vector3.new(2.4, 1.6, 2.4),
+		CFrame.new(center.X - 6 + (index - 1) * 4, 4.15, center.Z - 10),
+		({Color3.fromRGB(82, 43, 33), Color3.fromRGB(142, 79, 53), Color3.fromRGB(191, 117, 75), Color3.fromRGB(220, 180, 127)})[index],
+		Enum.Material.SmoothPlastic, Enum.PartType.Block)
+	sample.CanCollide = false
+end
+stockTop:SetAttribute("IsChocolateStockTable", true)
+
 shop:SetAttribute("ChocolateShopDoorAssemblyReady", true)
-return "Main Chocolate Shop upgraded with an enterable doorway, hinged door assembly, framed glass windows, doorstep, service counter, and chocolate display shelving. Add ChocoChaosShopDoor.server.luau to ServerScriptService to animate the door.";
+return "Main Chocolate Shop upgraded with an enterable hinged doorway, framed glass windows, service counter, chocolate displays, functional scrapper/mixer/stock-table stations, and their required named interaction parts. Add ChocoChaosShopDoor.server.luau to ServerScriptService to animate the door.";
