@@ -69,12 +69,12 @@ function Service.PurchaseWeapon(player, itemId)
 	if backpack:FindFirstChild(template.Name) or (player.Character and player.Character:FindFirstChild(template.Name)) then
 		return false, "You already own this weapon in the current match"
 	end
-	local paid, message = MatchState.TrySpendMatchCash(player, item.Price)
-	if not paid then return false, message end
 	local stats = weaponStats[itemId]
 	if not stats or type(stats.Damage) ~= "number" or type(stats.Range) ~= "number" or type(stats.FireRate) ~= "number" then
 		return false, "Weapon combat stats are not configured"
 	end
+	local paid, message = MatchState.TrySpendMatchCash(player, item.Price)
+	if not paid then return false, message end
 	local tool = template:Clone()
 	tool:SetAttribute("UnlimitedAmmo", true)
 	tool:SetAttribute("Damage", stats.Damage)
