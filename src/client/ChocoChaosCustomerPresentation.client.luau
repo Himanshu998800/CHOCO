@@ -46,13 +46,15 @@ local function attach(model)
 				elseif key == "lefthip" then joints.LeftLeg = item
 				elseif key == "righthip" then joints.RightLeg = item
 				elseif key == "neck" then joints.Neck = item
-				elseif key == "waist" then joints.Waist = item end
+				elseif key == "waist" then joints.Waist = item
+				elseif key == "rootjoint" then joints.Root = item end
 			end
 		end
 		local state = active[model]
 		if not state then return end
 		state.Ready, state.Humanoid, state.Tracks, state.Joints = true, humanoid, tracks, joints
 		state.Speed = 0
+		state.PhaseOffset = math.random() * math.pi * 2
 		state.Action = model:GetAttribute("ChocoCustomerAction") or "Idle"
 		local function play(name)
 			local track = tracks[name]
@@ -116,9 +118,12 @@ RunService.RenderStepped:Connect(function()
 			if not customPlaying then
 				local joints = state.Joints
 				local walk = state.Speed > 0.5 and state.Action ~= "Eat" and state.Action ~= "Happy"
-				local phase = now * 8
+				local phase = now * (walk and 8.2 or 1.65) + (state.PhaseOffset or 0)
 				local swing = walk and math.sin(phase) * 0.55 or 0
+				local idleWave = math.sin(now * 1.1 + (state.PhaseOffset or 0))
 				local rightArm, leftArm, rightLeg, leftLeg, neck = CFrame.new(), CFrame.new(), CFrame.new(), CFrame.new(), CFrame.new()
+				local root = CFrame.new()
+				local waist = CFrame.new()
 				if walk then
 					rightArm = CFrame.Angles(swing, 0, 0.08)
 					leftArm = CFrame.Angles(-swing, 0, -0.08)
@@ -127,15 +132,24 @@ RunService.RenderStepped:Connect(function()
 				elseif state.Action == "Eat" then
 					rightArm = CFrame.Angles(-1.05, 0, 0.42)
 					leftArm = CFrame.Angles(-0.42, 0, -0.22)
-					neck = CFrame.Angles(-0.16, 0, 0.12)
+					neck = CFrame.Angles(-0.16 + math.sin(now * 3.4 + state.PhaseOffset) * 0.045, 0, 0.12)
+					root = CFrame.new(0, math.abs(math.sin(now * 3.4 + state.PhaseOffset)) * 0.025, 0)
 				elseif state.Action == "Happy" then
-					rightArm = CFrame.Angles(-1.15, 0, 0.72)
-					leftArm = CFrame.Angles(-1.15, 0, -0.72)
-					neck = CFrame.Angles(math.sin(now * 8) * 0.08, 0, 0)
+					local cheer = math.sin(now * 5.8 + state.PhaseOffset)
+					rightArm = CFrame.Angles(-1.15 - math.max(0, cheer) * 0.15, 0, 0.72)
+					leftArm = CFrame.Angles(-1.15 - math.max(0, -cheer) * 0.15, 0, -0.72)
+					neck = CFrame.Angles(math.sin(now * 4 + state.PhaseOffset) * 0.08, 0, 0)
+					root = CFrame.new(0, math.abs(cheer) * 0.11, 0)
 				elseif state.Action == "Browse" then
 					rightArm = CFrame.Angles(-0.25, 0, 0.22)
-					neck = CFrame.Angles(-0.08, 0, 0.08)
+					neck = CFrame.Angles(-0.08 + idleWave * 0.035, math.sin(now * 0.7 + state.PhaseOffset) * 0.14, 0.08)
+					waist = CFrame.Angles(0, idleWave * 0.035, 0)
+				else
+					neck = CFrame.Angles(idleWave * 0.035, math.sin(now * 0.8 + state.PhaseOffset) * 0.12, 0)
+					root = CFrame.new(0, idleWave * 0.018, 0) * CFrame.Angles(0, 0, idleWave * 0.018)
 				end
+				if joints.Root then joints.Root.Transform = root end
+				if joints.Waist then joints.Waist.Transform = waist end
 				if joints.RightArm then joints.RightArm.Transform = rightArm end
 				if joints.LeftArm then joints.LeftArm.Transform = leftArm end
 				if joints.RightLeg then joints.RightLeg.Transform = rightLeg end
