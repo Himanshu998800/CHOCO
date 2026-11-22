@@ -36,7 +36,15 @@ end
 
 local function clearGenerated(parent, name, attribute)
 	local found = parent:FindFirstChild(name)
-	if found and found:GetAttribute(attribute) == true then found:Destroy() end
+	if found then
+		if found:GetAttribute(attribute) == true then
+			found:Destroy()
+		else
+			warn("[ChocoChaos] Preserving custom model:", name)
+			return false
+		end
+	end
+	return true
 end
 
 local function part(parent, name, size, cf, color, material, shape, anchored, collide)
@@ -64,7 +72,7 @@ local function toolPart(tool, handle, name, size, offset, color, material, shape
 end
 
 local function makeSackTool(parent, name, vacuum)
-	clearGenerated(parent, name, "ChocoChaosGeneratedCarryTool")
+	if not clearGenerated(parent, name, "ChocoChaosGeneratedCarryTool") then return nil end
 	local tool = Instance.new("Tool")
 	tool.Name = name
 	tool.ToolTip = vacuum and "Vacuum Bag • captures up to 15 eligible zombies" or "Starter Sack • separate 6-slot storage"
@@ -72,8 +80,8 @@ local function makeSackTool(parent, name, vacuum)
 	tool.CanBeDropped = false
 	tool:SetAttribute("ChocoChaosGeneratedCarryTool", true)
 	tool:SetAttribute("EquipmentType", vacuum and "VacuumBag" or "Sack")
-	tool:SetAttribute("SackCapacity", vacuum and nil or carryConfig.StarterSackCapacity)
-	tool:SetAttribute("VacuumCapacity", vacuum and carryConfig.VacuumBagCapacity or nil)
+	if not vacuum then tool:SetAttribute("SackCapacity", carryConfig.StarterSackCapacity) end
+	if vacuum then tool:SetAttribute("VacuumCapacity", carryConfig.VacuumBagCapacity) end
 	tool:SetAttribute("VisualOnlyUntilCarryService", false)
 	tool.Parent = parent
 
@@ -103,7 +111,7 @@ local function makeSackTool(parent, name, vacuum)
 end
 
 local function createPickupModel(parent, id, displayName, color, style)
-	clearGenerated(parent, id, "ChocoChaosGeneratedItemModel")
+	if not clearGenerated(parent, id, "ChocoChaosGeneratedItemModel") then return nil end
 	local model = Instance.new("Model")
 	model.Name = id
 	model:SetAttribute("ChocoChaosGeneratedItemModel", true)
@@ -167,7 +175,7 @@ createPickupModel(itemModels, "TurretAmmoBox", "Turret Ammo Box", C.Metal, "Ammo
 
 local scrapTemplates = folder(ServerStorage, "ChocoChaosSalvageTemplates")
 local function createScrapTemplate(id, display, category, yieldAmount, build)
-	clearGenerated(scrapTemplates, id, "ChocoChaosGeneratedSalvage")
+	if not clearGenerated(scrapTemplates, id, "ChocoChaosGeneratedSalvage") then return nil end
 	local model = Instance.new("Model")
 	model.Name = id
 	model:SetAttribute("ChocoChaosGeneratedSalvage", true)
@@ -227,9 +235,14 @@ if homes then
 	table.sort(homeList, function(a, b) return a.Name < b.Name end)
 	for homeIndex, home in ipairs(homeList) do
 		local generated = home:FindFirstChild("ChocoChaosSalvageProps")
+		if generated and generated:GetAttribute("ChocoChaosGeneratedSalvageFolder") ~= true then
+			warn("[ChocoChaos] Preserving custom home salvage folder:", home.Name)
+			continue
+		end
 		if generated then generated:Destroy() end
 		generated = Instance.new("Folder")
 		generated.Name = "ChocoChaosSalvageProps"
+		generated:SetAttribute("ChocoChaosGeneratedSalvageFolder", true)
 		generated.Parent = home
 		local bounds, size = home:GetBoundingBox()
 		local pivot = home:GetPivot()
@@ -253,7 +266,9 @@ if homes then
 				clone:SetAttribute("HomeName", home.Name)
 				clone:SetAttribute("SalvageClaimed", false)
 				clone.Parent = generated
-				local localCFrame = CFrame.new(placement[2], placement[3], placement[4])
+				local primary = clone.PrimaryPart
+				local primaryLocalY = primary and pivot:PointToObjectSpace(primary.Position).Y or 0
+				local localCFrame = CFrame.new(placement[2], placement[3] + primaryLocalY, placement[4])
 				clone:PivotTo(pivot * localCFrame)
 				local host = clone.PrimaryPart or clone:FindFirstChildWhichIsA("BasePart", true)
 				if host then
@@ -274,7 +289,7 @@ end
 
 -- A small scrapper machine is placed beside the first available workshop.
 if town then
-	clearGenerated(town, "ChocoChaosScrapper", "ChocoChaosGeneratedScrapper")
+	if not clearGenerated(town, "ChocoChaosScrapper", "ChocoChaosGeneratedScrapper") then return end
 	local shop = town:FindFirstChild("Crafting Table Shop") or town:FindFirstChild("Crafting Table") or town:FindFirstChild("Chocolate Shop")
 	local baseCF = shop and shop:GetPivot() or town:GetPivot()
 	local machine = Instance.new("Model")
