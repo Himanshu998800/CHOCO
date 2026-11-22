@@ -459,3 +459,10 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added six low-profile reflective rainwater patches to the existing main road.
 - Extended the read-only Studio validator to detect cinematic lobby parts that extend beyond the Lobby Floor bounds and to check the six rainwater details.
 - This is source-only. No Studio pass execution, saved RBXL update, visual inspection or Play test has been performed.
+
+
+### Match HUD camera-resize resilience — 2026-11-22
+
+- Updated `ChocoChaosGameplayUIRefinement.client.luau` to rebind its viewport-size listener whenever `Workspace.CurrentCamera` changes, rather than keeping a stale camera reference after respawn/camera replacement.
+- The GUI now disconnects the active viewport and camera listeners when its ScreenGui is destroyed.
+- Source-only; device/respawn viewport testing in Roblox Studio is still required.
