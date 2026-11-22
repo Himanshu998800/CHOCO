@@ -401,3 +401,15 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Updated `ChocoChaosGameplayUIRefinement.client.luau` to rebind its viewport-size listener whenever `Workspace.CurrentCamera` changes, rather than keeping a stale camera reference after respawn/camera replacement.
 - The GUI now disconnects the active viewport and camera listeners when its ScreenGui is destroyed.
 - Source-only; device/respawn viewport testing in Roblox Studio is still required.
+
+
+### Fully wired lobby queue source and safer pad layout — 2026-11-22
+
+- Fixed the queue-host assignment: the first player entering a pad is now the host and can choose the match difficulty.
+- Removed the premature MatchPlaceId check from queue admission. Players can now join, form parties, select difficulty, see the countdown and leave while the real match PlaceId is still unset; only the final server reservation/teleport remains blocked and reports a clear message.
+- Added server-authoritative LeaveQueue remote handling, a Leave Queue panel button, a direct Join Queue ProximityPrompt on each pad, and retained touch-to-join surfaces. Repeated touch events are debounced.
+- Queue party state now reports member display names, current host, mode, capacity, difficulty and countdown. Host departure resets difficulty so the next host must choose it.
+- Queue slot placement now follows each pad's local orientation. Active queue walls are released when the last player exits.
+- Added `studio/Phase1QueuePadUpgrade.luau`: it derives the lobby perimeter from the actual Bake Or Die ground tiles and moves the four pads inward with at least 45 studs of edge clearance. It adds mode lettering, join lettering, corner bonbons, a floor medallion and a glowing beacon; cosmetic parts remain non-collidable.
+- Expanded the static validator to check each pad's mode/capacity, touch surfaces, join/leave prompts, four invisible walls, model visuals, non-overlap, walkway clearance and 45-stud lobby-edge clearance.
+- Source-only status: Roblox Studio has not run this pass here. Apply the Studio pass, sync the queue scripts, then test all four modes with multiple Studio clients. Match teleport still needs the real MatchPlaceId.

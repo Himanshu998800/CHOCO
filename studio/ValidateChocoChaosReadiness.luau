@@ -145,7 +145,128 @@ end
 
 if lobby then
 	local pads = lobby:FindFirstChild("Square Game Pads - Touch Queues")
-	if pads and countChildren(pads) == 4 then pass("Four matchmaking pads", "Exactly four pad models found") else block("Four matchmaking pads", "Expected exactly four pad models") end
+	local expectedModes = {"Solo", "Duo", "Trio", "Squad"}
+	local expectedCapacities = {1, 2, 3, 4}
+	local queueIssues = {}
+	local padBounds = {}
+	local tileFolder = lobby:FindFirstChild("Bake Or Die Lobby Ground Mosaic")
+	local groundMinX, groundMaxX, groundMinZ, groundMaxZ = math.huge, -math.huge, math.huge, -math.huge
+	local groundTiles = 0
+	if tileFolder then
+		for _, tile in ipairs(tileFolder:GetChildren()) do
+			if tile:IsA("BasePart") and tile:GetAttribute("LobbyGroundTile") == true then
+				groundMinX = math.min(groundMinX, tile.Position.X - tile.Size.X / 2)
+				groundMaxX = math.max(groundMaxX, tile.Position.X + tile.Size.X / 2)
+				groundMinZ = math.min(groundMinZ, tile.Position.Z - tile.Size.Z / 2)
+				groundMaxZ = math.max(groundMaxZ, tile.Position.Z + tile.Size.Z / 2)
+				groundTiles += 1
+			end
+		end
+	end
+	if not pads then
+		table.insert(queueIssues, "Queue pad folder is missing")
+	elseif countChildren(pads) ~= 4 then
+		table.insert(queueIssues, "Expected exactly four pad models; found " .. countChildren(pads))
+	end
+	if groundTiles < 100 then
+		table.insert(queueIssues, "Lobby ground mosaic bounds are missing; apply Phase1QueuePadUpgrade after the Bake Or Die lobby pass")
+	end
+
+	if pads then
+		for index, modeName in ipairs(expectedModes) do
+			local model = pads:FindFirstChild(string.format("Square Game Pad %02d", index))
+			if not model or not model:IsA("Model") then
+				table.insert(queueIssues, "Missing queue model " .. modeName)
+			else
+				local floor = model:FindFirstChild("Square Pad Floor")
+				local join = model:FindFirstChild("Touch to Join " .. index)
+				local walls = model:FindFirstChild("Invisible Queue Walls")
+				local sign = model:FindFirstChild("Queue Status Sign")
+				local visuals = model:FindFirstChild("ChocoChaos Queue Pad Visuals")
+
+				if model:GetAttribute("QueueMode") ~= modeName
+					or model:GetAttribute("QueueCapacity") ~= expectedCapacities[index]
+					or model:GetAttribute("QueuePadIndex") ~= index then
+					table.insert(queueIssues, modeName .. " mode/capacity attributes do not match its pad")
+				end
+				if not floor or not floor:IsA("BasePart") or floor.CanTouch ~= true then
+					table.insert(queueIssues, modeName .. " floor is missing or not touch-enabled")
+				end
+				if not join or not join:IsA("BasePart") or join.CanTouch ~= true or join.CanCollide ~= true then
+					table.insert(queueIssues, modeName .. " join plate is missing or not touch-enabled")
+				elseif not join:FindFirstChild("JoinQueuePrompt") then
+					table.insert(queueIssues, modeName .. " join plate needs its ProximityPrompt")
+				end
+				if not sign or not sign:FindFirstChild("LeaveQueuePrompt") then
+					table.insert(queueIssues, modeName .. " sign needs its Leave Queue ProximityPrompt")
+				end
+				if not walls or countChildren(walls) ~= 4 then
+					table.insert(queueIssues, modeName .. " needs four invisible queue boundary walls")
+				else
+					for _, wall in ipairs(walls:GetChildren()) do
+						if not wall:IsA("BasePart") or wall.Anchored ~= true or wall.Transparency < 0.95 then
+							table.insert(queueIssues, modeName .. " has an invalid queue boundary wall")
+							break
+						end
+					end
+				end
+				if not visuals or countChildren(visuals) < 10 then
+					table.insert(queueIssues, modeName .. " cosmetic pad detail is incomplete")
+				end
+
+				if floor and floor:IsA("BasePart") then
+					local boxCf, boxSize = model:GetBoundingBox()
+					local clearance = math.min(
+						boxCf.Position.X - boxSize.X / 2 - groundMinX,
+						groundMaxX - (boxCf.Position.X + boxSize.X / 2),
+						boxCf.Position.Z - boxSize.Z / 2 - groundMinZ,
+						groundMaxZ - (boxCf.Position.Z + boxSize.Z / 2)
+					)
+					if groundTiles >= 100 and clearance >= 45 then
+						pass("Queue pad wall clearance " .. modeName, string.format("%.0f studs from the lobby edge", clearance))
+					else
+						table.insert(queueIssues, string.format("%s pad is too close to the lobby edge (%.0f studs)", modeName, clearance))
+					end
+					table.insert(padBounds, {
+						Name = modeName,
+						MinX = boxCf.Position.X - boxSize.X / 2,
+						MaxX = boxCf.Position.X + boxSize.X / 2,
+						MinZ = boxCf.Position.Z - boxSize.Z / 2,
+						MaxZ = boxCf.Position.Z + boxSize.Z / 2,
+					})
+				end
+			end
+		end
+	end
+
+	for first = 1, #padBounds do
+		for second = first + 1, #padBounds do
+			local a, b = padBounds[first], padBounds[second]
+			local separated = a.MaxX + 8 <= b.MinX or b.MaxX + 8 <= a.MinX
+				or a.MaxZ + 8 <= b.MinZ or b.MaxZ + 8 <= a.MinZ
+			if not separated then
+				table.insert(queueIssues, a.Name .. " and " .. b.Name .. " pads overlap or are too close")
+			end
+		end
+	end
+
+	local lobbyPaths = lobby:FindFirstChild("Bake Or Die Lobby Paths")
+	local mainWalk = lobbyPaths and lobbyPaths:FindFirstChild("Main Market Walk")
+	if mainWalk and mainWalk:IsA("BasePart") then
+		local wx0, wx1 = mainWalk.Position.X - mainWalk.Size.X / 2, mainWalk.Position.X + mainWalk.Size.X / 2
+		local wz0, wz1 = mainWalk.Position.Z - mainWalk.Size.Z / 2, mainWalk.Position.Z + mainWalk.Size.Z / 2
+		for _, bounds in ipairs(padBounds) do
+			local overlaps = bounds.MinX < wx1 and bounds.MaxX > wx0 and bounds.MinZ < wz1 and bounds.MaxZ > wz0
+			if overlaps then table.insert(queueIssues, bounds.Name .. " pad blocks the central market walkway") end
+		end
+	end
+
+	if #queueIssues == 0 then
+		pass("Four fully wired queue pads", "Solo 1, Duo 2, Trio 3 and Squad 4; touch + prompt joining, leave prompts, four queue walls, visual finish and wall clearance")
+	else
+		block("Four fully wired queue pads", table.concat(queueIssues, "; "))
+	end
+
 	for _, name in ipairs({"Choco Bakery", "Character Shop", "Daily Spin Pavilion"}) do
 		if lobby:FindFirstChild(name, true) then pass("Lobby building " .. name, "Present") else block("Lobby building " .. name, "Missing") end
 	end

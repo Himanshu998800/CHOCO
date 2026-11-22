@@ -2,9 +2,9 @@
 
 | Asset | Phase | Status | Notes |
 |---|---:|---|---|
-| Central chocolate lobby | 1 | Redesigned, in progress | 320×280-stud invisible boundary with 36-stud continuous chocolate walls and no gate; 224 sand ground tiles; four square touch queues; exactly three buildings (Choco Bakery, Character Shop, Daily Spin); one connected premium paver path; three anchored floor chocolate models and anchored character displays; separate Roblox PlaceId/match teleporting remains later work |
+| Central chocolate lobby | 1 | Redesigned, in progress | 360×320-stud tiled outdoor lobby ground with four queue pads repositioned inside the perimeter; exactly three buildings (Choco Bakery, Character Shop, Daily Spin); connected market footpaths; separate Roblox PlaceId/match teleporting remains later work |
 | Warm evening atmosphere | 1 | Generated | Lighting/Atmosphere/Bloom setup |
-| Four matchmaking pads | 1 | Generated, wired; testing deferred | Touching either the square pad or its outer plate queues a player; dynamic invisible walls, four-player capacity, status count, and leave prompt are wired; queue-to-match teleporting is unwired and behavior is not play-tested |
+| Four matchmaking pads | 1 | Source updated; Studio application and tests pending | Solo 1 / Duo 2 / Trio 3 / Squad 4; 45+ stud lobby-edge clearance; central market walkway kept open; touch and Join Queue prompt admission; host difficulty selection, party panel, countdown, Leave Queue panel action/prompt, dynamic invisible walls; cross-place launch still needs the real MatchPlaceId |
 | Character display area | 1 | Generated, reviewed | Detailed Chocoman (128962755851078) and Chocogolem (125552978074951) meshes on lobby display stands |
 | Town map | 1 | Expanded, in progress | 480×600-stud ground, expanded wall perimeter, open gate, straight road, invisible outer bounds, up to 32 furnished homes (outer-ring additions collision-checked), detailed porches/windows/chimneys/gardens, raised sidewalks, streetlamps, trees, benches, warm lanterns |
 | Chocolate Shop | 1 | Visual foundation; gameplay planned | Walk-in town shop and three approved starting facility models: Creature/Zombie Scrapper, manual Chocolate Mixer, and Chocolate Stock Tables. Player-operated production, NPC purchases, and points/Choco Coin payouts are not implemented |
@@ -155,3 +155,11 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 ### Pickup, salvage and scrapper visual finish — 2026-11-22
 - The cinematic Studio pass now adds enamel labels and accents to the eight consumable/ammo pickup models, material/yield badges to six salvage templates and home salvage props, and a sign/status jewel finish to the Town Scrapper.
 - Validator coverage includes each new model group. The details are source-only and must be inspected in Roblox Studio for scale, legibility and ProximityPrompt clearance.
+
+
+
+
+### Queue pad source follow-up — 2026-11-22
+- Added a new additive Studio pass to move the existing four queue pads away from the outer walls using actual tile bounds, then add decorative mode lettering, a medallion, corner candy lights and a beacon.
+- Fixed the matchmaking source so first joiner becomes host; join touch/prompt works before PlaceId setup; hosts can choose difficulty; players can see party status and leave through the GUI or prompt.
+- Source-only. Apply `Phase1QueuePadUpgrade.luau`, sync the updated matchmaking service/client, and run multi-client Studio tests. Teleport requires a configured real MatchPlaceId.

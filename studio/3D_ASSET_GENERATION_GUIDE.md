@@ -128,3 +128,36 @@ These procedural animations are visual fallbacks, not replacements for owner-aut
 - Run `studio/ValidateChocoChaosReadiness.luau`; clear all new cinematic-detail blockers before considering the pass installed.
 
 This new pass and source refinements are committed but have not been run in Roblox Studio here. Do not treat placement, animations, UI or mobile performance as verified until synced, saved and tested in Studio.
+
+
+## Matchmaking queue pad layout and interaction update — 2026-11-22
+
+After `studio/Phase1BakeOrDieLobbyPass.luau` has created the tiled outdoor lobby, run:
+
+- `studio/Phase1QueuePadUpgrade.luau`
+  - Derives the real lobby perimeter from the existing `LobbyGroundTile` parts; it does not assume fixed map coordinates.
+  - Moves the four existing Solo/Duo/Trio/Squad pads inward, with a minimum 45-stud clearance from the tiled lobby edge.
+  - Keeps the middle market walkway clear, preserves each pad's existing model, and refreshes only its named decorative-detail folder.
+  - Ensures both touch surfaces and ProximityPrompts exist for joining; each pad also has a separate Leave Queue prompt.
+  - Adds mode lettering, touch-to-join lettering, a floor medallion, four corner bonbons and a glowing mode beacon. Decorative parts have collisions and touches disabled.
+- Sync the updated `src/server/Services/MatchmakingService.luau` and `src/client/ChocoChaosQueue.client.luau` through Rojo.
+  - The first player is now assigned as queue host and can choose Easy/Medium/Hard/Insane.
+  - Joining works from the floor touch surface, the outer join plate or the join ProximityPrompt.
+  - The queue panel shows party members, host, difficulty, countdown and a Leave Queue action. It supports touch, mouse and gamepad selection.
+  - Players are placed in four slots using the pad's local orientation. Queue walls activate while occupied and release when empty.
+  - The 20-second countdown starts after the host selects difficulty. If the host leaves, the next host must select a difficulty again.
+  - The queue itself remains usable when MatchPlaceId is unset; the server displays a clear configuration message instead of rejecting queue joins. Actual private-server reservation/teleport remains disabled until the real MatchPlaceId is configured.
+- The old `Phase1LobbyReadyPass.luau` is a legacy preparation pass and must not be rerun after the Bake Or Die lobby redesign. Do not install the legacy `ChocoChaosLobbyQueueService`; source-mapped `MatchmakingService` is authoritative.
+
+### Queue pad acceptance checks
+
+- Confirm all four pads have at least 45 studs of clearance from the actual ground-tile edge.
+- Confirm the inner pair does not obstruct the central market walkway.
+- In Studio Edit mode, verify all four floor surfaces, join plates, decorative trim and invisible wall geometry.
+- In Play mode with two or more clients, join each mode from its touch surface and from its Join Queue prompt.
+- Confirm the first player is host, difficulty buttons work, the queue count and party list update, and every queued player can leave using the panel or the Leave Queue prompt.
+- Confirm only the host can change difficulty, one player cannot enter two queues, and queue walls release when the last player leaves.
+- Test Solo/Duo/Trio/Squad capacity limits. Do not expect teleporting to work until MatchPlaceId is set to the actual separate match Place.
+- Run `studio/ValidateChocoChaosReadiness.luau` and clear queue-pad geometry/interaction blockers.
+
+Source changes are committed but Studio application and multiplayer Play testing are still required. This update does not invent a PlaceId or claim that cross-place match launching is ready.

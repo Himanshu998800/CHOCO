@@ -466,3 +466,14 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Updated `ChocoChaosGameplayUIRefinement.client.luau` to rebind its viewport-size listener whenever `Workspace.CurrentCamera` changes, rather than keeping a stale camera reference after respawn/camera replacement.
 - The GUI now disconnects the active viewport and camera listeners when its ScreenGui is destroyed.
 - Source-only; device/respawn viewport testing in Roblox Studio is still required.
+
+
+### Lobby queue pad positioning and functionality pass — 2026-11-22
+
+- Fixed the missing queue host assignment, which previously left every queue without a host and made difficulty selection impossible.
+- Queue membership is now allowed before MatchPlaceId is configured; only the final TeleportService reservation/launch is blocked and reports that configuration dependency.
+- Added a server-validated LeaveQueue remote, a leave action in the queue panel, direct Join Queue ProximityPrompts, touch-debounce, refreshed party list/status data and correct host handoff behavior.
+- Queue slot positions now use the pad's local CFrame orientation. Host departure clears the old difficulty and lets the new host choose again.
+- Added `studio/Phase1QueuePadUpgrade.luau` to reposition the four queue pads relative to the actual lobby ground mosaic, at least 45 studs inside the perimeter and clear of the central market walkway. It adds mode-labelled signs, join labels, a medallion, corner bonbons and a beacon.
+- Expanded the readiness validator for four pad modes/capacities, touch surfaces, join/leave prompts, invisible queue walls, non-overlap, central-walkway clearance and lobby-edge spacing.
+- No Roblox Studio pass execution, saved RBXL update or multiplayer Play test was performed. Do not claim queue runtime is verified. Real match launching still requires a configured MatchPlaceId.

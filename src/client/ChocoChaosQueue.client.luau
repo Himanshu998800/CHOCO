@@ -1,61 +1,262 @@
+-- CHOCO CHAOS — responsive queue panel for Solo/Duo/Trio/Squad lobby pads.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+
 local player = Players.LocalPlayer
-local root = workspace:FindFirstChild("ChocoChaos_Phase1")
-if not (root and root:FindFirstChild("Lobby")) then return end
+local worldRoot = workspace:WaitForChild("ChocoChaos_Phase1", 30)
+if not (worldRoot and worldRoot:FindFirstChild("Lobby")) then return end
+
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local stateRemote = remotes:WaitForChild("QueueStateChanged")
 local chooseDifficulty = remotes:WaitForChild("ChooseQueueDifficulty")
+local leaveQueue = remotes:WaitForChild("LeaveQueue")
+
+local PALETTE = {
+	Cocoa = Color3.fromRGB(53, 31, 29),
+	CocoaLight = Color3.fromRGB(91, 52, 40),
+	Cream = Color3.fromRGB(255, 231, 192),
+	Gold = Color3.fromRGB(231, 183, 105),
+	GoldLight = Color3.fromRGB(255, 205, 119),
+	Mint = Color3.fromRGB(130, 205, 174),
+	Coral = Color3.fromRGB(231, 132, 124),
+}
 
 local gui = Instance.new("ScreenGui")
-gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "ChocoChaosQueuePanel", false, 35
+gui.Name = "ChocoChaosQueuePanel"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 45
+gui.IgnoreGuiInset = true
 gui.Parent = player:WaitForChild("PlayerGui")
+
+local scale = Instance.new("UIScale")
+scale.Parent = gui
+
 local panel = Instance.new("Frame")
-panel.AnchorPoint, panel.Position, panel.Size = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -22), UDim2.fromOffset(410, 150)
-panel.BackgroundColor3, panel.Visible, panel.Parent = Color3.fromRGB(53, 31, 29), false, gui
-local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 14); corner.Parent = panel
-local stroke = Instance.new("UIStroke"); stroke.Color = Color3.fromRGB(231, 183, 105); stroke.Thickness = 2; stroke.Parent = panel
+panel.Name = "QueuePanel"
+panel.AnchorPoint = Vector2.new(0.5, 1)
+panel.Position = UDim2.new(0.5, 0, 1, -22)
+panel.Size = UDim2.fromOffset(460, 204)
+panel.BackgroundColor3 = PALETTE.Cocoa
+panel.Visible = false
+panel.Parent = gui
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 16)
+corner.Parent = panel
+local stroke = Instance.new("UIStroke")
+stroke.Color = PALETTE.Gold
+stroke.Thickness = 2
+stroke.Parent = panel
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new(PALETTE.CocoaLight, PALETTE.Cocoa)
+gradient.Rotation = 90
+gradient.Parent = panel
+
 local title = Instance.new("TextLabel")
-title.Position, title.Size = UDim2.fromOffset(14, 8), UDim2.new(1, -28, 0, 30)
-title.BackgroundTransparency, title.TextColor3, title.Font, title.TextSize = 1, Color3.fromRGB(255, 205, 119), Enum.Font.GothamBold, 19
+title.Name = "Title"
+title.Position = UDim2.fromOffset(16, 8)
+title.Size = UDim2.new(1, -32, 0, 30)
+title.BackgroundTransparency = 1
+title.TextColor3 = PALETTE.GoldLight
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 20
+title.TextXAlignment = Enum.TextXAlignment.Left
 title.Text = "MATCH QUEUE"
 title.Parent = panel
+
 local status = Instance.new("TextLabel")
-status.Position, status.Size = UDim2.fromOffset(14, 40), UDim2.new(1, -28, 0, 30)
-status.BackgroundTransparency, status.TextColor3, status.Font, status.TextSize = 1, Color3.fromRGB(255, 235, 198), Enum.Font.Gotham, 14
+status.Name = "Status"
+status.Position = UDim2.fromOffset(16, 40)
+status.Size = UDim2.new(1, -32, 0, 27)
+status.BackgroundTransparency = 1
+status.TextColor3 = PALETTE.Cream
+status.Font = Enum.Font.GothamMedium
+status.TextSize = 14
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.TextWrapped = true
 status.Text = "Waiting for queue..."
 status.Parent = panel
+
+local playersLabel = Instance.new("TextLabel")
+playersLabel.Name = "PartyMembers"
+playersLabel.Position = UDim2.fromOffset(16, 67)
+playersLabel.Size = UDim2.new(1, -32, 0, 24)
+playersLabel.BackgroundTransparency = 1
+playersLabel.TextColor3 = PALETTE.Mint
+playersLabel.Font = Enum.Font.Gotham
+playersLabel.TextSize = 13
+playersLabel.TextXAlignment = Enum.TextXAlignment.Left
+playersLabel.TextTruncate = Enum.TextTruncate.AtEnd
+playersLabel.Text = "PARTY: —"
+playersLabel.Parent = panel
+
 local buttons = Instance.new("Frame")
-buttons.Position, buttons.Size, buttons.BackgroundTransparency = UDim2.fromOffset(12, 82), UDim2.new(1, -24, 0, 48), 1
+buttons.Name = "DifficultyButtons"
+buttons.Position = UDim2.fromOffset(14, 99)
+buttons.Size = UDim2.new(1, -28, 0, 42)
+buttons.BackgroundTransparency = 1
 buttons.Parent = panel
-local layout = Instance.new("UIListLayout"); layout.FillDirection = Enum.FillDirection.Horizontal; layout.Padding = UDim.new(0, 7); layout.Parent = buttons
+local layout = Instance.new("UIListLayout")
+layout.FillDirection = Enum.FillDirection.Horizontal
+layout.Padding = UDim.new(0, 7)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = buttons
+
 local currentHost = false
-for _, difficulty in ipairs({"Easy", "Medium", "Hard", "Insane"}) do
+local currentQueued = false
+local difficultyButtons = {}
+local function makeDifficultyButton(difficulty, index)
 	local button = Instance.new("TextButton")
-	button.Size, button.BackgroundColor3 = UDim2.new(0.25, -6, 1, 0), Color3.fromRGB(91, 52, 40)
-	button.Text, button.TextColor3, button.Font, button.TextSize = difficulty, Color3.fromRGB(255, 231, 192), Enum.Font.GothamBold, 13
+	button.Name = difficulty
+	button.LayoutOrder = index
+	button.Size = UDim2.new(0.25, -6, 1, 0)
+	button.BackgroundColor3 = PALETTE.CocoaLight
+	button.Text = string.upper(difficulty)
+	button.TextColor3 = PALETTE.Cream
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 12
+	button.AutoButtonColor = false
+	button.Selectable = true
 	button.Parent = buttons
-	local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 8); c.Parent = button
+	local buttonCorner = Instance.new("UICorner")
+	buttonCorner.CornerRadius = UDim.new(0, 9)
+	buttonCorner.Parent = button
+	local buttonStroke = Instance.new("UIStroke")
+	buttonStroke.Color = PALETTE.Gold
+	buttonStroke.Transparency = 0.35
+	buttonStroke.Thickness = 1
+	buttonStroke.Parent = button
 	button.Activated:Connect(function()
-		if not currentHost then return end
-		local ok, accepted, message = pcall(function() return chooseDifficulty:InvokeServer(difficulty) end)
-		if not ok or not accepted then status.Text = message or "Could not set difficulty" end
+		if not currentQueued or not currentHost then return end
+		status.Text = "SETTING " .. string.upper(difficulty) .. "..."
+		local ok, accepted, message = pcall(function()
+			return chooseDifficulty:InvokeServer(difficulty)
+		end)
+		if not ok or not accepted then
+			status.Text = message or "Could not set difficulty"
+		end
 	end)
+	difficultyButtons[difficulty] = button
+end
+
+for index, difficulty in ipairs({"Easy", "Medium", "Hard", "Insane"}) do
+	makeDifficultyButton(difficulty, index)
+end
+
+local leaveButton = Instance.new("TextButton")
+leaveButton.Name = "LeaveOrClose"
+leaveButton.AnchorPoint = Vector2.new(0.5, 0)
+leaveButton.Position = UDim2.new(0.5, 0, 0, 151)
+leaveButton.Size = UDim2.fromOffset(176, 38)
+leaveButton.BackgroundColor3 = PALETTE.Coral
+leaveButton.Text = "LEAVE QUEUE"
+leaveButton.TextColor3 = PALETTE.Cocoa
+leaveButton.Font = Enum.Font.GothamBlack
+leaveButton.TextSize = 13
+leaveButton.Selectable = true
+leaveButton.Parent = panel
+local leaveCorner = Instance.new("UICorner")
+leaveCorner.CornerRadius = UDim.new(0, 10)
+leaveCorner.Parent = leaveButton
+leaveButton.Activated:Connect(function()
+	if currentQueued then
+		leaveButton.Text = "LEAVING..."
+		leaveQueue:FireServer()
+	else
+		panel.Visible = false
+		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel) then
+			GuiService.SelectedObject = nil
+		end
+	end
+end)
+
+local function updateScale()
+	local camera = Workspace.CurrentCamera
+	if not camera then return end
+	local viewport = camera.ViewportSize
+	scale.Scale = math.clamp(math.min(viewport.X / 510, viewport.Y / 250), 0.68, 1)
+end
+
+local viewportConnection
+local cameraConnection
+local function bindCamera()
+	if viewportConnection then
+		viewportConnection:Disconnect()
+		viewportConnection = nil
+	end
+	local camera = Workspace.CurrentCamera
+	if camera then
+		updateScale()
+		viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+	end
+end
+bindCamera()
+cameraConnection = Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
+
+local function updateDifficultyButtons()
+	for _, button in pairs(difficultyButtons) do
+		button.Active = currentQueued and currentHost
+		button.AutoButtonColor = currentQueued and currentHost
+		button.TextTransparency = currentQueued and currentHost and 0 or 0.42
+	end
 end
 
 stateRemote.OnClientEvent:Connect(function(data)
 	if type(data) ~= "table" then return end
+	if data.Left == true then
+		currentQueued = false
+		currentHost = false
+		panel.Visible = false
+		updateDifficultyButtons()
+		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel) then
+			GuiService.SelectedObject = nil
+		end
+		return
+	end
+
+	currentQueued = data.Queued == true
+	currentHost = currentQueued and data.HostUserId == player.UserId
 	panel.Visible = true
-	title.Text = string.format("%s MODE  •  %d/%d", string.upper(data.Mode or ("QUEUE " .. tostring(data.Index or 0))), data.Count or 0, data.Capacity or 4)
-	currentHost = data.HostUserId == player.UserId
-	local timer = data.Countdown and (" • " .. data.Countdown .. "s") or ""
-	status.Text = (data.Error or (currentHost and "YOU ARE HOST • CHOOSE DIFFICULTY" or ("HOST: " .. (data.HostName or "Waiting"))))
-		.. (data.Difficulty and (" • " .. data.Difficulty) or "") .. timer
-	for _, button in ipairs(buttons:GetChildren()) do
-		if button:IsA("TextButton") then button.Active = currentHost; button.AutoButtonColor = currentHost; button.TextTransparency = currentHost and 0 or 0.45 end
+
+	local mode = string.upper(data.Mode or ("QUEUE " .. tostring(data.Index or "")))
+	title.Text = string.format("%s MODE  •  %d/%d", mode, data.Count or 0, data.Capacity or 4)
+	local countdown = data.Countdown and (tostring(data.Countdown) .. "s") or nil
+	if data.Error then
+		status.Text = data.Error
+	elseif data.Launching then
+		status.Text = "MATCH IS DEPLOYING..."
+	elseif not data.Difficulty then
+		status.Text = currentHost and "YOU ARE HOST • SELECT A DIFFICULTY" or ("HOST: " .. (data.HostName or "Waiting"))
+	else
+		status.Text = string.upper(data.Difficulty) .. (countdown and (" • STARTS IN " .. countdown) or " • PREPARING")
+	end
+
+	local names = type(data.Players) == "table" and data.Players or {}
+	playersLabel.Text = "PARTY: " .. (#names > 0 and table.concat(names, "  •  ") or "—")
+	leaveButton.Text = currentQueued and "LEAVE QUEUE" or "CLOSE"
+	leaveButton.BackgroundColor3 = currentQueued and PALETTE.Coral or PALETTE.Gold
+	updateDifficultyButtons()
+
+	if UserInputService.GamepadEnabled then
+		GuiService.SelectedObject = currentHost and difficultyButtons.Easy or leaveButton
 	end
 end)
 
 player:GetAttributeChangedSignal("ChocoChaosLobbyQueue"):Connect(function()
-	if player:GetAttribute("ChocoChaosLobbyQueue") == nil then panel.Visible = false end
+	if player:GetAttribute("ChocoChaosLobbyQueue") == nil and currentQueued then
+		currentQueued = false
+		currentHost = false
+		panel.Visible = false
+		updateDifficultyButtons()
+		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel) then
+			GuiService.SelectedObject = nil
+		end
+	end
+end)
+
+gui.Destroying:Connect(function()
+	if viewportConnection then viewportConnection:Disconnect() end
+	if cameraConnection then cameraConnection:Disconnect() end
 end)
