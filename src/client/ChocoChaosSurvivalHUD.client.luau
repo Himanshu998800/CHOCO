@@ -64,6 +64,35 @@ cashText.TextXAlignment = Enum.TextXAlignment.Left
 cashText.TextColor3 = Color3.fromRGB(232, 205, 165)
 cashText.Parent = status
 
+local boostPanel = Instance.new("Frame")
+boostPanel.Name = "ActiveBoosts"
+boostPanel.Position = UDim2.fromOffset(18, 130)
+boostPanel.Size = UDim2.fromOffset(248, 34)
+boostPanel.BackgroundColor3 = Color3.fromRGB(37, 25, 29)
+boostPanel.BackgroundTransparency = 0.08
+boostPanel.Visible = false
+boostPanel.Parent = gui
+corner(boostPanel, 9)
+stroke(boostPanel, Color3.fromRGB(122, 177, 220), 1)
+local boostText = Instance.new("TextLabel")
+boostText.BackgroundTransparency = 1
+boostText.Position = UDim2.fromOffset(8, 0)
+boostText.Size = UDim2.new(1, -16, 1, 0)
+boostText.Font = Enum.Font.GothamBold
+boostText.TextSize = 11
+boostText.TextXAlignment = Enum.TextXAlignment.Left
+boostText.TextColor3 = Color3.fromRGB(192, 226, 255)
+boostText.Parent = boostPanel
+
+local function updateBoosts()
+	local active = {}
+	if player:GetAttribute("ChocoSpeedBoostActive") == true then table.insert(active, "SPEED") end
+	if player:GetAttribute("ChocoJumpBoostActive") == true then table.insert(active, "JUMP") end
+	if player:GetAttribute("ChocoDamageBoostActive") == true then table.insert(active, "DAMAGE") end
+	boostPanel.Visible = player:GetAttribute("InChocoMatch") == true and #active > 0
+	boostText.Text = "ACTIVE BOOSTS  •  " .. table.concat(active, "  /  ")
+end
+
 local healthTrack = Instance.new("Frame")
 healthTrack.Position = UDim2.fromOffset(12, 65)
 healthTrack.Size = UDim2.new(1, -24, 0, 22)
@@ -270,4 +299,8 @@ end
 for _, name in ipairs({"InChocoMatch", "MatchDay", "MatchPhase", "MatchCash"}) do
 	player:GetAttributeChangedSignal(name):Connect(updateStatus)
 end
+for _, name in ipairs({"ChocoSpeedBoostActive", "ChocoJumpBoostActive", "ChocoDamageBoostActive"}) do
+	player:GetAttributeChangedSignal(name):Connect(updateBoosts)
+end
 updateStatus()
+updateBoosts()
