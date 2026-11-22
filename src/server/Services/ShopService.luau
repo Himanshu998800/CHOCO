@@ -5,6 +5,7 @@ local Catalog = require(ReplicatedStorage.ChocoChaosShared.Config.ShopCatalog)
 local MatchState = require(script.Parent.MatchStateService)
 local Consumables = require(script.Parent.ConsumableService)
 local WeaponRoster = require(ReplicatedStorage.ChocoChaosShared.Config.WeaponRosterConfig)
+local ConsumableConfig = require(ReplicatedStorage.ChocoChaosShared.Config.ConsumableConfig)
 
 local Service = {}
 local weaponStats = {}
@@ -30,10 +31,24 @@ end
 function Service.GetCatalog()
 	local result = {HealingItems = {}, Weapons = {}}
 	for id, item in pairs(Catalog.HealingItems) do
-		if type(item) == "table" then table.insert(result.HealingItems, {Id = id, Name = item.Name or id, Price = item.Price}) end
+		if type(item) == "table" then
+			local definition = ConsumableConfig.Items[item.ConsumableId]
+			table.insert(result.HealingItems, {
+				Id = id, Name = item.Name or id, Price = item.Price,
+				Description = definition and definition.Description or "Match-only consumable",
+				Icon = definition and definition.Icon or "＋",
+			})
+		end
 	end
 	for id, item in pairs(Catalog.Weapons) do
-		if type(item) == "table" then table.insert(result.Weapons, {Id = id, Name = item.Name or id, Price = item.Price}) end
+		if type(item) == "table" then
+			local stats = weaponStats[id]
+			table.insert(result.Weapons, {
+				Id = id, Name = item.Name or id, Price = item.Price,
+				Description = stats and (tostring(stats.Class or "Weapon") .. "  •  Damage " .. tostring(stats.Damage) .. "  •  Range " .. tostring(stats.Range)) or "Match-only weapon",
+				Class = stats and stats.Class or "Weapon",
+			})
+		end
 	end
 	table.sort(result.HealingItems, function(a,b) return a.Name < b.Name end)
 	table.sort(result.Weapons, function(a,b) return a.Name < b.Name end)
