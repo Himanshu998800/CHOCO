@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("ChocoChaosShared").Config.PresentationConfig)
 
@@ -7,6 +8,7 @@ local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local fireRemote = remotes:WaitForChild("FireWeapon")
 local mouse = player:GetMouse()
 local bound = setmetatable({}, {__mode = "k"})
+local equippedState
 
 local function validId(value)
 	return type(value) == "string" and value ~= "" and string.match(value, "^%d+$") ~= nil
@@ -26,7 +28,10 @@ local function loadTracks(tool)
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if not animator then animator = Instance.new("Animator"); animator.Parent = humanoid end
 	local clips = Config.Weapons[tool.Name] or Config.WeaponDefault
-	local state = {Tracks = {}, LastUse = 0}
+	local state = {Tracks = {}, LastUse = 0, Character = character, Class = tool:GetAttribute("WeaponClass") or "Blaster"}
+	state.RightShoulder = character:FindFirstChild("Right Shoulder", true) or character:FindFirstChild("RightShoulder", true)
+	state.LeftShoulder = character:FindFirstChild("Left Shoulder", true) or character:FindFirstChild("LeftShoulder", true)
+	state.Procedural = not (clips and (validId(clips.Equip) or validId(clips.Idle) or validId(clips.Use)))
 	for name, id in pairs(clips or {}) do
 		if validId(id) then
 			local animation = Instance.new("Animation")
@@ -49,6 +54,7 @@ local function bindTool(tool)
 	tool.Equipped:Connect(function()
 		if state then stopTracks(state) end
 		state = loadTracks(tool)
+		equippedState = state
 		if state and state.Tracks.Equip then
 			state.Tracks.Equip:Play(Config.Playback.FadeTime)
 			state.Tracks.Equip.Ended:Once(function()
@@ -79,10 +85,20 @@ local function bindTool(tool)
 		fireRemote:FireServer(tool.Name, direction.Unit)
 	end)
 	tool.Unequipped:Connect(function()
-		if state then stopTracks(state); state = nil end
+		if state then
+			stopTracks(state)
+			if state.RightShoulder then state.RightShoulder.Transform = CFrame.identity end
+			if state.LeftShoulder then state.LeftShoulder.Transform = CFrame.identity end
+			if equippedState == state then equippedState = nil end
+			state = nil
+		end
 	end)
 	tool.Destroying:Connect(function()
-		if state then stopTracks(state); state = nil end
+		if state then
+			stopTracks(state)
+			if equippedState == state then equippedState = nil end
+			state = nil
+		end
 		bound[tool] = nil
 	end)
 end
@@ -97,6 +113,20 @@ local function watchCharacter(character)
 	watchContainer(character)
 	character.ChildAdded:Connect(function(child) if child:IsA("Tool") then bindTool(child) end end)
 end
+
+RunService.RenderStepped:Connect(function()
+	local state = equippedState
+	if not state or not state.Procedural or not state.Character or not state.Character.Parent then return end
+	local elapsed = os.clock() - state.LastUse
+	local recoil = elapsed < 0.18 and math.sin(math.clamp(elapsed / 0.18, 0, 1) * math.pi) * 0.55 or 0
+	local hold = state.Class == "Melee" and -0.75 or state.Class == "HeavyEnergy" and -0.95 or -0.42
+	if state.RightShoulder and state.RightShoulder.Parent then
+		state.RightShoulder.Transform = CFrame.Angles(hold - recoil, 0, state.Class == "Melee" and 0.42 or 0.18)
+	end
+	if state.LeftShoulder and state.LeftShoulder.Parent then
+		state.LeftShoulder.Transform = CFrame.Angles(-0.12, 0, -0.12)
+	end
+end)
 
 local backpack = player:WaitForChild("Backpack")
 watchContainer(backpack)
