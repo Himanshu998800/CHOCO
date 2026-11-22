@@ -156,3 +156,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Fixed production station lookup to use the actual Chocolate Shop interior. The incremental Studio pass now creates the required scrapper bowl, mixer bowl, and stock table top.
 - The town visual pass now creates the functional Crafting Table and a visible team resource meter. DefensePlacementZones folder is created but remains empty until placement areas are approved.
 - No runtime tests were run.
+
+
+### Physical leaderboard integration — 2026-11-22
+
+- Added LeaderboardBoardService to render live global OrderedDataStore results on the three physical lobby boards.
+- Updated the lobby collections pass to name the boards Most Days Survived, Most Zombies Killed, and Most Choco Coins Earned, with matching leaderboard keys.
+- Each board updates its five visible rows every 60 seconds with rank, player name, and value.
+- The Studio collections pass still needs to be applied to the generated place; DataStore-backed live display has not been runtime-tested.

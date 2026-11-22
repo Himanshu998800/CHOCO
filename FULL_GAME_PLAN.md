@@ -308,3 +308,10 @@ The repository now contains a configurable zombie AI engine and Town Heart damag
 - Corrected ChocolateProductionService to look for the functional machines inside the main Chocolate Shop's Chocolate Shop Phase1 Upgrade / Interior Fixtures, not the static lobby exhibit models.
 - The Studio shop pass now creates the named Creature Scrapper Bowl, Chocolate Mixer Bowl, and Chocolate Stock Tables Top parts. The town pass adds the functional Crafting Table and a shared resource meter.
 - DefensePlacementZones is created but intentionally empty; approved placement areas still need to be marked.
+
+
+### Live physical leaderboard boards
+
+- Replaced the three static lobby board labels with the approved categories: Most Days Survived, Most Zombies Killed, and Most Choco Coins Earned.
+- Added LeaderboardBoardService. It reads the existing global OrderedDataStore rankings and updates the five physical rows on each board every 60 seconds.
+- The board service uses the same keys as LeaderboardConfig and displays rank, player name, and value. It requires the lobby collections pass to be applied in Studio.

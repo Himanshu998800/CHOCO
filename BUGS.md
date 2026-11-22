@@ -75,3 +75,9 @@
 - Runtime matchmaking had been treating all four pads as four-player queues. It is now aligned to Solo/Duo/Trio/Squad capacities 1/2/3/4 and a 20-second countdown. Match PlaceId is still zero, so launch remains disabled.
 - Chocolate production station lookup now targets the main Chocolate Shop interior fixtures. The Studio pass must be applied to create the exact named station parts before production interactions can work.
 - Crafting Table is now included in the town visual pass. DefensePlacementZones exists but is empty, so placement remains disabled until legal zones are authored.
+
+
+## Leaderboard display blocker — 2026-11-22
+
+- The live leaderboard board service is authored and wired into the lobby bootstrap, but the updated Phase1LobbyCollectionsPass must be applied so the physical board models use the exact three configured names and row slots.
+- OrderedDataStore read/write behavior and player-name lookups have not been runtime-tested in a published Roblox experience with API services enabled.

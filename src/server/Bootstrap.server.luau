@@ -19,6 +19,7 @@ local Combat = require(services.CombatService)
 local Defense = require(services.DefenseService)
 local Turrets = require(services.TurretService)
 local Loot = require(services.LootService)
+local LeaderboardBoards = require(services.LeaderboardBoardService)
 local CharacterAppearance = require(services.CharacterAppearanceService)
 local CharacterShop = require(services.CharacterShopService)
 local DailySpin = require(services.DailySpinService)
@@ -46,6 +47,7 @@ if lobby then
 	Matchmaking.Init()
 	CharacterShop.Init()
 	DailySpin.Init()
+	LeaderboardBoards.Init()
 end
 
 print("[ChocoChaos] Core source services initialized. Match PlaceId:", Config.Matchmaking.MatchPlaceId > 0 and Config.Matchmaking.MatchPlaceId or "not configured; launch disabled")

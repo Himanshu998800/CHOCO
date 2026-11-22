@@ -192,9 +192,14 @@ end
 
 -- Attractive physical leaderboard boards, awaiting later-phase live data.
 local boards=Instance.new("Folder");boards.Name="Lobby Leaderboards - Visual Boards";boards.Parent=exhibit
-local boardNames={"TOP SURVIVORS","CHOCO MAKERS","TOWN GUARDIANS"}
-for index,title in ipairs(boardNames) do
-	local z=-430+(index-1)*43;local board=Instance.new("Model");board.Name=title.." - Static Display"
+local boardSpecs={
+	{Title="MOST DAYS SURVIVED",Key="DaysSurvived"},
+	{Title="MOST ZOMBIES KILLED",Key="ZombiesKilled"},
+	{Title="MOST CHOCO COINS EARNED",Key="ChocoCoinsEarned"},
+}
+for index,spec in ipairs(boardSpecs) do
+	local title=spec.Title
+	local z=-430+(index-1)*43;local board=Instance.new("Model");board.Name=title.." - Static Display";board:SetAttribute("LeaderboardKey",spec.Key)
 	part(board,"Leaderboard Frame",Vector3.new(3,30,36),Vector3.new(143,16,z),Color3.fromRGB(73,48,40),Enum.Material.WoodPlanks)
 	part(board,"Leaderboard Screen",Vector3.new(.7,25,30),Vector3.new(141.1,16,z),Color3.fromRGB(35,52,56),Enum.Material.Glass)
 	for rank=1,5 do
@@ -207,4 +212,4 @@ for index,title in ipairs(boardNames) do
 	board.Parent=boards
 end
 
-return "Lobby showroom added: 100 named chocolate models, 16 weapon designs, crafting/scrapper/mixer displays, and three static leaderboard boards"
+return "Lobby showroom added: 100 named chocolate models, 16 weapon designs, crafting/scrapper/mixer displays, and three live-data-ready leaderboard boards for days survived, zombies killed, and Choco Coins earned"

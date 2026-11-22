@@ -59,3 +59,8 @@ CharacterShopService handles persistent character purchases and selection. Chara
 ## Queue mode and production layout
 
 The four touch pads are Solo (1), Duo (2), Trio (3), and Squad (4), with a 20-second countdown. Match and rejoin data carry the mode. Chocolate production uses the functional stations inside the main Chocolate Shop; the incremental Studio pass creates the required parts. The town pass adds a Crafting Table/resource meter. Defense placement remains disabled until DefensePlacementZones is populated.
+
+
+## Physical leaderboards
+
+LeaderboardBoardService refreshes the three in-world boards every 60 seconds from the global OrderedDataStores: Most Days Survived, Most Zombies Killed, and Most Choco Coins Earned. Apply the updated lobby collections pass to create matching board models and rows.
