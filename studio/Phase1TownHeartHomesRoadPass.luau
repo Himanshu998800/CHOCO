@@ -35,12 +35,17 @@ local function part(parent, name, size, cf, color, material, shape)
 	return p
 end
 
--- Eight additional houses bring the visual town target from 16 to 24 homes.
+-- Sixteen additional house positions expand the town toward 32 homes.
+-- The second ring is checked against existing house pivots to avoid overlaps.
 local homeSpots = {
 	{-195, -75}, {195, -75},
 	{-195, 70}, {195, 70},
 	{-140, 295}, {140, 295},
 	{-75, 295}, {75, 295},
+	{-205, -230}, {205, -230},
+	{-115, -230}, {115, -230},
+	{-205, 160}, {205, 160},
+	{-115, 160}, {115, 160},
 }
 local wallColors = {
 	Color3.fromRGB(232, 205, 164), Color3.fromRGB(190, 125, 91),
@@ -54,10 +59,22 @@ local roofColors = {
 	Color3.fromRGB(58, 38, 39), Color3.fromRGB(88, 48, 43),
 	Color3.fromRGB(69, 39, 35), Color3.fromRGB(97, 54, 44),
 }
+local addedHomes = 0
 for index, spot in ipairs(homeSpots) do
 	local number = index + 16
 	local name = string.format("NPC Home %02d", number)
-	if not homes:FindFirstChild(name) then
+	local candidate = Vector3.new(spot[1], source:GetPivot().Position.Y, spot[2])
+	local clearOfHomes = true
+	if number > 24 then
+		for _, existing in ipairs(homes:GetChildren()) do
+			if existing:IsA("Model") and (existing:GetPivot().Position - candidate).Magnitude < 58 then
+				clearOfHomes = false
+				break
+			end
+		end
+	end
+	if not homes:FindFirstChild(name) and clearOfHomes then
+		addedHomes += 1
 		local clone = source:Clone()
 		local sourcePivot = source:GetPivot()
 		clone:PivotTo(sourcePivot + Vector3.new(spot[1] - sourcePivot.Position.X, 0, spot[2] - sourcePivot.Position.Z))
@@ -69,9 +86,9 @@ for index, spot in ipairs(homeSpots) do
 		for _, item in ipairs(clone:GetDescendants()) do
 			if item:IsA("BasePart") then
 				if item.Name == "House Volume" then
-					item.Color = wallColors[index]
+					item.Color = wallColors[((index - 1) % #wallColors) + 1]
 				elseif string.find(item.Name, "Roof") or string.find(item.Name, "Ridge") then
-					item.Color = roofColors[index]
+					item.Color = roofColors[((index - 1) % #roofColors) + 1]
 				end
 			end
 		end
@@ -98,7 +115,7 @@ for index, spot in ipairs(homeSpots) do
 		part(clone, "Chocolate Mailbox Post", Vector3.new(1.1, 3.2, 1.1),
 			CFrame.new(x - 14, 1.6, z - 18), Color3.fromRGB(78, 47, 39), Enum.Material.Wood)
 		part(clone, "Chocolate Mailbox", Vector3.new(3.2, 2, 2.2),
-			CFrame.new(x - 14, 3.1, z - 18), roofColors[index], Enum.Material.Metal)
+			CFrame.new(x - 14, 3.1, z - 18), roofColors[((index - 1) % #roofColors) + 1], Enum.Material.Metal)
 		local lantern = part(clone, "Home Porch Lantern Upgrade", Vector3.new(2.2, 2.2, 2.2),
 			CFrame.new(x + 15, 10.5, z - 18), Color3.fromRGB(255, 207, 132), Enum.Material.Neon, Enum.PartType.Ball)
 		lantern.CanCollide = false
@@ -209,4 +226,4 @@ if not placementZones then
 	placementZones.Parent = town
 end
 
-return "Town visual pass complete: 24 furnished NPC homes, brass-edged main road, Town Heart plaza, direct Chocolate Shop approach, a functional Crafting Table with team-resource meter, and an empty DefensePlacementZones folder awaiting approved zone placement. Resident models remain static displays.";
+return string.format("Town pass complete: %d additional homes added where clear (target up to 32 total), brass-edged main road, Town Heart plaza, Chocolate Shop approach, Crafting Table, and empty DefensePlacementZones. Resident models remain static displays.", addedHomes);
