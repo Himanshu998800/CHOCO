@@ -13,6 +13,10 @@ return table.freeze({
 	Weapons = table.freeze({
 		Knife = table.freeze({Name = "Knife", Price = 15, ToolTemplate = "Knife"}),
 		Sword = table.freeze({Name = "Sword", Price = 25, ToolTemplate = "Sword"}),
+		LollipopHammer = table.freeze({Name = "Lollipop Hammer", Price = 25, ToolTemplate = "LollipopHammer"}),
+		CocoaScepter = table.freeze({Name = "Cocoa Scepter", Price = 76, ToolTemplate = "CocoaScepter"}),
+		GumdropBow = table.freeze({Name = "Gumdrop Bow", Price = 56, ToolTemplate = "GumdropBow"}),
+		MarshmallowBlaster = table.freeze({Name = "Marshmallow Blaster", Price = 45, ToolTemplate = "MarshmallowBlaster"}),
 		DesertEagle = table.freeze({Name = "Desert Eagle", Price = 45, ToolTemplate = "DesertEagle"}),
 		Revolver = table.freeze({Name = "Revolver", Price = 48, ToolTemplate = "Revolver"}),
 		SemiAutomaticPistol = table.freeze({Name = "Semi-Automatic Pistol", Price = 42, ToolTemplate = "SemiAutomaticPistol"}),
