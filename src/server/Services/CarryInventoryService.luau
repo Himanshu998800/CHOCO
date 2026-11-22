@@ -88,6 +88,33 @@ function Service.AddItem(player, id, name, category, amount)
 	return true, snapshot(player)
 end
 
+function Service.RemoveItem(player, id, amount)
+	if not active(player) then return false, "Not in an active match" end
+	if type(id) ~= "string" then return false, "Invalid item id" end
+	amount = tonumber(amount)
+	if not amount or amount < 1 or amount ~= math.floor(amount) then return false, "Invalid amount" end
+	local slots = inventory(player)
+	local available = 0
+	for i = 1, Config.SlotCount do
+		local slot = slots[i]
+		if slot and slot.Id == id then available += slot.Amount end
+	end
+	if available < amount then return false, "Not enough items" end
+	local remaining = amount
+	for i = Config.SlotCount, 1, -1 do
+		local slot = slots[i]
+		if slot and slot.Id == id then
+			local take = math.min(remaining, slot.Amount)
+			slot.Amount -= take
+			remaining -= take
+			if slot.Amount <= 0 then slots[i] = nil end
+			if remaining == 0 then break end
+		end
+	end
+	publish(player)
+	return true, snapshot(player)
+end
+
 function Service.SelectSlot(player, index)
 	if not active(player) then return false, "Not in an active match" end
 	index = tonumber(index)
