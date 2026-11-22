@@ -230,9 +230,11 @@ function Service.Place(player, defenseId, position)
 		if type(recipe[attribute]) == "number" then clone:SetAttribute(attribute, recipe[attribute]) end
 	end
 	for _, part in ipairs(clone:GetDescendants()) do if part:IsA("BasePart") then part.Anchored = true end end
-	local primary = template.PrimaryPart or template:FindFirstChildWhichIsA("BasePart")
-	local lift = primary and primary.Size.Y / 2 or 0
-	clone:PivotTo(CFrame.new(position + Vector3.new(0, lift, 0)))
+	-- Ground the complete model by its bounding-box bottom, not the PrimaryPart
+	-- center. Generated/custom templates may have an off-center PrimaryPart.
+	local boundsCFrame, boundsSize = clone:GetBoundingBox()
+	local bottomOffset = clone:GetPivot().Position.Y - (boundsCFrame.Position.Y - boundsSize.Y / 2)
+	clone:PivotTo(CFrame.new(position + Vector3.new(0, bottomOffset, 0)) * (clone:GetPivot() - clone:GetPivot().Position))
 	local town, defenses = getWorld()
 	clone.Parent = defenses
 	attachDefensePrompts(clone, recipe)
@@ -245,9 +247,10 @@ function Service.Move(player, model, position)
 	if not active(player) then return false, "You are not in an active match" end
 	if not validModel(model) or model:GetAttribute("OwnerUserId") ~= player.UserId or typeof(position) ~= "Vector3" or not inPlacementZone(position) or not nearPosition(player, model:GetPivot().Position, 20) or not nearPosition(player, position, 35) then return false, "Invalid defense, range or placement zone" end
 	if overlapsExistingDefense(model:GetExtentsSize(), position, model) then return false, "That placement overlaps another defense" end
-	local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
-	local lift = primary and primary.Size.Y / 2 or 0
-	model:PivotTo(CFrame.new(position + Vector3.new(0, lift, 0)))
+	-- Use the full model bounds so moving a defense keeps its base on the ground.
+	local boundsCFrame, boundsSize = model:GetBoundingBox()
+	local bottomOffset = model:GetPivot().Position.Y - (boundsCFrame.Position.Y - boundsSize.Y / 2)
+	model:PivotTo(CFrame.new(position + Vector3.new(0, bottomOffset, 0)) * (model:GetPivot() - model:GetPivot().Position))
 	return true
 end
 
