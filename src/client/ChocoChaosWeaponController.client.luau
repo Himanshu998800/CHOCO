@@ -31,7 +31,7 @@ local function loadTracks(tool)
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if not animator then animator = Instance.new("Animator"); animator.Parent = humanoid end
 	local clips = Config.Weapons[tool.Name] or Config.WeaponDefault
-	local state = {Tracks = {}, LastUse = 0, EquipStarted = os.clock(), Character = character, Class = tool:GetAttribute("WeaponClass") or "Blaster"}
+	local state = {Tracks = {}, LastUse = 0, EquipStarted = os.clock(), Character = character, Class = tool:GetAttribute("WeaponClass") or "Blaster", PhaseOffset = math.random() * math.pi * 2}
 	state.RightShoulder = character:FindFirstChild("Right Shoulder", true) or character:FindFirstChild("RightShoulder", true)
 	state.LeftShoulder = character:FindFirstChild("Left Shoulder", true) or character:FindFirstChild("LeftShoulder", true)
 	state.Procedural = not (clips and (validId(clips.Equip) or validId(clips.Idle) or validId(clips.Use)))
@@ -166,14 +166,24 @@ end
 RunService.RenderStepped:Connect(function()
 	local state = equippedState
 	if not state or not state.Procedural or not state.Character or not state.Character.Parent then return end
-	local elapsed = os.clock() - state.LastUse
+	local now = os.clock()
+	local elapsed = now - state.LastUse
 	local recoil = elapsed < 0.18 and math.sin(math.clamp(elapsed / 0.18, 0, 1) * math.pi) * 0.55 or 0
 	local hold = state.Class == "Melee" and -0.75 or state.Class == "HeavyEnergy" and -0.95 or -0.42
+	local humanoid = state.Character:FindFirstChildOfClass("Humanoid")
+	local movement = humanoid and math.clamp(humanoid.MoveDirection.Magnitude, 0, 1) or 0
+	local phase = now * 2.15 + (state.PhaseOffset or 0)
+	local sway = math.sin(phase) * 0.026
+	local bob = math.sin(now * 8.2 + (state.PhaseOffset or 0)) * 0.038 * movement
+		+ math.sin(phase * 0.55) * 0.009
+	local roll = state.Class == "Melee" and 0.42 or state.Class == "HeavyEnergy" and 0.12 or 0.18
 	if state.RightShoulder and state.RightShoulder.Parent then
-		state.RightShoulder.Transform = CFrame.Angles(hold - recoil, 0, state.Class == "Melee" and 0.42 or 0.18)
+		state.RightShoulder.Transform = CFrame.new(0, bob, 0)
+			* CFrame.Angles(hold - recoil + sway, 0, roll + sway * 0.35)
 	end
 	if state.LeftShoulder and state.LeftShoulder.Parent then
-		state.LeftShoulder.Transform = CFrame.Angles(-0.12, 0, -0.12)
+		state.LeftShoulder.Transform = CFrame.new(0, bob * 0.7, 0)
+			* CFrame.Angles(-0.12 + sway * 0.22, 0, -0.12 - sway * 0.22)
 	end
 end)
 
