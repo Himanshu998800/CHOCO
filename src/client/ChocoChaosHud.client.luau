@@ -43,6 +43,15 @@ wallet.TextSize, wallet.Font, wallet.Text = 17, Enum.Font.GothamBold, "CHOCO COI
 wallet.Parent = gui
 rounded(wallet, 10); outlined(wallet)
 
+local matchWallet = Instance.new("TextLabel")
+matchWallet.Name, matchWallet.AnchorPoint = "MatchCash", Vector2.new(1, 0)
+matchWallet.Position, matchWallet.Size = UDim2.new(1, -18, 0, 64), UDim2.fromOffset(230, 38)
+matchWallet.BackgroundColor3, matchWallet.TextColor3 = lightCocoa, cream
+matchWallet.TextSize, matchWallet.Font, matchWallet.Text = 15, Enum.Font.GothamBold, "SHOP CASH  •  0"
+matchWallet.Visible = false
+matchWallet.Parent = gui
+rounded(matchWallet, 10); outlined(matchWallet)
+
 local matchInfo = Instance.new("TextLabel")
 matchInfo.Name, matchInfo.AnchorPoint = "MatchInfo", Vector2.new(1, 0)
 matchInfo.Position, matchInfo.Size = UDim2.new(1, -18, 0, 68), UDim2.fromOffset(230, 38)
@@ -142,6 +151,13 @@ local function updateWallet()
 end
 for _, attribute in ipairs({"ProfileLoaded", "ProfileLoadFailed", "ChocoCoins"}) do player:GetAttributeChangedSignal(attribute):Connect(updateWallet) end
 updateWallet()
+local function updateMatchCash()
+	local active = player:GetAttribute("InChocoMatch") == true
+	matchWallet.Visible = active
+	matchWallet.Text = string.format("SHOP CASH  •  %d", tonumber(player:GetAttribute("MatchCash")) or 0)
+end
+for _, attribute in ipairs({"InChocoMatch", "MatchCash"}) do player:GetAttributeChangedSignal(attribute):Connect(updateMatchCash) end
+updateMatchCash()
 
 local function updateMatch()
 	local day = Lighting:GetAttribute("ChocoDay")
