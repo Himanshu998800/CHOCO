@@ -22,8 +22,10 @@ After the source tree has been merged so its shared config modules are available
 
 1. studio/Phase1TownHeartHomesRoadPass.luau
 2. studio/Phase1ChocolateShopInteractionPass.luau
-3. studio/GenerateCreatureRigTemplates.luau
-4. studio/GenerateWeaponDefenseTemplates.luau
+3. studio/Phase1TownLobbyRealismPass.luau
+4. studio/GenerateCreatureRigTemplates.luau
+5. studio/GenerateChocolateCatalogModels.luau
+6. studio/GenerateWeaponDefenseTemplates.luau
 
 The creature-rig pass creates generated R6 template models for the 45 zombie roster entries, 33 boss roster entries, Chocoman, Chocogolem, and one Chocolate Customer. It preserves custom templates already present. These are visual/rig foundations only: it deliberately does not assign combat stats, drops, wave schedules, boss schedules, shop prices, or rewards.
 
@@ -70,3 +72,12 @@ After Rojo/Codex syncs the latest source and shared config, run in Roblox Studio
 2. `studio/GenerateChocolateCatalogModels.luau` — creates all 100 stable chocolate catalog IDs as multi-part 3D confection models in `ServerStorage.ChocoChaosChocolateCatalog`. It preserves custom models with matching IDs.
 
 These are actual 3D Part-based models, not image thumbnails. The generators do not set combat balance, schedules, drops, or sale prices. Run the read-only readiness validator after generation; visually inspect rigs and chocolate models before calling the asset phase complete. Do not overwrite the saved RBXL checkpoint or start Play tests during this source-first step.
+
+
+## Town, Town Heart, and lobby realism upgrade
+
+Run `studio/Phase1TownLobbyRealismPass.luau` in Edit mode after the existing town/home and lobby models are present. It is additive and repeatable: it refreshes only its own detail folders and preserves the current map, house models, service buildings, queue pads, and gameplay objects.
+
+The pass adds porch architecture, framed glass windows, shutters, eaves, chimneys, garden beds, fences, shrubs, and porch lighting to the existing NPC homes. It adds raised sidewalks, brass curbs, streetlamps, trees, road drains, and benches around the existing avenue. It builds a larger civic plaza around the existing Town Heart model with layered stone/brass tiers, carved pillars, warm lights, trees, and seating. It also adds facade trim, pilasters, awnings, and entrance lighting to the existing Choco Bakery Kiosk, Character Shop, and Daily Spin Pavilion. It does not create duplicate lobby buildings or change queue/gameplay logic.
+
+The pass is source-authored only until Codex runs it in Roblox Studio Edit mode and inspects the result. Do not start Play mode, publish, or replace the saved RBXL checkpoint as part of this visual-only pass.
