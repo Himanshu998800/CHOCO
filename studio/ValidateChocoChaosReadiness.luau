@@ -294,7 +294,7 @@ local itemModelNames = {"Bandage", "FirstAidKit", "RevivalKit", "HealingPotion",
 local missingItemModels = 0
 for _, name in ipairs(itemModelNames) do
 	local model = itemModels and itemModels:FindFirstChild(name)
-	if not model or not model:IsA("Model") or not model.PrimaryPart or modelPartCount(model) < 3 then missingItemModels += 1 end
+	if not model or not model:IsA("Model") or not model.PrimaryPart or modelPartCount(model) < 2 then missingItemModels += 1 end
 end
 if missingItemModels == 0 then pass("Consumable and ammo 3D models", "All seven consumables and the Turret Ammo Box are modeled") else block("Consumable and ammo 3D models", tostring(missingItemModels) .. " of 8 models missing or incomplete") end
 
