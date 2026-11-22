@@ -41,10 +41,10 @@ The owner has directed that the complete game source be implemented before Codex
 ### Source-authored but blocked by missing content/configuration
 
 - Matchmaking MatchPlaceId is still 0; the separate match Place must be created/configured before teleporting works.
-- ZombieWaveConfig, BossConfig, LootConfig, DefenseConfig, CustomerConfig, DailySpinConfig, ChocolateRecipeConfig, ShopCatalog, and CharacterCatalog still need approved content values.
+- ZombieWaveConfig.Waves and BossConfig.Bosses/BossesByDay remain empty and block night waves and boss encounters. ChocolateRecipeConfig sale/processing maps and DailySpinConfig reward entries still need approved values. LootConfig, DefenseConfig, CustomerConfig, ConsumableConfig, ShopCatalog, and the weapon roster now contain source configuration.
 - ServerStorage needs rigged zombie, boss, customer, character, weapon Tool, and defense template assets.
-- TownHeart health values and DefensePlacementZones need to be authored.
-- NPC customer spawning is disabled until a customer rig and spawn settings exist.
+- TownHeart health values are configured. The additive defense-zone/chest layout generator is authored, but the zones and chest props must still be generated in Studio.
+- Customer spawn pacing is configured (22-second interval, maximum 3 active); NPC spawning still requires the generated customer rig to be created in ServerStorage.
 - Character purchases are unavailable until prices and rigged character templates exist.
 - Daily Spin is disabled until reward entries are configured.
 - Boss encounters are disabled until boss schedule, templates, and rig attributes exist.
@@ -65,7 +65,7 @@ No Roblox Studio Play tests or gameplay tests have been run. Source commits do n
 
 ### Weapon roster update — 2026-11-22
 
-The exact 16 owner-provided weapon names are now stored in WeaponRosterConfig: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. Original spelling/capitalization is preserved, including minimum and grenade laucher. Weapon Tool templates, damage/range/fire-rate attributes, prices, and shop catalog entries remain unconfigured.
+The 16 original owner-provided weapon names remain represented, and the current WeaponRosterConfig has expanded to 24 match-only entries by adding original candy-fantasy weapons (Lollipop Hammer, Cocoa Scepter, Gumdrop Bow, Marshmallow Blaster, Cocoa Burst Launcher, Frost Wand, Candy Bow, Syrup Sprayer). The roster now has abstract game-only Damage/Range/FireRate/Class values; ShopCatalog has match-cash prices and template IDs for all 24. Original legacy IDs/spellings such as sk12, ump, m416, akm, p90, minimum, and grenadeLaucher are preserved internally.
 
 
 The Phase1LobbyCollectionsPass weapon display list has been corrected to match WeaponRosterConfig exactly, including the owner's original spelling/capitalization. Apply the updated pass when generating the RBXL.
@@ -82,9 +82,9 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 
 ### Weapon and defense template pipeline — 2026-11-22
 
-- Added studio/GenerateWeaponDefenseTemplates.luau to create all 16 stylized, non-realistic chocolate/candy Tool templates using WeaponRosterConfig IDs.
+- Added studio/GenerateWeaponDefenseTemplates.luau to create all 24 stylized, non-realistic chocolate/candy Tool templates using WeaponRosterConfig IDs. The generator now gives distinct fantasy silhouettes to melee, bows/wands, heavy launchers, laser weapons, shotgun-style candy blasters, compact pistols, and pulse blasters.
 - The same pass creates the five planned defense templates: Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret.
-- Tool and defense templates are visual foundations only. No Damage, Range, FireRate, MaxHealth, crafting costs, repair costs, or shop prices are assigned.
+- Weapon stats and shop prices are now configured in source. DefenseConfig now includes recipes, team-resource crafting costs, MaxHealth, repair costs, turret stats, and the exact 200 AmmoBoxes-per-load rule. The Studio-generated templates still must be created in ServerStorage before purchases/crafting/placement can work in the saved place.
 - The generator has not yet been run in Studio; ServerStorage asset creation remains pending.
 
 
@@ -113,3 +113,13 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - Turrets and defense templates receive layered armour, brass trim, reinforced corners, and glowing energy cores.
 - The visual pass is explicitly non-functional: no real-world firearm replicas, operating mechanisms, firing behavior, damage, range, fire rate, or prices are added.
 - Run after `studio/GenerateWeaponDefenseTemplates.luau`; Studio execution and visual review are pending.
+
+
+## Current gameplay configuration update — 2026-11-22
+
+- `ConsumableConfig` now defines Bandage, First Aid Kit, Revival Kit, Healing Potion, Speed Boost Potion, Jump Boost Potion, and Damage Boost Potion with server-authoritative effects. `ShopCatalog` contains match-cash prices for the seven healing/survival items and all 24 weapon entries.
+- `LootConfig` now contains default home/chest loot tables and an ammo-crate table that grants exactly 200 team AmmoBoxes. The Studio town layout pass creates six rare chest props and four invisible defense build zones; it has not yet been run in the saved place.
+- `DefenseConfig` now defines Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret recipes, resource costs, health, repair costs, and turret values. DefenseService adds placed-defense health bars; TurretService consumes one AmmoBox per shot and requires 200 to reload.
+- `CustomerConfig` is set to a 22-second spawn interval and maximum three active customers, but the generated customer rig is still required in ServerStorage.
+- The active client UI set remains SurvivalHUD, Shop, Crafting, HubGui, BossHealth, and WeaponController. Legacy duplicate HUDs are retired. Weapon/shop/crafting panels have received responsive layout and feedback improvements.
+- Source configuration is not equivalent to saved-place assets. Run the Studio generators, sync Rojo source, save the RBXL, then run the read-only validator. MatchPlaceId/LobbyPlaceId remain unconfigured; zombie wave and boss schedules remain empty.
