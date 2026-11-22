@@ -360,7 +360,7 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - NPC-home furniture and props (chairs, tables, paintings, metal cans and other tagged metal/wood objects) become salvageable. A Scrapper at the Crafting Table converts carried salvage into the existing shared Wood/Metal team resources.
 - Add server-authoritative weapon magazines/reserve ammo and reload. Do not enable Reload UI until each weapon has approved ammo values; melee weapons have no reload.
 - Add tiered Town Heart upgrades and equipment upgrades for Chocolate, Healing and Weapons shops. Costs/effects must be explicitly configured, not guessed.
-- Full design and acceptance criteria: BAG_VACUUM_SALVAGE_UPGRADES.md. This file is a specification only; runtime implementation, Studio assets and validation remain pending.
+- Full design and acceptance criteria: BAG_VACUUM_SALVAGE_UPGRADES.md. Partial runtime source now exists for the six-slot hand inventory and home salvage/scrapper. The Studio model generator is committed but must still be run in Roblox Studio; Sack storage/upgrades, Vacuum capture/throw, reload, and town/shop progression remain pending.
 - Preserve owner instruction: do not run Play tests or generate the final RBXL until explicitly requested.
 
 
@@ -397,3 +397,13 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added `src/client/ChocoChaosCarryHUD.client.luau`: six responsive hand-slot buttons, keyboard selection 1–6, touch selection, and contextual Drop button (Q on desktop).
 - Bootstrap initializes the new service. This is the first runtime source slice; salvage collection, Vacuum Bag capture/throw, sack capacity upgrades, weapon magazine/reload, Town Heart tier upgrades, and shop equipment upgrades remain to be implemented.
 - No Studio sync, Play test, or RBXL generation has been run. The new source is not runtime-verified.
+
+
+### Carry, salvage and 3D asset source pass — 2026-11-22
+
+- Added `studio/GenerateCarryAndSalvageModels.luau`: generated visible Starter Sack and Vacuum Bag Tools; 3D pickup models for seven consumables and Turret Ammo Box; six salvage furniture templates (wooden chair/table/painting and metal can/lamp/shelf); six salvage props in each existing NPC home; and a Town Scrapper model.
+- Added `SalvageConfig.luau` and server `SalvageService.luau`: proximity-checked one-time salvage enters the six-slot hand inventory; the scrapper deposits carried Wood/Metal into shared team resources.
+- Starter Sack grant now clones the generated Tool when the Studio asset exists. Added salvage feedback client UI.
+- Added `studio/3D_ASSET_GENERATION_GUIDE.md` with the complete order for existing 45 zombie rigs, 33 boss rigs, 24 weapon Tools, five defense templates, 100 chocolate models, and the new carry/salvage assets.
+- Expanded `ValidateChocoChaosReadiness.luau` to check carry/salvage assets and runtime services, and corrected the stale weapon roster count to 24 and NPC home expectation to 16.
+- The generator has not been executed in Roblox Studio in this session. Visual placement, tool grip, prompts, and multiplayer runtime remain unverified. Vacuum capture/throw, Sack storage, weapon reload, Town Heart tiers and shop upgrades are still pending.
