@@ -24,7 +24,7 @@ local function part(parent, name, size, cf, color, material, shape)
     p.Name = name
     p.Size = size
     p.CFrame = cf
-    p.Anchored = true
+    p.Anchored = false
     p.Massless = true
     p.CanCollide = false
     p.CanTouch = false
@@ -131,6 +131,12 @@ if weaponFolder then
     end
 end
 
+local function anchoredDecoration(parent, name, size, cf, color, material, shape)
+    local item = part(parent, name, size, cf, color, material, shape)
+    item.Anchored = true
+    return item
+end
+
 local defenseFolder = ServerStorage:FindFirstChild("ChocoChaosDefenseTemplates")
 local defensesPolished = 0
 if defenseFolder then
@@ -147,28 +153,28 @@ if defenseFolder then
                 local center = boxCf.Position
                 if string.find(model.Name, "Turret") then
                     for side = -1, 1, 2 do
-                        local plate = part(details, "Layered Turret Side Armour " .. side,
+                        local plate = anchoredDecoration(details, "Layered Turret Side Armour " .. side,
                             Vector3.new(1.0, 2.7, 3.8),
                             CFrame.new(center.X + side * (boxSize.X / 2 + .28), center.Y + .4, center.Z),
                             dark, Enum.Material.Metal)
-                        local trim = part(details, "Turret Armour Brass Edge " .. side,
+                        local trim = anchoredDecoration(details, "Turret Armour Brass Edge " .. side,
                             Vector3.new(1.05, .16, 3.9),
                             plate.CFrame * CFrame.new(0, 1.1, 0), brass, Enum.Material.Metal)
                     end
-                    local core = part(details, "Turret Energy Core Housing",
+                    local core = anchoredDecoration(details, "Turret Energy Core Housing",
                         Vector3.new(2.2, 2.2, 2.2), CFrame.new(center.X, center.Y + boxSize.Y / 2 + .7, center.Z),
                         dark, Enum.Material.Metal, Enum.PartType.Ball)
-                    part(details, "Turret Core Glow",
+                    anchoredDecoration(details, "Turret Core Glow",
                         Vector3.new(1.2, 1.2, 1.2), core.CFrame, glow, Enum.Material.Neon, Enum.PartType.Ball)
                     for side = -1, 1, 2 do
-                        part(details, "Turret Base Foot " .. side,
+                        anchoredDecoration(details, "Turret Base Foot " .. side,
                             Vector3.new(1.3, .55, 2.0),
                             CFrame.new(center.X + side * 2.6, center.Y - boxSize.Y / 2 + .3, center.Z + 1.4),
                             brass, Enum.Material.Metal)
                     end
                 else
                     for side = -1, 1, 2 do
-                        part(details, "Defense Reinforced Corner Cap " .. side,
+                        anchoredDecoration(details, "Defense Reinforced Corner Cap " .. side,
                             Vector3.new(.45, .45, .45),
                             CFrame.new(center.X + side * boxSize.X / 2, center.Y + .2, center.Z),
                             brass, Enum.Material.Metal, Enum.PartType.Ball)
