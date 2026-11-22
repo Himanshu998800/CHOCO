@@ -1,0 +1,71 @@
+# Progress
+
+## Phase 1 of 10 — Visual Foundation
+Status: In progress.
+
+### Completed
+- Read master prompt and inspected project directory.
+- Confirmed the workspace contains only Git metadata; no Roblox place or source project is present.
+- Established project memory and a procedural Studio build workflow.
+- Generated `Workspace.ChocoChaos_Phase1` in the open Roblox Studio `Place1`. The lobby and town now have layered roofs, warm house windows, porch lanterns, planted street edges, and a more finished town-heart landmark.
+- Visually reviewed the lobby, character gallery, town perimeter/gate, and Chocolate Shop through Studio captures.
+- Added the refined generator source: four pads, gallery and lobby landmarks, three Chocolate Shop facility visuals, the enclosed town and single open gate, straight main road, three shops, Town Heart, eight varied NPC homes, and street furniture.
+- Added Chocoman/Chocogolem display concepts and eight creature/boss silhouettes: Chocolate Walker, Cocoa Runner, Choco Brute, Caramel Slime, Toxic Cocoa, Frozen Fudge, Choco Skeleton, Cocoa Crawler, plus the Chocolate King. The expanded roster remains concepts, not an approved spawn schedule.
+- Removed the default Baseplate from the Studio scene and moved the hidden spawn point to the lobby; aligned the town road with the Chocolate Shop entrance.
+- Added warm evening lighting and refined the street-level art pass.
+- Added wall caps, battlements, and four corner watchtowers while keeping the central entrance open.
+- Added a live realism detail pass: pitched roof planes and ridge caps on all eight houses, chimney caps, flower boxes, lit porch and street lanterns, raised planters, leafy shrubs, and trim around the Town Heart.
+- Replaced the blockout Chocoman display and Chocolate Walker silhouette with generated detailed mesh concepts in the lobby and town creature gallery. Generated asset IDs: Chocoman `128962755851078`; Chocolate Walker `79144546355347`.
+- Replaced the Chocogolem display and Cocoa Runner concept with generated detailed meshes. Generated asset IDs: Chocogolem `125552978074951`; Cocoa Runner `124026943616335`.
+- Replaced the Chocolate King boss silhouette with a generated boss mesh and set it on a display plinth in the creature gallery. Asset ID: `79321234579294`.
+- Reviewed live town and lobby captures after the visual pass. The town now sits in surrounding grassland with low hills and an outer tree line. Current live root has 886 descendants before adding the boss mesh.
+- Saved the repeatable supplemental environment/detail generator in `studio/Phase1RealismPass.luau`.
+- Rebuilt the Town Heart as a sculpted heart with rounded lobes, a tapered point, and a glowing gold center.
+- Replaced solid front walls with open doorway/window shells in all eight NPC homes, three town shops, and the lobby gallery and two pavilions. Added side windows, open door leaves, warm interior lighting, and walk-in access.
+- Furnished all eight homes with distinct room palettes, beds, desks, storage, bookcases, and home-specific details. Furnished the Chocolate, Weapons, and Healing shops with counters, displays, and themed products; added gallery display plinths, a recipe counter, and a decorative spin wheel to the lobby interiors.
+- Added eight named static home residents and three static shopkeepers to make the village read as inhabited. They are visual displays; NPC behavior is later work.
+- Replaced floating-only sign text with raised 3D stroke lettering on all 16 lobby, pad, shop, and Town Heart signs; updated the generator's `label` helper to match. Removed blank GUI overlays from the live signs.
+- Replaced the heart's stepped block plinth with round display tiers, removed an old trim slab that obscured its point, and added a continuous gold outline around the heart silhouette.
+- Moved the three Chocolate Shop facility displays to the forecourt edges and added a clear centered approach to the entrance.
+- Reviewed fresh Studio captures of the heart, home exterior, shop interior, and creature gallery. Moved the shop display cabinet to the rear wall and corrected home bed/bookcase placement so furnishings no longer crowd the entry side.
+- Added raised 3D lettering to all 16 sign plates after SurfaceGui text remained blank in Edit captures; shop, gallery, heart, and matchmaking labels are now readable in the viewport.
+- Moved the Character Gallery to the left edge of the lobby so it no longer blocks the spawn-to-matchmaking view. The four pads, both character displays, and service pavilions stay in the plaza.
+- Reviewed fresh captures of the heart, home exterior, shop interior, creature gallery, and lobby arrival path. Corrected the visible layout issues found during those reviews.
+- Confirmed the live Phase 1 model contains 2,743 descendants, eight furnished home interiors, three furnished shop interiors, three lobby building interiors, eight home residents, three shopkeepers, the sculpted heart, and 16 raised-letter signs. This was a structural count only; gameplay testing remains deferred.
+- Reviewed a fresh aerial view of the enclosed town. The Chocolate King display was moved off the straight main road, and the follow-up viewport capture confirms the road is clear.
+- Added a static 80-descendant Caramel Golem boss concept model to the town creature gallery on a cocoa plinth with a gold side ring. Its scale and display base were refined in viewport review; this remains an unfinalized concept.
+- Recorded the owner's expanded visual targets: larger town and lobby, more houses, 45 zombie types, 33 boss types, 100 chocolate types, weapon designs, and lobby showcase boards/models. No later-phase behavior has been started.
+- Expanded the town footprint to 480×600 studs and the lobby floor to 300×260 studs; rebuilt the visible perimeter caps and open gate location, and added four invisible collision bounds around each area.
+- Expanded the NPC housing ring to 16 furnished homes with individual porch/window details and connected footpaths.
+- Moved the Town Heart off the straight main road into a side plaza, enlarged its heart silhouette, refined the plinth materials, and added a paved connector.
+- Added a lobby Chocolate Vault with 100 named chocolate designs, 16 weapon design models, visual-only crafting table/scrapper/mixer exhibits, and three static leaderboard displays. Reviewed the entrance view; the central aisle is clear.
+- Added a Dark Cocoa Stalker zombie concept on a dedicated plinth at the expanded town edge.
+- Added hand-built Mint Frost Ripper and White Chocolate Phantom zombie concepts and a Choco Dragon boss concept after the Studio asset-generation jobs failed to reach the edit datamodel.
+- Confirmed transparent, collidable boundaries on all four sides of the town and lobby. The south town gate remains open between the visible gate leaves.
+- Separated the lobby from the town/map: moved the lobby and its invisible boundary walls 900 studs east, retaining its own independent Lobby Island/Lobby Floor base. Added the repeatable targeted pass at `studio/Phase1SeparateLobbyMapPass.luau`.
+- Expanded the isolated lobby floor/base to 360×320 studs and aligned its four invisible border walls with the floor edges so there is no walkable apron beyond the border. Removed the central chocolate fountain and added paved entry/center/side footpaths.
+- Replaced the four thin ring pads with four square, touch-to-join queue pads. Added the server-side queue service: up to four players per pad; the first player activates the pad's invisible collidable walls; more players can join via the outside touch plate; queued players can leave with a ProximityPrompt. Queue-to-map teleporting is not connected yet.
+- Converted the Character Gallery pavilion to a Character Shop, with raised 3D shop lettering and the existing character displays/counter. Retained the Daily Spin wheel pavilion and the 100-design Chocolate Vault showcase.
+- Queue geometry and script structure were inspected in Edit mode. Gameplay touch behavior was not tested, as requested.
+- Reworked the lobby into an outdoor bakery-market hub based on Bake or Die references: removed `Lobby Island`, `Lobby Floor`, and the enclosed Chocolate Vault hall; replaced the slab with 288 sand ground tiles; built a compact Choco Bakery kiosk with mixer/oven/shelf details and six sample chocolates; and added a quest board. The Character Shop, Daily Spin, four square queues, and invisible border remain.
+- Preserved all 100 named chocolate designs in `ServerStorage.ChocoChaosChocolateCatalog`; six are displayed at the bakery counter. The research links and size plan are in `LOBBY_DESIGN_REFERENCES.md`.
+- Reduced the lobby to 320×280 studs, replaced the 288-tile ground with a 224-tile layout, aligned the invisible border to its new edges, and added cocoa-brick perimeter walls with frosting caps, sprinkles, and bonbon medallions. Anchored all static lobby character-display parts.
+- Wrote the ten-phase roadmap in `FULL_GAME_PLAN.md`, keeping Phase 1 active and gameplay tests deferred to Phase 9 per the owner's preference.
+- Current structural count: 4,941 workspace descendants (4,607 under `ChocoChaos_Phase1`); 16 NPC homes, 100 named chocolate designs, 16 weapon designs, 11 zombie concepts, and 3 boss concepts. This is a structure count only; no gameplay tests have been run.
+- Latest lobby pass: continuous 36-stud chocolate walls now enclose all four edges with no gate. The lobby keeps exactly four square pads and three builds (bakery, Character Shop, Daily Spin), one connected premium cobble path, and three small 3D floor chocolates. Removed the extra recipe pavilion, collection/exhibit displays, quest board, entrance arch, and plaza slab. Static lobby display characters remain anchored.
+- Current structure review: 4,689 workspace descendants (4,355 under `ChocoChaos_Phase1`), 224 ground tiles, 372 chocolate wall parts, 130 premium path parts, four queue pads, and three floor chocolate models. Character display scan found zero unanchored parts. This was an Edit-mode structure/viewport review, not gameplay testing.
+- Saved the latest Studio place to `Downloads\\Place1.rbxl` and synchronized the project copy at `CHOCO_CHAOS.rbxl`; both are the same 1,876,570-byte file as of 2026-11-22.
+- Latest user-requested lobby update: aligned the bakery, Character Shop, and Daily Spin pivots to face south into the shared courtyard; rotated the Daily Spin pavilion's physical entrance to face the route and connected it to the pavers. Queue service now accepts touch on both the 34×34 square pad and its outer join plate, keeps four player capacity, activates the invisible walls, updates the status board, and leaves through the prompt. Queue functionality remains untested per the owner's request; teleporting to a match is still unwired.
+
+### Remaining
+- Finish shop and full-map visual sign-off; the current gate/road and lobby arrival views have been reviewed.
+- Build the remaining creature catalogs: 34 zombie designs and 30 boss designs to reach the requested 45 and 33 visual targets. These are display concepts only; the combat roster schedule remains open.
+- Save as separate Roblox places when Phase 2 matchmaking begins; currently both visual areas remain in one place file.
+- Add NPC purchase sound and chocolate showcase animation with the later shop/economy behavior phases.
+- `CHOCO_CHAOS.rbxl` and `Downloads\Place1.rbxl` now both contain the latest saved scene.
+- Review remaining small details across the full map, including creature scale and the outlying landscape. The aerial review confirms the enclosure, single open gate, straight road, Town Heart, homes, shops, and outer landscaping are present.
+- Complete final visual sign-off for original player, zombie, and boss model presentation. Chocoman, Chocogolem, Chocolate Walker, Cocoa Runner, Chocolate King, and the Caramel Golem concept have detailed models; other creature roster entries remain concept models, not an approved spawn schedule.
+- Verify Phase 1 deliverables and close any visual blockers before moving on.
+
+### Next
+Continue Phase 1 with the remaining visual review and the requested zombie/boss catalog designs. Gameplay testing remains deferred. Stay in Phase 1 until the visual foundation is complete.

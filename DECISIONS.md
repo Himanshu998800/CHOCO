@@ -1,0 +1,20 @@
+# Decisions
+
+## Approved by the user
+- Game: CHOCO CHAOS, a cooperative chocolate-themed survival game.
+- Work proceeds in ten sequential phases; finish the current phase before starting the next.
+- The pasted master prompt is the design source of truth. Phase order and all explicit constraints in it are approved.
+- Phase 1 is the current phase. Do not begin the next phase until Phase 1 is complete.
+- No commits without explicit permission.
+
+## Still open
+- Visual details not specified in the master prompt, final creature roster/schedule, exact machine upgrades, reward values, Robux prices, and secret ending story.
+- Ten-phase breakdown beyond the source prompt's eight phases: split implementation polish/verification into distinct sequential phases later, without changing approved feature order.
+
+## Newly approved visual scope
+- Expand the town and lobby visual footprints, add more NPC homes, and refine the gate, Town Heart, road, shops, and lobby presentation.
+- Target visual catalog sizes: 45 zombie types, 33 boss types, and 100 chocolate types. Individual designs and spawn schedules remain to be developed; counts do not approve gameplay balance or unlock timing.
+- Create visual gun designs for the 16 weapons named in the master prompt.
+- Add lobby display models for crafting, scrapping, mixing, chocolate collections, weapon collections, and leaderboard boards. These are displays in Phase 1, not functional systems.
+- Make the lobby and match town separate Roblox places when matchmaking is implemented in Phase 2. Keep both visual areas organized in the current Phase 1 place until then.
+- NPC purchase sounds and chocolate showcase animations belong with later NPC/economy/shop behavior; do not implement them in Phase 1.
