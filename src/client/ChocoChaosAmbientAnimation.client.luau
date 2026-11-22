@@ -32,7 +32,9 @@ for _, item in ipairs(Workspace:GetDescendants()) do
 	register(item)
 end
 Workspace.DescendantAdded:Connect(function(item)
-	register(item)
+	-- The Studio generator parents a prop before it assigns its motion tag.
+	-- Deferring one scheduler turn lets the tag and optional light exist first.
+	task.defer(register, item)
 end)
 
 RunService.RenderStepped:Connect(function()
