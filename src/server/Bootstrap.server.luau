@@ -54,7 +54,7 @@ if town then
 	Turrets.Init()
 	Spikes.Init()
 	Loot.Init()
-	NPCShoppers.Init()
+	NPCShoppers.Init(DayNight)
 	Citizens.Init(DayNight)
 end
 if lobby then
