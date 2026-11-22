@@ -94,3 +94,10 @@ Status: approved feature specification; runtime implementation and Studio asset 
 - Town Heart/shop upgrades enforce tiers, costs, proximity and caps.
 - Keyboard, gamepad and mobile actions call the same server-validated APIs.
 - No testing, Studio save or RBXL generation is claimed until actually run.
+
+## Implementation status — 2026-11-22
+- Implemented in source: six-slot inventory/hand bar with a maximum of 12 matching Zombie/Wood/Metal units per stack; server-side slot selection/drop/pickup; generated Starter Sack Tool grant; one-time NPC-home salvage; Wood/Metal scrapper deposits to shared team resources.
+- Added Studio asset generator for Starter Sack/Vacuum Bag Tools, all seven consumable pickup models, Turret Ammo Box, six salvageable home prop models, per-home salvage props and the scrapper machine.
+- Added a 3D asset generation guide and expanded static readiness checks.
+- Not yet implemented: Sack's independent 6-slot contents and upgrades; Vacuum Bag's server-authoritative zombie capture, 15-capacity contents and Throw; Vacuum shop purchase; gun ammo/reload; Town Heart tier upgrades; shop equipment upgrades; final mobile Attack/Fire/Reload/Vacuum/Drop integration.
+- Not yet executed in Studio: asset generation, visual placement review, static readiness audit and multiplayer tests. Source presence is not proof of runtime readiness.
