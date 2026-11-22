@@ -123,7 +123,12 @@ local function onPhase(phase)
 	if phase == "Night" then
 		for _, state in pairs(residents) do task.spawn(hideAtNight, state, token) end
 	elseif phase == "Day" then
-		for _, state in pairs(residents) do task.spawn(roamDuringDay, state, token) end
+		for _, state in pairs(residents) do
+			task.spawn(function()
+				task.wait(0.12)
+				if token == phaseToken then roamDuringDay(state, token) end
+			end)
+		end
 	end
 end
 
