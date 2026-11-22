@@ -163,20 +163,36 @@ local function styleGui(gui)
 	end
 	gui.DescendantAdded:Connect(styleItem)
 
-	local camera = Workspace.CurrentCamera
-	if camera then
-		local scale = gui:FindFirstChildOfClass("UIScale")
-		if not scale then
-			scale = Instance.new("UIScale")
-			scale.Parent = gui
+	local scale = gui:FindFirstChildOfClass("UIScale")
+	if not scale then
+		scale = Instance.new("UIScale")
+		scale.Parent = gui
+	end
+
+	local viewportConnection
+	local cameraConnection
+	local function bindViewportCamera()
+		if viewportConnection then
+			viewportConnection:Disconnect()
+			viewportConnection = nil
 		end
+		local camera = Workspace.CurrentCamera
+		if not camera then return end
 		local function updateScale()
+			if not gui.Parent or not scale.Parent then return end
 			local viewport = camera.ViewportSize
 			scale.Scale = math.clamp(math.min(viewport.X / 980, viewport.Y / 700), 0.78, 1)
 		end
 		updateScale()
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+		viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
 	end
+
+	bindViewportCamera()
+	cameraConnection = Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindViewportCamera)
+	gui.Destroying:Connect(function()
+		if viewportConnection then viewportConnection:Disconnect() end
+		if cameraConnection then cameraConnection:Disconnect() end
+	end)
 end
 
 for _, child in ipairs(playerGui:GetChildren()) do
