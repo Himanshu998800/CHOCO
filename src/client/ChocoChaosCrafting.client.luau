@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 if not (root and root:FindFirstChild("Town")) then return end
@@ -17,7 +18,7 @@ local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "ChocoChaosCrafting", false, 25
 gui.Parent = player:WaitForChild("PlayerGui")
 local open = Instance.new("TextButton")
-open.AnchorPoint, open.Position, open.Size = Vector2.new(0, 1), UDim2.new(0, 344, 1, -20), UDim2.fromOffset(145, 42)
+open.AnchorPoint, open.Position, open.Size = Vector2.new(0, 1), UDim2.new(0, 16, 1, -20), UDim2.fromOffset(145, 42)
 open.BackgroundColor3, open.TextColor3 = Color3.fromRGB(76, 43, 35), Color3.fromRGB(255, 231, 192)
 open.Text, open.TextSize, open.Font = "CRAFT / DEFEND", 13, Enum.Font.GothamBold
 open.Parent = gui
@@ -77,8 +78,8 @@ local function section(value)
 	label.Text, label.TextColor3, label.Font, label.TextSize = value, Color3.fromRGB(255, 205, 119), Enum.Font.GothamBold, 13
 	label.TextXAlignment, label.Parent = Enum.TextXAlignment.Left, scroll
 end
-local function getSelectedDefense()
-	local current = mouse.Target
+local function getSelectedDefense(targetPart)
+	local current = targetPart or mouse.Target
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = root and root:FindFirstChild("Town")
 	local folder = town and town:FindFirstChild("Defenses")
@@ -140,16 +141,28 @@ actionButton("REPAIR TARGET", function() pendingAction = "Repair"; pendingPlacem
 actionButton("LOAD TURRET", function() pendingAction = "Load"; pendingPlacement = nil; status.Text = "Click a placed turret to load ammo." end)
 actionButton("MOVE TARGET", function() pendingAction = "MoveSelect"; pendingPlacement = nil; pendingMoveModel = nil; status.Text = "Click a placed defense, then click its new position." end)
 
-UserInputService.InputBegan:Connect(function(input, processed)
-	if processed or input.UserInputType ~= Enum.UserInputType.MouseButton1 or not panel.Visible then return end
+local function raycastAt(screenPosition)
+	local camera = workspace.CurrentCamera
+	if not camera then return nil, nil end
+	local ray = camera:ViewportPointToRay(screenPosition.X, screenPosition.Y)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = {player.Character}
+	params.IgnoreWater = true
+	local result = workspace:Raycast(ray.Origin, ray.Direction * 500, params)
+	return result and result.Instance, result and result.Position
+end
+
+local function handleWorldAction(targetPart, worldPosition)
+	if not panel.Visible then return end
 	if pendingPlacement then
 		local id = pendingPlacement
 		pendingPlacement = nil
-		local ok, success, message = pcall(function() return place:InvokeServer(id, mouse.Hit.Position) end)
+		local ok, success, message = pcall(function() return place:InvokeServer(id, worldPosition) end)
 		status.Text = ok and (message or (success and "Placed" or "Placement failed")) or "Placement request failed"
 		task.defer(refresh)
 	elseif pendingAction == "Repair" or pendingAction == "Load" then
-		local target = getSelectedDefense()
+		local target = getSelectedDefense(targetPart)
 		if not target then status.Text = "Select a placed defense"; return end
 		local remote = pendingAction == "Repair" and repair or loadAmmo
 		local ok, success, message = pcall(function() return remote:InvokeServer(target) end)
@@ -157,19 +170,53 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		pendingAction = nil
 		task.defer(refresh)
 	elseif pendingAction == "MoveSelect" then
-		local target = getSelectedDefense()
+		local target = getSelectedDefense(targetPart)
 		if not target then status.Text = "Select a placed defense"; return end
 		pendingMoveModel = target
 		pendingAction = "MovePlace"
-		status.Text = "Now click the new position inside a marked zone."
+		status.Text = "Now choose the new position inside a marked zone."
 	elseif pendingAction == "MovePlace" and pendingMoveModel then
 		local target = pendingMoveModel
 		pendingMoveModel, pendingAction = nil, nil
-		local ok, success, message = pcall(function() return move:InvokeServer(target, mouse.Hit.Position) end)
+		local ok, success, message = pcall(function() return move:InvokeServer(target, worldPosition) end)
 		status.Text = ok and (message or (success and "Moved" or "Move failed")) or "Move request failed"
 	end
+end
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed or input.UserInputType ~= Enum.UserInputType.MouseButton1 or not panel.Visible then return end
+	handleWorldAction(mouse.Target, mouse.Hit.Position)
+end)
+UserInputService.TouchTapInWorld:Connect(function(position, processed)
+	if processed or not panel.Visible then return end
+	local target, worldPosition = raycastAt(position)
+	if target and worldPosition then handleWorldAction(target, worldPosition) end
 end)
 
+local function nearCraftingTable()
+	if player:GetAttribute("InChocoMatch") ~= true then return false end
+	local character = player.Character
+	local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+	local town = root:FindFirstChild("Town")
+	local tableModel = town and town:FindFirstChild("Crafting Table", true)
+	local position = tableModel and (tableModel:IsA("Model") and tableModel:GetPivot().Position or (tableModel:IsA("BasePart") and tableModel.Position))
+	return rootPart ~= nil and position ~= nil and (rootPart.Position - position).Magnitude <= 24
+end
+
+open.Visible = false
 open.Activated:Connect(function() panel.Visible = not panel.Visible; if panel.Visible then refresh() end end)
 close.Activated:Connect(function() panel.Visible = false end)
-player:GetAttributeChangedSignal("InChocoMatch"):Connect(function() if not player:GetAttribute("InChocoMatch") then panel.Visible = false end end)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if not processed and input.KeyCode == Enum.KeyCode.E and open.Visible then
+		panel.Visible = not panel.Visible
+		if panel.Visible then refresh() end
+	elseif not processed and input.KeyCode == Enum.KeyCode.Escape then
+		panel.Visible = false
+	end
+end)
+RunService.Heartbeat:Connect(function()
+	local near = nearCraftingTable()
+	open.Visible = near and not panel.Visible
+	if panel.Visible and not near then panel.Visible = false end
+end)
+player:GetAttributeChangedSignal("InChocoMatch"):Connect(function() if not player:GetAttribute("InChocoMatch") then panel.Visible = false; open.Visible = false end end)
