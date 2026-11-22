@@ -95,3 +95,12 @@ After running both `GenerateCreatureRigTemplates.luau` and `GenerateChocolateCat
 Run `studio/PolishWeaponDefenseVisuals.luau` after `studio/GenerateWeaponDefenseTemplates.luau` in Edit mode. It upgrades the generated weapon Tools with fictional enamel side panels, tactile grip ribs, decorative rivets, sealed glowing cocoa energy-cell styling, status lights, and ornamental muzzle collars. It upgrades the generated turrets and defense models with layered armour, brass trim, reinforced corners, and glowing cores.
 
 The weapon names in `WeaponRosterConfig` are preserved for the game's catalog, but the visuals are original fictional props, not exact real-world firearm replicas. This pass adds no firing mechanics, operating mechanisms, damage, range, fire rate, prices, or other weapon balance values. It only changes templates marked as CHOCO-generated and preserves custom models.
+
+
+## Zombie animation profile setup
+
+After `studio/GenerateCreatureRigTemplates.luau` has generated the zombie and boss template folders, run `studio/ConfigureCreaturePresentationProfiles.luau` in Edit mode. It assigns visual-only profiles (Walker, Runner, Heavy, Crawler, Exploder, Boss) and spawn/sound profile attributes. It does not modify health, speed, damage, attack range, cooldowns, drops, rig scale, or wave schedules.
+
+The source-mapped client controller `src/client/ChocoChaosPresentation.client.luau` watches `Town/Active Zombies` and selects Idle/Walk/Run/Death clips from `src/shared/Config/PresentationConfig.luau`. Animation IDs are intentionally blank until the experience owner authors and publishes clips in Roblox Animation Editor. The controller will warn once per profile while IDs are missing; it will not substitute random public assets.
+
+This is an initial locomotion/death foundation only. Attack, hit-react, spawn, special ability, weapon, mixer, eating, and customer clips still require their own event wiring and approved published animation IDs. Do not mark animation work complete until those assets are configured and inspected.
