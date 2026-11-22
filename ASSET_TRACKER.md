@@ -141,3 +141,12 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - Added `src/client/ChocoChaosGameplayUIRefinement.client.luau` for coordinated styling and interaction polish across the survival status panel, boosts, consumable hotbar, carry inventory, town shop and leaderboard screens.
 - The new LocalScript preserves original control handlers and applies cocoa/gold surfaces, outlines, responsive viewport scaling, and hover/press/panel entrance motion.
 - The script is source-only; touch, mouse, small-screen and gamepad navigation have not been Play-tested in Roblox Studio.
+
+
+## Cinematic map/model and procedural animation source — 2026-11-22
+
+- Added `studio/Phase1CinematicDetailPass.luau` for road/crosswalk/drain detailing, home rainwater and exterior utility fittings, lobby promenade seating/planters/wayfinding, role-specific generated rig accessories, decorative candy-tech Weapon Tool trim and chocolate foil seals for ServerStorage catalog models and visible lobby samples.
+- Added per-profile procedural zombie gaits and idle variation, per-customer browse/eat/happy movement variation, held-Tool sway/bob, an animated player health bar/damage response and smoothed zombie health bars.
+- Extended ambient prop animation with a low-amplitude `Sway` mode for decorative foliage.
+- Added validator coverage for cinema-detail folders, role detail attributes, animation profile assignment, weapon/chocolate model finishes and client presentation scripts.
+- Installation remains pending: run `ConfigureCreaturePresentationProfiles.luau`, apply `Phase1PremiumVisualPass.luau`, then `Phase1CinematicDetailPass.luau`; sync current `src/client` via Rojo and run the static validator. No Studio execution, RBXL save, screenshots or runtime test has occurred in this session. Published animation asset IDs remain blank.
