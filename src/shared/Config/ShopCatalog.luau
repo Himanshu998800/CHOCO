@@ -1,4 +1,5 @@
--- Match-shop items. Prices are paid with temporary Match Cash earned from NPC chocolate sales.
+-- DRAFT match-shop prices. Owner balance review is still required before release.
+-- Prices are paid with temporary Match Cash earned from NPC chocolate sales.
 -- Tool and consumable effects are server validated; permanent Choco Coins are not used here.
 return table.freeze({
 	HealingItems = table.freeze({
