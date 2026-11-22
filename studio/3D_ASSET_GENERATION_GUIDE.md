@@ -60,7 +60,7 @@ After all previous base map and asset generators/polish passes have been applied
   - Adds per-house number plaques, mailboxes and supply crates without moving or replacing the 16 existing homes.
   - Adds a bakery-market canopy layer, warm hanging bulbs, pennants, planters and ingredient props to the existing Choco Bakery Kiosk.
   - Adds an entrance arch using the existing LobbySpawn transform.
-  - Adds signature finishing details to generated zombie/boss/character rigs, all generated fantasy weapon Tools and the 100 chocolate catalog models.
+  - Adds signature finishing details to generated zombie/boss/character rigs, all generated fantasy weapon Tools, the 100 chocolate catalog models and the visible chocolate samples cloned into the lobby bakery.
   - Applies restrained bloom/color grading and preserves the active day/night clock.
   - Only refreshes its own named detail folders. It does not rebuild the town, lobby, paths, gameplay prompts, weapon stats, or chocolate values.
 
@@ -68,6 +68,7 @@ Sync these client scripts from `src/client` with the rest of the Rojo source:
 
 - `ChocoChaosAmbientAnimation.client.luau`: subtle local float/pulse/spin motion for parts explicitly tagged by the premium pass.
 - `ChocoChaosUIRefinement.client.luau`: hover/press feedback, panel entrance motion, gradient/stroke polish and a soft background blur for the existing hub GUI. Existing navigation and button actions remain owned by `ChocoChaosHubGui.client.luau`.
+- `ChocoChaosGameplayUIRefinement.client.luau`: matching responsive polish for the in-match status HUD, boosts, consumable bar, carry inventory, shop and leaderboard screens.
 
 ### Premium pass review checklist
 
