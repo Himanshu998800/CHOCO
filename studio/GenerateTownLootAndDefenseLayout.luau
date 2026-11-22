@@ -71,6 +71,47 @@ end
 
 -- Build pads are invisible query geometry consumed by DefenseService.Place.
 local heart = town:FindFirstChild("Town Heart", true)
+local ammoCrates = getFolder(town, "Ammo Supply Crates")
+if heart and heart:IsA("Model") then
+	local heartCf, heartSize = heart:GetBoundingBox()
+	local center = heartCf.Position
+	local groundY = center.Y - heartSize.Y / 2
+	for index, side in ipairs({-1, 1}) do
+		local name = string.format("Ammo Supply Crate %02d", index)
+		local existing = ammoCrates:FindFirstChild(name)
+		if existing and existing:GetAttribute("ChocoChaosGeneratedTownAsset") ~= true then
+			warn("[CHOCO] Preserving custom ammo crate:", name)
+		else
+			if existing then existing:Destroy() end
+			local model = Instance.new("Model")
+			model.Name = name
+			model:SetAttribute("ChocoChaosGeneratedTownAsset", true)
+			model:SetAttribute("LootLocationId", "AmmoSupplyCrate_" .. index)
+			model.Parent = ammoCrates
+			local base = makePart(model, "Ammo Crate Base", Vector3.new(8, 3.6, 6),
+				CFrame.new(center.X + side * 72, groundY + 1.8, center.Z + 8),
+				Color3.fromRGB(65, 55, 43), Enum.Material.Metal)
+			makePart(model, "Ammo Crate Lid", Vector3.new(8.2, 0.8, 6.2),
+				base.CFrame * CFrame.new(0, 2.2, 0), Color3.fromRGB(92, 74, 52), Enum.Material.Metal)
+			makePart(model, "Ammo Crate Brass Band", Vector3.new(8.25, 0.28, 0.35),
+				base.CFrame * CFrame.new(0, 0.4, -3.05), Color3.fromRGB(219, 174, 94), Enum.Material.Metal)
+			local label = makePart(model, "Ammo Crate Label Plate", Vector3.new(4.6, 1.2, 0.18),
+				base.CFrame * CFrame.new(0, 0.4, -3.12), Color3.fromRGB(46, 36, 31), Enum.Material.SmoothPlastic)
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = Enum.NormalId.Front
+			gui.Parent = label
+			local text = Instance.new("TextLabel")
+			text.Size = UDim2.fromScale(1, 1)
+			text.BackgroundTransparency = 1
+			text.Text = "AMMO  •  200"
+			text.TextColor3 = Color3.fromRGB(255, 221, 155)
+			text.Font = Enum.Font.GothamBold
+			text.TextScaled = true
+			text.Parent = gui
+			model.PrimaryPart = base
+		end
+	end
+end
 local zones = getFolder(town, "DefensePlacementZones")
 for _, child in ipairs(zones:GetChildren()) do
 	if child:GetAttribute("ChocoChaosGeneratedBuildZone") == true then child:Destroy() end
