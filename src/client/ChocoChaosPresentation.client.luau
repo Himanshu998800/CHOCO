@@ -1,4 +1,4 @@
-local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -61,15 +61,18 @@ end
 
 local function playAction(state, name)
 	local track = state.Tracks[name]
-	if not track then return false end
 	stopLocomotion(state)
-	state.ActionUntil = os.clock() + math.max(track.Length, 0.45)
-	track:Play(Config.Playback.FadeTime)
-	track.Ended:Once(function()
-		if state.Destroyed then return end
-		state.ActionUntil = 0
-		playMovement(state)
-	end)
+	state.Action = name
+	state.ActionUntil = os.clock() + math.max(track and track.Length or 0, name == "Spawn" and 0.65 or 0.42)
+	if track then
+		track:Play(Config.Playback.FadeTime)
+		track.Ended:Once(function()
+			if state.Destroyed then return end
+			state.ActionUntil = 0
+			state.Action = nil
+			playMovement(state)
+		end)
+	end
 	return true
 end
 
@@ -86,7 +89,11 @@ local function attachZombie(model)
 	end
 	local profileName = model:GetAttribute("ChocoAnimationProfile") or "Walker"
 	local profile = Config.Profiles[profileName] or Config.Profiles.Walker
-	local state = {Tracks = {}, Connections = {}, LastSpeed = 0, ActionUntil = 0, Destroyed = false}
+	local motors = {}
+	for _, item in ipairs(model:GetDescendants()) do
+		if item:IsA("Motor6D") then motors[item.Name] = item end
+	end
+	local state = {Tracks = {}, Connections = {}, Motors = motors, LastSpeed = 0, ActionUntil = 0, Destroyed = false, Dead = false}
 	activeTracks[model] = state
 	local initialRoot = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
 	if initialRoot then makeSpawnPulse(initialRoot.Position, model:GetAttribute("ChocoSpawnEffect") == "CocoaBurst" or model:GetAttribute("ChocoSpawnEffect") == "Portal") end
@@ -119,6 +126,7 @@ local function attachZombie(model)
 		if action == "Attack" or action == "HitReact" then playAction(state, action) end
 	end)
 	state.Connections.Died = humanoid.Died:Connect(function()
+		state.Dead = true
 		state.ActionUntil = 0
 		stopLocomotion(state)
 		local death = state.Tracks.Death
@@ -146,5 +154,48 @@ local function watchTown()
 	local folder = town:WaitForChild("Active Zombies")
 	watchFolder(folder)
 end
+
+RunService.RenderStepped:Connect(function()
+	local now = os.clock()
+	for model, state in pairs(activeTracks) do
+		if state.Destroyed or state.Dead or not model.Parent then continue end
+		local locomotionReady = state.Tracks.Idle or state.Tracks.Walk or state.Tracks.Run
+		if locomotionReady then continue end
+		if state.ActionUntil > 0 and now >= state.ActionUntil then state.ActionUntil = 0; state.Action = nil end
+		local joints = state.Motors
+		for _, joint in pairs(joints) do joint.Transform = CFrame.identity end
+		local profile = model:GetAttribute("ChocoAnimationProfile") or "Walker"
+		local moving = (state.LastSpeed or 0) > 0.5
+		local frequency = profile == "Runner" and 13 or (profile == "Heavy" or profile == "Boss") and 5 or 8
+		local amplitude = profile == "Heavy" or profile == "Boss" and 0.7 or 0.48
+		local phase = now * frequency
+		local swing = moving and math.sin(phase) * amplitude or math.sin(phase * 0.5) * 0.055
+		local root = joints.RootJoint
+		local leftHip, rightHip = joints["Left Hip"], joints["Right Hip"]
+		local leftShoulder, rightShoulder = joints["Left Shoulder"], joints["Right Shoulder"]
+		if state.Action == "Attack" and state.ActionUntil > now then
+			local progress = 1 - math.clamp((state.ActionUntil - now) / 0.42, 0, 1)
+			local strike = math.sin(progress * math.pi)
+			if rightShoulder then rightShoulder.Transform = CFrame.Angles(-1.7 * strike, 0, 0.15) end
+			if root then root.Transform = CFrame.Angles(0.25 * strike, 0, 0) end
+		elseif state.Action == "HitReact" and state.ActionUntil > now then
+			local progress = math.clamp((state.ActionUntil - now) / 0.42, 0, 1)
+			if root then root.Transform = CFrame.Angles(-0.35 * progress, 0, 0) end
+			if leftShoulder then leftShoulder.Transform = CFrame.Angles(-0.7 * progress, 0, -0.35) end
+			if rightShoulder then rightShoulder.Transform = CFrame.Angles(-0.7 * progress, 0, 0.35) end
+		elseif state.Action == "Spawn" and state.ActionUntil > now then
+			local progress = math.clamp((state.ActionUntil - now) / 0.65, 0, 1)
+			if root then root.Transform = CFrame.new(0, -0.18 * progress, 0) * CFrame.Angles(0.2 * progress, 0, 0) end
+			if leftShoulder then leftShoulder.Transform = CFrame.Angles(-0.55 * progress, 0, -0.2) end
+			if rightShoulder then rightShoulder.Transform = CFrame.Angles(-0.55 * progress, 0, 0.2) end
+		else
+			if root then root.Transform = CFrame.new(0, moving and math.abs(math.sin(phase * 2)) * 0.08 or math.sin(phase) * 0.025, 0) * CFrame.Angles(profile == "Crawler" and -0.28 or 0.035, 0, 0) end
+			if leftHip then leftHip.Transform = CFrame.Angles(swing, 0, 0) end
+			if rightHip then rightHip.Transform = CFrame.Angles(-swing, 0, 0) end
+			if leftShoulder then leftShoulder.Transform = CFrame.Angles(-swing * 0.72, 0, profile == "Crawler" and -0.45 or -0.06) end
+			if rightShoulder then rightShoulder.Transform = CFrame.Angles(swing * 0.72, 0, profile == "Crawler" and 0.45 or 0.06) end
+		end
+	end
+end)
 
 task.spawn(watchTown)
