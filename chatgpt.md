@@ -286,3 +286,10 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - No custom animation/sound IDs are fabricated. These remain owner-published assets and require Studio validation.
 
 - Added a client toast for server-confirmed turret ammo loading and defense repair prompts, so proximity actions return visible success/failure feedback.
+
+
+### Additional fantasy weapon roster — 2026-11-22
+
+- Added four original chocolate/candy-themed weapons: Lollipop Hammer (melee), Cocoa Scepter (magic), Gumdrop Bow (ranged), and Marshmallow Blaster (blaster).
+- New weapon stats reuse existing roster archetype values rather than creating a new balance tier; shop prices are aligned with the existing catalog tiers. All generated models remain stylized fantasy props, not real-world weapon replicas.
+- The Studio weapon/defense generator now gives the hammer, scepter, and bow distinct silhouettes. Run the generator in Edit mode after syncing to create the new templates.
