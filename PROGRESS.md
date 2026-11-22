@@ -358,3 +358,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Updated the 3D generation and animation guides with apply order and verification checklists.
 - Source-only completion: no Roblox Studio execution, Rojo sync, saved RBXL update, screenshots, desktop/mobile Play test or placement review was performed. Do not mark the visual pass as live-installed until applied and checked in Studio.
 - Next verification: run the new premium Studio pass after the existing base generators; inspect all house props, kiosk clearances, spawn arch, generated rig/tool/catalog details; then verify hub GUI mouse/touch flows and ambient motion performance.
+
+
+### Premium visual pass follow-up — 2026-11-22
+- Updated the Studio visual pass to polish the visible chocolate samples already cloned into the lobby bakery, not only the ServerStorage source catalog.
+- Hardened the visual pass to use supported Part shape values.
+- Expanded the static readiness validator to verify premium rig/weapon/chocolate/home/lobby dressing, visible sample clones, ambient tags and the new ambient/UI client scripts.
+- No Studio run or Play test yet; these checks will only pass once source is synced and the visual pass has been applied to the saved place.
