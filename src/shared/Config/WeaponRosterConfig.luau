@@ -1,5 +1,5 @@
--- Original candy-fantasy weapons with abstract match-only game stats.
--- These are game balance numbers, not real-world weapon specifications.
+-- Original candy-fantasy weapons with draft abstract match-only game stats.
+-- Owner balance review is still required before release; these are not real-world weapon specifications.
 return table.freeze({
 	Weapons = {
 		{Id = "Knife", Name = "Knife", Damage = 25, Range = 14, FireRate = 1.1, Class = "Melee"},
