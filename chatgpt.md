@@ -362,3 +362,11 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Add tiered Town Heart upgrades and equipment upgrades for Chocolate, Healing and Weapons shops. Costs/effects must be explicitly configured, not guessed.
 - Full design and acceptance criteria: BAG_VACUUM_SALVAGE_UPGRADES.md. This file is a specification only; runtime implementation, Studio assets and validation remain pending.
 - Preserve owner instruction: do not run Play tests or generate the final RBXL until explicitly requested.
+
+
+### Defense placement usability — 2026-11-22
+
+- The Crafting client now displays local translucent green floor markers and outlines over the invisible server-owned DefensePlacementZones while placing or moving a defense. Markers are removed when placement mode ends, the panel closes, the player leaves the table, or the match ends.
+- Failed placement keeps the selected defense and markers active so the player can correct the position. Successful placement clears the markers.
+- Updated the town layout generator's completion message to reflect that loot and defense rules are now configured in shared source; those values are still draft pending owner review.
+- Source-only; not yet inspected in Studio.
