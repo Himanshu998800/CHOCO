@@ -31,6 +31,7 @@ local DailySpin = require(services.DailySpinService)
 local MatchResult = require(services.MatchResultService)
 local PlayerOverhead = require(services.PlayerOverheadService)
 local CarryInventory = require(services.CarryInventoryService)
+local Salvage = require(services.SalvageService)
 
 PlayerData.Init()
 PlayerOverhead.Init()
@@ -56,6 +57,7 @@ if town then
 	Turrets.Init()
 	Spikes.Init()
 	Loot.Init()
+	Salvage.Init()
 	NPCShoppers.Init(DayNight)
 	Citizens.Init(DayNight)
 end
