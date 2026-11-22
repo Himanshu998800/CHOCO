@@ -4,7 +4,6 @@ local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("ChocoChaosShared").Config.PresentationConfig)
 
-local localPlayer = Players.LocalPlayer
 local activeTracks = {}
 local warnedProfiles = {}
 
@@ -34,28 +33,52 @@ local function validAnimationId(value)
 	return type(value) == "string" and value ~= "" and string.match(value, "^%d+$") ~= nil
 end
 
-local function stopTrack(state, name)
-	local track = state.Tracks[name]
-	if track and track.IsPlaying then track:Stop(Config.Playback.FadeTime) end
+local function stopLocomotion(state)
+	for _, name in ipairs({"Idle", "Walk", "Run"}) do
+		local track = state.Tracks[name]
+		if track and track.IsPlaying then track:Stop(Config.Playback.FadeTime) end
+	end
 end
 
-local function playTrack(state, name)
-	local track = state.Tracks[name]
-	if not track then return end
-	for otherName, otherTrack in pairs(state.Tracks) do
-		if otherName ~= name and otherTrack.IsPlaying and (name == "Idle" or name == "Walk" or name == "Run") then
-			otherTrack:Stop(Config.Playback.FadeTime)
+local function playMovement(state)
+	if state.ActionUntil and os.clock() < state.ActionUntil then return end
+	local speed = state.LastSpeed or 0
+	if speed < Config.Playback.MovementThreshold then
+		local idle = state.Tracks.Idle
+		if idle and not idle.IsPlaying then stopLocomotion(state); idle:Play(Config.Playback.FadeTime) end
+	elseif speed >= Config.Playback.RunSpeedThreshold and state.Tracks.Run then
+		local run = state.Tracks.Run
+		if not run.IsPlaying then stopLocomotion(state); run:Play(Config.Playback.FadeTime) end
+	else
+		local walk = state.Tracks.Walk
+		if walk and not walk.IsPlaying then stopLocomotion(state); walk:Play(Config.Playback.FadeTime)
+		elseif not walk then
+			local idle = state.Tracks.Idle
+			if idle and not idle.IsPlaying then idle:Play(Config.Playback.FadeTime) end
 		end
 	end
-	if not track.IsPlaying then track:Play(Config.Playback.FadeTime) end
+end
+
+local function playAction(state, name)
+	local track = state.Tracks[name]
+	if not track then return false end
+	stopLocomotion(state)
+	state.ActionUntil = os.clock() + math.max(track.Length, 0.45)
+	track:Play(Config.Playback.FadeTime)
+	track.Ended:Once(function()
+		if state.Destroyed then return end
+		state.ActionUntil = 0
+		playMovement(state)
+	end)
+	return true
 end
 
 local function attachZombie(model)
 	if activeTracks[model] or not model:IsA("Model") then return end
 	local folder = model.Parent
 	if not folder or folder.Name ~= "Active Zombies" then return end
-	local humanoid = model:FindFirstChildOfClass("Humanoid")
-	if not humanoid then return end
+	local humanoid = model:FindFirstChildOfClass("Humanoid") or model:WaitForChild("Humanoid", 5)
+	if not humanoid or not model.Parent then return end
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if not animator then
 		animator = Instance.new("Animator")
@@ -63,7 +86,7 @@ local function attachZombie(model)
 	end
 	local profileName = model:GetAttribute("ChocoAnimationProfile") or "Walker"
 	local profile = Config.Profiles[profileName] or Config.Profiles.Walker
-	local state = {Tracks = {}, Connections = {}}
+	local state = {Tracks = {}, Connections = {}, LastSpeed = 0, ActionUntil = 0, Destroyed = false}
 	activeTracks[model] = state
 	local initialRoot = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
 	if initialRoot then makeSpawnPulse(initialRoot.Position, model:GetAttribute("ChocoSpawnEffect") == "CocoaBurst" or model:GetAttribute("ChocoSpawnEffect") == "Portal") end
@@ -88,33 +111,33 @@ local function attachZombie(model)
 	end
 
 	state.Connections.Running = humanoid.Running:Connect(function(speed)
-		if speed < Config.Playback.MovementThreshold then
-			playTrack(state, "Idle")
-		elseif speed >= Config.Playback.RunSpeedThreshold then
-			if state.Tracks.Run then playTrack(state, "Run") else playTrack(state, "Walk") end
-		else
-			playTrack(state, "Walk")
-		end
+		state.LastSpeed = speed
+		playMovement(state)
+	end)
+	state.Connections.Action = model:GetAttributeChangedSignal("ChocoActionId"):Connect(function()
+		local action = model:GetAttribute("ChocoAction")
+		if action == "Attack" or action == "HitReact" then playAction(state, action) end
 	end)
 	state.Connections.Died = humanoid.Died:Connect(function()
-		stopTrack(state, "Idle"); stopTrack(state, "Walk"); stopTrack(state, "Run")
-		playTrack(state, "Death")
+		state.ActionUntil = 0
+		stopLocomotion(state)
+		local death = state.Tracks.Death
+		if death then death:Play(Config.Playback.FadeTime) end
 		local root = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
 		if root and profileName == "Exploder" then makeSpawnPulse(root.Position, true) end
 	end)
 	state.Connections.Destroying = model.Destroying:Connect(function()
+		state.Destroyed = true
 		for _, connection in pairs(state.Connections) do connection:Disconnect() end
 		for _, track in pairs(state.Tracks) do pcall(function() track:Stop(0); track:Destroy() end) end
 		activeTracks[model] = nil
 	end)
-	playTrack(state, "Idle")
+	if state.Tracks.Spawn then playAction(state, "Spawn") else playMovement(state) end
 end
 
 local function watchFolder(folder)
-	for _, child in ipairs(folder:GetChildren()) do attachZombie(child) end
-	folder.ChildAdded:Connect(function(child)
-		task.defer(attachZombie, child)
-	end)
+	for _, child in ipairs(folder:GetChildren()) do task.spawn(attachZombie, child) end
+	folder.ChildAdded:Connect(function(child) task.defer(attachZombie, child) end)
 end
 
 local function watchTown()
