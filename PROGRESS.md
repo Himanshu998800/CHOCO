@@ -212,3 +212,5 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Preserved original spelling/capitalization. ShopCatalog.Weapons remains empty until matching Tool templates and approved prices are available.
 
 - Corrected the 16 static weapon display names in Phase1LobbyCollectionsPass to match the exact WeaponRosterConfig names.
+
+- Resolved NPC sale payout base from the owner's master-prompt rule: GrossPerPlayer. Each player receives the displayed chocolate price multiplied by the party-size percentage (100/75/60/50% for 1/2/3/4 players).

@@ -6,6 +6,6 @@ return table.freeze({
 	CreatureProcessing = {},
 	Recipes = {},
 	CustomerPurchaseIntervalSeconds = nil,
-	PayoutBaseMode = nil,
+	PayoutBaseMode = "GrossPerPlayer",
 	PartySalePayoutPercent = {[1] = 100, [2] = 75, [3] = 60, [4] = 50},
 })

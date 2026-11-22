@@ -354,3 +354,9 @@ The owner now wants the complete game source and systems implemented in the repo
 
 - Added WeaponRosterConfig with the exact 16 names from the owner's master prompt: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher.
 - Original spelling/capitalization is preserved, including minimum and grenade laucher. This catalog defines names only; Tool templates, prices, damage, range, and fire rate remain unconfigured.
+
+
+### NPC sale payout rule resolved
+
+- Set PayoutBaseMode to GrossPerPlayer. The displayed chocolate SaleCoins value is the basis for each player's payout, multiplied by the party percentage: 1 player 100%, 2 players 75% each, 3 players 60% each, 4 players 50% each. This is not a shared party pool.
+- Recipe SaleCoins and NPC spawn interval remain unconfigured; the formula itself is no longer blocked.

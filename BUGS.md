@@ -115,3 +115,5 @@
 - The exact 16 names are captured in WeaponRosterConfig, but no complete set of 16 weapon Tool templates, approved prices, or Damage/Range/FireRate attributes is present. ShopCatalog.Weapons remains empty, so weapon purchases are correctly unavailable.
 
 - The updated lobby collections pass must be rerun during Codex RBXL generation so its static weapon display captions use the exact owner-provided names.
+
+- NPC sale payout interpretation is now resolved as GrossPerPlayer. Remaining sales blockers are recipe SaleCoins values, customer spawn configuration, and the customer rig.

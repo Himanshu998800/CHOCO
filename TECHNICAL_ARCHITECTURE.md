@@ -120,3 +120,5 @@ ZombieRosterConfig and BossRosterConfig contain the 45 and 33 candidate identiti
 ### Weapon catalog contract
 
 WeaponRosterConfig stores the 16 exact master-prompt display names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. ShopCatalog.Weapons remains empty until each weapon has an approved ToolTemplate, price, and server-read Damage/Range/FireRate attributes. CombatService already supports the generic Tool contract.
+
+Chocolate sale payout uses GrossPerPlayer: perPlayer = SaleCoins × PartySalePayoutPercent[partySize] / 100. The approved percentages are 100/75/60/50 for party sizes 1/2/3/4. SaleCoins and NPC spawn pacing remain data-configured.

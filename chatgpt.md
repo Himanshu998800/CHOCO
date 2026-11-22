@@ -131,3 +131,5 @@ The exact 45 zombie and 33 boss design candidates from PROJECT_BIBLE.md are now 
 WeaponRosterConfig now contains the exact 16 master-prompt names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. Spelling/capitalization is preserved. Tool templates, prices, and combat attributes are still missing; the shop remains disabled until configured.
 
 The lobby collections pass now uses the exact WeaponRosterConfig names for all 16 static weapon display models.
+
+NPC sale payout is now set to GrossPerPlayer: each player receives the displayed chocolate price multiplied by 100%, 75%, 60%, or 50% for parties of 1, 2, 3, or 4. Recipe sale prices and customer spawn settings remain missing.

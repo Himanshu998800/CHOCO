@@ -89,3 +89,5 @@ ZombieRosterConfig contains the 45 candidate zombie names and BossRosterConfig c
 ## Weapon roster
 
 WeaponRosterConfig stores the 16 exact master-prompt names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. Shop purchase entries and Tool assets remain unconfigured until approved.
+
+Chocolate sales use the approved GrossPerPlayer payout formula: displayed SaleCoins multiplied by the 1/2/3/4-player percentage of 100/75/60/50 for each player. Recipe sale prices and customer spawn settings still need values.
