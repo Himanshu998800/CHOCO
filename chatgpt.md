@@ -451,3 +451,11 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Extended `studio/Phase1CinematicDetailPass.luau` to finish all eight consumable/ammo pickup models with readable enamel nameplates and float accents; finish six salvage templates and the generated salvageable props in homes with material/yield badges; and add an enamel sign/status jewels to the Town Scrapper.
 - Expanded `ValidateChocoChaosReadiness.luau` to check all eight pickup finishes, all six salvage-template finishes, all generated home salvage props and the scrapper presentation details.
 - These are additive decorative details. The existing ProximityPrompts, item IDs, salvage yields, tools, combat stats and economy are unchanged. Studio application and interaction clearance checks remain pending.
+
+
+### Lobby placement and road realism correction — 2026-11-22
+
+- Fixed a world-coordinate mismatch in `Phase1CinematicDetailPass.luau`: lobby benches, planters and signs now derive placement from the live `Lobby Floor` CFrame/size instead of fixed coordinates hundreds of studs outside the base map's lobby footprint.
+- Added six low-profile reflective rainwater patches to the existing main road.
+- Extended the read-only Studio validator to detect cinematic lobby parts that extend beyond the Lobby Floor bounds and to check the six rainwater details.
+- This is source-only. No Studio pass execution, saved RBXL update, visual inspection or Play test has been performed.
