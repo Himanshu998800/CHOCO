@@ -207,3 +207,7 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 
 
 - The town home pass was expanded from the 24-home layout toward 32 furnished NPC homes. It adds eight outer-ring candidates, checks their positions against existing home pivots to reduce collisions, and reports how many were added. The final count must be confirmed after the Studio pass runs.
+
+
+- Added `studio/PolishChocoChaos3DAssetModels.luau`: generated zombie/boss/character/customer rigs receive layered chest armor, arm bracers, shin guards, rivets, and extra boss shoulder crests; generated chocolate models receive individual trays, gold edging, corner bonbon studs, and display-name plaques. Only CHOCO-generated assets are modified; custom models are preserved.
+- This pass must run after both creature and chocolate catalog generators. It is not yet executed in Studio.
