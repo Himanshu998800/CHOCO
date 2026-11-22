@@ -149,3 +149,10 @@ Weapon purchases validate the weapon roster stats before charging Match Cash and
 The shopper service is initialized with DayNightService. It spawns customers only during Day, walks them to the shop counter, gives them a brief browse period, executes the server-validated purchase, then emits Eat and Happy action attributes before the customer exits. At Night and match end, active customers are removed. Path movement uses bounded waits to prevent stuck NPCs from permanently occupying the active-customer limit.
 
 The client presentation source watches `Town/Active Customers` and plays the optional Walk/Eat/Happy clips from `PresentationConfig.Customer`. These IDs are blank until published by the owner. Zombie Spawn, Attack, and HitReact action attributes are now wired to configured profile tracks by the client presentation controller. Melee weapon hits use a server-validated forward cone and line-of-sight check.
+
+
+## Customer animation slots and weapon procedural fallback
+
+`PresentationConfig.Customer` now provides Idle, Walk, Eat, and Happy animation ID slots. The server creates `Town/Active Customers` at initialization, and the client customer presentation controller watches it. Blank IDs mean the customer lifecycle and default humanoid movement continue, but custom clips will not play until published IDs are supplied.
+
+The weapon controller includes procedural class-specific fallback poses for Melee, Magic, HeavyEnergy, and standard ranged tools, plus a short equip blend. Published owner-authored clips take precedence. Revival now uses bounded character-load waits and catches errors to avoid leaving the consumable use lock stuck.
