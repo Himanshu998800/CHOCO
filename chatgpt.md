@@ -315,3 +315,9 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 
 - Added two searchable 3D Ammo Supply Crates near the Town Heart. Each grants 200 team AmmoBoxes once per match, matching the turret reload requirement; LootService attaches the server-validated prompt from DefaultAmmoCrate.
 - The nearby-shop UI now consumes the server's array-shaped catalog and sends each row's actual item ID; the server catalog is intentionally an array, not a dictionary.
+
+
+### Read-only Studio readiness validator — 2026-11-22
+
+- Added `studio/ValidateChocoChaosSetup.luau`, a read-only Edit-mode audit that checks place IDs, zombie/boss schedules, weapon roster/shop/tool alignment, defense recipes/templates, chocolate catalog, consumables, loot tables, customer rig/pacing, key town assets, and blank animation/sound slots.
+- It prints PASS/WARN/BLOCK counts and does not modify the map or start a Play session. Current known hard blockers remain MatchPlaceId/LobbyPlaceId = 0, empty ZombieWaveConfig.Waves, and empty BossConfig schedules.
