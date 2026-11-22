@@ -406,3 +406,8 @@ These changes are source-authored and have not been executed in Studio or runtim
 - At defeat or Day 333 victory, award exactly one permanent Choco Coin for each full day the player survived. Do not award for a partially completed day.
 - Display each player's lifetime best completed survival days above their head to all players, with a tiered emoji badge.
 - Hard economy balancing must use chocolate sale prices and Match Cash shop costs; do not add passive or kill-based income.
+
+
+### Draft balance values and remaining economy blocker
+
+The current source includes draft match-only values in `ShopCatalog`, `ConsumableConfig`, `DefenseConfig`, and `WeaponRosterConfig`. Treat these as iteration defaults, not final owner-approved balance. `ChocolateRecipeConfig.SaleCoins` is still empty, so NPC chocolate sales currently cannot mint Match Cash; therefore shop purchases cannot be exercised through the intended economy yet. Do not invent sale prices or silently treat the draft shop/defense values as approved. Zombie wave schedules, boss schedules, Daily Spin rewards, revive costs, and separate PlaceIds also remain unconfigured.
