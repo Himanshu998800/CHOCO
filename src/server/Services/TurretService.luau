@@ -2,6 +2,7 @@ local RunService = game:GetService("RunService")
 local MatchState = require(script.Parent.MatchStateService)
 local Service = {}
 local lastShot = {}
+local scanAccumulator = 0
 
 local function findTarget(turret, zombies, range)
 	local pivot = turret.PrimaryPart or turret:FindFirstChildWhichIsA("BasePart")
@@ -27,7 +28,10 @@ local function findTarget(turret, zombies, range)
 	return best
 end
 
-local function tick()
+local function tick(deltaTime)
+	scanAccumulator += deltaTime
+	if scanAccumulator < 0.1 then return end
+	scanAccumulator = 0
 	local state = MatchState.GetState()
 	if not state.Active then return end
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
