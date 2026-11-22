@@ -160,7 +160,7 @@ function Service.DropItem(player, index, amount)
 end
 
 local function giveStarterSack(player)
-	local backpack = player:FindFirstChildOfClass("Backpack")
+	local backpack = player:FindFirstChildOfClass("Backpack") or player:WaitForChild("Backpack", 5)
 	if not backpack then return end
 	if backpack:FindFirstChild(Config.StarterSackName) or (player.Character and player.Character:FindFirstChild(Config.StarterSackName)) then return end
 	local carryTools = ServerStorage:FindFirstChild("ChocoChaosCarryTools")
