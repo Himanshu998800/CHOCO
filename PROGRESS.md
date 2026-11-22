@@ -299,3 +299,8 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added active-state attributes for Speed, Jump, and Damage boosts and a compact HUD indicator.
 - Boost effects now expire on timer or Humanoid death, restore movement baselines, and use token checks to prevent stale callbacks from overriding later effects.
 - No Studio or Play test was run.
+
+
+## New approved feature scope — 2026-11-22
+- Added BAG_VACUUM_SALVAGE_UPGRADES.md covering Starter Sack (6 slots), upgradeable sack tiers, Vacuum Bag (15 zombie capacity), contextual Drop/Throw, home-prop salvage and Scrapper deposits, server-authoritative gun reload/ammo, Town Heart upgrades and shop equipment progression.
+- This is currently a design/acceptance specification. Runtime code and Studio asset integration are not yet complete; do not describe these systems as playable.
