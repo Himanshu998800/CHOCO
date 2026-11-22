@@ -120,3 +120,16 @@ No Play test has been run. The boss UI and resident movement still require Studi
 After the town and defense template passes, run `studio/GenerateTownLootAndDefenseLayout.luau` in Edit mode. It creates six named rare-chest display models beside existing homes and four invisible defense placement bounds around the Town Heart. It preserves custom chest models with the same names. The existing weapon/defense generator already creates Turret, Advanced Turret, Spikes, Wooden Fence, and Metal Fence templates; the town pass creates the Crafting Table, and the Chocolate Shop pass creates its service counter.
 
 LootService now skips ProximityPrompt creation unless the matching LootConfig entry table has at least one entry. This avoids exposing search prompts that cannot grant anything while LootConfig is empty. Chests are visual-only until approved loot entries are configured. Defense placement zones are geometry only until DefenseConfig recipes, costs, and stats are configured. Do not invent those economy or combat values.
+
+
+## Consumables, shops, weapon combat, and defense workshop
+
+The runtime source adds `ConsumableService` and `ConsumableConfig`. Match inventory includes Bandage, First Aid Kit, Revival Kit, Healing Potion, Speed Boost Potion, Jump Boost Potion, and Damage Boost Potion. Loot tables can grant these items; the Healing Shop sells them for Match Cash. The Revival Kit revives a nearby eliminated match teammate. All effects and inventory counts are server-authoritative.
+
+The weapon roster now includes 20 original stylized candy-fantasy Tools with abstract game stats. Run `studio/GenerateWeaponDefenseTemplates.luau` again in Edit mode after syncing to regenerate the Tool templates with combat attributes and the four added fantasy designs. The client weapon controller sends aim requests; CombatService validates hits on the server. Weapon animation IDs remain blank until authored and published by the owner.
+
+New client interfaces: `ChocoChaosSurvivalHUD.client.luau` (health, day/phase, Match Cash and 1–7 consumable hotbar), `ChocoChaosShopHUD.client.luau` (H = healing shop, G = weapons shop), and `ChocoChaosDefenseHUD.client.luau` (B = defense workshop, craft/place/load turret ammo). These depend on the runtime source being synced with Rojo.
+
+DefenseConfig now includes crafting costs and abstract health/damage/range/fire-rate values for Wooden Fence, Metal Fence, Spikes, Turret and Advanced Turret. House and chest loot tables include consumables, Wood, Metal and AmmoBoxes. Turret ammo loading still consumes 200 team AmmoBoxes per load; each turret shot consumes one loaded box.
+
+The client zombie nameplate shows archetype-colored health bars. All new interfaces and combat flows still require Roblox Studio Play testing; do not mark them verified from source alone.
