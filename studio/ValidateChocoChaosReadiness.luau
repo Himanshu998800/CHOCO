@@ -515,8 +515,8 @@ else
 end
 
 local roleFoilSampleCount = 0
-local sampleModels = lobby and lobby:FindFirstChild("Choco Bakery Kiosk")
-local sampleModels = sampleModels and sampleModels:FindFirstChild("Chocolate Counter Samples")
+local kioskForSamples = lobby and lobby:FindFirstChild("Choco Bakery Kiosk")
+local sampleModels = kioskForSamples and kioskForSamples:FindFirstChild("Chocolate Counter Samples")
 if sampleModels then
 	for _, model in ipairs(sampleModels:GetChildren()) do
 		if model:IsA("Model") and model:GetAttribute("ChocoChaosRoleVisuals") == true then roleFoilSampleCount += 1 end
