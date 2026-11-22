@@ -115,3 +115,31 @@ Acceptance: verify the UI with mouse and touch; close every panel and confirm bl
 
 
 The gameplay HUD refinement also styles the in-match status panel, active boosts, consumable hotbar, six-slot carry bar, shop and leaderboard screens. It adds small button interactions, panel entrance motion and viewport-aware scaling, without taking ownership of the existing shop, leaderboard or consumable actions.
+
+
+## 12. Procedural profile animation and HUD feedback — 2026-11-22
+
+The client presentation fallbacks now have more profile-specific motion when no published clip is configured:
+- Walker: uneven, relaxed shamble with small head turns and an idle breathing sway.
+- Runner: quicker alternating stride, stronger arm pump and a slight forward lean.
+- Heavy/Boss: slower, heavier steps and broader shoulder movement.
+- Crawler: lowered forward posture and a distinct asymmetrical arm/leg rhythm.
+- Exploder: lifted arms with a subtle idle pulse; the actual gameplay special remains server-controlled.
+- Customers: per-NPC phase offsets, walking, look-around idle/browse, eating and happy reactions.
+- Held fantasy Tools: low-amplitude idle sway and movement bob while equipped; the existing cosmetic use flash/recoil remains visual only.
+
+The match health bar now interpolates between values and briefly pulses the status panel on damage. Zombie overhead health bars also tween their fill instead of snapping.
+
+The ambient prop controller additionally supports `Sway` for foliage. All ambient motion is client-local and limited to explicitly tagged decorative parts; it must not affect collisions, pathfinding, combat or economy.
+
+### Additional acceptance checks
+
+1. Run `ConfigureCreaturePresentationProfiles.luau` after generating the rigs and confirm every generated zombie/boss has a profile attribute.
+2. Spawn Walker, Runner, Heavy, Crawler, Exploder and Boss templates; verify each fallback is visually distinct and transitions back to locomotion after actions.
+3. Spawn multiple customers and confirm their idle/look-around cycles are not synchronized.
+4. Equip different fantasy Tool classes while standing and moving; verify sway is subtle and does not interfere with custom animation tracks.
+5. Take damage and confirm the health bar eases to the new value and the panel returns to normal scale/color; confirm healing does not play a damage pulse.
+6. Confirm overhead zombie bars interpolate without excessive tween creation or visible lag.
+7. Verify Sway/Float/Pulse/Spin props remain at their authored positions on all clients and do not alter server physics.
+
+These are procedural fallbacks and presentation tweens. They do not populate blank asset IDs in `PresentationConfig.luau`; owner-authored, published clips and approved audio remain a separate art task.
