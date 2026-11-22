@@ -1,103 +1,135 @@
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.ChocolateRecipeConfig)
 local MatchState = require(script.Parent.MatchStateService)
 local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
+
 local function validCount(value)
 	return type(value) == "number" and value > 0 and value == math.floor(value)
 end
 local function validMaterials(materials)
-	if type(materials) ~= "table" or next(materials) == nil then return false end
+	if type(materials) ~= "table" then return false end
+	local count = 0
 	for id, amount in pairs(materials) do
 		if type(id) ~= "string" or #id == 0 or #id > 64 or not validCount(amount) then return false end
+		count += 1
 	end
-	return true
+	return count > 0
 end
 local function inMatch(player)
 	local state = MatchState.GetState()
 	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
 end
-local function nearFacility(player, partName, distance)
+local function nearFacility(player, partName)
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = root and root:FindFirstChild("Town")
 	local shop = town and town:FindFirstChild("Chocolate Shop")
 	local upgrade = shop and shop:FindFirstChild("Chocolate Shop Phase1 Upgrade")
 	local facilities = upgrade and upgrade:FindFirstChild("Interior Fixtures")
-	local part = facilities and facilities:FindFirstChild(partName)
+	local station = facilities and facilities:FindFirstChild(partName)
 	local character = player.Character
 	local humanoidRoot = character and character:FindFirstChild("HumanoidRootPart")
-	return part ~= nil and humanoidRoot ~= nil and (humanoidRoot.Position - part.Position).Magnitude <= (distance or 18)
+	return station and humanoidRoot and (humanoidRoot.Position - station.Position).Magnitude <= 18
+end
+local function getMixableMaterialIds()
+	local allowed = {}
+	for _, definition in pairs(Config.CreatureProcessing) do
+		if type(definition) == "table" and type(definition.Materials) == "table" then
+			for materialId in pairs(definition.Materials) do allowed[materialId] = true end
+		end
+	end
+	return allowed
+end
+local function getChocolateCatalog()
+	local folder = ServerStorage:FindFirstChild("ChocoChaosChocolateCatalog")
+	local result = {}
+	if folder then
+		for _, item in ipairs(folder:GetChildren()) do
+			if item:IsA("Model") then table.insert(result, item.Name) end
+		end
+	end
+	table.sort(result)
+	return result
+end
+local function hasChocolate(itemId)
+	local folder = ServerStorage:FindFirstChild("ChocoChaosChocolateCatalog")
+	local item = folder and folder:FindFirstChild(itemId)
+	return item ~= nil and item:IsA("Model")
+end
+local function restoreMaterials(materials)
+	for id, amount in pairs(materials) do MatchState.AddTeamResource(id, amount) end
 end
 
 function Service.ProcessCreatureDrop(player, creatureId)
 	if not inMatch(player) then return false, "You are not in an active match" end
-	if not nearFacility(player, "Creature Scrapper Bowl") then return false, "Go to the Creature Scrapper" end
+	if not nearFacility(player, "Creature Scrapper Bowl") then return false, "Move to the Creature Scrapper" end
 	local definition = Config.CreatureProcessing[creatureId]
-	if type(definition) ~= "table" or not validMaterials(definition.Materials) or type(definition.RecipeId) ~= "string" then
-		return false, "This creature has no approved processing recipe yet"
-	end
-	local ok, message = MatchState.ConsumeCreatureDrop(creatureId, 1)
-	if not ok then return false, message end
-	for material, amount in pairs(definition.Materials) do
-		local added, result = MatchState.AddTeamResource(material, amount)
-		if not added then
-			warn("[ChocoChaos] Invalid material output in recipe config:", material, result)
-			return false, "Processing configuration error"
-		end
-	end
-	local unlocked, isNew = MatchState.UnlockRecipe(definition.RecipeId)
-	return unlocked, isNew and "Recipe unlocked" or "Materials processed"
-end
-
-function Service.MixChocolate(player, recipeId)
-	if not inMatch(player) then return false, "You are not in an active match" end
-	if not nearFacility(player, "Chocolate Mixer Bowl") then return false, "Go to the Chocolate Mixer" end
-	local recipe = Config.Recipes[recipeId]
-	if type(recipe) ~= "table" or not validMaterials(recipe.Ingredients) or type(recipe.OutputItemId) ~= "string" or not validCount(recipe.OutputCount) then
-		return false, "Recipe is not configured"
-	end
-	if not MatchState.HasRecipe(recipeId) then return false, "Process the matching creature to unlock this recipe" end
-	local consumed, message = MatchState.TryConsumeTeamResources(recipe.Ingredients)
+	if type(definition) ~= "table" or not validMaterials(definition.Materials) then return false, "Creature material output is not configured" end
+	local consumed, message = MatchState.ConsumeCreatureDrop(creatureId, 1)
 	if not consumed then return false, message end
-	local added, result = MatchState.AddPlayerChocolate(player, recipe.OutputItemId, recipe.OutputCount)
-	if not added then
-		for material, amount in pairs(recipe.Ingredients) do MatchState.AddTeamResource(material, amount) end
-		return false, result
+	local added = {}
+	for materialId, amount in pairs(definition.Materials) do
+		local ok, result = MatchState.AddTeamResource(materialId, amount)
+		if not ok then
+			MatchState.TryConsumeTeamResources(added)
+			MatchState.AddCreatureDrop(creatureId, 1)
+			return false, result
+		end
+		added[materialId] = amount
 	end
-	return true, "Chocolate mixed"
+	return true, "Creature materials processed"
 end
 
-function Service.RestockChocolate(player, itemId, amount)
+function Service.MixChocolate(player, itemId, ingredients)
 	if not inMatch(player) then return false, "You are not in an active match" end
-	if not nearFacility(player, "Chocolate Stock Tables Top") then return false, "Go to the Chocolate Stock Tables" end
-	if not validCount(amount) then return false, "Invalid restock amount" end
+	if not nearFacility(player, "Chocolate Mixer Bowl") then return false, "Move to the Chocolate Mixer" end
+	if type(itemId) ~= "string" or not hasChocolate(itemId) then return false, "Choose a valid chocolate from the catalog" end
+	if not validMaterials(ingredients) then return false, "Choose at least one creature material" end
+	local allowed = getMixableMaterialIds()
+	for materialId in pairs(ingredients) do
+		if not allowed[materialId] then return false, "Only processed creature materials can be mixed" end
+	end
+	local outputCount = Config.MixOutputCount
+	if not validCount(outputCount) then return false, "Mixer output amount is not configured" end
+	local consumed, message = MatchState.TryConsumeTeamResources(ingredients)
+	if not consumed then return false, message end
+	local added, addMessage = MatchState.AddPlayerChocolate(player, itemId, outputCount)
+	if not added then
+		restoreMaterials(ingredients)
+		return false, addMessage
+	end
+	return true, itemId .. " x" .. outputCount .. " mixed"
+end
+
+function Service.Restock(player, itemId, amount)
+	if not inMatch(player) then return false, "You are not in an active match" end
+	if not nearFacility(player, "Chocolate Stock Tables Top") then return false, "Move to the Chocolate Stock Tables" end
+	amount = tonumber(amount)
+	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid restock amount" end
 	local consumed, message = MatchState.ConsumePlayerChocolate(player, itemId, amount)
 	if not consumed then return false, message end
-	local stocked, result = MatchState.AddChocolateStock(itemId, amount)
-	if not stocked then
+	local added, addMessage = MatchState.AddChocolateStock(itemId, amount)
+	if not added then
 		MatchState.AddPlayerChocolate(player, itemId, amount)
-		return false, result
+		return false, addMessage
 	end
-	return true, result
+	return true, "Chocolate stock replenished"
 end
 
 function Service.TryCustomerPurchase(itemId)
-	local recipe
-	for _, definition in pairs(Config.Recipes) do
-		if definition.OutputItemId == itemId then recipe = definition break end
-	end
-	if not recipe or not validCount(recipe.SaleCoins) then return false, "Sale price is not configured" end
-	if Config.PayoutBaseMode ~= "GrossPerPlayer" and Config.PayoutBaseMode ~= "SharedPool" then
-		return false, "Sale payout base needs owner approval"
-	end
+	if not MatchState.GetState().Active then return false, "No active match" end
 	local players = MatchState.GetParticipants()
-	local partySize = #players
-	local percentage = Config.PartySalePayoutPercent[partySize]
-	if not percentage or partySize == 0 then return false, "No active party" end
-	local pool = recipe.SaleCoins * percentage / 100
-	local perPlayer = Config.PayoutBaseMode == "GrossPerPlayer" and pool or pool / partySize
-	if perPlayer ~= math.floor(perPlayer) then return false, "Sale payout must resolve to whole Choco Coins" end
+	if #players == 0 then return false, "No active players" end
+	local saleCoins = Config.SaleCoins[itemId]
+	if Config.PayoutBaseMode ~= "GrossPerPlayer" then return false, "Payout mode is not configured" end
+	if not validCount(saleCoins) then return false, "Chocolate sale price is not configured" end
+	local percent = Config.PartySalePayoutPercent[#players]
+	if not percent then return false, "Party payout is not configured" end
+	local perPlayer = math.floor(saleCoins * percent / 100)
+	if not validCount(perPlayer) then return false, "Payout is below one Choco Coin" end
 	for _, player in ipairs(players) do
 		if not Data.GetProfile(player) then return false, "Player profile is not ready for Choco Coin payout" end
 	end
@@ -113,20 +145,30 @@ function Service.TryCustomerPurchase(itemId)
 	return true, perPlayer
 end
 
-function Service.Init()
-
-	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
-	local function remote(name, callback)
-		local item = remotes:FindFirstChild(name)
-		if not item then item = Instance.new("RemoteFunction"); item.Name = name; item.Parent = remotes end
-		item.OnServerInvoke = callback
+function Service.GetProductionState(player)
+	local state = MatchState.GetProductionState(player)
+	local allowed = getMixableMaterialIds()
+	local materials = {}
+	for materialId in pairs(allowed) do
+		table.insert(materials, {Id = materialId, Count = state.TeamResources[materialId] or 0})
 	end
-	remote("GetProductionState", function(player)
-		if not inMatch(player) then return nil, "Not in a match" end
-		return MatchState.GetProductionState(player)
-	end)
-	remote("ProcessCreatureDrop", Service.ProcessCreatureDrop)
-	remote("MixChocolate", Service.MixChocolate)
-	remote("RestockChocolate", Service.RestockChocolate)
+	table.sort(materials, function(a,b) return a.Id < b.Id end)
+	state.MixableMaterials = materials
+	state.AvailableChocolates = getChocolateCatalog()
+	state.SaleCoins = table.clone(Config.SaleCoins)
+	state.MixOutputCount = Config.MixOutputCount
+	return state
+end
+
+function Service.Init()
+	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
+	local function bind(name, callback)
+		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")
+		remote.Name, remote.Parent, remote.OnServerInvoke = name, remotes, callback
+	end
+	bind("ProcessCreatureDrop", Service.ProcessCreatureDrop)
+	bind("MixChocolate", Service.MixChocolate)
+	bind("RestockChocolate", Service.Restock)
+	bind("GetProductionState", Service.GetProductionState)
 end
 return Service

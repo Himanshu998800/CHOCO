@@ -154,12 +154,12 @@ settingsNote.Font = Enum.Font.Gotham
 settingsNote.TextXAlignment = Enum.TextXAlignment.Left
 settingsNote.Parent = settings.body
 
-local recipes = makePanel("Recipes", "RECIPE BOOK", "Your unlocked chocolate recipes will be listed here.")
+local recipes = makePanel("Recipes", "CHOCOLATE COLLECTION", "Your collected chocolate types will be listed here.")
 local recipesEmpty = Instance.new("TextLabel")
 recipesEmpty.Position = UDim2.fromOffset(0, 74)
 recipesEmpty.Size = UDim2.new(1, 0, 0, 72)
 recipesEmpty.BackgroundColor3 = cocoaLight
-recipesEmpty.Text = "NO RECIPES UNLOCKED YET"
+recipesEmpty.Text = "NO CHOCOLATES COLLECTED YET"
 recipesEmpty.TextColor3 = cream
 recipesEmpty.TextSize = 16
 recipesEmpty.Font = Enum.Font.GothamBold
@@ -188,7 +188,7 @@ end
 
 for _, item in ipairs({
 	{"SettingsButton", "⚙  SETTINGS", "Settings"},
-	{"RecipesButton", "▤  RECIPES", "Recipes"},
+	{"RecipesButton", "▤  COLLECTION", "Recipes"},
 	{"InventoryButton", "▣  INVENTORY", "Inventory"},
 }) do
 	local button = makeButton(rail, item[1], item[2], UDim2.new(1, 0, 0, 46), cocoa)

@@ -10,7 +10,7 @@ Build an original, polished chocolate-themed lobby and town, with four matchmaki
 Medium enclosed town; one permanently open gate; a straight main road from the gate to the Chocolate Shop at the opposite end; Town Heart in the middle; NPC homes scattered around; separate Gun and Weapons Shop and Healing Shop. NPC houses are loot locations. No player homes or basement system. Zombies target players, defenses in their path, and the Town Heart; not homes, shop, or production machines.
 
 ## Chocolate shop
-Exactly three starting facilities: Creature/Zombie Scrapper, manual Chocolate Mixer, and Chocolate Stock Tables. Conveyor and automatic mixing are later unlocks/upgrades. Recipe unlocks on first processing of a creature. No other starting machines.
+Exactly three starting facilities: Creature/Zombie Scrapper, manual Chocolate Mixer, and Chocolate Stock Tables. Conveyor and automatic mixing are later unlocks/upgrades. No recipe finding or unlocks. The manual mixer accepts any non-empty combination of processed creature materials. No other starting machines.
 
 ## Characters and creatures
 Confirmed character concepts: Chocoman and Chocogolem. Creature concepts include Chocolate Walker, Cocoa Runner, Caramel Slime, Choco Brute, Toxic Cocoa, Choco Skeleton, Frozen Fudge, Dark Cocoa, Lava Fudge, and Cocoa Crawler. Boss concepts include Chocolate King, Choco Dragon, Caramel Golem, and Cocoa Overlord. Roster, appearance details, and schedules remain open unless explicitly approved.

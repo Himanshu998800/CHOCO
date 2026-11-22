@@ -11,7 +11,7 @@ local state = {
 	Active = false, MatchId = nil, Difficulty = nil, Mode = nil, Day = 1, Phase = "Lobby",
 	IsBloodMoon = false, IsBossNight = false, Participants = {},
 	TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0},
-	MatchCoins = {}, CreatureDrops = {}, UnlockedRecipes = {},
+	MatchCoins = {}, CreatureDrops = {},
 	PlayerChocolate = {}, ChocolateStock = {}, CraftedDefenses = {}, LootedLocations = {},
 }
 Service.MatchStarted, Service.MatchEnded = started.Event, ended.Event
@@ -98,15 +98,6 @@ function Service.ConsumeCreatureDrop(creatureId, amount)
 	state.CreatureDrops[creatureId] = count - amount
 	return true
 end
-function Service.UnlockRecipe(recipeId)
-	if not state.Active or not validId(recipeId) then return false, "Inactive match or invalid recipe" end
-	local isNew = not state.UnlockedRecipes[recipeId]
-	state.UnlockedRecipes[recipeId] = true
-	return true, isNew
-end
-function Service.HasRecipe(recipeId) return state.UnlockedRecipes[recipeId] == true end
-function Service.GetUnlockedRecipes() return copyMap(state.UnlockedRecipes) end
-
 function Service.AddPlayerChocolate(player, itemId, amount)
 	if not isParticipant(player) or not validId(itemId) then return false, "Invalid player or item" end
 	amount = tonumber(amount)
@@ -175,7 +166,6 @@ function Service.GetProductionState(player)
 	return {
 		TeamResources = copyMap(state.TeamResources),
 		CreatureDrops = copyMap(state.CreatureDrops),
-		UnlockedRecipes = copyMap(state.UnlockedRecipes),
 		PlayerChocolate = copyMap(state.PlayerChocolate[player.UserId] or {}),
 		ChocolateStock = copyMap(state.ChocolateStock),
 	}
@@ -223,7 +213,7 @@ function Service.StartFromTeleport(player)
 		state.Active, state.MatchId, state.Difficulty, state.Mode = true, matchId, data.Difficulty, data.Mode
 		state.Day, state.Phase = 1, "Day"
 		state.TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0}
-		state.MatchCoins, state.CreatureDrops, state.UnlockedRecipes = {}, {}, {}
+		state.MatchCoins, state.CreatureDrops = {}, {}
 		state.PlayerChocolate, state.ChocolateStock, state.CraftedDefenses, state.LootedLocations = {}, {}, {}, {}
 		state.Participants[player.UserId] = player
 		started:Fire(snapshot())

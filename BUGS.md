@@ -14,7 +14,7 @@
 - The latest queue, town-polish, shop-door, and HUD updates are authored in repository source but have not been executed in Roblox Studio. This session has GitHub repository access but no connected Roblox Studio scene/save tool.
 - Run the two Phase 1 passes in Edit mode and install the three runtime scripts using studio/PHASE1_UPDATE_INSTALL.md; then save the place from Studio. The committed CHOCO_CHAOS.rbxl remains the previous checkpoint until that save is performed and synchronized.
 - The new queue countdown ends in a ready status only. Match teleport is intentionally not implemented until Phase 2.
-- Recipes and Inventory panels are navigation/UI shells with empty states. Their actual item/recipe data and gameplay actions are not implemented yet.
+- Chocolate Collection and Inventory panels are navigation/UI shells with empty states. The production UI now supports free-form material combinations; the collection panel still needs its persistent collection data source.
 - No Play test or gameplay test has been run, in keeping with the owner's instruction.
 
 
@@ -38,9 +38,9 @@
 ## Production / shop / rejoin blockers — 2026-11-22
 
 - Matchmaking still requires a valid separate MatchPlaceId. Match server reservations and MemoryStore rejoin sessions cannot be runtime-verified until the place is configured and API services are enabled.
-- Rejoin works only while the original reserved server process is alive. Match resources, stock, match coins, day/phase, and recipe state are not snapshotted/restored after a server process restart.
-- ChocolateRecipeConfig is empty. CreatureProcessing, Recipes, output counts, sale prices, and material yields must be configured from approved values. Existing zombie templates also need DropItemId and DropCount attributes.
-- Automatic NPC stock purchases are disabled until CustomerPurchaseIntervalSeconds, SaleCoins, and PayoutBaseMode are approved. PayoutBaseMode must be either GrossPerPlayer or SharedPool; this has not been selected.
+- Rejoin works only while the original reserved server process is alive. Match resources, stock, match coins, day/phase, and production state are not snapshotted/restored after a server process restart.
+- ChocolateRecipeConfig has empty CreatureProcessing and SaleCoins maps. MixOutputCount is 1; there are no recipe definitions or unlocks. Creature material yields and chocolate sale prices remain unconfigured. Existing zombie templates also need DropItemId and DropCount attributes.
+- Automatic NPC stock purchases are disabled until CustomerConfig and SaleCoins are configured and a customer rig is supplied. PayoutBaseMode is resolved as GrossPerPlayer.
 - ShopCatalog is empty. Healing item prices/effects, weapon prices, weapon Tool assets, and the 16-item weapon catalog are not configured. Purchase handlers are present but correctly reject unconfigured items.
 - No loot system, defense crafting/placement/repair system, full combat weapon scripts, NPC customer visuals, match reward settlement, defeat/revive flow, or full save/release flow is complete.
 - None of the new production, shop, rejoin, persistence, matchmaking, or zombie systems have been runtime-tested.
@@ -94,7 +94,7 @@
 ## NPC customer blocker — 2026-11-22
 
 - NPCShopperService is authored, but CustomerConfig has no template name, spawn interval, or active-customer cap. ServerStorage.ChocoChaosCustomerTemplates also needs a rigged customer model.
-- The Chocolate Shop pass creates the spawn/checkout points, but the pass must be applied to the generated place. Sales also require approved recipe sale prices and payout-base interpretation.
+- The Chocolate Shop pass creates the spawn/checkout points, but the pass must be applied to the generated place. Sales also require approved chocolate sale prices.
 
 
 ## Boss system blockers — 2026-11-22
@@ -116,7 +116,7 @@
 
 - The updated lobby collections pass must be rerun during Codex RBXL generation so its static weapon display captions use the exact owner-provided names.
 
-- NPC sale payout interpretation is now resolved as GrossPerPlayer. Remaining sales blockers are recipe SaleCoins values, customer spawn configuration, and the customer rig.
+- NPC sale payout interpretation is now resolved as GrossPerPlayer. Remaining sales blockers are chocolate SaleCoins values, customer spawn configuration, and the customer rig.
 
 
 ## Critical source audit fixes — 2026-11-22

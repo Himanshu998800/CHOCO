@@ -22,7 +22,7 @@ Status: In progress.
 - Saved the repeatable supplemental environment/detail generator in `studio/Phase1RealismPass.luau`.
 - Rebuilt the Town Heart as a sculpted heart with rounded lobes, a tapered point, and a glowing gold center.
 - Replaced solid front walls with open doorway/window shells in all eight NPC homes, three town shops, and the lobby gallery and two pavilions. Added side windows, open door leaves, warm interior lighting, and walk-in access.
-- Furnished all eight homes with distinct room palettes, beds, desks, storage, bookcases, and home-specific details. Furnished the Chocolate, Weapons, and Healing shops with counters, displays, and themed products; added gallery display plinths, a recipe counter, and a decorative spin wheel to the lobby interiors.
+- Furnished all eight homes with distinct room palettes, beds, desks, storage, bookcases, and home-specific details. Furnished the Chocolate, Weapons, and Healing shops with counters, displays, and themed products; added gallery display plinths, a chocolate collection counter, and a decorative spin wheel to the lobby interiors.
 - Added eight named static home residents and three static shopkeepers to make the village read as inhabited. They are visual displays; NPC behavior is later work.
 - Replaced floating-only sign text with raised 3D stroke lettering on all 16 lobby, pad, shop, and Town Heart signs; updated the generator's `label` helper to match. Removed blank GUI overlays from the live signs.
 - Replaced the heart's stepped block plinth with round display tiers, removed an old trim slab that obscured its point, and added a continuous gold outline around the heart silhouette.
@@ -52,7 +52,7 @@ Status: In progress.
 - Reduced the lobby to 320×280 studs, replaced the 288-tile ground with a 224-tile layout, aligned the invisible border to its new edges, and added cocoa-brick perimeter walls with frosting caps, sprinkles, and bonbon medallions. Anchored all static lobby character-display parts.
 - Wrote the ten-phase roadmap in `FULL_GAME_PLAN.md`, keeping Phase 1 active and gameplay tests deferred to Phase 9 per the owner's preference.
 - Current structural count: 4,941 workspace descendants (4,607 under `ChocoChaos_Phase1`); 16 NPC homes, 100 named chocolate designs, 16 weapon designs, 11 zombie concepts, and 3 boss concepts. This is a structure count only; no gameplay tests have been run.
-- Latest lobby pass: continuous 36-stud chocolate walls now enclose all four edges with no gate. The lobby keeps exactly four square pads and three builds (bakery, Character Shop, Daily Spin), one connected premium cobble path, and three small 3D floor chocolates. Removed the extra recipe pavilion, collection/exhibit displays, quest board, entrance arch, and plaza slab. Static lobby display characters remain anchored.
+- Latest lobby pass: continuous 36-stud chocolate walls now enclose all four edges with no gate. The lobby keeps exactly four square pads and three builds (bakery, Character Shop, Daily Spin), one connected premium cobble path, and three small 3D floor chocolates. Removed the extra chocolate collection pavilion, collection/exhibit displays, quest board, entrance arch, and plaza slab. Static lobby display characters remain anchored.
 - Current structure review: 4,689 workspace descendants (4,355 under `ChocoChaos_Phase1`), 224 ground tiles, 372 chocolate wall parts, 130 premium path parts, four queue pads, and three floor chocolate models. Character display scan found zero unanchored parts. This was an Edit-mode structure/viewport review, not gameplay testing.
 - Saved the latest Studio place to `Downloads\\Place1.rbxl` and synchronized the project copy at `CHOCO_CHAOS.rbxl`; both are the same 1,876,570-byte file as of 2026-11-22.
 - Latest user-requested lobby update: aligned the bakery, Character Shop, and Daily Spin pivots to face south into the shared courtyard; rotated the Daily Spin pavilion's physical entrance to face the route and connected it to the pavers. Queue service now accepts touch on both the 34×34 square pad and its outer join plate, keeps four player capacity, activates the invisible walls, updates the status board, and leaves through the prompt. Queue functionality remains untested per the owner's request; teleporting to a match is still unwired.
@@ -83,7 +83,7 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Reworked the four queue pads into fixed Solo, Duo, Trio, and Squad modes with capacities 1/2/3/4, a 20-second countdown, and a BillboardGui attached directly to each physical pad. Countdown completion shows a ready state; matchmaking teleport remains unwired for Phase 2.
 - Authored a town polish pass to add eight furnished NPC homes (target 24 total), brass-edged road details, a defined Town Heart plaza, and a direct Chocolate Shop forecourt connector.
 - Authored a Chocolate Shop interaction pass with an open-front doorway shell, two framed display windows, a hinged door assembly, doorstep, counter, and display shelving.
-- Added a server script to animate the shop door open/closed and a client HUD script with Settings, Recipes, and Inventory buttons. Settings has a local master-audio toggle; Recipes and Inventory show empty states until their data systems are implemented.
+- Added a server script to animate the shop door open/closed and a client HUD script with Settings, Chocolate Collection, and Inventory buttons. Settings has a local master-audio toggle; Chocolate Collection and Inventory show empty states until their data systems are implemented.
 - Added studio/PHASE1_UPDATE_INSTALL.md with exact Roblox Studio application steps.
 - These are committed source changes only. They have not been executed in Roblox Studio, the live scene has not been saved, and the binary .rbxl has not been modified by this session.
 - No Play session, gameplay test, matchmaking teleport, or later phase was started.
@@ -96,7 +96,7 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added source matchmaking for four physical touch pads, each with four-player capacity, 30-second countdown, first-player host, host-selected difficulty, reserved-server teleport contract, and failure recovery.
 - Added client queue selection and global leaderboard presentation.
 - Match PlaceId remains 0 until the separate match Place exists; matchmaking correctly refuses to launch while it is unset.
-- This is source implementation, not a tested or complete game. Zombie AI, wave spawn configuration, loot, damage/health systems, recipes/material yields, chocolate sales, crafting costs, shop prices/effects, match settlement, and rejoin behavior remain.
+- This is source implementation, not a tested or complete game. Zombie AI, wave spawn configuration, loot, damage/health systems, any-combination mixing/material yields, chocolate sales, crafting costs, shop prices/effects, match settlement, and rejoin behavior remain.
 - No Play test or gameplay test was run.
 
 
@@ -112,9 +112,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 
 - Added MemoryStore-backed match sessions and per-player rejoin mappings. Matchmaking now reserves the match server explicitly, registers party members, and sends only the reserved-server teleport data. Match servers heartbeat their session and track the five-minute empty-server window.
 - Added a lobby rejoin panel. Match state keeps temporary data when a player disconnects and rejoins the same running reserved server.
-- Added ChocolateProductionService: server-validated creature processing, first-process recipe unlock, manual mixing, per-player finished-chocolate inventory, and stock-table restocking. Added a client production panel.
+- Added ChocolateProductionService: server-validated creature processing, no recipe unlock; any-combination manual mixing, per-player finished-chocolate inventory, and stock-table restocking. Added a client production panel.
 - Added ShopService: server-side Healing Shop and Gun and Weapons Shop purchase validation, match-wallet spending, healing application, and match-only weapon Tool grants with UnlimitedAmmo attribute. Added a client shop panel.
-- Added data schemas for recipes and shop catalog. They remain empty pending approved game values and assets. Customer purchase loop is disabled until an interval, sale prices, and payout-base interpretation are approved.
+- Added the no-recipe-discovery mixing contract: any non-empty combination of processed creature materials can be mixed into a selected chocolate catalog item. CreatureProcessing and SaleCoins remain empty; MixOutputCount=1 and GrossPerPlayer payout are configured. NPC shoppers still need a customer rig and spawn settings.
 - Rejoin is not crash-resilient yet: if the reserved match server process restarts, the service rejects rejoin because full match-state snapshot restoration is not implemented.
 - Match PlaceId remains unconfigured; matchmaking is fail-closed. No Play test was run.
 

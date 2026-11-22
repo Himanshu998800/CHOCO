@@ -13,7 +13,7 @@
 | Town Heart | 1 | In progress | Sculpted heart silhouette with rounded lobes, tapered point, and glowing gold center |
 | NPC homes and residents | 1 | In progress | Sixteen furnished homes with open doors, side windows, warm lights, paths, and static resident displays |
 | Town shop interiors and staff | 1 | In progress | Three walk-in shop interiors with counters, themed displays, and static shopkeepers |
-| Lobby interiors | 1 | In progress | Character Shop, Daily Spin pavilion, and open Choco Bakery kiosk face the southern courtyard; the Daily Spin doorway faces its path; extra recipe/exhibit/quest-board structures were removed; service displays are static |
+| Lobby interiors | 1 | In progress | Character Shop, Daily Spin pavilion, and open Choco Bakery kiosk face the southern courtyard; the Daily Spin doorway faces its path; extra collection pavilion and quest-board structures were removed; service displays are static |
 | Player character models | 1 | In progress | Detailed Chocoman mesh (128962755851078) and Chocogolem mesh (125552978074951) |
 | Zombie models | 1 | In progress | Detailed Chocolate Walker (79144546355347) and Cocoa Runner (124026943616335); remaining roster are procedural concepts |
 | Boss models | 1 | In progress | Chocolate King detailed mesh (79321234579294) and a static Caramel Golem boss concept (80 descendants) staged on display plinths; remaining possible bosses are concepts, not an approved spawn schedule |

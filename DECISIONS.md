@@ -33,7 +33,7 @@
 - The four physical lobby pads map one-to-one to Solo (1 player), Duo (2), Trio (3), and Squad (4). Each queue uses a 20-second countdown after its first player joins, a floating pad-attached status GUI, touch-to-join, and the existing leave prompt.
 - The town visual expansion target is 24 furnished NPC homes, with a refined main road, a clear Town Heart plaza, and a direct approach to the main Chocolate Shop.
 - The main Chocolate Shop entrance must be physically enterable, with an open/close hinged door, display windows, and interior chocolate displays.
-- Add HUD buttons for Settings, Recipes, and Inventory. The Settings master-audio toggle can work locally; Recipes and Inventory remain empty-state panels until their gameplay data systems exist.
+- Add HUD buttons for Settings, Chocolate Collection, and Inventory. The Settings master-audio toggle can work locally; Chocolate Collection and Inventory remain empty-state panels until their gameplay data systems exist.
 - Countdown expiry may show a ready state but must not pretend to teleport or start a match. Matchmaking and teleporting remain Phase 2.
 - Phase 1 passes and runtime scripts must be applied in Roblox Studio and saved into the .rbxl by the owner/Studio workflow. Do not claim the binary place is updated merely because repository scripts were committed.
 - No Play testing or phase transition unless explicitly requested.
@@ -48,7 +48,7 @@
 - Matchmaking launch remains disabled until the separate match PlaceId is configured.
 - Continue to defer Play testing and gameplay tests until the owner explicitly asks. Do not claim untested source is verified.
 - Preserve the approved persistence boundary: only lobby Choco Coins and purchased characters persist. Match resources and progression are temporary.
-- Continue not to invent unapproved prices, healing effects, recipe formulas, material yields, weapon balance, crafting costs, revive costs, or reward values.
+- Continue not to invent unapproved prices, healing effects, mix output quantity, material yields, weapon balance, crafting costs, revive costs, or reward values.
 
 
 ## Owner workflow update — 2026-11-22

@@ -21,7 +21,7 @@ Review the generated place before saving or publishing. Keep the last known-good
 
 Set Matchmaking.MatchPlaceId after creating the separate match Place. Until then, matchmaking launch is disabled safely. Enable DataStore access in a published test experience before verifying profile persistence.
 
-Unapproved prices, recipe formulas, material yields, weapon damage, healing values, crafting costs, and reward amounts are intentionally not invented.
+Unapproved prices, material yields, mix output quantities, weapon damage, healing values, crafting costs, and reward amounts are intentionally not invented.
 
 
 ## Survival source contracts
@@ -34,16 +34,16 @@ ZombieService is a data-driven engine. Before waves can run, configure approved 
 - MatchmakingService and RejoinService: four four-player touch queues, host difficulty, reserved match servers, MemoryStore sessions, and a five-minute rejoin window while the same server remains alive.
 - MatchStateService and DayNightService: temporary match wallet/team inventory, teleport validation, 5/5 minute cycle, milestone flags, and Day 333 boundary.
 - ZombieService and TownHeartService: configurable gate spawns, pathfinding, target restrictions, sunrise cleanup, and Heart defeat hook.
-- ChocolateProductionService: creature processing, recipe unlocks, manual mixing, and stock restocking.
+- ChocolateProductionService: creature processing, any-combination manual mixing with no recipe unlocks, and stock restocking.
 - ShopService: server-validated healing and match-only weapon purchase flows.
 - PlayerDataService and LeaderboardService: approved persistent profile fields and global rankings.
 
-Configuration tables for zombie waves, chocolate recipes, and shop catalogs are intentionally empty. MatchPlaceId and unapproved economy/balance values must be configured before these systems can operate. Full match-state restore after a reserved server restart, NPC customer presentation, loot, crafting/defenses, combat weapon scripts, and reward settlement remain future implementation work.
+ZombieWaveConfig, CreatureProcessing yields, chocolate SaleCoins, shop catalogs, loot tables, boss schedules, and other unapproved economy/balance values remain unconfigured. MatchPlaceId must be set before teleporting works. Remaining major blockers include full match-state restore after a reserved-server restart, customer rig assets/spawn settings, zombie/boss/weapon/defense templates, legal defense placement zones, and match reward settlement.
 
 
 ## Combat and defense source modules
 
-CombatService handles server-side hitscan damage with unlimited player ammo; each Tool must define Damage, Range, and FireRate. DefenseService provides data-driven crafting, placement, movement, repair, and turret loading. TurretService uses server-side targeting and the approved 200-ammo-box load. A client crafting/defense panel is included. These systems require configured weapon/defense templates, stats, recipes, and placement zones; no balance values are guessed.
+CombatService handles server-side hitscan damage with unlimited player ammo; each Tool must define Damage, Range, and FireRate. DefenseService provides data-driven crafting, placement, movement, repair, and turret loading. TurretService uses server-side targeting and the approved 200-ammo-box load. A client crafting/defense panel is included. These systems require configured weapon/defense templates, stats, material yields, and placement zones; no balance values are guessed.
 
 
 ## Loot source module
@@ -90,4 +90,4 @@ ZombieRosterConfig contains the 45 candidate zombie names and BossRosterConfig c
 
 WeaponRosterConfig stores the 16 exact master-prompt names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. Shop purchase entries and Tool assets remain unconfigured until approved.
 
-Chocolate sales use the approved GrossPerPlayer payout formula: displayed SaleCoins multiplied by the 1/2/3/4-player percentage of 100/75/60/50 for each player. Recipe sale prices and customer spawn settings still need values.
+Chocolate sales use the approved GrossPerPlayer payout formula: displayed SaleCoins multiplied by the 1/2/3/4-player percentage of 100/75/60/50 for each player. Chocolate sale prices and customer spawn settings still need values.

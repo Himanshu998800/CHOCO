@@ -19,7 +19,7 @@ The game is PvE. Match progress is temporary. The currently approved permanent p
 - Make the lobby compact, enclosed, chocolate-themed, and easy to read. The current target is a 320 × 280-stud courtyard with no gate, no surrounding apron, and invisible collision bounds.
 - Keep exactly four square matchmaking pads. Touching a pad should join it; the first player should activate invisible walls around that queue.
 - The current focused lobby should contain one bakery, one Character Shop, one Daily Spin pavilion, the four pads, paved paths, and a few chocolate models. Avoid extra halls and unrelated builds.
-- Keep lobby Recipe Collection access as a compact UI/collection screen; do not add a separate hall while the owner wants only the three lobby buildings.
+- Keep lobby Chocolate Collection access as a compact UI/collection screen; do not add a separate hall while the owner wants only the three lobby buildings.
 - Build a separate medium town with one permanently open entrance gate, a straight main road, the Chocolate Shop at the far end, the Town Heart near the middle, scattered NPC houses, and separate Gun and Weapons and Healing shops.
 - Houses are loot locations. Do not add player homes or basements.
 
@@ -161,7 +161,7 @@ Complete the lobby and town environment, four lobby pads, bakery, Character Shop
 
 - Process defeated creatures through the single Creature/Zombie Scrapper; material yields follow approved creature data.
 - Unlock a recipe automatically the first time a creature is processed.
-- Let players review recipes unlocked during the match through the Recipe Collection UI. Recipes reset with temporary match state unless the owner approves saving them.
+- Let players review their collected chocolate types through the Chocolate Collection UI. No recipe list or recipe unlock state is maintained.
 - Keep the Chocolate Mixer manual initially. Validate material combinations; do not silently change owner-approved recipes.
 - Place finished chocolate on the Chocolate Stock Tables. NPC customers automatically purchase available stock.
 - Award player points/Choco Coins for sales using the exact approved 1/2/3/4 player payout table.
@@ -195,7 +195,7 @@ Complete the lobby and town environment, four lobby pads, bakery, Character Shop
 ### Phase 8 — Presentation and UX Polish
 
 - Complete readable HUD and shop, recipe, crafting, queue, injury/health, day/night, and match-end UI for desktop, mobile, and controller.
-- Provide Recipe Collection access from the lobby UI without adding a fourth lobby building.
+- Provide Chocolate Collection access from the lobby UI without adding a fourth lobby building.
 - Add the “yum yum yum” audio and chocolate showcase animation after a successful NPC purchase.
 - Refine character/zombie/boss animations, weapon presentation, map lighting, onboarding, accessibility, and sound cues.
 - Remove placeholder buttons or text that imply unavailable behavior. Use original art; do not copy another game.
@@ -270,10 +270,10 @@ The repository now contains a configurable zombie AI engine and Town Heart damag
 ### Matchmaking, rejoin, production and shop source update
 
 - Matchmaking now reserves a server per queue and stores a server-only rejoin session in MemoryStore. It tracks registered users, reserved-server access code, server heartbeat, active users, and the five-minute empty-server window. The lobby offers a rejoin panel.
-- Match state retains temporary player coins, creature drops, unlocked recipes, player chocolate inventory, team materials, and stocked chocolate while the same reserved server remains alive. If that server restarts, rejoin is rejected because a complete match snapshot restore has not yet been implemented.
-- Added server-side chocolate production APIs for creature-drop processing, automatic recipe unlock on first processing, manual recipe mixing, and restocking finished chocolate. Client production UI reads server state and calls validated remotes.
+- Match state retains temporary player coins, creature drops, player chocolate inventory, team materials, and stocked chocolate while the same reserved server remains alive. If that server restarts, rejoin is rejected because a complete match snapshot restore has not yet been implemented.
+- Added server-side chocolate production APIs for creature-drop processing, any-combination manual mixing with no recipe unlocks, and restocking finished chocolate. Client production UI reads server state and calls validated remotes.
 - Added server-authoritative Healing Shop and Gun and Weapons Shop purchase handlers. They validate match membership, shop proximity, configured price/effect/tool template, wallet balance, and duplicate weapon ownership. Weapons are marked unlimited-ammo.
-- ChocolateRecipeConfig and ShopCatalog are intentionally empty. NPC purchase interval, sale prices, healing values, weapon catalog/prices, recipe formulas, material yields, and payout-base interpretation remain unapproved. The 1/2/3/4-player sale percentages are recorded exactly, but sale payout is disabled until the owner approves whether the percentage applies to gross-per-player or a shared party pool.
+- ChocolateRecipeConfig contains empty CreatureProcessing and SaleCoins maps; ShopCatalog remains empty. MixOutputCount is one chocolate per mixer action, and PayoutBaseMode is GrossPerPlayer with approved 100/75/60/50 party percentages. Customer spawn settings, chocolate sale prices, healing values, weapon catalog/prices, and creature material yields remain unconfigured.
 - These are source implementations only; no runtime test has been run.
 
 
@@ -359,4 +359,4 @@ The owner now wants the complete game source and systems implemented in the repo
 ### NPC sale payout rule resolved
 
 - Set PayoutBaseMode to GrossPerPlayer. The displayed chocolate SaleCoins value is the basis for each player's payout, multiplied by the party percentage: 1 player 100%, 2 players 75% each, 3 players 60% each, 4 players 50% each. This is not a shared party pool.
-- Recipe SaleCoins and NPC spawn interval remain unconfigured; the formula itself is no longer blocked.
+- Chocolate SaleCoins and NPC spawn interval remain unconfigured; the formula itself is no longer blocked.

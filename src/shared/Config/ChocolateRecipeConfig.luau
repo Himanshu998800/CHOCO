@@ -1,11 +1,10 @@
--- Recipe/material values and NPC sale timing are intentionally empty until approved.
--- CreatureProcessing[creatureId] = {Materials = {MaterialId = integer}, RecipeId = "RecipeId"}
--- Recipes[recipeId] = {Ingredients = {MaterialId = integer}, OutputItemId = "ChocolateId", SaleCoins = integer}
--- PayoutBaseMode must be explicitly set to "GrossPerPlayer" or "SharedPool".
+-- Chocolate production: no recipe discovery or unlocks.
+-- Any non-empty combination of processed creature materials may be mixed.
+-- One mixer action currently outputs one selected chocolate item.
 return table.freeze({
 	CreatureProcessing = {},
-	Recipes = {},
-	CustomerPurchaseIntervalSeconds = nil,
+	MixOutputCount = 1,
+	SaleCoins = {},
 	PayoutBaseMode = "GrossPerPlayer",
 	PartySalePayoutPercent = {[1] = 100, [2] = 75, [3] = 60, [4] = 50},
 })

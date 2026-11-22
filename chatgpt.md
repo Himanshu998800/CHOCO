@@ -40,7 +40,7 @@ The planned match loop has players cooperatively run the Chocolate Shop: process
 - Queue countdown completion currently displays a ready state only. Match teleporting is still a Phase 2 task; do not claim a match starts until that system exists.
 - Expand the town from 16 to 24 furnished NPC homes, refine the main road, give the Town Heart a clear plaza, and connect the main Chocolate Shop entrance to its forecourt.
 - The main Chocolate Shop gets an actual open doorway, hinged open/close door, framed glass windows, and interior display fixtures.
-- Add Settings, Recipes, and Inventory navigation panels through studio/ChocoChaosHubGui.client.luau. Settings currently has a local master-audio toggle; Recipes and Inventory show honest empty states until their gameplay data systems exist.
+- Add Settings, Chocolate Collection, and Inventory navigation panels through studio/ChocoChaosHubGui.client.luau. Settings currently has a local master-audio toggle; Chocolate Collection and Inventory show honest empty states until their gameplay data systems exist.
 - New Studio passes: studio/Phase1TownHeartHomesRoadPass.luau and studio/Phase1ChocolateShopInteractionPass.luau.
 - Runtime scripts to install in Studio: studio/ChocoChaosQueueService.server.luau in ServerScriptService, studio/ChocoChaosShopDoor.server.luau in ServerScriptService, and studio/ChocoChaosHubGui.client.luau in StarterPlayerScripts.
 - studio/PHASE1_UPDATE_INSTALL.md contains the manual Studio application steps. GitHub source edits do not modify the open Studio scene or the binary .rbxl automatically.
@@ -55,7 +55,7 @@ Source structure: default.project.json maps src/shared, src/server, and src/clie
 
 Current source systems: player profile persistence for lobby Choco Coins and purchased characters; global leaderboards for days survived, zombie kills, and lifetime Choco Coins earned; teleport-data match initialization; five-minute day/five-minute night cycle; Blood Moon cadence every five days; boss-night flag every ten days; Day 333 victory boundary; four touch queues with four-player capacity, 30-second countdown, host-selected difficulty, and reserved-server launch contract.
 
-Matchmaking is disabled until Config.Matchmaking.MatchPlaceId is set. The previous studio queue service is deprecated and must not be installed alongside the source MatchmakingService. Gameplay testing remains deferred until explicitly requested. Do not invent unapproved prices, effects, recipes, yields, crafting costs, weapon balance, or rewards.
+Matchmaking is disabled until Config.Matchmaking.MatchPlaceId is set. The previous studio queue service is deprecated and must not be installed alongside the source MatchmakingService. Gameplay testing remains deferred until explicitly requested. Do not invent unapproved prices, effects, material yields, crafting costs, weapon balance, or rewards.
 
 
 ### Survival AI foundation
@@ -67,9 +67,9 @@ ZombieService now provides the server-side pathfinding/targeting/attack loop, sp
 
 Matchmaking now reserves a server and registers session/user mappings in MemoryStore. The match server heartbeats the session; if the last player leaves, the five-minute rejoin window begins. A lobby UI offers rejoin. Rejoin is only supported while the original reserved server process remains alive; full match-state snapshot restore after server restart is not implemented.
 
-ChocolateProductionService provides server-authoritative creature processing, recipe unlocks, manual mixing, player chocolate inventory, stock restocking, and a configurable automatic stock-sale hook. ShopService provides server-authoritative healing and weapon purchases from match Choco Coins. Client panels exist for production and shops.
+ChocolateProductionService provides server-authoritative creature processing, any-combination manual mixing with no recipe unlocks, player chocolate inventory, stock restocking, and a configurable automatic stock-sale hook. ShopService provides server-authoritative healing and weapon purchases from match Choco Coins. Client panels exist for production and shops.
 
-ChocolateRecipeConfig and ShopCatalog are empty. Prices, healing effects, weapon catalog/tool assets, recipe formulas, material yields, sale prices, customer interval, and payout-base interpretation remain open. Party sale percentages 100/75/60/50 are preserved, but payout is blocked until the base interpretation is approved. No tests have been run.
+ChocolateRecipeConfig has empty CreatureProcessing and SaleCoins maps. MixOutputCount=1 and PayoutBaseMode=GrossPerPlayer with 100/75/60/50 party percentages. Healing effects, weapon catalog/tool assets, material yields, chocolate sale prices, and customer spawn settings remain open. No tests have been run.
 
 
 ### Combat and defenses
@@ -132,7 +132,7 @@ WeaponRosterConfig now contains the exact 16 master-prompt names: Knife; Sword; 
 
 The lobby collections pass now uses the exact WeaponRosterConfig names for all 16 static weapon display models.
 
-NPC sale payout is now set to GrossPerPlayer: each player receives the displayed chocolate price multiplied by 100%, 75%, 60%, or 50% for parties of 1, 2, 3, or 4. Recipe sale prices and customer spawn settings remain missing.
+NPC sale payout is now set to GrossPerPlayer: each player receives the displayed chocolate price multiplied by 100%, 75%, 60%, or 50% for parties of 1, 2, 3, or 4. Chocolate sale prices and customer spawn settings remain missing.
 
 
 ### Source audit fixes — 2026-11-22

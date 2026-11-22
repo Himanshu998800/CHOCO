@@ -55,7 +55,7 @@ WaveConfig is deliberately empty pending approved spawn counts, rare unlock days
 
 RejoinService uses MemoryStore HashMaps for match sessions and player-to-match mappings. Lobby matchmaking calls ReserveServerAsync, stores the access code server-side, then teleports the queue into that reserved server. MatchStateService registers joined users, tracks active participants, marks the empty timestamp on the final departure, and closes the session after the five-minute window. Rejoin is allowed only while the original server heartbeat is fresh; a restarted server is rejected because the full match state is not persisted/restored yet.
 
-ChocolateProductionService exposes server-validated remotes for processing creature drops, unlocking recipes, manually mixing chocolate, and restocking finished items. Zombie templates can contribute team-shared creature drops through DropItemId and DropCount attributes. Automatic stock purchases are enabled only when CustomerPurchaseIntervalSeconds, recipe SaleCoins, and PayoutBaseMode are configured. The approved party percentages are 100%, 75%, 60%, and 50%; the gross-per-player versus shared-pool interpretation remains open.
+ChocolateProductionService exposes server-validated remotes for processing creature drops, mixing any non-empty combination of processed creature materials into a selected chocolate catalog item, and restocking finished items. There is no recipe finding or unlock state. Zombie templates contribute team-shared creature drops through DropItemId and DropCount attributes. NPC purchases require configured chocolate SaleCoins, CustomerConfig, and a rigged customer template. PayoutBaseMode is GrossPerPlayer with party percentages of 100%, 75%, 60%, and 50%.
 
 ShopService validates match membership, proximity to the correct shop, item configuration, match-wallet balance, and weapon template availability. Healing effects and weapon tools are configured through ShopCatalog; it is currently empty. Weapon grants are match-only and marked UnlimitedAmmo.
 
@@ -104,7 +104,7 @@ Defense repair coin costs also use PlayerDataService.TrySpendChocoCoins, matchin
 
 ### NPC shopper service
 
-NPCShopperService reads CustomerConfig, requires a rigged model under ServerStorage.ChocoChaosCustomerTemplates, and uses the named Customer Spawn Point and Customer Checkout Point inside the main Chocolate Shop. It pathfinds customers to checkout and calls ChocolateProductionService.TryCustomerPurchase for stocked items. The old timer-only purchase loop was removed. CustomerConfig, customer rig, recipe sale values, and payout-base interpretation are still unconfigured; service fails closed.
+NPCShopperService reads CustomerConfig, requires a rigged model under ServerStorage.ChocoChaosCustomerTemplates, and uses the named Customer Spawn Point and Customer Checkout Point inside the main Chocolate Shop. It pathfinds customers to checkout and calls ChocolateProductionService.TryCustomerPurchase for stocked items. The old timer-only purchase loop was removed. CustomerConfig, customer rig, chocolate sale prices and customer spawn settings are still unconfigured; payout mode is GrossPerPlayer; service fails closed.
 
 
 ### Boss encounter contract
