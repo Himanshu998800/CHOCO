@@ -3,6 +3,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalog = require(ReplicatedStorage.ChocoChaosShared.Config.ShopCatalog)
 local MatchState = require(script.Parent.MatchStateService)
+local Consumables = require(script.Parent.ConsumableService)
 
 local Service = {}
 local function active(player)
@@ -38,16 +39,14 @@ function Service.PurchaseHealing(player, itemId)
 	if not active(player) then return false, "You are not in an active match" end
 	if not nearShop(player, "Healing Shop") then return false, "Go to the Healing Shop" end
 	local item = Catalog.HealingItems[itemId]
-	if type(item) ~= "table" or not validPrice(item.Price) or type(item.HealAmount) ~= "number" or item.HealAmount <= 0 then
+	if type(item) ~= "table" or not validPrice(item.Price) or type(item.ConsumableId) ~= "string" then
 		return false, "Healing item is not configured"
 	end
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if not humanoid or humanoid.Health <= 0 then return false, "You cannot heal right now" end
-	if humanoid.Health >= humanoid.MaxHealth then return false, "You are already at full health" end
 	local paid, message = MatchState.TrySpendMatchCash(player, item.Price)
 	if not paid then return false, message end
-	humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + item.HealAmount)
-	return true, humanoid.Health
+	local granted, result = Consumables.Grant(player, item.ConsumableId, 1)
+	if not granted then MatchState.AddMatchCash(player, item.Price); return false, result end
+	return true, item.Name .. " added to inventory"
 end
 
 function Service.PurchaseWeapon(player, itemId)
