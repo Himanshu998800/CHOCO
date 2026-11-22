@@ -227,3 +227,12 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added `ANIMATION_SOUND_SYSTEM.md` as the implementation specification for zombie archetype animations, player weapon animations, chocolate mixer sequences, server-validated chocolate eating with a playful yum sound, customer shopping/eating lifecycle, day/night/Blood Moon/Boss Night transitions, and a centralized sound event registry.
 - This is a specification only. The current source still needs the presentation service, runtime event wiring, Roblox animation uploads, approved sound assets, and Studio verification. Do not claim the animations or sounds are implemented yet.
 - Preserve existing gameplay balance and server authority: visual archetypes do not set zombie stats; successful server operations gate mixer/eating/customer success effects; weapon animation never determines hit results.
+
+
+### Zombie animation foundation — 2026-11-22
+
+- Added `src/shared/Config/PresentationConfig.luau` as the central registry for zombie animation profiles and future sound asset IDs. IDs remain empty until the owner publishes the actual assets.
+- Added `src/client/ChocoChaosPresentation.client.luau` to watch active zombies and play configured Idle/Walk/Run/Death tracks based on Humanoid movement and death.
+- Added `studio/ConfigureCreaturePresentationProfiles.luau` to tag generated zombie/boss rigs as Walker, Runner, Heavy, Crawler, Exploder, or Boss. These tags are visual only and do not change combat balance.
+- Added Studio setup notes to `studio/PHASE1_UPDATE_INSTALL.md`.
+- This is a source foundation only. No Roblox animation IDs are configured, so no animation clip can play until the owner authors and publishes the assets. Attack, hit-react, spawn, special, weapon, mixer, eating, and customer animation events remain outstanding. No Studio execution or gameplay test was performed.
