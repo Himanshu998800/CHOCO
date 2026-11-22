@@ -94,7 +94,21 @@ local function makeWeapon(folder, entry, index)
 	local handleSize = isBlade and Vector3.new(0.55, 0.55, 1.25) or Vector3.new(0.9, 0.9, 1.2)
 	local handle = newPart(tool, "Handle", handleSize, CFrame.new(), DARK, Enum.Material.WoodPlanks, Enum.PartType.Block, false)
 	handle.Massless = false
-	if isBlade then
+	if entry.Id == "LollipopHammer" then
+		toolPart(tool, handle, "Candy Hammer Shaft", Vector3.new(0.55, 0.55, 3.4), Vector3.new(0, 0, -1.6), GOLD, Enum.Material.Metal)
+		toolPart(tool, handle, "Lollipop Hammer Head", Vector3.new(2.8, 2.8, 2.8), Vector3.new(0, 0, -3.5), accent, Enum.Material.Neon, Enum.PartType.Ball)
+		toolPart(tool, handle, "Lollipop Wafer Face", Vector3.new(3.2, 0.45, 3.2), Vector3.new(0, 0, -3.5), CREAM, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+	elseif entry.Id == "CocoaScepter" then
+		toolPart(tool, handle, "Scepter Cocoa Staff", Vector3.new(0.5, 0.5, 4.5), Vector3.new(0, 0, -2.1), GOLD, Enum.Material.Metal)
+		toolPart(tool, handle, "Scepter Cocoa Crystal", Vector3.new(1.9, 1.9, 1.9), Vector3.new(0, 0, -4.2), accent, Enum.Material.Neon, Enum.PartType.Ball)
+		toolPart(tool, handle, "Scepter Crown Ring", Vector3.new(2.4, 0.35, 2.4), Vector3.new(0, 0, -4.2), CREAM, Enum.Material.Metal, Enum.PartType.Cylinder)
+	elseif entry.Id == "GumdropBow" then
+		toolPart(tool, handle, "Gumdrop Bow Grip", Vector3.new(0.8, 1.2, 0.65), Vector3.new(0, 0, -0.8), accent, Enum.Material.SmoothPlastic)
+		toolPart(tool, handle, "Candy Bow Upper Limb", Vector3.new(0.5, 0.65, 3.4), Vector3.new(0, 1.35, -1.5), GOLD, Enum.Material.Metal)
+		toolPart(tool, handle, "Candy Bow Lower Limb", Vector3.new(0.5, 0.65, 3.4), Vector3.new(0, -1.35, -1.5), GOLD, Enum.Material.Metal)
+		toolPart(tool, handle, "Gumdrop Bowstring", Vector3.new(0.12, 2.8, 0.12), Vector3.new(0, 0, -3.1), CREAM, Enum.Material.Neon)
+		toolPart(tool, handle, "Gumdrop Energy Tip", Vector3.new(0.65, 0.65, 0.65), Vector3.new(0, 0, -3.1), accent, Enum.Material.Neon, Enum.PartType.Ball)
+	elseif isBlade then
 		toolPart(tool, handle, "Candy Grip", Vector3.new(0.8, 0.9, 0.55), Vector3.new(0, 0, 0.15), accent, Enum.Material.SmoothPlastic)
 		toolPart(tool, handle, "Wafer Guard", Vector3.new(1.4, 0.18, 0.45), Vector3.new(0, 0, -0.65), GOLD, Enum.Material.Metal)
 		toolPart(tool, handle, "Chocolate Wafer Blade", Vector3.new(entry.Id == "Sword" and 0.55 or 0.38, 0.25, entry.Id == "Sword" and 3.2 or 2.1), Vector3.new(0, 0, -2.2), CREAM, Enum.Material.SmoothPlastic, Enum.PartType.Wedge)
