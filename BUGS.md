@@ -95,3 +95,10 @@
 
 - NPCShopperService is authored, but CustomerConfig has no template name, spawn interval, or active-customer cap. ServerStorage.ChocoChaosCustomerTemplates also needs a rigged customer model.
 - The Chocolate Shop pass creates the spawn/checkout points, but the pass must be applied to the generated place. Sales also require approved recipe sale prices and payout-base interpretation.
+
+
+## Boss system blockers — 2026-11-22
+
+- BossService is wired to NightStarted and Day 333, but BossConfig has no boss schedule or FinalBossId.
+- ServerStorage.ChocoChaosBossTemplates has no approved boss rigs. Each rig needs HumanoidRootPart, Humanoid, MaxHealth, MoveSpeed, AttackDamage, AttackRange, and AttackCooldown attributes.
+- BossService and the extended ZombieService have not been runtime-tested.

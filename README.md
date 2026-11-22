@@ -74,3 +74,8 @@ All awarded Choco Coins use the persistent PlayerData profile wallet and update 
 ## NPC customers
 
 NPCShopperService pathfinds rigged customer models to the Chocolate Shop checkout and triggers the validated stock-purchase flow. CustomerConfig and customer rig assets are still required before it spawns customers; the old timer-only sales loop has been removed.
+
+
+## Boss encounters
+
+BossService supports scheduled boss nights and the Day 333 final boss using rigged models from ServerStorage.ChocoChaosBossTemplates. BossConfig and the boss template folder remain to be populated with approved identities, schedules, and stats.

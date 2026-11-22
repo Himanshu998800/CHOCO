@@ -109,3 +109,8 @@ Defense repair, when configured, also spends persistent Choco Coins rather than 
 ### NPC customers
 
 NPCShopperService now supports spawning a rigged customer, pathfinding to the Chocolate Shop checkout, and purchasing stocked chocolate through the server-side payout flow. The shop Studio pass adds customer spawn/checkout points. CustomerConfig and the customer rig template are still missing, so spawning remains disabled until configured.
+
+
+### Boss encounters
+
+BossService now supports configured boss nights and the Day 333 final boss, reusing ZombieService's server-side AI and combat. BossConfig and the boss rig folder are still empty; no boss identities, schedules, or stats have been invented.

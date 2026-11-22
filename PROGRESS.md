@@ -182,3 +182,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added Customer Spawn Point and Customer Checkout Point to the incremental Chocolate Shop Studio pass.
 - Removed the old background-only auto-sale timer so stock sales are tied to shopper arrival.
 - CustomerConfig is empty and ServerStorage.ChocoChaosCustomerTemplates has no approved rig yet; the shopper service is intentionally disabled until these are configured.
+
+
+### Boss encounter source foundation — 2026-11-22
+
+- Added BossService for configured boss nights and the Day 333 final-boss event.
+- Extended ZombieService to spawn boss rigs from a separate ServerStorage.ChocoChaosBossTemplates folder while reusing server-side AI and combat.
+- BossConfig is intentionally empty. Boss identities, schedule, rig templates, and health/movement/attack attributes remain to be configured.
+- No boss testing was run.

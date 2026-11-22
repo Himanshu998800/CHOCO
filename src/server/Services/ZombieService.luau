@@ -112,8 +112,8 @@ local function runAI(zombie, token, town)
 	active[zombie] = nil
 end
 
-local function spawnOne(name, spawnPosition, token)
-	local templates = ServerStorage:FindFirstChild("ChocoChaosZombieTemplates")
+local function spawnOne(name, spawnPosition, token, templateFolderName)
+	local templates = ServerStorage:FindFirstChild(templateFolderName or "ChocoChaosZombieTemplates")
 	local template = templates and templates:FindFirstChild(name)
 	if not template or not template:IsA("Model") then warn("[ChocoChaos] Missing combat-ready zombie template:", name); return end
 	local clone = template:Clone()
@@ -148,6 +148,7 @@ local function spawnOne(name, spawnPosition, token)
 		task.delay(3, function() if clone.Parent then clone:Destroy() end end)
 	end)
 	task.spawn(runAI, clone, token, zombieFolder.Parent)
+	return clone
 end
 
 local function clearWave()
@@ -185,6 +186,10 @@ local function spawnNight(day, isBloodMoon, isBossNight)
 			end
 		end
 	end
+end
+
+function Service.SpawnBoss(templateName, position)
+	return spawnOne(templateName, position, waveToken, "ChocoChaosBossTemplates")
 end
 
 function Service.Init(dayNight)

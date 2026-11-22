@@ -329,3 +329,10 @@ The repository now contains a configurable zombie AI engine and Town Heart damag
 - Added NPCShopperService. When configured, it clones a rigged customer from ServerStorage.ChocoChaosCustomerTemplates, pathfinds from the shop's customer spawn point to checkout, and invokes the server-side stock purchase flow.
 - The Chocolate Shop Studio pass now creates the customer spawn and checkout points alongside the scrapper, mixer, and stock table.
 - CustomerConfig is empty and no customer rig template exists. The service remains disabled until the template and spawn pacing are approved/configured. Automatic sales are now driven by actual shopper arrivals rather than a background stock timer.
+
+
+### Boss encounter engine
+
+- Added BossService, which listens for configured boss nights and the Day 333 final-boss night.
+- ZombieService can now spawn rigged boss models from ServerStorage.ChocoChaosBossTemplates and reuse the server-side zombie AI, target selection, combat and kill tracking.
+- BossConfig is empty; the 33 boss identities, day schedule, model templates, and each boss rig's health/movement/attack attributes still need to be authored. No boss stats or spawn days were invented.
