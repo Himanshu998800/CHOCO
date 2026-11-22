@@ -436,3 +436,12 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added `src/client/ChocoChaosGameplayUIRefinement.client.luau` to apply consistent cocoa/gold styling, responsive scale, hover/press feedback and entrance motion across the in-match survival HUD, consumable hotbar, carry slots, shop panel and leaderboard.
 - Extended the static readiness validator to require the new gameplay UI script as well as the hub UI refinement and ambient animation scripts.
 - UI source only; mouse/touch behavior and different viewport sizes still require in-Studio Play testing.
+
+
+### Cinematic world, model and animation pass — 2026-11-22
+- Added `studio/Phase1CinematicDetailPass.luau`: additive road crossing/edge paint, storm drains and manhole; rear-facing home rainpipes, exterior condenser units and utility boxes; side-promenade lobby benches, planters and wayfinding; role-specific cosmetic details for generated zombie/boss/character rigs, decorative candy-tech finishes for 24 fantasy Tools, and foil/maker-mark details for all 100 catalog chocolates and visible lobby samples.
+- The new Studio pass anchors house details to each original `House Volume`, refreshes only its own folders, and leaves map geometry, doorways/salvage gameplay, prompts, combat stats, prices and loot untouched. It must run after the premium pass and after `ConfigureCreaturePresentationProfiles.luau` assigns zombie/boss presentation metadata.
+- Improved `ChocoChaosPresentation.client.luau` with distinct procedural idle/walk/action fallback motion for Walker, Runner, Heavy, Crawler, Exploder and Boss; improved customer idle/look-around/browse/eat/happy fallback motion; and added subtle sway/bob to held fantasy Tools.
+- Added `Sway` to `ChocoChaosAmbientAnimation.client.luau`; animated the in-match health bar/damage response and smoothed zombie overhead health bars.
+- Expanded `ValidateChocoChaosReadiness.luau` to check cinematic road/home/lobby details, role-specific rig/tool/chocolate upgrades, visible kiosk samples, animation profile assignment and presentation LocalScripts.
+- Source-only status: none of the Studio passes or new client behavior have been executed in Roblox Studio here. No saved RBXL, Play test, screenshots, desktop/mobile QA or asset placement verification has been done. Published animation IDs remain empty; procedural motion is a fallback, not a replacement for authored clips.
