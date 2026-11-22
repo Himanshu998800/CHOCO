@@ -134,3 +134,10 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - Added client-side ambient animation for explicitly tagged decorative parts and hub GUI motion/interaction polish in `src/client/ChocoChaosAmbientAnimation.client.luau` and `src/client/ChocoChaosUIRefinement.client.luau`.
 - This pass is source-only and not Studio-applied or visually checked. All model placement, house/door/prompt clearance, weapon grip clearance, lobby queue access, mobile UI and frame-rate checks remain pending.
 - Existing authored zombie/customer/weapon animation asset IDs in `PresentationConfig.luau` remain blank; premium ambient movement does not complete those animation clips.
+
+
+## Gameplay UI refinement — 2026-11-22
+
+- Added `src/client/ChocoChaosGameplayUIRefinement.client.luau` for coordinated styling and interaction polish across the survival status panel, boosts, consumable hotbar, carry inventory, town shop and leaderboard screens.
+- The new LocalScript preserves original control handlers and applies cocoa/gold surfaces, outlines, responsive viewport scaling, and hover/press/panel entrance motion.
+- The script is source-only; touch, mouse, small-screen and gamepad navigation have not been Play-tested in Roblox Studio.
