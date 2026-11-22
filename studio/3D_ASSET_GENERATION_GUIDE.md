@@ -121,6 +121,8 @@ These procedural animations are visual fallbacks, not replacements for owner-aut
 - Verify each zombie profile receives the intended visual silhouette after `ConfigureCreaturePresentationProfiles.luau` has run.
 - Inspect all Tools in first- and third-person; new pieces must remain decorative and not obscure or distort the existing grip.
 - Confirm foil seals and wrapper details sit correctly on all catalog models and visible bakery samples.
+- Inspect all eight pickup model labels, all six salvage template badges and the copied home salvage props; verify the new details do not cover ProximityPrompts.
+- Confirm the Town Scrapper sign is readable while the existing scrap interaction prompt remains accessible.
 - Test procedural zombie/customer/weapon animation blending, damage feedback and ambient sway on desktop and mobile; monitor frame time with the full active-zombie count.
 - Run `studio/ValidateChocoChaosReadiness.luau`; clear all new cinematic-detail blockers before considering the pass installed.
 
