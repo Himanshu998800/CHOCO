@@ -123,5 +123,11 @@ function Service.Init()
 			if model:IsA("Model") then attachPrompt(model, Config.Chests[model.Name] or Config.DefaultChest, "Open Chest") end
 		end
 	end
+	local ammoCrates = town:FindFirstChild("Ammo Supply Crates")
+	if ammoCrates then
+		for _, model in ipairs(ammoCrates:GetChildren()) do
+			if model:IsA("Model") then attachPrompt(model, Config.AmmoCrates[model.Name] or Config.DefaultAmmoCrate, "Open Ammo Crate") end
+		end
+	end
 end
 return Service
