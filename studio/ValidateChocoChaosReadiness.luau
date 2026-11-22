@@ -514,6 +514,46 @@ else
 	block("Cinematic lobby promenade", "Run Phase1CinematicDetailPass to dress the side promenades")
 end
 
+-- Prevent decorative lobby props from being authored off-island after layout changes.
+local lobbyFloor = lobby and lobby:FindFirstChild("Lobby Floor")
+if lobbyDressing and lobbyFloor and lobbyFloor:IsA("BasePart") then
+	local outsideFloor = 0
+	for _, item in ipairs(lobbyDressing:GetDescendants()) do
+		if item:IsA("BasePart") then
+			local localCf = lobbyFloor.CFrame:ToObjectSpace(item.CFrame)
+			local xExtent = math.abs(localCf.RightVector.X) * item.Size.X / 2
+				+ math.abs(localCf.UpVector.X) * item.Size.Y / 2
+				+ math.abs(localCf.LookVector.X) * item.Size.Z / 2
+			local zExtent = math.abs(localCf.RightVector.Z) * item.Size.X / 2
+				+ math.abs(localCf.UpVector.Z) * item.Size.Y / 2
+				+ math.abs(localCf.LookVector.Z) * item.Size.Z / 2
+			if math.abs(localCf.Position.X) + xExtent > lobbyFloor.Size.X / 2 - 1
+				or math.abs(localCf.Position.Z) + zExtent > lobbyFloor.Size.Z / 2 - 1 then
+				outsideFloor += 1
+			end
+		end
+	end
+	if outsideFloor == 0 then
+		pass("Lobby perimeter placement", "All cinematic lobby props stay inside the actual Lobby Floor bounds")
+	else
+		block("Lobby perimeter placement", tostring(outsideFloor) .. " decorative parts extend beyond the Lobby Floor; reposition them")
+	end
+else
+	block("Lobby perimeter placement", "Lobby Floor or cinematic lobby dressing is missing")
+end
+
+local puddleCount = 0
+if roadDressing then
+	for _, item in ipairs(roadDressing:GetChildren()) do
+		if item.Name == "Rainwater Asphalt Reflection" then puddleCount += 1 end
+	end
+end
+if puddleCount >= 6 then
+	pass("Rain-darkened road finish", tostring(puddleCount) .. " shallow reflective puddle details")
+else
+	block("Rain-darkened road finish", "Apply the updated Phase1CinematicDetailPass to add six road-edge puddle reflections")
+end
+
 local roleFoilSampleCount = 0
 local kioskForSamples = lobby and lobby:FindFirstChild("Choco Bakery Kiosk")
 local sampleModels = kioskForSamples and kioskForSamples:FindFirstChild("Chocolate Counter Samples")
