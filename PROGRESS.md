@@ -275,3 +275,8 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added a stable 100-item ChocolateCatalogConfig and multi-part 3D chocolate model generator.
 - Preserves custom Studio models when IDs match; generated models can be safely refreshed.
 - Source only: Studio generation and visual inspection are still pending. Do not call models ready in the saved place until the scripts have been run and verified.
+
+
+### Source hardening — 2026-11-22
+- Fixed defense placement and move ground alignment in `src/server/Services/DefenseService.luau`: models now align using their full bounding-box bottom instead of assuming the PrimaryPart is centered at the base. This prevents offset templates from floating or sinking when placed/moved.
+- No Studio sync, Play test, or RBXL generation was performed.
