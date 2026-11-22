@@ -50,3 +50,35 @@ Run these scripts from Roblox Studio **Edit mode** after syncing `default.projec
 ## Important status
 
 The generator scripts and runtime source are committed, but this environment has not executed Roblox Studio. Do not treat the models as present in the live place until the scripts have been run and inspected in Studio. No RBXL was generated or replaced by this change.
+
+
+## Premium visual pass — 2026-11-22
+
+After all previous base map and asset generators/polish passes have been applied, run:
+
+- `studio/Phase1PremiumVisualPass.luau`
+  - Adds per-house number plaques, mailboxes and supply crates without moving or replacing the 16 existing homes.
+  - Adds a bakery-market canopy layer, warm hanging bulbs, pennants, planters and ingredient props to the existing Choco Bakery Kiosk.
+  - Adds an entrance arch using the existing LobbySpawn transform.
+  - Adds signature finishing details to generated zombie/boss/character rigs, all generated fantasy weapon Tools and the 100 chocolate catalog models.
+  - Applies restrained bloom/color grading and preserves the active day/night clock.
+  - Only refreshes its own named detail folders. It does not rebuild the town, lobby, paths, gameplay prompts, weapon stats, or chocolate values.
+
+Sync these client scripts from `src/client` with the rest of the Rojo source:
+
+- `ChocoChaosAmbientAnimation.client.luau`: subtle local float/pulse/spin motion for parts explicitly tagged by the premium pass.
+- `ChocoChaosUIRefinement.client.luau`: hover/press feedback, panel entrance motion, gradient/stroke polish and a soft background blur for the existing hub GUI. Existing navigation and button actions remain owned by `ChocoChaosHubGui.client.luau`.
+
+### Premium pass review checklist
+
+- Apply the pass only after the previous map/lobby and ServerStorage asset generators have run.
+- Inspect all 16 house frontages for mailbox, plaque and crate clearance; ensure none obstruct salvage prompts or entry doors.
+- Inspect the bakery entrance, counter, sample case, ovens, mixer and queue approach from player-height and top-down camera angles.
+- Check the new arch does not block the spawn approach or camera.
+- Inspect zombie/boss silhouettes and confirm all attached details follow the rig during movement.
+- Inspect every generated weapon Tool in first- and third-person; ornamental details must not obstruct tool grips or obscure the existing silhouette.
+- Inspect the chocolate catalog in both the hidden ServerStorage source and the lobby sample clones.
+- Check ambient motion on low-end/mobile graphics settings and ensure there are no anchored-part collisions or excessive lights.
+- Open Settings, Collection and Inventory from mouse and touch; confirm all original button actions still work and the blur always clears when panels close.
+
+The premium scripts are committed source only. They have not been executed in Roblox Studio or visually verified in a live Play session in this session. The procedural ambient motion does not replace the still-empty published animation IDs in `PresentationConfig.luau`.
