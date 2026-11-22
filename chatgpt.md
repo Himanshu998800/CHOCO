@@ -341,3 +341,12 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added health bars above placed defenses and retained the turret ammo counter. Turret target scans now run on a 0.1-second accumulator rather than scanning every Heartbeat, reducing idle server work.
 - Fixed a loot reward bug: a weapon granted by a loot table now receives the same validated Damage, Range, FireRate, WeaponClass, WeaponId, and unlimited-ammo attributes as a shop-purchased weapon. Missing roster stats fail safely instead of granting a non-functional Tool.
 - No Studio sync, Play test, or RBXL generation was performed. Do not mark these as runtime-verified until the owner applies the updated source and checks the saved place.
+
+
+### Consumable boost feedback — 2026-11-22
+
+- Speed, jump, and damage boosts now publish explicit active-state player attributes for the HUD.
+- Timed boosts now end on their configured duration or immediately when the boosted Humanoid dies. Expiry restores the original movement property and clears the corresponding active flag; token checks prevent an old expiry callback from cancelling a newer boost.
+- The Survival HUD now displays a compact active-boost strip for Speed, Jump, and Damage.
+- The match HUD, shop, and crafting panels remain the existing specialized UI scripts; no duplicate UI controller was left in the source tree.
+- Source-only change; no Studio or Play test was run.
