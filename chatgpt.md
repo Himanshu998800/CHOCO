@@ -370,3 +370,12 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Failed placement keeps the selected defense and markers active so the player can correct the position. Successful placement clears the markers.
 - Updated the town layout generator's completion message to reflect that loot and defense rules are now configured in shared source; those values are still draft pending owner review.
 - Source-only; not yet inspected in Studio.
+
+
+### Readiness and balance audit — 2026-11-22
+
+- Corrected stale configuration comments: ShopCatalog, ConsumableConfig, DefenseConfig, and WeaponRosterConfig contain draft match-only values, not final owner-approved balance.
+- Confirmed `ChocolateRecipeConfig.SaleCoins` is empty, so NPC sales cannot currently mint Match Cash; shop purchases therefore cannot be exercised through the intended earning loop yet.
+- Confirmed hard launch/gameplay blockers remain: MatchPlaceId and LobbyPlaceId are 0; ZombieWaveConfig.Waves is empty; BossConfig.Bosses/BossesByDay are empty; DailySpinConfig.Rewards is empty; ChocolateRecipeConfig sale values and TownHeart upgrade amount/cost are unset; generated ServerStorage rigs/templates and Studio passes still need to be applied.
+- Added client-only green floor markers/outlines for defense placement and movement; the server placement zones remain invisible validation geometry.
+- No Studio Play test or saved RBXL update was performed. The source cannot be described as full-game ready until these blockers are resolved and the place is verified.
