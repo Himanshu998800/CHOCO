@@ -17,7 +17,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local open = Instance.new("TextButton")
 open.Name, open.AnchorPoint = "OpenTownShops", Vector2.new(0.5, 1)
-open.Position, open.Size = UDim2.new(0.5, 0, 1, -20), UDim2.fromOffset(190, 42)
+open.Position, open.Size = UDim2.new(0.5, 0, 0.72, 0), UDim2.fromOffset(190, 42)
 open.BackgroundColor3, open.TextColor3 = Color3.fromRGB(76, 43, 35), Color3.fromRGB(255, 231, 192)
 open.Text, open.TextSize, open.Font = "OPEN SHOP  [E]", 13, Enum.Font.GothamBold
 open.Visible, open.Parent = false, gui
