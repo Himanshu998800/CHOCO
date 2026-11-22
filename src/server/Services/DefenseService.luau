@@ -113,6 +113,32 @@ local function attachDefensePrompts(model, recipe)
 		prompt.MaxActivationDistance = 10
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = host
+		local ammoGui = Instance.new("BillboardGui")
+		ammoGui.Name = "TurretAmmoStatus"
+		ammoGui.Size = UDim2.fromOffset(150, 34)
+		ammoGui.StudsOffsetWorldSpace = Vector3.new(0, 5, 0)
+		ammoGui.MaxDistance = 90
+		ammoGui.AlwaysOnTop = true
+		ammoGui.Parent = host
+		local ammoText = Instance.new("TextLabel")
+		ammoText.Name = "AmmoText"
+		ammoText.Size = UDim2.fromScale(1, 1)
+		ammoText.BackgroundColor3 = Color3.fromRGB(38, 25, 28)
+		ammoText.BackgroundTransparency = 0.12
+		ammoText.TextColor3 = Color3.fromRGB(255, 226, 180)
+		ammoText.Font = Enum.Font.GothamBold
+		ammoText.TextSize = 13
+		ammoText.Parent = ammoGui
+		local ammoCorner = Instance.new("UICorner")
+		ammoCorner.CornerRadius = UDim.new(0, 8)
+		ammoCorner.Parent = ammoText
+		local function refreshAmmo()
+			local amount = tonumber(model:GetAttribute("AmmoBoxes")) or 0
+			ammoText.Text = amount > 0 and ("AMMO  " .. amount) or "AMMO EMPTY"
+			ammoText.TextColor3 = amount > 0 and Color3.fromRGB(255, 226, 180) or Color3.fromRGB(255, 128, 116)
+		end
+		model:GetAttributeChangedSignal("AmmoBoxes"):Connect(refreshAmmo)
+		refreshAmmo()
 		prompt.Triggered:Connect(function(user)
 			local ok, message = Service.LoadTurret(user, model)
 			if actionResultRemote then actionResultRemote:FireClient(user, ok, message) end
