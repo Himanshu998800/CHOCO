@@ -137,4 +137,4 @@ if heart and heart:IsA("Model") then
 	end
 end
 
-print(string.format("[CHOCO] Created/refreshed %d town chest props. Defense placement zones: %d. Loot and defense values remain unconfigured.", made, #zones:GetChildren()))
+print(string.format("[CHOCO] Created/refreshed %d town chest props, two ammo crates, and %d defense placement zones. Review draft LootConfig/DefenseConfig values before release.", made, #zones:GetChildren()))
