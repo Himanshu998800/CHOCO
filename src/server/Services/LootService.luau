@@ -3,6 +3,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.LootConfig)
 local MatchState = require(script.Parent.MatchStateService)
+local Consumables = require(script.Parent.ConsumableService)
 
 local Service = {}
 local resultRemote
@@ -51,6 +52,10 @@ local function grant(player, reward)
 		if not humanoid or humanoid.Health <= 0 or humanoid.Health >= humanoid.MaxHealth then return false, "Healing is not needed right now" end
 		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + reward.HealAmount)
 		return true, "Healing chocolate used"
+	elseif rewardType == "Consumable" then
+		if type(reward.Id) ~= "string" or type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Consumable reward is not configured" end
+		local ok, value = Consumables.Grant(player, reward.Id, reward.Amount)
+		return ok, ok and (reward.Id .. " +" .. reward.Amount) or value
 	elseif rewardType == "Weapon" then
 		if type(reward.ToolTemplate) ~= "string" then return false, "Weapon reward is not configured" end
 		local folder = ServerStorage:FindFirstChild("ChocoChaosWeaponTools")
@@ -109,13 +114,13 @@ function Service.Init()
 	local homes = town:FindFirstChild("NPC Homes - loot locations")
 	if homes then
 		for _, model in ipairs(homes:GetChildren()) do
-			if model:IsA("Model") then attachPrompt(model, Config.Homes[model.Name], "Search Home") end
+			if model:IsA("Model") then attachPrompt(model, Config.Homes[model.Name] or Config.DefaultHome, "Search Home") end
 		end
 	end
 	local chests = town:FindFirstChild("Rare Chests")
 	if chests then
 		for _, model in ipairs(chests:GetChildren()) do
-			if model:IsA("Model") then attachPrompt(model, Config.Chests[model.Name], "Open Chest") end
+			if model:IsA("Model") then attachPrompt(model, Config.Chests[model.Name] or Config.DefaultChest, "Open Chest") end
 		end
 	end
 end
