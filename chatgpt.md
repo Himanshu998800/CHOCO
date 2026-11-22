@@ -293,3 +293,11 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added four original chocolate/candy-themed weapons: Lollipop Hammer (melee), Cocoa Scepter (magic), Gumdrop Bow (ranged), and Marshmallow Blaster (blaster).
 - New weapon stats reuse existing roster archetype values rather than creating a new balance tier; shop prices are aligned with the existing catalog tiers. All generated models remain stylized fantasy props, not real-world weapon replicas.
 - The Studio weapon/defense generator now gives the hammer, scepter, and bow distinct silhouettes. Run the generator in Edit mode after syncing to create the new templates.
+
+
+### Customer NPC asset generation and ammo economy — 2026-11-22
+
+- Added an Edit-mode Studio generator for a friendly R15 Chocolate Customer with apron and cap, preserving any custom template already in ServerStorage.
+- Enabled customer pacing at one spawn attempt every 22 seconds with up to 3 active shoppers. Customers are day-only, browse, purchase, eat, react, and leave; night/match-end cleanup removes them.
+- Added procedural customer walk/eat/happy poses when owner-published animation clips are not configured. Custom clip IDs remain blank and are not fabricated.
+- Updated the rare chest AmmoBoxes reward to 200 so a single successful ammo reward can satisfy the 200-box turret reload requirement; this avoids requiring five separate rare chest ammo drops for one reload.
