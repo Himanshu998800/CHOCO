@@ -190,6 +190,8 @@ local homesDressed = 0
 if homes then
 	for index, house in ipairs(homes:GetChildren()) do
 		if house:IsA("Model") then
+			local previousDressing = house:FindFirstChild("ChocoChaos Cinematic Utility Dressing")
+			if previousDressing then previousDressing:Destroy() end
 			local boxCf, boxSize = house:GetBoundingBox()
 			local center = boxCf.Position
 			local baseY = center.Y - boxSize.Y / 2
@@ -348,7 +350,7 @@ for _, folderName in ipairs(rigFolders) do
 				if head and torso and head:IsA("BasePart") and torso:IsA("BasePart") then
 					local detail = ownedFolder(model, "ChocoChaosRoleDetailUpgrade")
 					local scale = math.clamp(tonumber(model:GetAttribute("ChocoChaosRigScale")) or 1, 0.55, 2.5)
-					local profile = model:GetAttribute("RigCategory") or "Walker"
+					local profile = model:GetAttribute("ChocoAnimationProfile") or model:GetAttribute("RigCategory") or "Walker"
 					local hash = 0
 					for index = 1, #model.Name do hash += string.byte(model.Name, index) end
 					local accent = ({COLORS.Gold, COLORS.Coral, COLORS.Mint, COLORS.Blue})[(hash % 4) + 1]
@@ -478,6 +480,8 @@ local chocolateEnhanced = 0
 local function detailChocolate(container)
 	for _, model in ipairs(container:GetChildren()) do
 		if model:IsA("Model") and model:GetAttribute("ChocoChaosGeneratedChocolate") == true then
+			local previousFoil = model:FindFirstChild("ChocoChaosFoilSealUpgrade")
+			if previousFoil then previousFoil:Destroy() end
 			local boxCf, boxSize = model:GetBoundingBox()
 			if boxSize.Magnitude > 0 then
 				local detail = ownedFolder(model, "ChocoChaosFoilSealUpgrade")
