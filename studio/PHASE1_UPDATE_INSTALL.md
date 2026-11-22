@@ -117,7 +117,7 @@ No Play test has been run. The boss UI and resident movement still require Studi
 
 ## Town chests and defense placement layout
 
-After the town and defense template passes, run `studio/GenerateTownLootAndDefenseLayout.luau` in Edit mode. It creates six named rare-chest display models beside existing homes and four invisible defense placement bounds around the Town Heart. It preserves custom chest models with the same names. The existing weapon/defense generator already creates Turret, Advanced Turret, Spikes, Wooden Fence, and Metal Fence templates; the town pass creates the Crafting Table, and the Chocolate Shop pass creates its service counter.
+After the town and defense template passes, run `studio/GenerateTownLootAndDefenseLayout.luau` in Edit mode. It creates six named rare-chest display models beside existing homes, two searchable Ammo Supply Crates (200 AmmoBoxes each), and four invisible defense placement bounds around the Town Heart. It preserves custom chest models with the same names. The existing weapon/defense generator already creates Turret, Advanced Turret, Spikes, Wooden Fence, and Metal Fence templates; the town pass creates the Crafting Table, and the Chocolate Shop pass creates its service counter.
 
 LootService now skips ProximityPrompt creation unless the matching LootConfig entry table has at least one entry. This avoids exposing search prompts that cannot grant anything while LootConfig is empty. Chests are visual-only until approved loot entries are configured. Defense placement zones are geometry only until DefenseConfig recipes, costs, and stats are configured. Do not invent those economy or combat values.
 
