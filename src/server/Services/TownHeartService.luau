@@ -2,7 +2,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.TownHeartConfig)
 local MatchState = require(script.Parent.MatchStateService)
-local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 local heartModel
@@ -142,7 +141,7 @@ function Service.Upgrade(player)
 	if not validUpgradeConfig() then return false, "Town Heart upgrade cost and amount are not configured" end
 	local health, maximum = Service.GetHealth(), Service.GetMaximumHealth()
 	if not health or not maximum or health >= maximum then return false, "Town Heart is already at maximum health" end
-	local paid, result = Data.TrySpendChocoCoins(player, Config.UpgradeCost)
+	local paid, result = MatchState.TrySpendMatchCash(player, Config.UpgradeCost)
 	if not paid then return false, result end
 	local nextHealth = math.min(maximum, health + Config.UpgradeAmount)
 	heartModel:SetAttribute("Health", nextHealth)
