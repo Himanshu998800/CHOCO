@@ -4,8 +4,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalog = require(ReplicatedStorage.ChocoChaosShared.Config.ShopCatalog)
 local MatchState = require(script.Parent.MatchStateService)
 local Consumables = require(script.Parent.ConsumableService)
+local WeaponRoster = require(ReplicatedStorage.ChocoChaosShared.Config.WeaponRosterConfig)
 
 local Service = {}
+local weaponStats = {}
+for _, entry in ipairs(WeaponRoster.Weapons) do
+	if type(entry.Id) == "string" then weaponStats[entry.Id] = entry end
+end
 local function active(player)
 	local state = MatchState.GetState()
 	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
@@ -66,8 +71,17 @@ function Service.PurchaseWeapon(player, itemId)
 	end
 	local paid, message = MatchState.TrySpendMatchCash(player, item.Price)
 	if not paid then return false, message end
+	local stats = weaponStats[itemId]
+	if not stats or type(stats.Damage) ~= "number" or type(stats.Range) ~= "number" or type(stats.FireRate) ~= "number" then
+		return false, "Weapon combat stats are not configured"
+	end
 	local tool = template:Clone()
 	tool:SetAttribute("UnlimitedAmmo", true)
+	tool:SetAttribute("Damage", stats.Damage)
+	tool:SetAttribute("Range", stats.Range)
+	tool:SetAttribute("FireRate", stats.FireRate)
+	tool:SetAttribute("WeaponClass", stats.Class or "Blaster")
+	tool:SetAttribute("WeaponId", itemId)
 	tool.Parent = backpack
 	return true, "Weapon purchased"
 end
