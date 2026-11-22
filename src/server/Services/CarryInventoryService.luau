@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.CarryConfig)
 local MatchState = require(script.Parent.MatchStateService)
@@ -162,11 +163,19 @@ local function giveStarterSack(player)
 	local backpack = player:FindFirstChildOfClass("Backpack")
 	if not backpack then return end
 	if backpack:FindFirstChild(Config.StarterSackName) or (player.Character and player.Character:FindFirstChild(Config.StarterSackName)) then return end
-	local tool = Instance.new("Tool")
+	local carryTools = ServerStorage:FindFirstChild("ChocoChaosCarryTools")
+	local template = carryTools and carryTools:FindFirstChild(Config.StarterSackName)
+	local tool
+	if template and template:IsA("Tool") and template:FindFirstChild("Handle") then
+		tool = template:Clone()
+	else
+		tool = Instance.new("Tool")
+		tool.Name = Config.StarterSackName
+		tool.RequiresHandle = false
+	end
 	tool.Name = Config.StarterSackName
-	tool.RequiresHandle = false
 	tool.CanBeDropped = false
-	tool.ToolTip = "Starter Sack • 6 storage slots"
+	tool.ToolTip = "Starter Sack • 6 separate storage slots"
 	tool:SetAttribute("EquipmentType", "Sack")
 	tool:SetAttribute("SackCapacity", Config.StarterSackCapacity)
 	tool.Parent = backpack
