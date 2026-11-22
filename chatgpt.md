@@ -379,3 +379,12 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Confirmed hard launch/gameplay blockers remain: MatchPlaceId and LobbyPlaceId are 0; ZombieWaveConfig.Waves is empty; BossConfig.Bosses/BossesByDay are empty; DailySpinConfig.Rewards is empty; ChocolateRecipeConfig sale values and TownHeart upgrade amount/cost are unset; generated ServerStorage rigs/templates and Studio passes still need to be applied.
 - Added client-only green floor markers/outlines for defense placement and movement; the server placement zones remain invisible validation geometry.
 - No Studio Play test or saved RBXL update was performed. The source cannot be described as full-game ready until these blockers are resolved and the place is verified.
+
+
+### Final UI polish follow-up — 2026-11-22
+
+- Hub inventory panel now sorts and summarizes consumables and carried/equipped weapons in a taller, compact list.
+- Boss health bar now has constrained minimum/maximum width so it remains readable on narrow screens.
+- Turret health and ammo billboards are vertically separated to avoid overlapping labels.
+- Defense placement client overlays use translucent local floor markers plus outlines; server build-zone parts remain invisible and authoritative.
+- No Studio or Play test was run.
