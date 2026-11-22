@@ -24,3 +24,32 @@
 | Lobby showcase boards and machines | 1 | Removed from lobby | The current compact lobby has no extra exhibit buildings or board rows; functional crafting and leaderboards remain later-phase work |
 
 The Bake or Die-inspired layout references and dimensions are recorded in `LOBBY_DESIGN_REFERENCES.md`. The current saved Studio scene is mirrored in `Downloads\Place1.rbxl` and the project-root `CHOCO_CHAOS.rbxl`.
+
+
+## Repository implementation status — 2026-11-22
+
+The owner has directed that the complete game source be implemented before Codex generates the final RBXL. The earlier Phase 1-only visual freeze is superseded for source work. The 10 phases remain useful for tracking, but source implementation continues across the whole game.
+
+### Systems with source implementation
+
+- Four queue modes: Solo 1, Duo 2, Trio 3, Squad 4; 20-second countdown; host difficulty selection; reserved match server and same-server rejoin.
+- Match state, day/night cycle, player stats, persistent Choco Coins, global OrderedDataStore leaderboards, and physical lobby leaderboard rendering.
+- Chocolate production APIs, stock, server-side purchase payouts, and a physical NPC shopper engine.
+- Server-side weapon hit validation, unlimited-ammo handling, defense crafting/placement/repair APIs, turret AI, and the approved 200 AmmoBoxes-per-turret-load rule.
+- Home/chest loot engine, character purchase/selection engine, 24-hour Daily Spin cooldown, and boss-night / Day 333 boss spawn engine.
+
+### Source-authored but blocked by missing content/configuration
+
+- Matchmaking MatchPlaceId is still 0; the separate match Place must be created/configured before teleporting works.
+- ZombieWaveConfig, BossConfig, LootConfig, DefenseConfig, CustomerConfig, DailySpinConfig, ChocolateRecipeConfig, ShopCatalog, and CharacterCatalog still need approved content values.
+- ServerStorage needs rigged zombie, boss, customer, character, weapon Tool, and defense template assets.
+- TownHeart health values and DefensePlacementZones need to be authored.
+- NPC customer spawning is disabled until a customer rig and spawn settings exist.
+- Character purchases are unavailable until prices and rigged character templates exist.
+- Daily Spin is disabled until reward entries are configured.
+- Boss encounters are disabled until boss schedule, templates, and rig attributes exist.
+- Physical Studio passes must be applied by Codex/Roblox Studio and saved into the generated RBXL.
+
+### Verification status
+
+No Roblox Studio Play tests or gameplay tests have been run. Source commits do not prove runtime correctness. The final RBXL has not been generated.

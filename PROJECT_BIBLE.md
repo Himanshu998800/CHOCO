@@ -116,3 +116,8 @@ These are provisional names to guide model production toward the requested count
 - Injured players can visit the separate Healing Shop and buy healing. Players can buy guns from the separate Gun and Weapons Shop.
 - Prices, healing effects, consumable rules, shop stock, and gun unlocks are not specified yet. Keep them open until approved. Gun purchases are match-only under the current persistence rule; player weapon ammo is unlimited.
 - This loop is planned gameplay, not implemented. The current town shops and chocolate facilities are visual foundations.
+
+
+## Workflow direction update — 2026-11-22
+
+The owner has changed the build order: implement the complete game systems and content source in the repository first; use Codex to generate/build the final RBXL from that repository after the source game is ready. The earlier Phase 1-only gameplay freeze is superseded. Keep the 10-phase plan as an organization and tracking framework, but continue source implementation across the full game. Do not generate the final RBXL or run Play tests unless requested.

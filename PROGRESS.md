@@ -190,3 +190,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Extended ZombieService to spawn boss rigs from a separate ServerStorage.ChocoChaosBossTemplates folder while reusing server-side AI and combat.
 - BossConfig is intentionally empty. Boss identities, schedule, rig templates, and health/movement/attack attributes remain to be configured.
 - No boss testing was run.
+
+
+### Build-order update — 2026-11-22
+
+- Owner explicitly changed the workflow: implement the complete game source first, then use Codex to generate the final RBXL from the repository.
+- The previous Phase 1-only gameplay freeze is superseded for source work. Keep phase tracking, but continue across the complete game.
+- Final RBXL generation and Play testing remain deferred until the owner asks.

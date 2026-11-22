@@ -114,3 +114,8 @@ NPCShopperService now supports spawning a rigged customer, pathfinding to the Ch
 ### Boss encounters
 
 BossService now supports configured boss nights and the Day 333 final boss, reusing ZombieService's server-side AI and combat. BossConfig and the boss rig folder are still empty; no boss identities, schedules, or stats have been invented.
+
+
+### Current build-order instruction
+
+Owner changed the workflow on 2026-11-22: build the complete game source in the repository first, then have Codex generate the final RBXL. This supersedes the earlier Phase 1-only gameplay freeze. Keep the 10-phase roadmap for tracking; do not generate the RBXL or run Play tests yet.

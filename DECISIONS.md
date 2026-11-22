@@ -49,3 +49,10 @@
 - Continue to defer Play testing and gameplay tests until the owner explicitly asks. Do not claim untested source is verified.
 - Preserve the approved persistence boundary: only lobby Choco Coins and purchased characters persist. Match resources and progression are temporary.
 - Continue not to invent unapproved prices, healing effects, recipe formulas, material yields, weapon balance, crafting costs, revive costs, or reward values.
+
+
+## Owner workflow update — 2026-11-22
+
+- The owner now wants the complete game systems and content source implemented in the repository before generating the final Roblox place file. Codex will generate/build the RBXL from the repository after the game source is ready.
+- This supersedes the earlier instruction to stop all gameplay implementation until Phase 1 visual sign-off. Keep the 10-phase organization and exit gates as planning structure, but continue implementing the full game source now.
+- Do not generate or deliver the final RBXL yet. Do not start Play tests unless the owner explicitly asks.
