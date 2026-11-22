@@ -42,3 +42,10 @@ Codex should merge these source instances into the existing place and preserve W
 Current source services include PlayerDataService (approved persistent profile fields with a session lease), LeaderboardService (OrderedDataStore rankings), MatchStateService (validated match teleport payload and temporary team/player state), DayNightService (approved five-minute day/night cadence and milestone flags), and MatchmakingService (four touch pads, capacity four each, 30-second countdown, host-selected difficulty, reserved-server teleport and failure recovery).
 
 The separate match PlaceId is not yet configured. Matchmaking must remain disabled until that ID exists. The old Studio queue script is deprecated; do not install it in parallel with the source service. Source code has not been runtime-tested. Gameplay testing remains deferred until the owner asks.
+
+
+### Survival AI and Town Heart contracts
+
+ZombieService subscribes to DayNightService.NightStarted and Sunrise. It reads explicit per-day/per-difficulty entries from shared ZombieWaveConfig, clones ServerStorage.ChocoChaosZombieTemplates, uses PathfindingService, and targets only living participants, configured defense models, and the Town Heart. Sunrise removes remaining active zombies. TownHeartService uses the Town Heart folder's Health attribute and ends the match when it reaches zero.
+
+WaveConfig is deliberately empty pending approved spawn counts, rare unlock days, and boss order. Each combat template must provide a Humanoid, root part, MaxHealth, MoveSpeed, AttackDamage, AttackRange, and AttackCooldown attributes. The Town Heart and defense models need Health attributes. Display-only gallery models are not combat rigs. No values or schedules are invented, and this AI source has not been runtime-tested.

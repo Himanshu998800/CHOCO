@@ -56,3 +56,8 @@ Source structure: default.project.json maps src/shared, src/server, and src/clie
 Current source systems: player profile persistence for lobby Choco Coins and purchased characters; global leaderboards for days survived, zombie kills, and lifetime Choco Coins earned; teleport-data match initialization; five-minute day/five-minute night cycle; Blood Moon cadence every five days; boss-night flag every ten days; Day 333 victory boundary; four touch queues with four-player capacity, 30-second countdown, host-selected difficulty, and reserved-server launch contract.
 
 Matchmaking is disabled until Config.Matchmaking.MatchPlaceId is set. The previous studio queue service is deprecated and must not be installed alongside the source MatchmakingService. Gameplay testing remains deferred until explicitly requested. Do not invent unapproved prices, effects, recipes, yields, crafting costs, weapon balance, or rewards.
+
+
+### Survival AI foundation
+
+ZombieService now provides the server-side pathfinding/targeting/attack loop, spawns only from an explicit per-day/per-difficulty WaveConfig, and clears active zombies at sunrise. It only targets living match players, configured defenses, and the Town Heart; it does not target houses, shops, or production machines. TownHeartService ends the match when configured Heart health reaches zero. ZombieWaveConfig remains empty, and combat-ready rig templates plus approved balance/schedule attributes are required before enemies can spawn. This source is untested.

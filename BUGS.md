@@ -25,3 +25,11 @@
 - DataStore session locking, profile saving, OrderedDataStore leaderboards, matchmaking teleport behavior, and day/night progression have not been runtime-tested.
 - Zombie spawning/AI, Town Heart and defense damage, loot, chocolate processing/sales, crafting, healing and weapon purchases, reward settlement, and rejoin recovery are not yet implemented.
 - The previous Studio queue script is deprecated. Do not install it alongside src/server/Services/MatchmakingService.luau.
+
+
+## Survival AI source blockers — 2026-11-22
+
+- ZombieService is implemented as a data-driven AI engine, but ZombieWaveConfig is intentionally empty because wave counts, spawn schedule, boss order, and balance values have not been approved.
+- ServerStorage.ChocoChaosZombieTemplates must contain combat-ready rig models with Humanoid, HumanoidRootPart/PrimaryPart, MaxHealth, MoveSpeed, AttackDamage, AttackRange, and AttackCooldown attributes. Existing static display concepts are not automatically valid combat rigs.
+- Town Heart damage requires an approved Health attribute. Defensive structures must expose a Health attribute before zombies can damage them.
+- Zombie kills only credit a player when the future weapon/combat system sets LastDamagerUserId on the zombie.

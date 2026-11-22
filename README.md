@@ -22,3 +22,8 @@ Review the generated place before saving or publishing. Keep the last known-good
 Set Matchmaking.MatchPlaceId after creating the separate match Place. Until then, matchmaking launch is disabled safely. Enable DataStore access in a published test experience before verifying profile persistence.
 
 Unapproved prices, recipe formulas, material yields, weapon damage, healing values, crafting costs, and reward amounts are intentionally not invented.
+
+
+## Survival source contracts
+
+ZombieService is a data-driven engine. Before waves can run, configure approved entries in src/shared/Config/ZombieWaveConfig.luau and provide combat-ready rig models in ServerStorage/ChocoChaosZombieTemplates. Each rig needs a Humanoid, root part, and MaxHealth, MoveSpeed, AttackDamage, AttackRange, and AttackCooldown attributes. Set the Town Heart Health attribute and Health attributes on defense models. Static display models are not combat rigs. Wave schedules and balance values are intentionally not guessed.

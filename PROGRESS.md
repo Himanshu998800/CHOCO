@@ -98,3 +98,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Match PlaceId remains 0 until the separate match Place exists; matchmaking correctly refuses to launch while it is unset.
 - This is source implementation, not a tested or complete game. Zombie AI, wave spawn configuration, loot, damage/health systems, recipes/material yields, chocolate sales, crafting costs, shop prices/effects, match settlement, and rejoin behavior remain.
 - No Play test or gameplay test was run.
+
+
+### Survival AI source foundation — 2026-11-22
+
+- Added a data-driven zombie AI service that clones combat-ready templates, pathfinds from the single open gate, targets living players, configured defenses, and the Town Heart, and clears surviving zombies at sunrise.
+- Added Town Heart damage handling and the Day 333 match-end hook.
+- Added an explicit wave-config schema. It is intentionally empty until approved wave counts, creature unlock days, and boss schedules are provided. Combat templates must supply their own Humanoid, root, health, speed, attack, and drop attributes; no balance values were fabricated.
+- The Town Heart's Health attribute and combat-ready zombie templates are not yet present in the current visual map, so the AI engine is not spawn-ready. This is an authored source foundation, not verified gameplay.

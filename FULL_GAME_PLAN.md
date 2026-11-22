@@ -260,3 +260,8 @@ The source implementation has started:
 Implementation status is not release-ready. The separate match PlaceId is not configured; the queues intentionally fail closed until it is. Rejoin persistence, zombie AI/spawning, town damage, loot, production recipes/material yields, shop prices/effects, crafting costs, and full reward settlement remain to be implemented. Do not claim a system is complete until its required code and data contracts exist.
 
 The binary place should be generated only after the source implementation is complete and reviewed. Codex must merge the scripts into the existing map rather than replacing the Workspace with an empty code-only project. Gameplay testing remains deferred until the owner explicitly requests it.
+
+
+### Additional source implementation update — survival foundation
+
+The repository now contains a configurable zombie AI engine and Town Heart damage service. This does not complete the survival loop yet: the wave table is empty pending approved spawn schedules/counts, combat-ready templates and their stats are required, and the current Town Heart model has no configured health value. The approved target restrictions and sunrise cleanup are represented in the engine. Do not claim zombies are playable until those data/assets and runtime verification exist.
