@@ -8,7 +8,7 @@ local animated = {}
 local function register(instance)
 	if not instance:IsA("BasePart") or animated[instance] then return end
 	local motion = instance:GetAttribute("ChocoAmbientMotion")
-	if motion ~= "Float" and motion ~= "Pulse" and motion ~= "Spin" then return end
+	if motion ~= "Float" and motion ~= "Pulse" and motion ~= "Spin" and motion ~= "Sway" then return end
 	if not instance.Anchored then return end
 
 	local light = instance:FindFirstChildOfClass("PointLight")
@@ -50,6 +50,8 @@ RunService.RenderStepped:Connect(function()
 			item.CFrame = state.BaseCFrame * CFrame.new(0, wave * state.Amplitude, 0)
 		elseif state.Motion == "Spin" then
 			item.CFrame = state.BaseCFrame * CFrame.Angles(0, now * 0.5 + state.Phase, 0)
+		elseif state.Motion == "Sway" then
+			item.CFrame = state.BaseCFrame * CFrame.Angles(0, 0, wave * state.Amplitude)
 		elseif state.Motion == "Pulse" then
 			item.Transparency = math.clamp(state.BaseTransparency + (wave + 1) * 0.025, 0, 0.85)
 			if state.Light and state.Light.Parent then
