@@ -84,3 +84,8 @@ BossService supports scheduled boss nights and the Day 333 final boss using rigg
 ## Creature catalogs
 
 ZombieRosterConfig contains the 45 candidate zombie names and BossRosterConfig contains the 33 candidate boss names from PROJECT_BIBLE.md. These are content identity catalogs only; wave/boss schedules and stats remain open.
+
+
+## Weapon roster
+
+WeaponRosterConfig stores the 16 exact master-prompt names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. Shop purchase entries and Tool assets remain unconfigured until approved.

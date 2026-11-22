@@ -204,3 +204,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added all 45 PROJECT_BIBLE zombie design candidates to ZombieRosterConfig.
 - Added all 33 PROJECT_BIBLE boss design candidates to BossRosterConfig.
 - Roster names are now structured data for Codex/model asset generation. Gameplay stats, wave schedules, boss days, and abilities remain unconfigured.
+
+
+### Weapon roster — 2026-11-22
+
+- Added WeaponRosterConfig with all 16 exact owner-provided names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher.
+- Preserved original spelling/capitalization. ShopCatalog.Weapons remains empty until matching Tool templates and approved prices are available.

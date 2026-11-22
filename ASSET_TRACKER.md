@@ -61,3 +61,8 @@ No Roblox Studio Play tests or gameplay tests have been run. Source commits do n
 - Added BossRosterConfig with all 33 original boss design candidates from PROJECT_BIBLE.md.
 - These catalogs lock the current candidate names for asset production only. They do not define stats, abilities, unlock timing, spawn days, wave counts, or difficulty balance.
 - ZombieWaveConfig and BossConfig remain empty until schedules, template assets, and gameplay values are approved.
+
+
+### Weapon roster update — 2026-11-22
+
+The exact 16 owner-provided weapon names are now stored in WeaponRosterConfig: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. Original spelling/capitalization is preserved, including minimum and grenade laucher. Weapon Tool templates, damage/range/fire-rate attributes, prices, and shop catalog entries remain unconfigured.

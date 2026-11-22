@@ -124,3 +124,8 @@ Owner changed the workflow on 2026-11-22: build the complete game source in the 
 ### Creature rosters
 
 The exact 45 zombie and 33 boss design candidates from PROJECT_BIBLE.md are now in ZombieRosterConfig and BossRosterConfig. These catalogs define names only. Models, rigged templates, stats, abilities, and spawn schedules remain outstanding.
+
+
+### Weapon roster
+
+WeaponRosterConfig now contains the exact 16 master-prompt names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. Spelling/capitalization is preserved. Tool templates, prices, and combat attributes are still missing; the shop remains disabled until configured.

@@ -115,3 +115,8 @@ BossService subscribes to DayNightService.NightStarted. It resolves BossConfig.B
 ### Creature roster data
 
 ZombieRosterConfig and BossRosterConfig contain the 45 and 33 candidate identities from PROJECT_BIBLE.md. They are intentionally separate from ZombieWaveConfig and BossConfig: identity catalogs do not authorize stats, abilities, spawn schedules, boss-day order, or difficulty balance.
+
+
+### Weapon catalog contract
+
+WeaponRosterConfig stores the 16 exact master-prompt display names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. ShopCatalog.Weapons remains empty until each weapon has an approved ToolTemplate, price, and server-read Damage/Range/FireRate attributes. CombatService already supports the generic Tool contract.

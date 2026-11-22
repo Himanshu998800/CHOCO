@@ -108,3 +108,8 @@
 
 - The 45 zombie and 33 boss candidate names are now structured in roster configs, but the remaining visual models and rigged ServerStorage templates are not complete.
 - ZombieWaveConfig and BossConfig still have no schedules or gameplay stats. BossService therefore has no boss to spawn until boss templates and schedule data are supplied.
+
+
+## Weapon content blocker — 2026-11-22
+
+- The exact 16 names are captured in WeaponRosterConfig, but no complete set of 16 weapon Tool templates, approved prices, or Damage/Range/FireRate attributes is present. ShopCatalog.Weapons remains empty, so weapon purchases are correctly unavailable.

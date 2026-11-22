@@ -348,3 +348,9 @@ The owner now wants the complete game source and systems implemented in the repo
 - Added ZombieRosterConfig with the 45 exact candidate names listed in PROJECT_BIBLE.md.
 - Added BossRosterConfig with the 33 exact candidate names listed in PROJECT_BIBLE.md.
 - These are identity/asset-production catalogs only. ZombieWaveConfig and BossConfig remain empty; no stats, spawn schedules, abilities, or difficulty values are inferred.
+
+
+### Weapon identity catalog
+
+- Added WeaponRosterConfig with the exact 16 names from the owner's master prompt: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher.
+- Original spelling/capitalization is preserved, including minimum and grenade laucher. This catalog defines names only; Tool templates, prices, damage, range, and fire rate remain unconfigured.
