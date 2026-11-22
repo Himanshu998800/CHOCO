@@ -186,3 +186,14 @@ Resident display rigs with Motor6D joints now receive a lightweight client-side 
 After syncing source and running the Studio asset generators, run `studio/ValidateChocoChaosSetup.luau` in Edit mode. It checks the required map folders and models, generated ServerStorage assets, weapon/shop/stat consistency, defense recipe templates, consumable and loot config, customer NPC setup, place IDs, zombie/boss schedules, and animation/sound asset slots. It prints PASS/WARN/BLOCK totals and makes no changes to the place.
 
 Current source-level blockers to resolve before the game can be called ready: `GameConfig.Matchmaking.MatchPlaceId` and `LobbyPlaceId` are still 0; `ZombieWaveConfig.Waves` is empty; `BossConfig.Bosses` and `BossesByDay` are empty. The validator will report these as BLOCK items.
+
+
+## Latest weapon, shop, inventory, and defense polish
+
+After syncing the current source, the existing active UI scripts are `ChocoChaosSurvivalHUD`, `ChocoChaosShop`, and `ChocoChaosCrafting`. Do not install or enable retired legacy HUDs or duplicate panels. The weapon controller is `src/client/ChocoChaosWeaponController.client.luau` and provides client-only cosmetic pose/flash feedback; hit validation remains in server CombatService.
+
+The shop panel now displays item descriptions and weapon class/damage/range summaries. The inventory panel lists match consumable counts and carried/equipped weapon names. The crafting panel is responsive and supports touch placement. Placed defenses show a health bar; turrets also show remaining ammo boxes.
+
+After syncing the latest source, re-run `studio/GenerateWeaponDefenseTemplates.luau` in Edit mode to refresh generated candy-fantasy weapon silhouettes. It preserves custom templates. Then run `studio/ValidateChocoChaosSetup.luau` and resolve BLOCK items before Play testing.
+
+Source hardening: turret scans are throttled to 0.1 seconds; loot-granted weapons receive the validated combat attributes required by CombatService. No Play test or RBXL generation has been run.
