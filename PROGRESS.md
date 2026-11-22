@@ -365,3 +365,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Hardened the visual pass to use supported Part shape values.
 - Expanded the static readiness validator to verify premium rig/weapon/chocolate/home/lobby dressing, visible sample clones, ambient tags and the new ambient/UI client scripts.
 - No Studio run or Play test yet; these checks will only pass once source is synced and the visual pass has been applied to the saved place.
+
+
+### Gameplay HUD follow-up — 2026-11-22
+- Added `ChocoChaosGameplayUIRefinement.client.luau` for coordinated visual styling and responsive interaction motion across the match HUD, hotbars, carry inventory, shops and leaderboards.
+- Added the gameplay UI LocalScript to the static readiness audit.
+- No mouse/touch Play test or mobile viewport test has been performed in Studio.
