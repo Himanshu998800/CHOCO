@@ -152,3 +152,8 @@ Chocolate sale payout uses GrossPerPlayer: perPlayer = SaleCoins × PartySalePay
 
 - studio/ValidateChocoChaosReadiness.luau performs a read-only inspection after Rojo source and Studio content passes are merged. It checks map landmarks, queue pads, shop stations, leaderboards, ServerStorage rig/tool/defense templates, gameplay configs, and separate PlaceIds.
 - It reports blockers and warnings only. It does not write to the place, generate the RBXL, or start a Play session.
+
+
+## Currency boundaries
+
+`PlayerDataService.ChocoCoins` is the permanent profile wallet. `MatchStateService.MatchCash` is a per-match wallet that resets at match start. `ChocolateProductionService.TryCustomerPurchase` is the sole Match Cash minting path and pays only from an NPC chocolate sale. ShopService, TownHeartService, and DefenseService spend Match Cash. Zombie death records kill stats and creature crafting drops only; it never grants currency. Loot and Daily Spin do not grant permanent Choco Coins. DayNightService records each completed survival day once per participant. MatchResultService grants one permanent Choco Coin per completed day on both defeat and victory. PlayerDataService persists the lifetime best completed survival day for the global overhead badge.

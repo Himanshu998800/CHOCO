@@ -256,3 +256,14 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added studio/ValidateChocoChaosReadiness.luau. It audits the merged source tree, lobby/town structure, shop stations, queue pads, leaderboards, rig templates, config completeness, and place IDs.
 - The validator is read-only: it reports PASS/BLOCKED/WARNING items and does not mutate the place or start a Play session.
 - It has not been executed yet; no readiness result is being claimed.
+
+
+### Survival reward and shop-cash economy — 2026-11-22
+
+- Split permanent Choco Coins from temporary in-match Shop Cash.
+- NPC chocolate sales now pay only Match Cash. Zombie kills never grant currency.
+- Healing, weapon purchases, Town Heart upgrades, and defense repairs now spend Match Cash, which resets each match.
+- Each completed in-game day is recorded once per player. At win or defeat, each participant receives 1 permanent Choco Coin per completed day survived.
+- Best lifetime days survived is saved in the player profile and shown to all players in a server-created overhead badge with tier emojis.
+- Loot and Daily Spin cannot grant permanent Choco Coins. Daily Spin is restricted to non-currency rewards.
+- Static source change only; no Play test or RBXL generation was run. Chocolate sale prices and shop costs remain unconfigured, so the hard economy still needs a balance pass.

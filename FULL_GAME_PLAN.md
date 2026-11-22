@@ -396,3 +396,13 @@ These changes are source-authored and have not been executed in Studio or runtim
 
 - Added a read-only Studio audit script to inspect source integration, map landmarks, shop stations, queue pads, leaderboards, ServerStorage templates, required config values, and separate PlaceIds.
 - Run it after Codex merges the complete source/content tree and before final RBXL generation. It does not modify the place or run gameplay.
+
+
+## Owner-approved economy rule
+
+- Temporary Match Shop Cash starts at zero and is minted only when an NPC customer buys a finished chocolate.
+- All match purchases/upgrades use Match Shop Cash. The balance resets when the match ends.
+- Zombie kills never pay money or permanent currency; their drops are crafting materials only. Loot and Daily Spin are not sources of permanent Choco Coins.
+- At defeat or Day 333 victory, award exactly one permanent Choco Coin for each full day the player survived. Do not award for a partially completed day.
+- Display each player's lifetime best completed survival days above their head to all players, with a tiered emoji badge.
+- Hard economy balancing must use chocolate sale prices and Match Cash shop costs; do not add passive or kill-based income.

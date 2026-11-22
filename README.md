@@ -120,3 +120,12 @@ studio/GenerateWeaponDefenseTemplates.luau creates 16 original, stylized chocola
 ## Static readiness audit
 
 studio/ValidateChocoChaosReadiness.luau checks source mapping, map objects, queue pads, named shop stations, rig templates, configs, place IDs, and required assets. It does not modify the place or start a Play session. Run it only after source/content integration to identify blockers before final RBXL generation.
+
+
+## Currency and survival rewards
+
+- Match Shop Cash is temporary and starts at zero. The only way to earn it is selling finished chocolates to NPC customers.
+- Zombie kills provide no currency. Creature drops remain crafting materials only.
+- Healing, weapon purchases, Town Heart upgrades, and defense repairs spend temporary Match Shop Cash; unsold cash is not carried between matches.
+- Permanent Choco Coins are awarded at match end: exactly 1 per full in-game day survived, on both defeat and Day 333 victory. The persistent wallet is not funded by chocolate sales, loot, or Daily Spin.
+- Every player has a server-created overhead badge showing their lifetime best completed survival days, visible to everyone.

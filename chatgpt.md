@@ -173,3 +173,15 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 
 - Added studio/ValidateChocoChaosReadiness.luau for read-only inspection of source integration, map structures, templates, config values, and place IDs.
 - It is not a gameplay test and has not been run.
+
+
+### Owner-approved currency economy — 2026-11-22
+
+- Permanent Choco Coins are earned only at match end: 1 coin per full in-game day survived, whether the team loses or reaches Day 333.
+- Match Shop Cash is separate, starts at zero each match, and can only be earned from selling chocolates to NPC customers.
+- Zombie kills grant no currency; creature drops are crafting materials only. Loot and Daily Spin cannot grant permanent Choco Coins.
+- Healing, weapon purchases, Town Heart upgrades, and defense repairs spend Match Shop Cash, never permanent Choco Coins.
+- Match Shop Cash is not persistent and is discarded at match end. Permanent Choco Coins remain in the player profile.
+- Best lifetime completed days survived is stored in the player profile and shown above each player's head to everyone, with a tiered emoji badge.
+- Do not add zombie-kill cash, loot cash, Daily Spin currency, passive income, or sale-to-permanent-wallet conversion.
+- Chocolate sale prices and shop prices still need a full hard-economy balance pass before the economy can be considered playable.
