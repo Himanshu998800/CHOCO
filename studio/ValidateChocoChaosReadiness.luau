@@ -111,7 +111,7 @@ end
 local clientRoot = StarterPlayer:FindFirstChild("StarterPlayerScripts")
 local clientFolder = clientRoot and clientRoot:FindFirstChild("ChocoChaosClient")
 if clientFolder then
-	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult", "ChocoChaosCarryHUD", "ChocoChaosSalvageFeedback", "ChocoChaosAmbientAnimation", "ChocoChaosUIRefinement", "ChocoChaosGameplayUIRefinement"}) do
+	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult", "ChocoChaosCarryHUD", "ChocoChaosSalvageFeedback", "ChocoChaosAmbientAnimation", "ChocoChaosUIRefinement", "ChocoChaosGameplayUIRefinement", "ChocoChaosPresentation", "ChocoChaosCustomerPresentation", "ChocoChaosWeaponController", "ChocoChaosZombieHealth"}) do
 		local found = false
 		for _, child in ipairs(clientFolder:GetChildren()) do
 			if child.Name == name or child.Name:find(name, 1, true) then found = true break end
@@ -424,6 +424,108 @@ if ambientTaggedCount >= 10 then
 	pass("Ambient animated world props", tostring(ambientTaggedCount) .. " tagged decorative parts")
 else
 	block("Ambient animated world props", tostring(ambientTaggedCount) .. " tagged parts found; apply the premium pass and sync ChocoChaosAmbientAnimation")
+end
+
+-- Second cinematic pass coverage: static verification of added town, lobby,
+-- model and procedural presentation detail. These only count after Studio application.
+local roleRigCount, missingAnimationProfiles = 0, 0
+for _, folderName in ipairs({
+	"ChocoChaosZombieTemplates",
+	"ChocoChaosBossTemplates",
+	"ChocoChaosCharacterTemplates",
+	"ChocoChaosCustomerTemplates",
+}) do
+	local folder = ServerStorage:FindFirstChild(folderName)
+	if folder then
+		for _, model in ipairs(folder:GetChildren()) do
+			if model:IsA("Model") and model:GetAttribute("ChocoChaosRoleVisuals") == true then
+				roleRigCount += 1
+			end
+			if (folderName == "ChocoChaosZombieTemplates" or folderName == "ChocoChaosBossTemplates")
+				and model:IsA("Model") and type(model:GetAttribute("ChocoAnimationProfile")) ~= "string" then
+				missingAnimationProfiles += 1
+			end
+		end
+	end
+end
+if roleRigCount >= 78 then
+	pass("Cinematic rig detail", tostring(roleRigCount) .. " generated character/zombie rigs have role details")
+else
+	block("Cinematic rig detail", tostring(roleRigCount) .. " rigs enhanced; run Phase1CinematicDetailPass after creature profile assignment")
+end
+if missingAnimationProfiles == 0 then
+	pass("Zombie animation profiles", "All generated zombie and boss templates have a procedural/clip profile")
+else
+	block("Zombie animation profiles", tostring(missingAnimationProfiles) .. " templates need ConfigureCreaturePresentationProfiles")
+end
+
+local cinematicWeapons = 0
+if weaponTemplates then
+	for _, tool in ipairs(weaponTemplates:GetChildren()) do
+		if tool:IsA("Tool") and tool:GetAttribute("ChocoChaosRoleVisuals") == true then cinematicWeapons += 1 end
+	end
+end
+if cinematicWeapons >= 24 then
+	pass("Cinematic fantasy weapon models", "All 24 weapon Tools have candy-tech detail")
+else
+	block("Cinematic fantasy weapon models", tostring(cinematicWeapons) .. " of 24 detailed; run Phase1CinematicDetailPass")
+end
+
+local cinematicChocolates = 0
+if chocolateCatalog then
+	for _, model in ipairs(chocolateCatalog:GetChildren()) do
+		if model:IsA("Model") and model:GetAttribute("ChocoChaosRoleVisuals") == true then cinematicChocolates += 1 end
+	end
+end
+if cinematicChocolates >= 100 then
+	pass("Cinematic chocolate foil details", "All 100 catalog models upgraded")
+else
+	block("Cinematic chocolate foil details", tostring(cinematicChocolates) .. " of 100 models upgraded")
+end
+
+local cinematicHomes = town and town:FindFirstChild("NPC Homes - loot locations")
+if cinematicHomes then
+	local missingUtilityDetails = 0
+	for _, home in ipairs(cinematicHomes:GetChildren()) do
+		if home:IsA("Model") and not home:FindFirstChild("ChocoChaos Cinematic Utility Dressing") then
+			missingUtilityDetails += 1
+		end
+	end
+	if missingUtilityDetails == 0 then
+		pass("Cinematic NPC home utilities", "Every home has rainwater and exterior service dressing")
+	else
+		block("Cinematic NPC home utilities", tostring(missingUtilityDetails) .. " homes need Phase1CinematicDetailPass")
+	end
+end
+
+local roadDressing = town and town:FindFirstChild("ChocoChaos Cinematic Road Dressing")
+if roadDressing and countChildren(roadDressing) >= 20 then
+	pass("Cinematic road details", tostring(countChildren(roadDressing)) .. " crossing/road/utility details")
+else
+	block("Cinematic road details", "Crosswalk, storm drains and manhole detail are missing")
+end
+
+local lobbyDressing = lobby and lobby:FindFirstChild("ChocoChaos Cinematic Lobby Dressing")
+if lobbyDressing
+	and lobbyDressing:FindFirstChild("Cocoa Market Bench Seat")
+	and lobbyDressing:FindFirstChild("Market Wayfinding Enamel Board") then
+	pass("Cinematic lobby promenade", "Benches, planters and wayfinding signs are present")
+else
+	block("Cinematic lobby promenade", "Run Phase1CinematicDetailPass to dress the side promenades")
+end
+
+local roleFoilSampleCount = 0
+local sampleModels = lobby and lobby:FindFirstChild("Choco Bakery Kiosk")
+local sampleModels = sampleModels and sampleModels:FindFirstChild("Chocolate Counter Samples")
+if sampleModels then
+	for _, model in ipairs(sampleModels:GetChildren()) do
+		if model:IsA("Model") and model:GetAttribute("ChocoChaosRoleVisuals") == true then roleFoilSampleCount += 1 end
+	end
+end
+if roleFoilSampleCount > 0 then
+	pass("Cinematic visible chocolate samples", tostring(roleFoilSampleCount) .. " lobby samples have foil seals")
+else
+	block("Cinematic visible chocolate samples", "Run Phase1CinematicDetailPass after the bakery sample models exist")
 end
 
 local legacyQueue = ServerScriptService:FindFirstChild("ChocoChaosLobbyQueueService")
