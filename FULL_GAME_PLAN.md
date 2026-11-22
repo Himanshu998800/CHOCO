@@ -275,3 +275,12 @@ The repository now contains a configurable zombie AI engine and Town Heart damag
 - Added server-authoritative Healing Shop and Gun and Weapons Shop purchase handlers. They validate match membership, shop proximity, configured price/effect/tool template, wallet balance, and duplicate weapon ownership. Weapons are marked unlimited-ammo.
 - ChocolateRecipeConfig and ShopCatalog are intentionally empty. NPC purchase interval, sale prices, healing values, weapon catalog/prices, recipe formulas, material yields, and payout-base interpretation remain unapproved. The 1/2/3/4-player sale percentages are recorded exactly, but sale payout is disabled until the owner approves whether the percentage applies to gross-per-player or a shared party pool.
 - These are source implementations only; no runtime test has been run.
+
+
+### Combat and defense source foundation
+
+- Added server-authoritative hitscan weapon input. A player must be in an active match, have an equipped Tool marked UnlimitedAmmo, and the Tool must provide approved Damage, Range, and FireRate attributes. The server raycasts from the player's character and applies damage only to active zombie models.
+- Added a data-driven defense crafting/placement/movement/repair service and a turret ammunition-loading flow. Turrets require exactly 200 team AmmoBoxes per load, as approved.
+- Added turret AI that targets visible active zombies, respects each turret's configured Range/Damage/FireRate, and consumes one ammo box per shot.
+- Added a crafting/defense client panel for crafting, placing, moving, repairing, and loading a turret.
+- DefenseConfig is empty and DefensePlacementZones, ChocoChaosDefenseTemplates, Crafting Table, and weapon Tool templates are not yet configured. The services therefore reject unconfigured craft/place/purchase actions rather than inventing balance values.

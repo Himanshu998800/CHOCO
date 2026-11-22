@@ -117,3 +117,14 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added data schemas for recipes and shop catalog. They remain empty pending approved game values and assets. Customer purchase loop is disabled until an interval, sale prices, and payout-base interpretation are approved.
 - Rejoin is not crash-resilient yet: if the reserved match server process restarts, the service rejects rejoin because full match-state snapshot restoration is not implemented.
 - Match PlaceId remains unconfigured; matchmaking is fail-closed. No Play test was run.
+
+
+### Combat and defense source work — 2026-11-22
+
+- Added CombatService and client weapon input. Server checks match membership, equipped tool, UnlimitedAmmo, configured Damage/Range/FireRate, rate limits, raycasts from the character, and only damages active zombie models.
+- Added DefenseService APIs for crafting, placing, moving, repairing and loading turrets. Added team-crafted defense inventory to MatchStateService.
+- Implemented the approved 200 AmmoBoxes-per-turret-load rule.
+- Added TurretService for server-side target selection, line-of-sight checks, configured firing rate/range/damage, and ammo consumption.
+- Added a crafting/defense client panel with craft, place, move, repair, and turret-load actions.
+- DefenseConfig remains empty; no defense recipes, health, costs, repair prices, placement zones, or templates have been fabricated. Weapon Tools also need configured attributes and templates.
+- No gameplay tests were run.

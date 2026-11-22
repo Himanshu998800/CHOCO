@@ -12,7 +12,7 @@ local state = {
 	IsBloodMoon = false, IsBossNight = false, Participants = {},
 	TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0},
 	MatchCoins = {}, CreatureDrops = {}, UnlockedRecipes = {},
-	PlayerChocolate = {}, ChocolateStock = {},
+	PlayerChocolate = {}, ChocolateStock = {}, CraftedDefenses = {},
 }
 Service.MatchStarted, Service.MatchEnded = started.Event, ended.Event
 
@@ -136,6 +136,23 @@ function Service.AddChocolateStock(itemId, amount)
 	return true, state.ChocolateStock[itemId]
 end
 function Service.GetChocolateStock() return copyMap(state.ChocolateStock) end
+function Service.AddCraftedDefense(defenseId, amount)
+	if not state.Active or not validId(defenseId) then return false, "Invalid defense or inactive match" end
+	amount = tonumber(amount)
+	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid defense count" end
+	state.CraftedDefenses[defenseId] = (state.CraftedDefenses[defenseId] or 0) + amount
+	return true, state.CraftedDefenses[defenseId]
+end
+function Service.GetCraftedDefenses() return copyMap(state.CraftedDefenses) end
+function Service.ConsumeCraftedDefense(defenseId, amount)
+	amount = tonumber(amount)
+	local count = state.CraftedDefenses[defenseId] or 0
+	if not state.Active or not validId(defenseId) or not amount or amount <= 0 or amount ~= math.floor(amount) or count < amount then
+		return false, "Defense is not in the team inventory"
+	end
+	state.CraftedDefenses[defenseId] = count - amount
+	return true
+end
 function Service.ConsumeChocolateStock(itemId, amount)
 	amount = tonumber(amount)
 	local count = state.ChocolateStock[itemId] or 0
@@ -193,7 +210,7 @@ function Service.StartFromTeleport(player)
 		state.Day, state.Phase = 1, "Day"
 		state.TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0}
 		state.MatchCoins, state.CreatureDrops, state.UnlockedRecipes = {}, {}, {}
-		state.PlayerChocolate, state.ChocolateStock = {}, {}
+		state.PlayerChocolate, state.ChocolateStock, state.CraftedDefenses = {}, {}, {}
 		state.Participants[player.UserId] = player
 		started:Fire(snapshot())
 	end

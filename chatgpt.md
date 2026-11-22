@@ -70,3 +70,8 @@ Matchmaking now reserves a server and registers session/user mappings in MemoryS
 ChocolateProductionService provides server-authoritative creature processing, recipe unlocks, manual mixing, player chocolate inventory, stock restocking, and a configurable automatic stock-sale hook. ShopService provides server-authoritative healing and weapon purchases from match Choco Coins. Client panels exist for production and shops.
 
 ChocolateRecipeConfig and ShopCatalog are empty. Prices, healing effects, weapon catalog/tool assets, recipe formulas, material yields, sale prices, customer interval, and payout-base interpretation remain open. Party sale percentages 100/75/60/50 are preserved, but payout is blocked until the base interpretation is approved. No tests have been run.
+
+
+### Combat and defenses
+
+CombatService now handles server-validated hitscan weapon fire. Tool templates must provide Damage, Range, and FireRate; the server enforces match membership, equipped tool, UnlimitedAmmo, fire-rate limits, server raycasts, and zombie-only damage. DefenseService provides craft/place/move/repair/turret-load APIs, and TurretService targets visible active zombies and consumes one AmmoBox per shot after the approved 200-box load. A client crafting/defense panel is included. DefenseConfig, weapon Tools, defense templates, the Crafting Table and placement zones are not configured yet. These systems remain untested.

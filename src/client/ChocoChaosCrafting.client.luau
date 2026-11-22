@@ -1,0 +1,175 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local root = workspace:FindFirstChild("ChocoChaos_Phase1")
+if not (root and root:FindFirstChild("Town")) then return end
+local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
+local getState = remotes:WaitForChild("GetCraftingState")
+local craft = remotes:WaitForChild("CraftDefense")
+local place = remotes:WaitForChild("PlaceDefense")
+local move = remotes:WaitForChild("MoveDefense")
+local repair = remotes:WaitForChild("RepairDefense")
+local loadAmmo = remotes:WaitForChild("LoadTurretAmmo")
+local mouse = player:GetMouse()
+
+local gui = Instance.new("ScreenGui")
+gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "ChocoChaosCrafting", false, 25
+gui.Parent = player:WaitForChild("PlayerGui")
+local open = Instance.new("TextButton")
+open.AnchorPoint, open.Position, open.Size = Vector2.new(0, 1), UDim2.new(0, 344, 1, -20), UDim2.fromOffset(145, 42)
+open.BackgroundColor3, open.TextColor3 = Color3.fromRGB(76, 43, 35), Color3.fromRGB(255, 231, 192)
+open.Text, open.TextSize, open.Font = "CRAFT / DEFEND", 13, Enum.Font.GothamBold
+open.Parent = gui
+local oc = Instance.new("UICorner"); oc.CornerRadius = UDim.new(0, 10); oc.Parent = open
+local os = Instance.new("UIStroke"); os.Color = Color3.fromRGB(231, 183, 105); os.Parent = open
+
+local panel = Instance.new("Frame")
+panel.AnchorPoint, panel.Position, panel.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(470, 380)
+panel.BackgroundColor3, panel.Visible, panel.Parent = Color3.fromRGB(53, 31, 29), false, gui
+local pc = Instance.new("UICorner"); pc.CornerRadius = UDim.new(0, 14); pc.Parent = panel
+local ps = Instance.new("UIStroke"); ps.Color = Color3.fromRGB(231, 183, 105); ps.Thickness = 2; ps.Parent = panel
+local title = Instance.new("TextLabel")
+title.Position, title.Size = UDim2.fromOffset(14, 8), UDim2.new(1, -60, 0, 30)
+title.BackgroundTransparency, title.TextColor3, title.Font, title.TextSize = 1, Color3.fromRGB(255, 205, 119), Enum.Font.GothamBold, 19
+title.Text, title.Parent = "CRAFTING & DEFENSE", panel
+local close = Instance.new("TextButton")
+close.Position, close.Size = UDim2.new(1, -42, 0, 8), UDim2.fromOffset(30, 28)
+close.BackgroundColor3, close.TextColor3, close.Text, close.Font = Color3.fromRGB(86, 49, 39), Color3.fromRGB(255, 231, 192), "X", Enum.Font.GothamBold
+close.Parent = panel
+local cc = Instance.new("UICorner"); cc.CornerRadius = UDim.new(0, 7); cc.Parent = close
+local status = Instance.new("TextLabel")
+status.Position, status.Size = UDim2.fromOffset(14, 42), UDim2.new(1, -28, 0, 26)
+status.BackgroundTransparency, status.TextColor3, status.Font, status.TextSize = 1, Color3.fromRGB(255, 231, 192), Enum.Font.Gotham, 13
+status.TextXAlignment, status.Text = Enum.TextXAlignment.Left, "Select a recipe to craft."
+status.Parent = panel
+local actions = Instance.new("Frame")
+actions.Position, actions.Size, actions.BackgroundTransparency = UDim2.fromOffset(12, 72), UDim2.new(1, -24, 0, 38), 1
+actions.Parent = panel
+local actionLayout = Instance.new("UIListLayout"); actionLayout.FillDirection = Enum.FillDirection.Horizontal; actionLayout.Padding = UDim.new(0, 6); actionLayout.Parent = actions
+local scroll = Instance.new("ScrollingFrame")
+scroll.Position, scroll.Size = UDim2.fromOffset(12, 118), UDim2.new(1, -24, 1, -130)
+scroll.BackgroundColor3, scroll.BorderSizePixel = Color3.fromRGB(86, 49, 39), 0
+scroll.ScrollBarThickness, scroll.AutomaticCanvasSize, scroll.CanvasSize = 6, Enum.AutomaticSize.Y, UDim2.new()
+scroll.Parent = panel
+local sc = Instance.new("UICorner"); sc.CornerRadius = UDim.new(0, 8); sc.Parent = scroll
+local list = Instance.new("UIListLayout"); list.Padding = UDim.new(0, 6); list.Parent = scroll
+local pad = Instance.new("UIPadding"); pad.PaddingTop = UDim.new(0, 8); pad.PaddingLeft = UDim.new(0, 8); pad.PaddingRight = UDim.new(0, 8); pad.Parent = scroll
+
+local pendingPlacement
+local pendingAction
+local pendingMoveModel
+local refresh
+local function actionButton(name, callback)
+	local button = Instance.new("TextButton")
+	button.Size, button.BackgroundColor3 = UDim2.new(0.333, -5, 1, 0), Color3.fromRGB(116, 68, 44)
+	button.Text, button.TextColor3, button.Font, button.TextSize = name, Color3.fromRGB(255, 231, 192), Enum.Font.GothamBold, 11
+	button.Parent = actions
+	local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 7); c.Parent = button
+	button.Activated:Connect(callback)
+end
+local function clearRows()
+	for _, child in ipairs(scroll:GetChildren()) do if child:IsA("Frame") or child:IsA("TextLabel") then child:Destroy() end end
+end
+local function section(value)
+	local label = Instance.new("TextLabel")
+	label.Size, label.BackgroundTransparency = UDim2.new(1, -4, 0, 24), 1
+	label.Text, label.TextColor3, label.Font, label.TextSize = value, Color3.fromRGB(255, 205, 119), Enum.Font.GothamBold, 13
+	label.TextXAlignment, label.Parent = Enum.TextXAlignment.Left, scroll
+end
+local function getSelectedDefense()
+	local current = mouse.Target
+	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
+	local town = root and root:FindFirstChild("Town")
+	local folder = town and town:FindFirstChild("Defenses")
+	while current and folder and current.Parent ~= folder do current = current.Parent end
+	if current and folder and current.Parent == folder and current:IsA("Model") then return current end
+	return nil
+end
+
+local function row(recipe, count)
+	local frame = Instance.new("Frame")
+	frame.Size, frame.BackgroundColor3 = UDim2.new(1, -4, 0, 44), Color3.fromRGB(53, 31, 29)
+	frame.Parent = scroll
+	local label = Instance.new("TextLabel")
+	label.Position, label.Size = UDim2.fromOffset(8, 0), UDim2.new(1, -174, 1, 0)
+	label.BackgroundTransparency, label.TextColor3, label.Font, label.TextSize = 1, Color3.fromRGB(255, 231, 192), Enum.Font.Gotham, 12
+	label.TextXAlignment, label.TextWrapped = Enum.TextXAlignment.Left, true
+	local costs = {}
+	for key, value in pairs(recipe.Costs or {}) do table.insert(costs, key .. " " .. value) end
+	table.sort(costs)
+	label.Text = recipe.Name .. "  •  " .. (#costs > 0 and table.concat(costs, ", ") or "COSTS NOT SET") .. "  •  OWNED " .. count
+	label.Parent = frame
+	local craftButton = Instance.new("TextButton")
+	craftButton.Position, craftButton.Size = UDim2.new(1, -158, 0.5, -15), UDim2.fromOffset(72, 30)
+	craftButton.BackgroundColor3, craftButton.TextColor3, craftButton.Text = Color3.fromRGB(116, 68, 44), Color3.fromRGB(255, 231, 192), "CRAFT"
+	craftButton.Font, craftButton.TextSize, craftButton.Parent = Enum.Font.GothamBold, 11, frame
+	local placeButton = Instance.new("TextButton")
+	placeButton.Position, placeButton.Size = UDim2.new(1, -80, 0.5, -15), UDim2.fromOffset(72, 30)
+	placeButton.BackgroundColor3, placeButton.TextColor3, placeButton.Text = Color3.fromRGB(86, 72, 42), Color3.fromRGB(255, 231, 192), "PLACE"
+	placeButton.Font, placeButton.TextSize, placeButton.Parent = Enum.Font.GothamBold, 11, frame
+	for _, button in ipairs({craftButton, placeButton}) do local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 6); c.Parent = button end
+	craftButton.Activated:Connect(function()
+		local ok, success, message = pcall(function() return craft:InvokeServer(recipe.Id) end)
+		status.Text = ok and (message or (success and "Crafted" or "Craft failed")) or "Craft request failed"
+		task.defer(function() if panel.Visible then refresh() end end)
+	end)
+	placeButton.Active = count > 0
+	placeButton.TextTransparency = count > 0 and 0 or 0.5
+	placeButton.Activated:Connect(function()
+		if count <= 0 then return end
+		pendingPlacement = recipe.Id
+		pendingAction, pendingMoveModel = "Place", nil
+		status.Text = "Click inside a marked defense placement zone."
+	end)
+end
+refresh = function()
+	clearRows()
+	local ok, state, message = pcall(function() return getState:InvokeServer() end)
+	if not ok or type(state) ~= "table" then status.Text = message or "Join a match to craft defenses"; return end
+	local resources = {}
+	for key, value in pairs(state.TeamResources) do table.insert(resources, key .. " " .. value) end
+	table.sort(resources)
+	status.Text = "TEAM RESOURCES: " .. (#resources > 0 and table.concat(resources, " • ") or "none")
+	section("DEFENSE RECIPES")
+	if #state.Catalog.Recipes == 0 then section("No approved defense recipes configured yet") end
+	for _, recipe in ipairs(state.Catalog.Recipes) do row(recipe, state.CraftedDefenses[recipe.Id] or 0) end
+	section("TURRET RULE: LOAD EXACTLY " .. tostring(state.Catalog.TurretAmmoBoxesRequired) .. " AMMO BOXES")
+end
+actionButton("REPAIR TARGET", function() pendingAction = "Repair"; pendingPlacement = nil; status.Text = "Click a placed defense to repair." end)
+actionButton("LOAD TURRET", function() pendingAction = "Load"; pendingPlacement = nil; status.Text = "Click a placed turret to load ammo." end)
+actionButton("MOVE TARGET", function() pendingAction = "MoveSelect"; pendingPlacement = nil; pendingMoveModel = nil; status.Text = "Click a placed defense, then click its new position." end)
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed or input.UserInputType ~= Enum.UserInputType.MouseButton1 or not panel.Visible then return end
+	if pendingPlacement then
+		local id = pendingPlacement
+		pendingPlacement = nil
+		local ok, success, message = pcall(function() return place:InvokeServer(id, mouse.Hit.Position) end)
+		status.Text = ok and (message or (success and "Placed" or "Placement failed")) or "Placement request failed"
+		task.defer(refresh)
+	elseif pendingAction == "Repair" or pendingAction == "Load" then
+		local target = getSelectedDefense()
+		if not target then status.Text = "Select a placed defense"; return end
+		local remote = pendingAction == "Repair" and repair or loadAmmo
+		local ok, success, message = pcall(function() return remote:InvokeServer(target) end)
+		status.Text = ok and (message or (success and "Done" or "Action failed")) or "Request failed"
+		pendingAction = nil
+		task.defer(refresh)
+	elseif pendingAction == "MoveSelect" then
+		local target = getSelectedDefense()
+		if not target then status.Text = "Select a placed defense"; return end
+		pendingMoveModel = target
+		pendingAction = "MovePlace"
+		status.Text = "Now click the new position inside a marked zone."
+	elseif pendingAction == "MovePlace" and pendingMoveModel then
+		local target = pendingMoveModel
+		pendingMoveModel, pendingAction = nil, nil
+		local ok, success, message = pcall(function() return move:InvokeServer(target, mouse.Hit.Position) end)
+		status.Text = ok and (message or (success and "Moved" or "Move failed")) or "Move request failed"
+	end
+end)
+
+open.Activated:Connect(function() panel.Visible = not panel.Visible; if panel.Visible then refresh() end end)
+close.Activated:Connect(function() panel.Visible = false end)
+player:GetAttributeChangedSignal("InChocoMatch"):Connect(function() if not player:GetAttribute("InChocoMatch") then panel.Visible = false end end)

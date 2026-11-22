@@ -1,0 +1,173 @@
+local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.ChocoChaosShared.Config.DefenseConfig)
+local MatchState = require(script.Parent.MatchStateService)
+
+local Service = {}
+local function active(player)
+	local state = MatchState.GetState()
+	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+end
+local function getWorld()
+	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
+	local town = root and root:FindFirstChild("Town")
+	if not town then return nil end
+	local defenses = town:FindFirstChild("Defenses")
+	if not defenses then defenses = Instance.new("Folder"); defenses.Name = "Defenses"; defenses.Parent = town end
+	return town, defenses
+end
+local function inPlacementZone(position)
+	local town = getWorld()
+	local zones = town and town:FindFirstChild("DefensePlacementZones")
+	if not zones or typeof(position) ~= "Vector3" then return false end
+	for _, zone in ipairs(zones:GetChildren()) do
+		if zone:IsA("BasePart") then
+			local localPoint = zone.CFrame:PointToObjectSpace(position)
+			local half = zone.Size / 2
+			if math.abs(localPoint.X) <= half.X and math.abs(localPoint.Z) <= half.Z and math.abs(localPoint.Y) <= half.Y + 20 then
+				return true
+			end
+		end
+	end
+	return false
+end
+local function validModel(model)
+	local town, defenses = getWorld()
+	return town ~= nil and model ~= nil and model:IsA("Model") and model.Parent == defenses
+end
+local function nearPosition(player, position, distance)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return root ~= nil and (root.Position - position).Magnitude <= distance
+end
+local function nearCraftingTable(player)
+	local town = getWorld()
+	local tableModel = town and town:FindFirstChild("Crafting Table", true)
+	if not tableModel then return false end
+	local position = tableModel:IsA("Model") and tableModel:GetPivot().Position or (tableModel:IsA("BasePart") and tableModel.Position)
+	return position ~= nil and nearPosition(player, position, 20)
+end
+local function validCosts(costs)
+	if type(costs) ~= "table" or next(costs) == nil then return false end
+	for key, amount in pairs(costs) do
+		if type(key) ~= "string" or type(amount) ~= "number" or amount < 0 or amount ~= math.floor(amount) then return false end
+	end
+	return true
+end
+
+function Service.GetCatalog()
+	local result = {}
+	for id, recipe in pairs(Config.Recipes) do
+		if type(recipe) == "table" then table.insert(result, {Id = id, Name = recipe.Name or id, Costs = recipe.Costs}) end
+	end
+	table.sort(result, function(a,b) return a.Name < b.Name end)
+	return {Recipes = result, TurretAmmoBoxesRequired = Config.TurretAmmoBoxesRequired}
+end
+
+function Service.Craft(player, defenseId)
+	if not active(player) then return false, "You are not in an active match" end
+	if not nearCraftingTable(player) then return false, "Go to the Crafting Table" end
+	local recipe = Config.Recipes[defenseId]
+	if type(recipe) ~= "table" or type(recipe.Template) ~= "string" or not validCosts(recipe.Costs) then return false, "Defense recipe is not configured" end
+	local templates = ServerStorage:FindFirstChild("ChocoChaosDefenseTemplates")
+	local template = templates and templates:FindFirstChild(recipe.Template)
+	if not template or not template:IsA("Model") then return false, "Defense template is unavailable" end
+	local consumed, message = MatchState.TryConsumeTeamResources(recipe.Costs)
+	if not consumed then return false, message end
+	local added, result = MatchState.AddCraftedDefense(defenseId, 1)
+	if not added then
+		for resource, amount in pairs(recipe.Costs) do MatchState.AddTeamResource(resource, amount) end
+		return false, result
+	end
+	return true, "Defense crafted"
+end
+
+function Service.Place(player, defenseId, position)
+	if not active(player) then return false, "You are not in an active match" end
+	if not inPlacementZone(position) then return false, "Choose a marked defense placement zone" end
+	local recipe = Config.Recipes[defenseId]
+	if type(recipe) ~= "table" or type(recipe.Template) ~= "string" or type(recipe.MaxHealth) ~= "number" or recipe.MaxHealth <= 0 then return false, "Defense placement data is not configured" end
+	local templates = ServerStorage:FindFirstChild("ChocoChaosDefenseTemplates")
+	local template = templates and templates:FindFirstChild(recipe.Template)
+	if not template or not template:IsA("Model") then return false, "Defense template is unavailable" end
+	local clone = template:Clone()
+	clone.Name = defenseId
+	clone:SetAttribute("DefenseId", defenseId)
+	clone:SetAttribute("DefenseType", defenseId)
+	clone:SetAttribute("Health", recipe.MaxHealth)
+	clone:SetAttribute("MaxHealth", recipe.MaxHealth)
+	clone:SetAttribute("OwnerUserId", player.UserId)
+	if recipe.IsTurret == true then clone:SetAttribute("IsTurret", true); clone:SetAttribute("AmmoBoxes", 0) end
+	for _, attribute in ipairs({"Damage", "Range", "FireRate"}) do
+		if type(recipe[attribute]) == "number" then clone:SetAttribute(attribute, recipe[attribute]) end
+	end
+	for _, part in ipairs(clone:GetDescendants()) do if part:IsA("BasePart") then part.Anchored = true end end
+	clone:PivotTo(CFrame.new(position))
+	local town, defenses = getWorld()
+	clone.Parent = defenses
+	local consumed, message = MatchState.ConsumeCraftedDefense(defenseId, 1)
+	if not consumed then clone:Destroy(); return false, message end
+	return true, "Defense placed"
+end
+
+function Service.Move(player, model, position)
+	if not active(player) then return false, "You are not in an active match" end
+	if not validModel(model) or not inPlacementZone(position) or not nearPosition(player, model:GetPivot().Position, 20) then return false, "Invalid defense, range or placement zone" end
+	model:PivotTo(CFrame.new(position))
+	return true
+end
+
+function Service.Repair(player, model)
+	if not active(player) then return false, "You are not in an active match" end
+	if not validModel(model) or not nearPosition(player, model:GetPivot().Position, 20) then return false, "Move closer to a placed defense" end
+	local recipe = Config.Recipes[model:GetAttribute("DefenseId")]
+	if type(recipe) ~= "table" or not validCosts(recipe.RepairCosts) or type(recipe.RepairCoins) ~= "number" or recipe.RepairCoins <= 0 then
+		return false, "Repair costs are not configured"
+	end
+	local health, maximum = tonumber(model:GetAttribute("Health")), tonumber(model:GetAttribute("MaxHealth"))
+	if not health or not maximum or health >= maximum then return false, "Defense does not need repair" end
+	local consumed, message = MatchState.TryConsumeTeamResources(recipe.RepairCosts)
+	if not consumed then return false, message end
+	local paid, paymentMessage = MatchState.TrySpendMatchCoins(player, recipe.RepairCoins)
+	if not paid then
+		for resource, amount in pairs(recipe.RepairCosts) do MatchState.AddTeamResource(resource, amount) end
+		return false, paymentMessage
+	end
+	model:SetAttribute("Health", maximum)
+	return true, "Defense repaired"
+end
+
+function Service.LoadTurret(player, model)
+	if not active(player) then return false, "You are not in an active match" end
+	if not validModel(model) or not nearPosition(player, model:GetPivot().Position, 20) then return false, "Move closer to a placed turret" end
+	local recipe = Config.Recipes[model:GetAttribute("DefenseId")]
+	if type(recipe) ~= "table" or recipe.IsTurret ~= true then return false, "Selected defense is not a turret" end
+	local required = Config.TurretAmmoBoxesRequired
+	if type(required) ~= "number" or required ~= 200 then return false, "Turret ammo rule is not configured correctly" end
+	local consumed, message = MatchState.TryConsumeTeamResources({AmmoBoxes = required})
+	if not consumed then return false, message end
+	model:SetAttribute("AmmoBoxes", (tonumber(model:GetAttribute("AmmoBoxes")) or 0) + required)
+	return true, "200 ammo boxes loaded"
+end
+
+function Service.GetState(player)
+	if not active(player) then return nil, "Not in an active match" end
+	return {Catalog = Service.GetCatalog(), CraftedDefenses = MatchState.GetCraftedDefenses(), TeamResources = MatchState.GetTeamResources()}
+end
+
+function Service.Init()
+	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
+	local function bind(name, callback)
+		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")
+		remote.Name, remote.Parent, remote.OnServerInvoke = name, remotes, callback
+	end
+	bind("GetCraftingCatalog", function() return Service.GetCatalog() end)
+	bind("GetCraftingState", Service.GetState)
+	bind("CraftDefense", Service.Craft)
+	bind("PlaceDefense", Service.Place)
+	bind("MoveDefense", Service.Move)
+	bind("RepairDefense", Service.Repair)
+	bind("LoadTurretAmmo", Service.LoadTurret)
+end
+return Service

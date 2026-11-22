@@ -44,3 +44,12 @@
 - ShopCatalog is empty. Healing item prices/effects, weapon prices, weapon Tool assets, and the 16-item weapon catalog are not configured. Purchase handlers are present but correctly reject unconfigured items.
 - No loot system, defense crafting/placement/repair system, full combat weapon scripts, NPC customer visuals, match reward settlement, defeat/revive flow, or full save/release flow is complete.
 - None of the new production, shop, rejoin, persistence, matchmaking, or zombie systems have been runtime-tested.
+
+
+## Combat and defense blockers — 2026-11-22
+
+- Weapon combat requires Tools in ServerStorage.ChocoChaosWeaponTools with approved Damage, Range, and FireRate attributes. The weapon catalog and Tool assets are not configured.
+- DefenseConfig is empty. Crafting recipes, material costs, max health, repair costs, repair prices, and template names remain unapproved/unconfigured.
+- Defense crafting requires a physical Town.Crafting Table. Placement requires Town.DefensePlacementZones with authored zone parts and ServerStorage.ChocoChaosDefenseTemplates with matching models.
+- Turrets require configured IsTurret recipes and Damage/Range/FireRate attributes. The service loads exactly 200 team AmmoBoxes and consumes one per shot.
+- Combat and turret AI are source-only and have not been tested in Roblox Studio.

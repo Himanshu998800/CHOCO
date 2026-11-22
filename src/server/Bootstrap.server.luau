@@ -15,6 +15,9 @@ local Zombies = require(services.ZombieService)
 local ChocolateProduction = require(services.ChocolateProductionService)
 local Rejoin = require(services.RejoinService)
 local Shops = require(services.ShopService)
+local Combat = require(services.CombatService)
+local Defense = require(services.DefenseService)
+local Turrets = require(services.TurretService)
 
 PlayerData.Init()
 Leaderboards.Init()
@@ -29,6 +32,9 @@ if town then
 	Zombies.Init(DayNight)
 	ChocolateProduction.Init()
 	Shops.Init()
+	Combat.Init()
+	Defense.Init()
+	Turrets.Init()
 end
 if lobby then
 	Matchmaking.Init()
