@@ -83,6 +83,7 @@ function Service.Search(player, model, tableConfig)
 end
 
 local function attachPrompt(model, tableConfig, action)
+	if type(tableConfig) ~= "table" or type(tableConfig.Entries) ~= "table" or #tableConfig.Entries == 0 then return end
 	local host = findHost(model)
 	if not host then return end
 	local prompt = host:FindFirstChild("ChocoChaosLootPrompt")
