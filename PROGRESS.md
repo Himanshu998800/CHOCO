@@ -394,3 +394,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added six shallow, translucent asphalt reflections near the road edges, away from the crossing and drain grates.
 - Extended `ValidateChocoChaosReadiness.luau` to check that every cinematic lobby prop remains inside the actual floor bounds and that all six road reflections were applied.
 - Source-only correction. The Studio pass and validator have not been run in Roblox Studio; visual placement and runtime behavior remain unverified.
+
+
+### Match HUD camera-resize resilience — 2026-11-22
+
+- Updated `ChocoChaosGameplayUIRefinement.client.luau` to rebind its viewport-size listener whenever `Workspace.CurrentCamera` changes, rather than keeping a stale camera reference after respawn/camera replacement.
+- The GUI now disconnects the active viewport and camera listeners when its ScreenGui is destroyed.
+- Source-only; device/respawn viewport testing in Roblox Studio is still required.
