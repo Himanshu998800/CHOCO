@@ -24,7 +24,7 @@ local function part(parent, name, size, cf, color, material, shape)
     p.Name = name
     p.Size = size
     p.CFrame = cf
-    p.Anchored = false
+    p.Anchored = true
     p.Massless = true
     p.CanCollide = false
     p.CanTouch = false
