@@ -133,3 +133,12 @@ New client interfaces: `ChocoChaosSurvivalHUD.client.luau` (health, day/phase, M
 DefenseConfig now includes crafting costs and abstract health/damage/range/fire-rate values for Wooden Fence, Metal Fence, Spikes, Turret and Advanced Turret. House and chest loot tables include consumables, Wood, Metal and AmmoBoxes. Turret ammo loading still consumes 200 team AmmoBoxes per load; each turret shot consumes one loaded box.
 
 The client zombie nameplate shows archetype-colored health bars. All new interfaces and combat flows still require Roblox Studio Play testing; do not mark them verified from source alone.
+
+
+## Match HUD, shops, weapon controls, and defenses
+
+The client source now includes a seven-slot consumable hotbar with health meter, keyboard/touch use, and a nearby-shop UI that shows temporary Match Cash. Weapon input uses center-screen camera direction on touch devices and retains configured animation clips/procedural arm fallback. The crafting/defense panel is only available near the Crafting Table and supports world taps on touch devices for place/move/select actions.
+
+Placed turrets receive a ProximityPrompt to load exactly 200 Ammo Boxes and a live overhead ammo counter. Repair prompts are only created when their repair costs are configured. The server validates the active match, range, target defense, team resources, and Match Cash.
+
+Weapon purchases validate the weapon roster stats before charging Match Cash and assign Damage, Range, FireRate, and WeaponClass server-side. This prevents charging a player for a weapon that has no combat stats. Match-end cleanup restores timed consumable boosts and stops healing-over-time ticks.
