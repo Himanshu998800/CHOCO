@@ -1,8 +1,11 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
 local player = Players.LocalPlayer
-local root = workspace:FindFirstChild("ChocoChaos_Phase1")
-if not (root and root:FindFirstChild("Town")) then return end
+local root = workspace:WaitForChild("ChocoChaos_Phase1")
+local town = root:WaitForChild("Town")
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local getCatalog = remotes:WaitForChild("GetShopCatalog")
 local buyHealing = remotes:WaitForChild("PurchaseHealing")
@@ -11,89 +14,160 @@ local buyWeapon = remotes:WaitForChild("PurchaseWeapon")
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "ChocoChaosShopUI", false, 23
 gui.Parent = player:WaitForChild("PlayerGui")
+
 local open = Instance.new("TextButton")
-open.Name, open.AnchorPoint = "OpenTownShops", Vector2.new(0, 1)
-open.Position, open.Size = UDim2.new(0, 198, 1, -20), UDim2.fromOffset(140, 42)
+open.Name, open.AnchorPoint = "OpenTownShops", Vector2.new(0.5, 1)
+open.Position, open.Size = UDim2.new(0.5, 0, 1, -20), UDim2.fromOffset(190, 42)
 open.BackgroundColor3, open.TextColor3 = Color3.fromRGB(76, 43, 35), Color3.fromRGB(255, 231, 192)
-open.Text, open.TextSize, open.Font = "TOWN SHOPS", 13, Enum.Font.GothamBold
-open.Parent = gui
-local oc = Instance.new("UICorner"); oc.CornerRadius = UDim.new(0, 10); oc.Parent = open
-local os = Instance.new("UIStroke"); os.Color = Color3.fromRGB(231, 183, 105); os.Parent = open
+open.Text, open.TextSize, open.Font = "OPEN SHOP  [E]", 13, Enum.Font.GothamBold
+open.Visible, open.Parent = false, gui
+local openCorner = Instance.new("UICorner"); openCorner.CornerRadius = UDim.new(0, 10); openCorner.Parent = open
+local openStroke = Instance.new("UIStroke"); openStroke.Color = Color3.fromRGB(231, 183, 105); openStroke.Parent = open
 
 local panel = Instance.new("Frame")
-panel.AnchorPoint, panel.Position, panel.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(440, 340)
-panel.BackgroundColor3, panel.Visible, panel.Parent = Color3.fromRGB(53, 31, 29), false, gui
-local pc = Instance.new("UICorner"); pc.CornerRadius = UDim.new(0, 14); pc.Parent = panel
-local ps = Instance.new("UIStroke"); ps.Color = Color3.fromRGB(231, 183, 105); ps.Thickness = 2; ps.Parent = panel
-local title = Instance.new("TextLabel")
-title.Position, title.Size = UDim2.fromOffset(14, 8), UDim2.new(1, -60, 0, 30)
-title.BackgroundTransparency, title.TextColor3, title.Font, title.TextSize = 1, Color3.fromRGB(255, 205, 119), Enum.Font.GothamBold, 19
-title.Text, title.Parent = "TOWN SHOPS", panel
-local close = Instance.new("TextButton")
-close.Position, close.Size = UDim2.new(1, -42, 0, 8), UDim2.fromOffset(30, 28)
-close.BackgroundColor3, close.TextColor3, close.Text, close.Font = Color3.fromRGB(86, 49, 39), Color3.fromRGB(255, 231, 192), "X", Enum.Font.GothamBold
-close.Parent = panel
-local cc = Instance.new("UICorner"); cc.CornerRadius = UDim.new(0, 7); cc.Parent = close
-local status = Instance.new("TextLabel")
-status.Position, status.Size = UDim2.fromOffset(14, 42), UDim2.new(1, -28, 0, 26)
-status.BackgroundTransparency, status.TextColor3, status.Font, status.TextSize = 1, Color3.fromRGB(255, 231, 192), Enum.Font.Gotham, 13
-status.TextXAlignment, status.Text = Enum.TextXAlignment.Left, "Visit the correct shop to purchase."
-status.Parent = panel
-local scroll = Instance.new("ScrollingFrame")
-scroll.Position, scroll.Size = UDim2.fromOffset(12, 74), UDim2.new(1, -24, 1, -86)
-scroll.BackgroundColor3, scroll.BorderSizePixel = Color3.fromRGB(86, 49, 39), 0
-scroll.ScrollBarThickness, scroll.AutomaticCanvasSize, scroll.CanvasSize = 6, Enum.AutomaticSize.Y, UDim2.new()
-scroll.Parent = panel
-local sc = Instance.new("UICorner"); sc.CornerRadius = UDim.new(0, 8); sc.Parent = scroll
-local layout = Instance.new("UIListLayout"); layout.Padding = UDim.new(0, 6); layout.SortOrder = Enum.SortOrder.LayoutOrder; layout.Parent = scroll
-local padding = Instance.new("UIPadding"); padding.PaddingTop = UDim.new(0, 8); padding.PaddingLeft = UDim.new(0, 8); padding.PaddingRight = UDim.new(0, 8); padding.Parent = scroll
+panel.Name = "ShopPanel"
+panel.AnchorPoint, panel.Position, panel.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.new(0.9, 0, 0.78, 0)
+panel.BackgroundColor3, panel.Visible, panel.Parent = Color3.fromRGB(35, 25, 27), false, gui
+local constraint = Instance.new("UISizeConstraint"); constraint.MaxSize = Vector2.new(620, 520); constraint.MinSize = Vector2.new(300, 330); constraint.Parent = panel
+local panelCorner = Instance.new("UICorner"); panelCorner.CornerRadius = UDim.new(0, 16); panelCorner.Parent = panel
+local panelStroke = Instance.new("UIStroke"); panelStroke.Color = Color3.fromRGB(214, 163, 94); panelStroke.Thickness = 1.6; panelStroke.Parent = panel
 
-local function section(name)
+local title = Instance.new("TextLabel")
+title.Position, title.Size = UDim2.fromOffset(16, 10), UDim2.new(1, -170, 0, 30)
+title.BackgroundTransparency, title.TextColor3 = 1, Color3.fromRGB(255, 231, 192)
+title.Font, title.TextSize, title.TextXAlignment = Enum.Font.GothamBold, 19, Enum.TextXAlignment.Left
+title.Text = "TOWN SHOP"; title.Parent = panel
+
+local cash = Instance.new("TextLabel")
+cash.AnchorPoint, cash.Position, cash.Size = Vector2.new(1, 0), UDim2.new(1, -52, 0, 12), UDim2.fromOffset(112, 26)
+cash.BackgroundTransparency, cash.TextColor3 = 1, Color3.fromRGB(244, 194, 115)
+cash.Font, cash.TextSize, cash.TextXAlignment = Enum.Font.GothamBold, Enum.TextXAlignment.Right
+cash.Parent = panel
+
+local close = Instance.new("TextButton")
+close.Position, close.Size = UDim2.new(1, -40, 0, 9), UDim2.fromOffset(28, 28)
+close.BackgroundColor3, close.TextColor3, close.Text, close.Font = Color3.fromRGB(86, 49, 39), Color3.fromRGB(255, 231, 192), "×", Enum.Font.GothamBold
+close.TextSize = 20; close.Parent = panel
+local closeCorner = Instance.new("UICorner"); closeCorner.CornerRadius = UDim.new(0, 7); closeCorner.Parent = close
+
+local status = Instance.new("TextLabel")
+status.Position, status.Size = UDim2.fromOffset(16, 44), UDim2.new(1, -32, 0, 25)
+status.BackgroundTransparency, status.TextColor3 = 1, Color3.fromRGB(255, 211, 157)
+status.Font, status.TextSize, status.TextXAlignment = Enum.Font.GothamMedium, 12, Enum.TextXAlignment.Left
+status.Text = "Match Cash comes from selling finished chocolate."; status.Parent = panel
+
+local list = Instance.new("ScrollingFrame")
+list.Position, list.Size = UDim2.fromOffset(14, 76), UDim2.new(1, -28, 1, -90)
+list.BackgroundColor3, list.BorderSizePixel = Color3.fromRGB(48, 35, 37), 0
+list.ScrollBarThickness, list.AutomaticCanvasSize, list.CanvasSize = 5, Enum.AutomaticSize.Y, UDim2.new()
+list.Parent = panel
+local listCorner = Instance.new("UICorner"); listCorner.CornerRadius = UDim.new(0, 10); listCorner.Parent = list
+local layout = Instance.new("UIListLayout"); layout.Padding = UDim.new(0, 7); layout.SortOrder = Enum.SortOrder.LayoutOrder; layout.Parent = list
+local pad = Instance.new("UIPadding"); pad.PaddingTop = UDim.new(0, 8); pad.PaddingBottom = UDim.new(0, 8); pad.PaddingLeft = UDim.new(0, 8); pad.PaddingRight = UDim.new(0, 8); pad.Parent = list
+
+local activeShop
+local catalog
+local function positionOf(name)
+	local object = town:FindFirstChild(name)
+	if not object then return nil end
+	if object:IsA("Model") then return object:GetPivot().Position end
+	if object:IsA("BasePart") then return object.Position end
+	return nil
+end
+
+local function detectShop()
+	if player:GetAttribute("InChocoMatch") ~= true then return nil end
+	local character = player.Character
+	local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+	if not rootPart then return nil end
+	local healing = positionOf("Healing Shop")
+	local weapons = positionOf("Gun and Weapons Shop")
+	local healingDistance = healing and (rootPart.Position - healing).Magnitude or math.huge
+	local weaponDistance = weapons and (rootPart.Position - weapons).Magnitude or math.huge
+	if math.min(healingDistance, weaponDistance) > 40 then return nil end
+	return healingDistance <= weaponDistance and "Healing" or "Weapons"
+end
+
+local function clearRows()
+	for _, child in ipairs(list:GetChildren()) do
+		if child:IsA("Frame") or child:IsA("TextLabel") then child:Destroy() end
+	end
+end
+
+local function addSection(text)
 	local label = Instance.new("TextLabel")
 	label.Size, label.BackgroundTransparency = UDim2.new(1, -4, 0, 24), 1
-	label.Text, label.TextColor3, label.Font, label.TextSize = name, Color3.fromRGB(255, 205, 119), Enum.Font.GothamBold, 14
-	label.TextXAlignment, label.Parent = Enum.TextXAlignment.Left, scroll
+	label.Text, label.TextColor3, label.Font, label.TextSize = text, Color3.fromRGB(255, 205, 119), Enum.Font.GothamBold, 14
+	label.TextXAlignment, label.Parent = Enum.TextXAlignment.Left, list
 end
-local function itemRow(item, action, callback)
-	local frame = Instance.new("Frame")
-	frame.Size, frame.BackgroundColor3 = UDim2.new(1, -4, 0, 42), Color3.fromRGB(53, 31, 29)
-	frame.Parent = scroll
-	local label = Instance.new("TextLabel")
-	label.Position, label.Size = UDim2.fromOffset(8, 0), UDim2.new(1, -120, 1, 0)
-	label.BackgroundTransparency, label.TextColor3, label.Font, label.TextSize = 1, Color3.fromRGB(255, 231, 192), Enum.Font.Gotham, 13
-	label.TextXAlignment, label.Text = Enum.TextXAlignment.Left, item.Name .. "  •  " .. tostring(item.Price or "PRICE NOT SET") .. " Choco Coins"
-	label.Parent = frame
-	local button = Instance.new("TextButton")
-	button.AnchorPoint, button.Position, button.Size = Vector2.new(1, 0.5), UDim2.new(1, -6, 0.5, 0), UDim2.fromOffset(100, 30)
-	button.BackgroundColor3, button.TextColor3, button.Text = Color3.fromRGB(116, 68, 44), Color3.fromRGB(255, 231, 192), action
-	button.Font, button.TextSize, button.Parent = Enum.Font.GothamBold, 11, frame
-	local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 6); c.Parent = button
-	button.Activated:Connect(callback)
-end
-local function clear()
-	for _, child in ipairs(scroll:GetChildren()) do if child:IsA("Frame") or child:IsA("TextLabel") then child:Destroy() end end
-end
-local function refresh()
-	clear()
-	local ok, catalog = pcall(function() return getCatalog:InvokeServer() end)
-	if not ok or type(catalog) ~= "table" then status.Text = "Shop catalog unavailable"; return end
-	section("HEALING SHOP")
-	if #catalog.HealingItems == 0 then section("No approved healing items configured") end
-	for _, item in ipairs(catalog.HealingItems) do
-		itemRow(item, "BUY", function()
-			local success, bought, message = pcall(function() return buyHealing:InvokeServer(item.Id) end)
-			status.Text = success and (message or (bought and "Purchase complete" or "Purchase failed")) or "Purchase request failed"
-		end)
-	end
-	section("GUN AND WEAPONS SHOP")
-	if #catalog.Weapons == 0 then section("No approved weapons configured") end
-	for _, item in ipairs(catalog.Weapons) do
-		itemRow(item, "BUY", function()
-			local success, bought, message = pcall(function() return buyWeapon:InvokeServer(item.Id) end)
-			status.Text = success and (message or (bought and "Purchase complete" or "Purchase failed")) or "Purchase request failed"
+
+local function renderItems()
+	clearRows()
+	if type(catalog) ~= "table" then return end
+	local items = activeShop == "Healing" and catalog.HealingItems or catalog.Weapons
+	addSection(activeShop == "Healing" and "HEALING & SURVIVAL" or "WEAPON ARMORY")
+	for _, item in ipairs(items or {}) do
+		local row = Instance.new("Frame")
+		row.Size, row.BackgroundColor3 = UDim2.new(1, -4, 0, 58), Color3.fromRGB(64, 46, 47)
+		row.Parent = list
+		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 9); corner.Parent = row
+		local name = Instance.new("TextLabel")
+		name.Position, name.Size = UDim2.fromOffset(12, 6), UDim2.new(1, -142, 0, 22)
+		name.BackgroundTransparency, name.TextColor3 = 1, Color3.fromRGB(255, 231, 192)
+		name.Font, name.TextSize, name.TextXAlignment = Enum.Font.GothamBold, 13, Enum.TextXAlignment.Left
+		name.TextTruncate, name.Text = Enum.TextTruncate.AtEnd, item.Name
+		name.Parent = row
+		local price = Instance.new("TextLabel")
+		price.Position, price.Size = UDim2.fromOffset(12, 30), UDim2.new(1, -142, 0, 18)
+		price.BackgroundTransparency, price.TextColor3 = 1, Color3.fromRGB(213, 176, 133)
+		price.Font, price.TextSize, price.TextXAlignment = Enum.Font.GothamMedium, 11, Enum.TextXAlignment.Left
+		price.Text = tostring(item.Price or "—") .. " Match Cash"; price.Parent = row
+		local buy = Instance.new("TextButton")
+		buy.AnchorPoint, buy.Position, buy.Size = Vector2.new(1, 0.5), UDim2.new(1, -9, 0.5, 0), UDim2.fromOffset(104, 36)
+		buy.BackgroundColor3, buy.TextColor3 = Color3.fromRGB(185, 119, 67), Color3.fromRGB(34, 24, 25)
+		buy.Font, buy.TextSize, buy.Text = Enum.Font.GothamBold, 12, "BUY"; buy.Parent = row
+		local buyCorner = Instance.new("UICorner"); buyCorner.CornerRadius = UDim.new(0, 8); buyCorner.Parent = buy
+		buy.Activated:Connect(function()
+			buy.Active = false
+			local remote = activeShop == "Healing" and buyHealing or buyWeapon
+			local ok, success, message = pcall(function() return remote:InvokeServer(item.Id) end)
+			status.Text = ok and (message or (success and "Purchase complete" or "Purchase failed")) or "Shop connection failed"
+			cash.Text = "¢ " .. tostring(player:GetAttribute("MatchCash") or 0)
+			buy.Active = true
 		end)
 	end
 end
-open.Activated:Connect(function() panel.Visible = not panel.Visible; if panel.Visible then refresh() end end)
+
+local function openShop()
+	activeShop = detectShop()
+	if not activeShop then return end
+	local ok, result = pcall(function() return getCatalog:InvokeServer() end)
+	if not ok or type(result) ~= "table" then status.Text = "Could not load shop catalog"; return end
+	catalog = result
+	title.Text = activeShop == "Healing" and "HEALING SUPPLIES" or "WEAPON ARMORY"
+	cash.Text = "¢ " .. tostring(player:GetAttribute("MatchCash") or 0)
+	status.Text = activeShop == "Healing" and "Bandages, first aid and boost potions." or "Choose a match weapon for your next night."
+	renderItems()
+	panel.Visible = true
+end
+
+open.Activated:Connect(openShop)
 close.Activated:Connect(function() panel.Visible = false end)
-player:GetAttributeChangedSignal("InChocoMatch"):Connect(function() if not player:GetAttribute("InChocoMatch") then panel.Visible = false end end)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then return end
+	if input.KeyCode == Enum.KeyCode.E and open.Visible then
+		if panel.Visible then panel.Visible = false else openShop() end
+	elseif input.KeyCode == Enum.KeyCode.Escape then panel.Visible = false end
+end)
+RunService.Heartbeat:Connect(function()
+	local nearby = detectShop()
+	open.Visible = nearby ~= nil and not panel.Visible
+	open.Text = nearby == "Healing" and "HEALING SHOP  [E]" or nearby == "Weapons" and "WEAPON ARMORY  [E]" or "OPEN SHOP  [E]"
+	if panel.Visible and nearby ~= activeShop then panel.Visible = false end
+end)
+player:GetAttributeChangedSignal("MatchCash"):Connect(function()
+	cash.Text = "¢ " .. tostring(player:GetAttribute("MatchCash") or 0)
+end)
+player:GetAttributeChangedSignal("InChocoMatch"):Connect(function()
+	panel.Visible, open.Visible = false, false
+end)
