@@ -52,9 +52,30 @@ local function fire(player, toolName, aimDirection)
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = {character}
 	params.IgnoreWater = true
-	local result = workspace:Raycast(head.Position, aimDirection.Unit * range, params)
-	if not result then return end
-	local zombie = getZombieModel(result.Instance, zombies)
+	local zombie
+	if tool:GetAttribute("WeaponClass") == "Melee" then
+		local bestDistance
+		for _, candidate in ipairs(zombies:GetChildren()) do
+			if candidate:IsA("Model") then
+				local candidateHumanoid = candidate:FindFirstChildOfClass("Humanoid")
+				local candidateRoot = candidate.PrimaryPart or candidate:FindFirstChild("HumanoidRootPart")
+				if candidateHumanoid and candidateHumanoid.Health > 0 and candidateRoot then
+					local offset = candidateRoot.Position - head.Position
+					local distance = offset.Magnitude
+					if distance > 0.1 and distance <= range and offset.Unit:Dot(aimDirection.Unit) >= 0.35
+						and (not bestDistance or distance < bestDistance) then
+						local obstruction = workspace:Raycast(head.Position, offset, params)
+						if obstruction and getZombieModel(obstruction.Instance, zombies) == candidate then
+							zombie, bestDistance = candidate, distance
+						end
+					end
+				end
+			end
+		end
+	else
+		local result = workspace:Raycast(head.Position, aimDirection.Unit * range, params)
+		zombie = result and getZombieModel(result.Instance, zombies) or nil
+	end
 	if not zombie then return end
 	local zombieHumanoid = zombie:FindFirstChildOfClass("Humanoid")
 	if not zombieHumanoid or zombieHumanoid.Health <= 0 then return end
