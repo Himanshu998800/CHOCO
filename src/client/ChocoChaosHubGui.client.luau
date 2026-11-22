@@ -2,6 +2,8 @@
 -- Provides working Settings, Recipes, and Inventory navigation panels.
 local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ConsumableConfig = require(ReplicatedStorage:WaitForChild("ChocoChaosShared").Config.ConsumableConfig)
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -169,14 +171,41 @@ corner(recipesEmpty, 10)
 local inventory = makePanel("Inventory", "INVENTORY", "Collected items and chocolate ingredients will appear here.")
 local inventoryEmpty = Instance.new("TextLabel")
 inventoryEmpty.Position = UDim2.fromOffset(0, 74)
-inventoryEmpty.Size = UDim2.new(1, 0, 0, 72)
+inventoryEmpty.Size = UDim2.new(1, 0, 0, 142)
 inventoryEmpty.BackgroundColor3 = cocoaLight
 inventoryEmpty.Text = "YOUR INVENTORY IS EMPTY"
+inventoryEmpty.TextXAlignment = Enum.TextXAlignment.Left
+inventoryEmpty.TextYAlignment = Enum.TextYAlignment.Top
+inventoryEmpty.TextWrapped = true
+inventoryEmpty.Position = UDim2.fromOffset(0, 74)
+inventoryEmpty.BackgroundTransparency = 0.12
+inventoryEmpty.TextSize = 13
+inventoryEmpty.Font = Enum.Font.GothamMedium
+inventoryEmpty.Text = "MATCH CONSUMABLES"
 inventoryEmpty.TextColor3 = cream
 inventoryEmpty.TextSize = 16
 inventoryEmpty.Font = Enum.Font.GothamBold
 inventoryEmpty.Parent = inventory.body
 corner(inventoryEmpty, 10)
+
+local function refreshInventory()
+    local rows = {"MATCH CONSUMABLES"}
+    local anyItems = false
+    for itemId, definition in pairs(ConsumableConfig.Items) do
+        local count = math.max(0, tonumber(player:GetAttribute("Consumable_" .. itemId)) or 0)
+        if count > 0 then
+            anyItems = true
+            table.insert(rows, string.format("%s  ×%d", definition.Name or itemId, count))
+        end
+    end
+    if not anyItems then table.insert(rows, "No consumables yet. Search houses and chests.") end
+    inventoryEmpty.Text = table.concat(rows, "\n")
+end
+
+for itemId in pairs(ConsumableConfig.Items) do
+    player:GetAttributeChangedSignal("Consumable_" .. itemId):Connect(refreshInventory)
+end
+refreshInventory()
 
 local function showPanel(name)
 	local shouldOpen = activePanel ~= name
