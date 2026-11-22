@@ -5,6 +5,7 @@ local Config = require(ReplicatedStorage.ChocoChaosShared.Config.DefenseConfig)
 local MatchState = require(script.Parent.MatchStateService)
 
 local Service = {}
+local actionResultRemote
 local function active(player)
 	local state = MatchState.GetState()
 	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
@@ -100,6 +101,39 @@ function Service.Craft(player, defenseId)
 	return true, "Defense crafted"
 end
 
+local function attachDefensePrompts(model, recipe)
+	local host = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+	if not host then return end
+	if recipe.IsTurret == true then
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "LoadTurretAmmoPrompt"
+		prompt.ActionText = "Load 200 Ammo Boxes"
+		prompt.ObjectText = recipe.Name or "Turret"
+		prompt.HoldDuration = 0.5
+		prompt.MaxActivationDistance = 10
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = host
+		prompt.Triggered:Connect(function(user)
+			local ok, message = Service.LoadTurret(user, model)
+			if actionResultRemote then actionResultRemote:FireClient(user, ok, message) end
+		end)
+	end
+	if validCosts(recipe.RepairCosts) and type(recipe.RepairCoins) == "number" and recipe.RepairCoins > 0 then
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "RepairDefensePrompt"
+		prompt.ActionText = "Repair Defense"
+		prompt.ObjectText = recipe.Name or model.Name
+		prompt.HoldDuration = 0.7
+		prompt.MaxActivationDistance = 10
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = host
+		prompt.Triggered:Connect(function(user)
+			local ok, message = Service.Repair(user, model)
+			if actionResultRemote then actionResultRemote:FireClient(user, ok, message) end
+		end)
+	end
+end
+
 function Service.Place(player, defenseId, position)
 	if not active(player) then return false, "You are not in an active match" end
 	if typeof(position) ~= "Vector3" or not inPlacementZone(position) then return false, "Choose a marked defense placement zone" end
@@ -127,6 +161,7 @@ function Service.Place(player, defenseId, position)
 	clone:PivotTo(CFrame.new(position + Vector3.new(0, lift, 0)))
 	local town, defenses = getWorld()
 	clone.Parent = defenses
+	attachDefensePrompts(clone, recipe)
 	local consumed, message = MatchState.ConsumeCraftedDefense(defenseId, 1)
 	if not consumed then clone:Destroy(); return false, message end
 	return true, "Defense placed"
@@ -181,6 +216,9 @@ function Service.GetState(player)
 end
 
 function Service.Init()
+	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
+	actionResultRemote = remotes:FindFirstChild("DefenseActionResult") or Instance.new("RemoteEvent")
+	actionResultRemote.Name, actionResultRemote.Parent = "DefenseActionResult", remotes
 	local town = getWorld()
 	local craftingTable = town and town:FindFirstChild("Crafting Table")
 	local meter = craftingTable and craftingTable:FindFirstChild("Team Resource Meter", true)
