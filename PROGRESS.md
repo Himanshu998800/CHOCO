@@ -280,3 +280,15 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 ### Source hardening — 2026-11-22
 - Fixed defense placement and move ground alignment in `src/server/Services/DefenseService.luau`: models now align using their full bounding-box bottom instead of assuming the PrimaryPart is centered at the base. This prevents offset templates from floating or sinking when placed/moved.
 - No Studio sync, Play test, or RBXL generation was performed.
+
+
+### Match interface, weapon presentation, and defense feedback — 2026-11-22
+
+- Existing specialized HUD/shop/crafting panels were retained as the only active UI set; an experimental duplicate field interface was removed to avoid duplicate controls and world input handlers.
+- Shop UI now shows item descriptions and weapon class/damage/range summaries, and its panel scales for smaller screens. Crafting/defense UI now scales and uses screen-coordinate ray conversion for touch placement.
+- Inventory panel shows live consumable counts and carried/equipped weapon names.
+- Weapon controller adds client-only candy-energy flash and melee slash feedback; server CombatService remains authoritative for hits/damage. Published animation IDs remain optional and blank slots use procedural pose fallback.
+- Weapon template generator now produces more distinct stylized silhouettes for heavy launchers, laser weapons, shotgun-style blasters, compact pistols, and pulse blasters. Re-run the Studio generator after syncing.
+- Placed defenses now display live health bars; turret ammo counters remain. Turret scanning is throttled to 10 Hz to reduce Heartbeat overhead.
+- Loot weapon grants now attach the same combat attributes as shop purchases, preventing non-functional dropped weapons.
+- Source changes only. No Studio sync, Play test, or RBXL generation was performed.
