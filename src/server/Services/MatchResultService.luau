@@ -3,6 +3,7 @@ local TeleportService = game:GetService("TeleportService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
 local MatchState = require(script.Parent.MatchStateService)
+local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 local endedPlayers = {}
@@ -66,9 +67,18 @@ function Service.Init()
 		table.clear(endedPlayers)
 	end)
 	MatchState.MatchEnded:Connect(function(finalState, reason)
-		local payload = resultPayload(finalState, reason)
 		for _, player in ipairs(MatchState.GetParticipants()) do
 			endedPlayers[player.UserId] = true
+			local survived = MatchState.GetDaysSurvived(player)
+			local awarded = 0
+			if survived > 0 and Data.GetProfile(player) then
+				local ok = Data.AddChocoCoins(player, survived)
+				if ok then awarded = survived end
+			end
+			local payload = resultPayload(finalState, reason)
+			payload.DaysSurvived = survived
+			payload.ChocoCoinsAwarded = awarded
+			payload.ChocoCoinsBalance = Data.GetChocoCoins(player) or 0
 			resultRemote:FireClient(player, payload)
 		end
 	end)

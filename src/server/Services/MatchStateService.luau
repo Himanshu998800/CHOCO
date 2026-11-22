@@ -1,7 +1,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
-local Stats = require(script.Parent.PlayerStatsService)
 
 local Service = {}
 local started, ended = Instance.new("BindableEvent"), Instance.new("BindableEvent")
@@ -11,7 +10,7 @@ local state = {
 	Active = false, MatchId = nil, Difficulty = nil, Mode = nil, Day = 1, Phase = "Lobby",
 	IsBloodMoon = false, IsBossNight = false, Participants = {},
 	TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0},
-	MatchCoins = {}, CreatureDrops = {},
+	MatchCash = {}, CompletedDays = {}, CreatureDrops = {},
 	PlayerChocolate = {}, ChocolateStock = {}, CraftedDefenses = {}, LootedLocations = {},
 }
 Service.MatchStarted, Service.MatchEnded = started.Event, ended.Event
@@ -44,25 +43,43 @@ function Service.GetParticipants()
 	for _, player in pairs(state.Participants) do if player.Parent == Players then table.insert(result, player) end end
 	return result
 end
-function Service.GetMatchCoins(player) return state.MatchCoins[player.UserId] or 0 end
-function Service.TrySpendMatchCoins(player, amount)
+function Service.GetMatchCash(player) return state.MatchCash[player.UserId] or 0 end
+function Service.TrySpendMatchCash(player, amount)
 	if not isParticipant(player) then return false, "Not in an active match" end
 	amount = tonumber(amount)
 	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid purchase price" end
-	local balance = state.MatchCoins[player.UserId] or 0
-	if balance < amount then return false, "Not enough match Choco Coins" end
-	state.MatchCoins[player.UserId] = balance - amount
-	player:SetAttribute("MatchChocoCoins", state.MatchCoins[player.UserId])
-	return true, state.MatchCoins[player.UserId]
+	local balance = state.MatchCash[player.UserId] or 0
+	if balance < amount then return false, "Not enough shop cash. Sell more chocolate." end
+	state.MatchCash[player.UserId] = balance - amount
+	player:SetAttribute("MatchCash", state.MatchCash[player.UserId])
+	return true, state.MatchCash[player.UserId]
 end
-function Service.AddMatchCoins(player, amount)
+function Service.AddMatchCash(player, amount)
 	if not isParticipant(player) then return false, "Not in an active match" end
 	amount = tonumber(amount)
-	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid match coin award" end
-	state.MatchCoins[player.UserId] = (state.MatchCoins[player.UserId] or 0) + amount
-	task.spawn(Stats.RecordChocoCoinsEarned, player, amount)
-	player:SetAttribute("MatchChocoCoins", state.MatchCoins[player.UserId])
-	return true, state.MatchCoins[player.UserId]
+	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid sale payout" end
+	state.MatchCash[player.UserId] = (state.MatchCash[player.UserId] or 0) + amount
+	player:SetAttribute("MatchCash", state.MatchCash[player.UserId])
+	return true, state.MatchCash[player.UserId]
+end
+function Service.RecordDaySurvived(player, day)
+	if not isParticipant(player) then return false, "Not in an active match" end
+	day = tonumber(day)
+	if not day or day < 1 or day ~= math.floor(day) then return false, "Invalid survival day" end
+	local completed = state.CompletedDays[player.UserId] or {}
+	state.CompletedDays[player.UserId] = completed
+	if completed[day] then return false, "Day already recorded" end
+	completed[day] = true
+	local total = 0
+	for _ in pairs(completed) do total += 1 end
+	player:SetAttribute("MatchDaysSurvived", total)
+	return true, total
+end
+function Service.GetDaysSurvived(player)
+	local completed = state.CompletedDays[player.UserId] or {}
+	local total = 0
+	for _ in pairs(completed) do total += 1 end
+	return total
 end
 
 function Service.AddTeamResource(resource, amount)
@@ -213,18 +230,19 @@ function Service.StartFromTeleport(player)
 		state.Active, state.MatchId, state.Difficulty, state.Mode = true, matchId, data.Difficulty, data.Mode
 		state.Day, state.Phase = 1, "Day"
 		state.TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0}
-		state.MatchCoins, state.CreatureDrops = {}, {}
+		state.MatchCash, state.CompletedDays, state.CreatureDrops = {}, {}, {}
 		state.PlayerChocolate, state.ChocolateStock, state.CraftedDefenses, state.LootedLocations = {}, {}, {}, {}
 		state.Participants[player.UserId] = player
 		started:Fire(snapshot())
 	end
 	emptyToken += 1
-	state.MatchCoins[player.UserId] = state.MatchCoins[player.UserId] or 0
+	state.MatchCash[player.UserId] = state.MatchCash[player.UserId] or 0
+	state.CompletedDays[player.UserId] = state.CompletedDays[player.UserId] or {}
 	player:SetAttribute("InChocoMatch", true)
 	player:SetAttribute("MatchDay", state.Day)
 	player:SetAttribute("MatchDifficulty", state.Difficulty)
 	player:SetAttribute("MatchMode", state.Mode or "")
-	player:SetAttribute("MatchChocoCoins", state.MatchCoins[player.UserId])
+	player:SetAttribute("MatchCash", state.MatchCash[player.UserId])
 	return true
 end
 function Service.Init(rejoin)

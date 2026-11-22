@@ -130,13 +130,10 @@ function Service.TryCustomerPurchase(itemId)
 	if not percent then return false, "Party payout is not configured" end
 	local perPlayer = math.floor(saleCoins * percent / 100)
 	if not validCount(perPlayer) then return false, "Payout is below one Choco Coin" end
-	for _, player in ipairs(players) do
-		if not Data.GetProfile(player) then return false, "Player profile is not ready for Choco Coin payout" end
-	end
 	local consumed, message = MatchState.ConsumeChocolateStock(itemId, 1)
 	if not consumed then return false, message end
 	for _, player in ipairs(players) do
-		local paid, payment = Data.AddChocoCoins(player, perPlayer)
+		local paid, payment = MatchState.AddMatchCash(player, perPlayer)
 		if not paid then
 			MatchState.AddChocolateStock(itemId, 1)
 			return false, payment

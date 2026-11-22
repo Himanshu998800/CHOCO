@@ -15,7 +15,7 @@ local function normalize(raw)
 	for _, id in ipairs(type(data.PurchasedCharacters) == "table" and data.PurchasedCharacters or {}) do
 		if type(id) == "string" and Config.ApprovedCharacters[id] then table.insert(characters, id) end
 	end
-	return {ChocoCoins = math.max(0, math.floor(tonumber(data.ChocoCoins) or 0)), PurchasedCharacters = characters}
+	return {ChocoCoins = math.max(0, math.floor(tonumber(data.ChocoCoins) or 0)), BestDaysSurvived = math.max(0, math.floor(tonumber(data.BestDaysSurvived) or 0)), PurchasedCharacters = characters}
 end
 
 local function ownsSession(meta)
@@ -39,6 +39,7 @@ local function load(player)
 		if ok and acquired and result then
 			profiles[player] = normalize(result)
 			player:SetAttribute("ChocoCoins", profiles[player].ChocoCoins)
+			player:SetAttribute("BestDaysSurvived", profiles[player].BestDaysSurvived)
 			player:SetAttribute("ProfileLoaded", true)
 			return true
 		end
@@ -55,7 +56,7 @@ local function save(player, releaseLock)
 	local profile = profiles[player]
 	if not profile or saving[player] then return false end
 	saving[player] = true
-	local snapshot = {ChocoCoins = profile.ChocoCoins, PurchasedCharacters = table.clone(profile.PurchasedCharacters)}
+	local snapshot = {ChocoCoins = profile.ChocoCoins, BestDaysSurvived = profile.BestDaysSurvived, PurchasedCharacters = table.clone(profile.PurchasedCharacters)}
 	local now = os.time()
 	local ok, result = pcall(function()
 		return store:UpdateAsync("Player_" .. player.UserId, function(old)
@@ -70,6 +71,17 @@ local function save(player, releaseLock)
 end
 
 function Service.GetProfile(player) return profiles[player] end
+function Service.RecordDaysSurvived(player, day)
+	local profile = profiles[player]
+	day = tonumber(day)
+	if not profile or not day or day < 1 or day ~= math.floor(day) then return false, "Profile unavailable or invalid day" end
+	if day > profile.BestDaysSurvived then
+		profile.BestDaysSurvived = day
+		player:SetAttribute("BestDaysSurvived", day)
+	end
+	local recorded, message = Stats.RecordDaysSurvived(player, day)
+	return recorded, profile.BestDaysSurvived, message
+end
 function Service.GetChocoCoins(player) local p = profiles[player]; return p and p.ChocoCoins end
 function Service.AddChocoCoins(player, amount, recordEarned)
 	local p = profiles[player]; amount = tonumber(amount)

@@ -3,7 +3,6 @@ local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalog = require(ReplicatedStorage.ChocoChaosShared.Config.ShopCatalog)
 local MatchState = require(script.Parent.MatchStateService)
-local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 local function active(player)
@@ -45,7 +44,7 @@ function Service.PurchaseHealing(player, itemId)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then return false, "You cannot heal right now" end
 	if humanoid.Health >= humanoid.MaxHealth then return false, "You are already at full health" end
-	local paid, message = Data.TrySpendChocoCoins(player, item.Price)
+	local paid, message = MatchState.TrySpendMatchCash(player, item.Price)
 	if not paid then return false, message end
 	humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + item.HealAmount)
 	return true, humanoid.Health
@@ -66,7 +65,7 @@ function Service.PurchaseWeapon(player, itemId)
 	if backpack:FindFirstChild(template.Name) or (player.Character and player.Character:FindFirstChild(template.Name)) then
 		return false, "You already own this weapon in the current match"
 	end
-	local paid, message = Data.TrySpendChocoCoins(player, item.Price)
+	local paid, message = MatchState.TrySpendMatchCash(player, item.Price)
 	if not paid then return false, message end
 	local tool = template:Clone()
 	tool:SetAttribute("UnlimitedAmmo", true)

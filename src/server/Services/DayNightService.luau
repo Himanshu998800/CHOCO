@@ -1,7 +1,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
-local Stats = require(script.Parent.PlayerStatsService)
+local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 local running, token, matchState = false, 0, nil
@@ -33,7 +33,8 @@ local function loop(myToken)
 			local character = player.Character
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 			if humanoid and humanoid.Health > 0 then
-				task.spawn(Stats.RecordDaysSurvived, player, day)
+				matchState.RecordDaySurvived(player, day)
+					task.spawn(Data.RecordDaysSurvived, player, day)
 			end
 		end
 		day += 1
