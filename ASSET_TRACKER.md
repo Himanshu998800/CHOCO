@@ -6,7 +6,7 @@
 | Warm evening atmosphere | 1 | Generated | Lighting/Atmosphere/Bloom setup |
 | Four matchmaking pads | 1 | Generated, wired; testing deferred | Touching either the square pad or its outer plate queues a player; dynamic invisible walls, four-player capacity, status count, and leave prompt are wired; queue-to-match teleporting is unwired and behavior is not play-tested |
 | Character display area | 1 | Generated, reviewed | Detailed Chocoman (128962755851078) and Chocogolem (125552978074951) meshes on lobby display stands |
-| Town map | 1 | Expanded, in progress | 480×600-stud ground, expanded wall perimeter, open gate, straight road, invisible outer bounds, 16 roofed homes, warm lanterns, planted streets |
+| Town map | 1 | Expanded, in progress | 480×600-stud ground, expanded wall perimeter, open gate, straight road, invisible outer bounds, up to 32 furnished homes (outer-ring additions collision-checked), detailed porches/windows/chimneys/gardens, raised sidewalks, streetlamps, trees, benches, warm lanterns |
 | Chocolate Shop | 1 | Visual foundation; gameplay planned | Walk-in town shop and three approved starting facility models: Creature/Zombie Scrapper, manual Chocolate Mixer, and Chocolate Stock Tables. Player-operated production, NPC purchases, and points/Choco Coin payouts are not implemented |
 | Gun and Weapons Shop | 1 | Visual foundation; gameplay planned | Walk-in town interior with service counter and weapon displays. Match-only gun purchases are planned for Phase 7; prices/unlock rules are open |
 | Healing Shop | 1 | Visual foundation; gameplay planned | Walk-in town interior with healing displays. Healing purchases are planned for Phase 7; item effects and prices are open |
@@ -94,3 +94,10 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - Added `ChocolateCatalogConfig.luau` with 100 stable chocolate IDs and display names.
 - Added `studio/GenerateChocolateCatalogModels.luau`, an idempotent Studio Edit-mode generator that creates 100 multi-part 3D chocolate models with ten confection silhouettes, varied palettes, layers, toppings, wrappers/garnishes and display attributes. Custom models with matching IDs are preserved.
 - Both generators are source-authored only. They still must be run by Codex in Roblox Studio Edit mode and visually inspected in the actual place. The models are not yet confirmed present in the saved RBXL.
+
+
+## Town and lobby realism update — 2026-11-22
+
+- Added `studio/Phase1TownLobbyRealismPass.luau` for detailed house architecture, street furniture, sidewalks, landscaping, Town Heart civic plaza, and facade upgrades to the existing lobby service buildings.
+- Expanded `studio/Phase1TownHeartHomesRoadPass.luau` from eight to sixteen additional house positions, targeting up to 32 furnished NPC homes. The second ring checks against existing home pivots; actual count depends on the saved map's clear positions and must be confirmed in Studio.
+- These are additive Studio Edit-mode passes. GitHub source is committed, but the actual saved RBXL has not been changed or visually verified by these commits.
