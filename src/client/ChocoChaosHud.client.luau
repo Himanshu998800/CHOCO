@@ -54,7 +54,7 @@ rounded(matchWallet, 10); outlined(matchWallet)
 
 local matchInfo = Instance.new("TextLabel")
 matchInfo.Name, matchInfo.AnchorPoint = "MatchInfo", Vector2.new(1, 0)
-matchInfo.Position, matchInfo.Size = UDim2.new(1, -18, 0, 68), UDim2.fromOffset(230, 38)
+matchInfo.Position, matchInfo.Size = UDim2.new(1, -18, 0, 108), UDim2.fromOffset(230, 38)
 matchInfo.BackgroundColor3, matchInfo.TextColor3 = cocoa, gold
 matchInfo.TextSize, matchInfo.Font, matchInfo.Text = 15, Enum.Font.GothamBold, "LOBBY"
 matchInfo.Parent = gui
@@ -62,7 +62,7 @@ rounded(matchInfo, 10)
 
 local boardButton = Instance.new("TextButton")
 boardButton.Name, boardButton.AnchorPoint = "LeaderboardButton", Vector2.new(1, 0)
-boardButton.Position, boardButton.Size = UDim2.new(1, -18, 0, 112), UDim2.fromOffset(230, 40)
+boardButton.Position, boardButton.Size = UDim2.new(1, -18, 0, 152), UDim2.fromOffset(230, 40)
 boardButton.BackgroundColor3, boardButton.TextColor3 = lightCocoa, cream
 boardButton.Text, boardButton.TextSize, boardButton.Font = "GLOBAL LEADERBOARDS", 14, Enum.Font.GothamBold
 boardButton.Parent = gui
