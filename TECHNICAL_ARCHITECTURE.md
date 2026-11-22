@@ -139,3 +139,10 @@ Chocolate sale payout uses GrossPerPlayer: perPlayer = SaleCoins × PartySalePay
 - studio/GenerateWeaponDefenseTemplates.luau reads WeaponRosterConfig and generates 16 stylized chocolate/candy Tool templates under ServerStorage.ChocoChaosWeaponTools. Tool names use the stable roster IDs.
 - The same pass creates five defense Models under ServerStorage.ChocoChaosDefenseTemplates: Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret.
 - Templates are original, non-realistic game props. The generator does not assign Damage, Range, FireRate, MaxHealth, prices, material costs, repair costs, or turret attributes. Runtime purchase/crafting remains fail-closed until the matching catalogs are approved and configured.
+
+
+## Match-end and return-to-lobby flow — 2026-11-22
+
+- MatchResultService subscribes to MatchState.MatchEnded, sends a structured result payload to all still-present match participants, and only authorizes players recorded in that ended session to request a return.
+- ChocoChaosMatchResult.client.luau displays the Day 333 victory, Town Heart defeat, or generic match-end result and exposes a return action.
+- GameConfig.Matchmaking.LobbyPlaceId defaults to 0. ReturnToLobby remains fail-closed until a real Lobby PlaceId is configured. No match settlement amounts or revive costs are assumed.

@@ -383,3 +383,10 @@ These changes are source-authored and have not been executed in Studio or runtim
 - Added an Edit-mode generator for the 16 original stylized candy/chocolate weapon Tools and the five planned defense templates (Wooden Fence, Metal Fence, Spikes, Turret, Advanced Turret).
 - These templates remain visual-only until the owner-approved weapon combat values, shop prices, defense health, crafting/repair costs, and turret stats are configured.
 - The generator is authored but has not yet been executed in Studio.
+
+
+### Match-end presentation and return flow
+
+- Added a server MatchResultService and client result panel for Day 333 victory, Town Heart defeat, and generic match endings.
+- The panel displays day, queue mode, and difficulty.
+- A server-validated return-to-lobby teleport path exists but remains disabled until LobbyPlaceId is configured. Settlement rewards and revive costs remain open.

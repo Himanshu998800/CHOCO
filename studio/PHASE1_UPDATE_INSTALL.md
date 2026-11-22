@@ -51,6 +51,8 @@ Do not invent values to make disabled systems appear complete. The following sti
 
 The global leaderboard and persistent profile source is present, but DataStore/OrderedDataStore behavior still needs later owner-authorized testing.
 
+MatchResultService and ChocoChaosMatchResult.client.luau are source-mapped runtime components. Return-to-lobby is disabled until Matchmaking.LobbyPlaceId is configured.
+
 ## Safety of the build workflow
 
 - Do not run studio/BuildPhase1.luau; it replaces the Phase 1 root.

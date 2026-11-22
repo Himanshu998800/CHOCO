@@ -108,3 +108,10 @@ Chocolate sales use the approved GrossPerPlayer payout formula: displayed SaleCo
 ## Stylized weapon and defense templates
 
 studio/GenerateWeaponDefenseTemplates.luau creates 16 original, stylized chocolate/candy Tool templates and five defense Models (Wooden Fence, Metal Fence, Spikes, Turret, Advanced Turret). The templates intentionally have no combat stats, prices, crafting costs, or health values. ToolTemplate names use WeaponRosterConfig IDs. The pass is authored but has not been executed in Studio.
+
+
+## Match result and lobby return flow
+
+- Added a server-authoritative MatchResultService and a client match-end panel.
+- Day 333 victory, Town Heart defeat, and other match-end reasons are shown with day/mode/difficulty.
+- Return-to-lobby teleport is implemented but remains disabled until Matchmaking.LobbyPlaceId is set. No win/loss reward amounts were invented.

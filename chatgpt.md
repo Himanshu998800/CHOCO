@@ -159,3 +159,11 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added studio/GenerateWeaponDefenseTemplates.luau for 16 stylized candy/chocolate weapon Tools and five defense templates.
 - It uses stable WeaponRosterConfig IDs for Tool names and preserves custom assets.
 - No combat stats, shop prices, defense health, crafting/repair costs, or turret values are assigned. The pass is authored but not executed in Studio.
+
+
+### Match-end UI and return flow — 2026-11-22
+
+- Added MatchResultService and a client match-end panel.
+- The panel displays Day 333 victory, Town Heart defeat, or another match end with day/mode/difficulty.
+- ReturnToLobby is server-validated but disabled until GameConfig.Matchmaking.LobbyPlaceId is configured.
+- Win/loss rewards and revive costs remain unconfigured; no values were invented.

@@ -143,3 +143,11 @@
 - studio/GenerateWeaponDefenseTemplates.luau is authored but not executed. ServerStorage still needs the 16 generated weapon Tools and five defense Models.
 - The generated templates have no combat or economy attributes. ShopCatalog and DefenseConfig remain empty until approved prices, weapon Damage/Range/FireRate, defense MaxHealth, crafting costs, repair costs, and turret stats are supplied.
 - No combat or defense gameplay test has been run.
+
+
+## Match-end and return blocker — 2026-11-22
+
+- Match-end UI and the server-side return-to-lobby handler are now source-authored.
+- Matchmaking.LobbyPlaceId remains 0, so the return button correctly reports that lobby teleport is not configured. A valid Lobby PlaceId is still required.
+- Win/loss settlement rewards remain unimplemented because the exact retention/reward amounts and revive rules are not approved.
+- Teleport behavior has not been runtime-tested.

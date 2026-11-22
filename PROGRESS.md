@@ -241,3 +241,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - The generator uses WeaponRosterConfig IDs as Tool names and preserves existing custom templates.
 - It intentionally leaves weapon Damage/Range/FireRate, prices, defense health, crafting/repair costs, and turret stats unset. Purchase and crafting systems remain disabled until approved configs are entered.
 - The pass has not been executed in Studio; generated ServerStorage templates are still pending.
+
+
+### Match-end flow — 2026-11-22
+
+- Added MatchResultService to Bootstrap. It listens to MatchState.MatchEnded, records which players are eligible to leave the ended match, and sends a result payload to each remaining participant.
+- Added a client result panel for Day 333 victory, Town Heart defeat, and other end reasons. It displays the day, mode, and difficulty.
+- Added Matchmaking.LobbyPlaceId with a safe default of 0 and a server-validated ReturnToLobby remote. Teleporting remains disabled until the actual lobby PlaceId is supplied.
+- No defeat/win reward values were created, and no runtime or teleport test was run.
