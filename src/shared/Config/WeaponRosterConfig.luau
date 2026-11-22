@@ -3,6 +3,10 @@
 return table.freeze({
 	Weapons = {
 		{Id = "Knife", Name = "Knife", Damage = 25, Range = 14, FireRate = 1.1, Class = "Melee"},
+		{Id = "LollipopHammer", Name = "Lollipop Hammer", Class = "Melee", Damage = 36, Range = 18, FireRate = 0.85},
+		{Id = "CocoaScepter", Name = "Cocoa Scepter", Class = "Magic", Damage = 22, Range = 100, FireRate = 2.4},
+		{Id = "GumdropBow", Name = "Gumdrop Bow", Class = "Ranged", Damage = 34, Range = 125, FireRate = 1.0},
+		{Id = "MarshmallowBlaster", Name = "Marshmallow Blaster", Class = "Blaster", Damage = 38, Range = 140, FireRate = 1.3},
 		{Id = "Sword", Name = "Sword", Damage = 36, Range = 18, FireRate = 0.85, Class = "Melee"},
 		{Id = "DesertEagle", Name = "Desert Eagle", Damage = 38, Range = 140, FireRate = 1.3, Class = "Blaster"},
 		{Id = "Revolver", Name = "Revolver", Damage = 44, Range = 130, FireRate = 1.0, Class = "Blaster"},
