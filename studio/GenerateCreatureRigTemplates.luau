@@ -163,6 +163,77 @@ local function createRig(parent, id, displayName, category, paletteIndex, scale,
 		detail(head, "Boss Crown Crest", Vector3.new(1.4, 0.3, 0.9), Vector3.new(0, 1.05, 0), palette.Accent, Enum.Material.Metal, Enum.PartType.Block, scale)
 	end
 
+
+	-- Strong silhouette language makes each roster entry read as its own 3D creature,
+	-- rather than a palette-only recolor of the same base rig.
+	local creatureId = string.lower(id)
+	if category == "Boss" then
+		if string.find(creatureId, "dragon") or string.find(creatureId, "hydra") then
+			for side = -1, 1, 2 do
+				detail(torso, "Wing Membrane " .. side, Vector3.new(1.8, 2.5, 0.22), Vector3.new(side * 1.65, 1.05, 0.55), palette.Accent, Enum.Material.SmoothPlastic, Enum.PartType.Wedge, scale)
+				detail(torso, "Wing Jewel " .. side, Vector3.new(0.48, 0.48, 0.48), Vector3.new(side * 1.55, 1.2, 0.42), palette.Glow, Enum.Material.Neon, Enum.PartType.Ball, scale)
+			end
+			for segment = 1, 4 do detail(torso, "Tail Segment " .. segment, Vector3.new(0.68, 0.68, 0.68), Vector3.new(0, -0.45 - segment * 0.34, segment * 0.48), palette.Dark, Enum.Material.SmoothPlastic, Enum.PartType.Ball, scale) end
+			if string.find(creatureId, "hydra") then
+				for side = -1, 1, 2 do
+					local neck = detail(torso, "Hydra Neck " .. side, Vector3.new(0.5, 1.45, 0.5), Vector3.new(side * 0.82, 1.25, 0), palette.Body, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, scale)
+					detail(neck, "Hydra Head " .. side, Vector3.new(0.78, 0.68, 0.82), Vector3.new(0, 0.72, 0), palette.Body, Enum.Material.SmoothPlastic, Enum.PartType.Ball, scale)
+				end
+			end
+		elseif string.find(creatureId, "kraken") or string.find(creatureId, "spider") then
+			local limbs = string.find(creatureId, "spider") and 8 or 6
+			for limb = 1, limbs do
+				local angle = (math.pi * 2 * limb) / limbs
+				local x, z = math.cos(angle) * 1.45, math.sin(angle) * 1.45
+				detail(torso, "Creature Limb " .. limb, Vector3.new(0.42, 2.35, 0.42), Vector3.new(x, -0.28, z), palette.Dark, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, scale)
+				detail(torso, "Limb Candy Tip " .. limb, Vector3.new(0.5, 0.5, 0.5), Vector3.new(x * 1.32, -1.1, z * 1.32), palette.Accent, Enum.Material.Neon, Enum.PartType.Ball, scale)
+			end
+		elseif string.find(creatureId, "mammoth") or string.find(creatureId, "rhino") then
+			for side = -1, 1, 2 do
+				detail(head, "Ivory Wafer Tusk " .. side, Vector3.new(0.42, 1.5, 0.42), Vector3.new(side * 0.62, -0.45, -0.38), palette.Cream, Enum.Material.SmoothPlastic, Enum.PartType.Wedge, scale)
+			end
+			detail(head, "Cocoa Horn", Vector3.new(0.55, 1.0, 0.55), Vector3.new(0, 0.28, -0.72), palette.Accent, Enum.Material.SmoothPlastic, Enum.PartType.Wedge, scale)
+		elseif string.find(creatureId, "queen") or string.find(creatureId, "empress") or string.find(creatureId, "king") or string.find(creatureId, "monarch") or string.find(creatureId, "overlord") then
+			detail(head, "Royal Crown", Vector3.new(1.9, 0.72, 1.2), Vector3.new(0, 1.15, 0), palette.Accent, Enum.Material.Metal, Enum.PartType.Block, scale)
+			detail(torso, "Royal Cocoa Medallion", Vector3.new(0.78, 0.78, 0.24), Vector3.new(0, 0.2, -0.75), palette.Glow, Enum.Material.Neon, Enum.PartType.Ball, scale)
+			for side = -1, 1, 2 do detail(torso, "Royal Cape Panel " .. side, Vector3.new(0.85, 1.8, 0.18), Vector3.new(side * 0.58, -0.15, 0.72), palette.Accent, Enum.Material.SmoothPlastic, Enum.PartType.Block, scale) end
+		elseif string.find(creatureId, "golem") or string.find(creatureId, "colossus") or string.find(creatureId, "giant") or string.find(creatureId, "mountain") or string.find(creatureId, "titan") then
+			for layer = 1, 3 do
+				detail(torso, "Golem Boulder Plate " .. layer, Vector3.new(1.1 + layer * 0.2, 0.62, 0.5), Vector3.new(0, 0.55 - layer * 0.38, -0.62), palette.Dark, Enum.Material.Slate, Enum.PartType.Block, scale)
+			end
+			detail(torso, "Molten Core", Vector3.new(0.9, 0.9, 0.3), Vector3.new(0, 0.1, -0.96), palette.Glow, Enum.Material.Neon, Enum.PartType.Ball, scale)
+		else
+			for n = 1, 5 do
+				local angle = (math.pi * 2 * n) / 5
+				detail(torso, "Boss Orbit Bonbon " .. n, Vector3.new(0.48, 0.48, 0.48), Vector3.new(math.cos(angle) * 1.55, 0.35, math.sin(angle) * 0.8), palette.Glow, Enum.Material.Neon, Enum.PartType.Ball, scale)
+			end
+		end
+	else
+		if string.find(creatureId, "slime") or string.find(creatureId, "dripper") then
+			detail(torso, "Glossy Cocoa Slime Shell", Vector3.new(2.3, 1.7, 1.45), Vector3.new(0, 0.05, 0), palette.Accent, Enum.Material.Glass, Enum.PartType.Ball, scale)
+			for n = 1, 4 do detail(torso, "Slime Drip " .. n, Vector3.new(0.3, 0.72, 0.3), Vector3.new((n - 2.5) * 0.58, -0.72, -0.22), palette.Glow, Enum.Material.Neon, Enum.PartType.Ball, scale) end
+		elseif string.find(creatureId, "crawler") or string.find(creatureId, "lurker") or string.find(creatureId, "prowler") then
+			for side = -1, 1, 2 do detail(torso, "Low Crawler Arm " .. side, Vector3.new(0.62, 2.0, 0.62), Vector3.new(side * 1.2, -0.58, -0.3), palette.Dark, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, scale) end
+			detail(head, "Crawl Brow", Vector3.new(1.8, 0.42, 1.1), Vector3.new(0, 0.35, -0.28), palette.Dark, Enum.Material.SmoothPlastic, Enum.PartType.Block, scale)
+		elseif string.find(creatureId, "runner") or string.find(creatureId, "sprinter") or string.find(creatureId, "rusher") or string.find(creatureId, "leaper") then
+			for side = -1, 1, 2 do detail(torso, "Speed Fin " .. side, Vector3.new(0.28, 1.6, 0.9), Vector3.new(side * 1.05, 0.15, 0.35), palette.Accent, Enum.Material.SmoothPlastic, Enum.PartType.Wedge, scale) end
+		elseif string.find(creatureId, "frozen") or string.find(creatureId, "ice") or string.find(creatureId, "frost") then
+			for n = 1, 5 do detail(torso, "Ice Crystal " .. n, Vector3.new(0.35, 1.0 + (n % 2) * 0.45, 0.35), Vector3.new((n - 3) * 0.42, 0.75, 0.45), palette.Glow, Enum.Material.Ice, Enum.PartType.Wedge, scale) end
+		elseif string.find(creatureId, "toxic") or string.find(creatureId, "swarm") or string.find(creatureId, "honeycomb") then
+			for n = 1, 5 do detail(torso, "Candy Gas Bubble " .. n, Vector3.new(0.48, 0.48, 0.48), Vector3.new(math.cos(n * 1.25) * 0.85, (n % 3) * 0.5, math.sin(n * 1.25) * 0.72), palette.Glow, Enum.Material.Neon, Enum.PartType.Ball, scale) end
+		elseif string.find(creatureId, "phantom") or string.find(creatureId, "wisp") or string.find(creatureId, "specter") then
+			detail(torso, "Spectral Cocoa Mantle", Vector3.new(2.3, 2.6, 1.1), Vector3.new(0, -0.25, 0.55), palette.Glow, Enum.Material.ForceField, Enum.PartType.Ball, scale)
+			for side = -1, 1, 2 do detail(head, "Ghost Halo Orb " .. side, Vector3.new(0.42, 0.42, 0.42), Vector3.new(side * 0.95, 0.65, 0), palette.Glow, Enum.Material.Neon, Enum.PartType.Ball, scale) end
+		elseif string.find(creatureId, "mummy") or string.find(creatureId, "husk") then
+			for n = 1, 5 do detail(torso, "Wafer Wrap " .. n, Vector3.new(2.1, 0.12, 1.15), Vector3.new(0, (n - 3) * 0.28, -0.62), palette.Cream, Enum.Material.Fabric, Enum.PartType.Block, scale) end
+		elseif string.find(creatureId, "miner") or string.find(creatureId, "chef") then
+			detail(head, "Profession Cap", Vector3.new(1.75, 0.65, 1.2), Vector3.new(0, 0.82, 0), palette.Accent, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, scale)
+			for side = -1, 1, 2 do detail(torso, "Apron Strap " .. side, Vector3.new(0.2, 1.5, 0.2), Vector3.new(side * 0.52, 0.05, -0.7), palette.Cream, Enum.Material.SmoothPlastic, Enum.PartType.Block, scale) end
+		else
+			for n = 1, 4 do detail(torso, "Candy Armor Scale " .. n, Vector3.new(0.42, 0.42, 0.22), Vector3.new((n - 2.5) * 0.42, 0.2, -0.7), palette.Accent, Enum.Material.SmoothPlastic, Enum.PartType.Ball, scale) end
+		end
+	end
+
 	model:PivotTo(CFrame.new(0, 5 * scale, 0))
 	return model
 end
@@ -203,4 +274,4 @@ print(string.format(
 	"[ChocoChaos] Generated visual rig templates: %d zombies, %d bosses, %d characters, 1 customer.",
 	#zombieRoster, #bossRoster, characterIndex - 1
 ))
-print("[ChocoChaos] IMPORTANT: gameplay attributes, drops, schedules, prices and rewards remain unset. These rigs cannot spawn as combat waves until approved configs are completed.")
+print("[ChocoChaos] IMPORTANT: models are rigged 3D visual assets. Combat attributes, drops, schedules, prices and rewards remain unset until configured.")

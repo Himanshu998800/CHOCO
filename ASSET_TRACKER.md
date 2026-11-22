@@ -86,3 +86,11 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - The same pass creates the five planned defense templates: Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret.
 - Tool and defense templates are visual foundations only. No Damage, Range, FireRate, MaxHealth, crafting costs, repair costs, or shop prices are assigned.
 - The generator has not yet been run in Studio; ServerStorage asset creation remains pending.
+
+
+### 3D creature and chocolate catalog generator update — 2026-11-22
+
+- Expanded the Studio creature-rig generator with distinct silhouette details for dragon/hydra, kraken/spider, mammoth/rhino, royal bosses, golems/colossi, slimes, crawlers, speed types, ice types, toxic/honeycomb types, phantoms, mummies/husks, and profession-themed zombies.
+- Added `ChocolateCatalogConfig.luau` with 100 stable chocolate IDs and display names.
+- Added `studio/GenerateChocolateCatalogModels.luau`, an idempotent Studio Edit-mode generator that creates 100 multi-part 3D chocolate models with ten confection silhouettes, varied palettes, layers, toppings, wrappers/garnishes and display attributes. Custom models with matching IDs are preserved.
+- Both generators are source-authored only. They still must be run by Codex in Roblox Studio Edit mode and visually inspected in the actual place. The models are not yet confirmed present in the saved RBXL.

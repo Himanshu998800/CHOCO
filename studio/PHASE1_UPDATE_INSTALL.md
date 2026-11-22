@@ -60,3 +60,13 @@ MatchResultService and ChocoChaosMatchResult.client.luau are source-mapped runti
 - Before final RBXL generation, run studio/ValidateChocoChaosReadiness.luau in Edit mode to produce a read-only list of missing assets/configs. It does not start a Play session.
 
 No Play tests, live publishing, or RBXL replacement until the owner explicitly requests that step.
+
+
+## 3D creature and chocolate catalog asset passes
+
+After Rojo/Codex syncs the latest source and shared config, run in Roblox Studio Edit mode:
+
+1. `studio/GenerateCreatureRigTemplates.luau` — refreshes the 45 zombie and 33 boss R6 rigs with distinct category/name-driven silhouettes and themed 3D details. Existing custom templates are preserved. Also generates character and customer rig foundations.
+2. `studio/GenerateChocolateCatalogModels.luau` — creates all 100 stable chocolate catalog IDs as multi-part 3D confection models in `ServerStorage.ChocoChaosChocolateCatalog`. It preserves custom models with matching IDs.
+
+These are actual 3D Part-based models, not image thumbnails. The generators do not set combat balance, schedules, drops, or sale prices. Run the read-only readiness validator after generation; visually inspect rigs and chocolate models before calling the asset phase complete. Do not overwrite the saved RBXL checkpoint or start Play tests during this source-first step.

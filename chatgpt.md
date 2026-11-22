@@ -185,3 +185,11 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Best lifetime completed days survived is stored in the player profile and shown above each player's head to everyone, with a tiered emoji badge.
 - Do not add zombie-kill cash, loot cash, Daily Spin currency, passive income, or sale-to-permanent-wallet conversion.
 - Chocolate sale prices and shop prices still need a full hard-economy balance pass before the economy can be considered playable.
+
+
+### 3D creature and chocolate model asset pipeline — 2026-11-22
+
+- `studio/GenerateCreatureRigTemplates.luau` generates the 45 zombie and 33 boss 3D R6 models, now with distinct silhouette details by creature category/name. It also generates Chocoman, Chocogolem, and the Chocolate Customer rig foundations.
+- `src/shared/Config/ChocolateCatalogConfig.luau` defines 100 stable chocolate catalog IDs and names.
+- `studio/GenerateChocolateCatalogModels.luau` generates 100 multi-part 3D chocolate models in ServerStorage, preserving custom models with matching IDs.
+- These scripts must be executed in Studio Edit mode and visually inspected before assets can be called ready in the saved RBXL. Source scripts alone do not mean the models have been generated into the place.

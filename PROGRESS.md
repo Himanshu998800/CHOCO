@@ -267,3 +267,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Best lifetime days survived is saved in the player profile and shown to all players in a server-created overhead badge with tier emojis.
 - Loot and Daily Spin cannot grant permanent Choco Coins. Daily Spin is restricted to non-currency rewards.
 - Static source change only; no Play test or RBXL generation was run. Chocolate sale prices and shop costs remain unconfigured, so the hard economy still needs a balance pass.
+
+
+### 3D creature and chocolate catalog assets — 2026-11-22
+
+- Added distinct 3D silhouette details to the 45-zombie / 33-boss rig generator.
+- Added a stable 100-item ChocolateCatalogConfig and multi-part 3D chocolate model generator.
+- Preserves custom Studio models when IDs match; generated models can be safely refreshed.
+- Source only: Studio generation and visual inspection are still pending. Do not call models ready in the saved place until the scripts have been run and verified.

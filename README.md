@@ -129,3 +129,8 @@ studio/ValidateChocoChaosReadiness.luau checks source mapping, map objects, queu
 - Healing, weapon purchases, Town Heart upgrades, and defense repairs spend temporary Match Shop Cash; unsold cash is not carried between matches.
 - Permanent Choco Coins are awarded at match end: exactly 1 per full in-game day survived, on both defeat and Day 333 victory. The persistent wallet is not funded by chocolate sales, loot, or Daily Spin.
 - Every player has a server-created overhead badge showing their lifetime best completed survival days, visible to everyone.
+
+
+## 3D model asset pipeline
+
+The source includes Studio Edit-mode generators for all 45 zombie rigs, 33 boss rigs, and 100 chocolate catalog models. The creature generator adds name/category-driven 3D silhouettes; the chocolate generator creates multi-part confection models from a stable 100-item config. These scripts must be executed in Roblox Studio by Codex and visually inspected before the saved RBXL can be described as asset-complete.
