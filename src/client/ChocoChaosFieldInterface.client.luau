@@ -229,7 +229,7 @@ local currentMode = nil
 local catalogCache = nil
 local selectedDefense = nil
 local placeMode = false
-local mouse = player:GetMouse()
+local lastDefenseRefresh = 0
 
 local function clearRows()
     for _, child in ipairs(list:GetChildren()) do
@@ -288,7 +288,7 @@ local function showShop(mode)
     for index, entry in ipairs(entries) do
         local price = tonumber(entry.Price)
         local text = price and ("BUY  •  " .. price) or "UNAVAILABLE"
-        makeRow(entry.Name or entry.Id, mode == "Healing" and "Match-only consumable" or "Match-only weapon", text, function()
+        makeRow(entry.Name or entry.Id, entry.Description or (mode == "Healing" and "Match-only consumable" or "Match-only weapon"), text, function()
             if not price then message.Text = "This item is not configured."; return end
             task.spawn(function()
                 local remote = remotes:FindFirstChild(mode == "Healing" and "PurchaseHealing" or "PurchaseWeapon")
@@ -367,13 +367,13 @@ local function updateStatus()
     local cash = tonumber(player:GetAttribute("MatchCash")) or 0
     local day = tonumber(player:GetAttribute("MatchDay")) or 0
     local phase = tostring(player:GetAttribute("MatchPhase") or "LOBBY")
-    if day > 0 then
+    if player:GetAttribute("InChocoMatch") == true and day > 0 then
         statusText.Text = string.format("DAY %d  •  %s  •  MATCH CASH %d", day, string.upper(phase), cash)
     else
         statusText.Text = "CHOCO CHAOS  •  WAITING FOR MATCH"
     end
     refreshBalance()
-    local inMatch = player:GetAttribute("InChocoMatch") == true or player:GetAttribute("MatchCash") ~= nil
+    local inMatch = player:GetAttribute("InChocoMatch") == true
     hotbar.Visible = inMatch
     for itemId, refs in pairs(itemButtons) do
         local count = math.max(0, tonumber(player:GetAttribute("Consumable_" .. itemId)) or 0)
@@ -389,7 +389,7 @@ local function placeAt(screenPosition)
     if not camera then return end
     local guiObjects = GuiService:GetGuiObjectsAtPosition(screenPosition.X, screenPosition.Y)
     if #guiObjects > 0 then return end
-    local ray = camera:ViewportPointToRay(screenPosition.X, screenPosition.Y)
+    local ray = camera:ScreenPointToRay(screenPosition.X, screenPosition.Y)
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
     params.FilterDescendantsInstances = {player.Character}
@@ -421,8 +421,11 @@ RunService.Heartbeat:Connect(function()
     if now - lastProximityUpdate < 0.35 then return end
     lastProximityUpdate = now
     updateStatus()
-    if player:GetAttribute("MatchDay") == nil then
+    local inMatch = player:GetAttribute("InChocoMatch") == true
+    if not inMatch then
         panel.Visible = false
+        hotbar.Visible = false
+        placeMode = false
         currentService = nil
         return
     end
@@ -433,7 +436,8 @@ RunService.Heartbeat:Connect(function()
         elseif service == "Gun and Weapons Shop" then showShop("Weapons")
         elseif service == "Crafting Table" then openPanel("Defense", "DEFENSE WORKSHOP", "Craft fences, spikes and turrets with shared team resources."); refreshDefense()
         else panel.Visible = false; placeMode = false end
-    elseif service == "Crafting Table" and panel.Visible and now - lastProximityUpdate < 0.1 then
+    elseif service == "Crafting Table" and panel.Visible and now - lastDefenseRefresh >= 1.5 then
+        lastDefenseRefresh = now
         refreshDefense()
     end
 end)
