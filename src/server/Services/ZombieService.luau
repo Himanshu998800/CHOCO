@@ -56,6 +56,12 @@ local function chooseTarget(zombie, town)
 	return best
 end
 
+local function triggerPresentationAction(zombie, action)
+	local sequence = tonumber(zombie:GetAttribute("ChocoActionId")) or 0
+	zombie:SetAttribute("ChocoAction", action)
+	zombie:SetAttribute("ChocoActionId", sequence + 1)
+end
+
 local function damageTarget(target, damage, zombie)
 	if target:IsA("Player") then
 		local character = target.Character
@@ -92,6 +98,7 @@ local function runAI(zombie, token, town)
 				humanoid:MoveTo(root.Position)
 				if os.clock() >= nextAttack then
 					nextAttack = os.clock() + cooldown
+					triggerPresentationAction(zombie, "Attack")
 					damageTarget(target, damage, zombie)
 				end
 			else
