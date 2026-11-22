@@ -276,3 +276,11 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Zombie spawn and attack actions now increment the action sequence attributes. The client presentation controller listens for action sequence changes and plays configured Spawn/Attack/HitReact clips where available.
 - Melee weapons now use a server-side forward cone check with line-of-sight against active zombie models rather than behaving like a narrow hitscan ray. Damage and cooldown remain server authoritative.
 - These are source changes and still need Studio sync and runtime testing.
+
+
+### Customer animation readiness and final combat/UI hardening — 2026-11-22
+
+- Added Customer Idle/Walk/Eat/Happy animation slots; the Active Customers folder is now created during service initialization so the client presentation watcher never waits for a folder that may not exist.
+- Hardened revival: the server now bounds its wait for the respawned character, preserves the revived player if their root part is delayed, and catches unexpected errors so the consumable lock is always released and the item can be restored on failure.
+- Improved procedural weapon presentation by class: melee swings, magic support-hand poses, heavy-weapon holds, and a short equip blend. Published clips still override the procedural fallback when configured.
+- No custom animation/sound IDs are fabricated. These remain owner-published assets and require Studio validation.
