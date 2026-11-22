@@ -164,3 +164,10 @@ The client script `src/client/ChocoChaosDefenseFeedback.client.luau` displays se
 ## Additional fantasy weapon models
 
 The roster/catalog now includes Lollipop Hammer, Cocoa Scepter, Gumdrop Bow, and Marshmallow Blaster. Their combat values reuse existing roster archetype profiles; the Studio generator creates distinctive candy/fantasy silhouettes for the hammer, scepter, and bow. Re-run `studio/GenerateWeaponDefenseTemplates.luau` in Edit mode after syncing to generate these new Tool templates. Existing custom Tool models are preserved by the generator.
+
+
+## Customer rig generation
+
+Run `studio/GenerateCustomerRigTemplates.luau` in Studio Edit mode after syncing source. It creates a generic R15 town customer with a chocolate apron and cap in `ServerStorage/ChocoChaosCustomerTemplates/Chocolate Customer`, and preserves a custom template if one already exists. Customer pacing is configured at 22 seconds with a maximum of 3 active shoppers. The client controller provides procedural walk/eat/happy motion until published animation IDs are assigned.
+
+Rare chest loot now includes a 200 AmmoBoxes reward option, matching the 200-box turret reload requirement, so a single successful ammo drop can reload one turret.
