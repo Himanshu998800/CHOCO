@@ -115,3 +115,8 @@ studio/GenerateWeaponDefenseTemplates.luau creates 16 original, stylized chocola
 - Added a server-authoritative MatchResultService and a client match-end panel.
 - Day 333 victory, Town Heart defeat, and other match-end reasons are shown with day/mode/difficulty.
 - Return-to-lobby teleport is implemented but remains disabled until Matchmaking.LobbyPlaceId is set. No win/loss reward amounts were invented.
+
+
+## Static readiness audit
+
+studio/ValidateChocoChaosReadiness.luau checks source mapping, map objects, queue pads, named shop stations, rig templates, configs, place IDs, and required assets. It does not modify the place or start a Play session. Run it only after source/content integration to identify blockers before final RBXL generation.

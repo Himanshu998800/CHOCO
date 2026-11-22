@@ -151,3 +151,9 @@
 - Matchmaking.LobbyPlaceId remains 0, so the return button correctly reports that lobby teleport is not configured. A valid Lobby PlaceId is still required.
 - Win/loss settlement rewards remain unimplemented because the exact retention/reward amounts and revive rules are not approved.
 - Teleport behavior has not been runtime-tested.
+
+
+## Static readiness tooling — 2026-11-22
+
+- Added studio/ValidateChocoChaosReadiness.luau to report missing runtime source, map structures, ServerStorage templates, gameplay config values, and PlaceIds.
+- This is a read-only Edit-mode audit, not a gameplay test. It has not been run, so the current blocker count is not yet measured.

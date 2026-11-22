@@ -249,3 +249,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added a client result panel for Day 333 victory, Town Heart defeat, and other end reasons. It displays the day, mode, and difficulty.
 - Added Matchmaking.LobbyPlaceId with a safe default of 0 and a server-validated ReturnToLobby remote. Teleporting remains disabled until the actual lobby PlaceId is supplied.
 - No defeat/win reward values were created, and no runtime or teleport test was run.
+
+
+### Static readiness validator — 2026-11-22
+
+- Added studio/ValidateChocoChaosReadiness.luau. It audits the merged source tree, lobby/town structure, shop stations, queue pads, leaderboards, rig templates, config completeness, and place IDs.
+- The validator is read-only: it reports PASS/BLOCKED/WARNING items and does not mutate the place or start a Play session.
+- It has not been executed yet; no readiness result is being claimed.

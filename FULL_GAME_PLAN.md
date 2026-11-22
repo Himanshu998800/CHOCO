@@ -390,3 +390,9 @@ These changes are source-authored and have not been executed in Studio or runtim
 - Added a server MatchResultService and client result panel for Day 333 victory, Town Heart defeat, and generic match endings.
 - The panel displays day, queue mode, and difficulty.
 - A server-validated return-to-lobby teleport path exists but remains disabled until LobbyPlaceId is configured. Settlement rewards and revive costs remain open.
+
+
+### Static readiness audit tool
+
+- Added a read-only Studio audit script to inspect source integration, map landmarks, shop stations, queue pads, leaderboards, ServerStorage templates, required config values, and separate PlaceIds.
+- Run it after Codex merges the complete source/content tree and before final RBXL generation. It does not modify the place or run gameplay.

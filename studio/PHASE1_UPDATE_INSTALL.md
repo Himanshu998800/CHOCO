@@ -57,4 +57,6 @@ MatchResultService and ChocoChaosMatchResult.client.luau are source-mapped runti
 
 - Do not run studio/BuildPhase1.luau; it replaces the Phase 1 root.
 - Keep the known-good CHOCO_CHAOS.rbxl checkpoint until Codex has merged the source and inspected the generated place.
-- No Play tests, live publishing, or RBXL replacement until the owner explicitly requests that step.
+- Before final RBXL generation, run studio/ValidateChocoChaosReadiness.luau in Edit mode to produce a read-only list of missing assets/configs. It does not start a Play session.
+
+No Play tests, live publishing, or RBXL replacement until the owner explicitly requests that step.

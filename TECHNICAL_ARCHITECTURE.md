@@ -146,3 +146,9 @@ Chocolate sale payout uses GrossPerPlayer: perPlayer = SaleCoins × PartySalePay
 - MatchResultService subscribes to MatchState.MatchEnded, sends a structured result payload to all still-present match participants, and only authorizes players recorded in that ended session to request a return.
 - ChocoChaosMatchResult.client.luau displays the Day 333 victory, Town Heart defeat, or generic match-end result and exposes a return action.
 - GameConfig.Matchmaking.LobbyPlaceId defaults to 0. ReturnToLobby remains fail-closed until a real Lobby PlaceId is configured. No match settlement amounts or revive costs are assumed.
+
+
+## Static readiness audit
+
+- studio/ValidateChocoChaosReadiness.luau performs a read-only inspection after Rojo source and Studio content passes are merged. It checks map landmarks, queue pads, shop stations, leaderboards, ServerStorage rig/tool/defense templates, gameplay configs, and separate PlaceIds.
+- It reports blockers and warnings only. It does not write to the place, generate the RBXL, or start a Play session.

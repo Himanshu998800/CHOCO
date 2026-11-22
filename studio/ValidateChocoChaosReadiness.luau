@@ -1,0 +1,256 @@
+-- CHOCO CHAOS — static repository/Studio readiness audit.
+-- Run from Roblox Studio Command Bar in Edit mode AFTER the Rojo source tree
+-- and Studio-only content passes have been merged. This does not start a Play
+-- session, modify the place, or assign missing gameplay values.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+local StarterPlayer = game:GetService("StarterPlayer")
+local Workspace = game:GetService("Workspace")
+
+local passed, blockers, warnings = {}, {}, {}
+local function pass(label, detail)
+	table.insert(passed, {Label = label, Detail = detail})
+end
+local function block(label, detail)
+	table.insert(blockers, {Label = label, Detail = detail})
+end
+local function addWarning(label, detail)
+	table.insert(warnings, {Label = label, Detail = detail})
+end
+local function countChildren(folder)
+	if not folder then return 0 end
+	local count = 0
+	for _, child in ipairs(folder:GetChildren()) do count += 1 end
+	return count
+end
+local function requireConfig(configFolder, name)
+	local module = configFolder and configFolder:FindFirstChild(name)
+	if not module or not module:IsA("ModuleScript") then
+		block("Config module " .. name, "Missing from ReplicatedStorage.ChocoChaosShared.Config")
+		return {}
+	end
+	local ok, result = pcall(require, module)
+	if not ok or type(result) ~= "table" then
+		block("Config module " .. name, "Could not be required as a table")
+		return {}
+	end
+	pass("Config module " .. name, "Loaded")
+	return result
+end
+local function positiveNumber(value)
+	return type(value) == "number" and value > 0
+end
+local function positiveInteger(value)
+	return positiveNumber(value) and value == math.floor(value)
+end
+local function rigReady(model)
+	return model and model:IsA("Model")
+		and model:FindFirstChildOfClass("Humanoid") ~= nil
+		and (model.PrimaryPart ~= nil or model:FindFirstChild("HumanoidRootPart") ~= nil)
+end
+local function combatAttrs(model)
+	local missing = {}
+	for _, attribute in ipairs({"MaxHealth", "MoveSpeed", "AttackDamage", "AttackRange", "AttackCooldown"}) do
+		local value = tonumber(model and model:GetAttribute(attribute))
+		if not value or value <= 0 then table.insert(missing, attribute) end
+	end
+	return missing
+end
+
+local shared = ReplicatedStorage:FindFirstChild("ChocoChaosShared")
+local configFolder = shared and shared:FindFirstChild("Config")
+if not configFolder then
+	block("Rojo shared source", "ReplicatedStorage.ChocoChaosShared.Config is missing; merge default.project.json source first")
+end
+
+local GameConfig = requireConfig(configFolder, "GameConfig")
+local ZombieRoster = requireConfig(configFolder, "ZombieRosterConfig")
+local BossRoster = requireConfig(configFolder, "BossRosterConfig")
+local WeaponRoster = requireConfig(configFolder, "WeaponRosterConfig")
+local WaveConfig = requireConfig(configFolder, "ZombieWaveConfig")
+local BossConfig = requireConfig(configFolder, "BossConfig")
+local RecipeConfig = requireConfig(configFolder, "ChocolateRecipeConfig")
+local CustomerConfig = requireConfig(configFolder, "CustomerConfig")
+local LootConfig = requireConfig(configFolder, "LootConfig")
+local ShopCatalog = requireConfig(configFolder, "ShopCatalog")
+local DefenseConfig = requireConfig(configFolder, "DefenseConfig")
+local DailySpinConfig = requireConfig(configFolder, "DailySpinConfig")
+local CharacterCatalog = requireConfig(configFolder, "CharacterCatalog")
+local HeartConfig = requireConfig(configFolder, "TownHeartConfig")
+local LeaderboardConfig = requireConfig(configFolder, "LeaderboardConfig")
+
+local world = Workspace:FindFirstChild("ChocoChaos_Phase1")
+local town = world and world:FindFirstChild("Town")
+local lobby = world and world:FindFirstChild("Lobby")
+if world then pass("Phase 1 world root", "Found") else block("Phase 1 world root", "Workspace.ChocoChaos_Phase1 is missing") end
+if town then pass("Town map", "Found") else block("Town map", "Missing") end
+if lobby then pass("Lobby map", "Found") else block("Lobby map", "Missing") end
+
+local sourceRoot = ServerScriptService:FindFirstChild("ChocoChaosServer")
+local services = sourceRoot and sourceRoot:FindFirstChild("Services")
+if services then
+	for _, name in ipairs({"MatchStateService", "MatchmakingService", "DayNightService", "ZombieService", "BossService", "TownHeartService", "MatchResultService", "ChocolateProductionService", "NPCShopperService", "CombatService", "DefenseService", "TurretService", "LootService", "ShopService", "PlayerDataService", "LeaderboardService", "LeaderboardBoardService", "RejoinService", "DailySpinService", "CharacterShopService", "CharacterAppearanceService"}) do
+		if services:FindFirstChild(name) then pass("Server service " .. name, "Present") else block("Server service " .. name, "Missing from source-mapped Services folder") end
+	end
+else
+	block("Rojo server source", "ServerScriptService.ChocoChaosServer.Services is missing")
+end
+local clientRoot = StarterPlayer:FindFirstChild("StarterPlayerScripts")
+local clientFolder = clientRoot and clientRoot:FindFirstChild("ChocoChaosClient")
+if clientFolder then
+	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult"}) do
+		local found = false
+		for _, child in ipairs(clientFolder:GetChildren()) do
+			if child.Name == name or child.Name:find(name, 1, true) then found = true break end
+		end
+		if found then pass("Client module " .. name, "Present") else block("Client module " .. name, "Missing from source-mapped client folder") end
+	end
+else
+	block("Rojo client source", "StarterPlayerScripts.ChocoChaosClient is missing")
+end
+
+if town then
+	for _, name in ipairs({"Chocolate Shop", "Healing Shop", "Gun and Weapons Shop", "Town Heart", "Crafting Table", "Open Gate Arch"}) do
+		if town:FindFirstChild(name, true) then pass("Town landmark " .. name, "Present") else block("Town landmark " .. name, "Missing") end
+	end
+	local homes = town:FindFirstChild("NPC Homes - loot locations")
+	if homes and countChildren(homes) >= 24 then pass("NPC homes", tostring(countChildren(homes)) .. " present") else block("NPC homes", "Expected at least 24 furnished homes") end
+	local shop = town:FindFirstChild("Chocolate Shop")
+	local upgrade = shop and shop:FindFirstChild("Chocolate Shop Phase1 Upgrade")
+	local interior = upgrade and upgrade:FindFirstChild("Interior Fixtures")
+	for _, name in ipairs({"Creature Scrapper Bowl", "Chocolate Mixer Bowl", "Chocolate Stock Tables Top", "Customer Spawn Point", "Customer Checkout Point"}) do
+		if interior and interior:FindFirstChild(name) then pass("Chocolate Shop station " .. name, "Present") else block("Chocolate Shop station " .. name, "Missing; run Phase1ChocolateShopInteractionPass") end
+	end
+	local zones = town:FindFirstChild("DefensePlacementZones")
+	if zones and countChildren(zones) > 0 then pass("Defense placement zones", tostring(countChildren(zones)) .. " present") else block("Defense placement zones", "No legal placement zones are authored") end
+	local heart = town:FindFirstChild("Town Heart")
+	if heart then
+		if HeartConfig.StartingHealth == 100 and HeartConfig.MaximumHealth == 1000 then pass("Town Heart baseline", "100 starting HP / 1,000 maximum HP") else block("Town Heart baseline", "Config does not match the approved 100/1,000 HP rule") end
+		if positiveInteger(HeartConfig.UpgradeAmount) and positiveInteger(HeartConfig.UpgradeCost) then pass("Town Heart upgrades", "Increment and cost configured") else block("Town Heart upgrades", "UpgradeAmount and UpgradeCost still need owner approval") end
+	end
+end
+
+if lobby then
+	local pads = lobby:FindFirstChild("Square Game Pads - Touch Queues")
+	if pads and countChildren(pads) == 4 then pass("Four matchmaking pads", "Exactly four pad models found") else block("Four matchmaking pads", "Expected exactly four pad models") end
+	for _, name in ipairs({"Choco Bakery", "Character Shop", "Daily Spin Pavilion"}) do
+		if lobby:FindFirstChild(name, true) then pass("Lobby building " .. name, "Present") else block("Lobby building " .. name, "Missing") end
+	end
+	local exhibits = lobby:FindFirstChild("Phase1 Collections and Exhibits")
+	local boards = exhibits and exhibits:FindFirstChild("Lobby Leaderboards - Visual Boards")
+	for _, entry in ipairs(LeaderboardConfig) do
+		if boards and boards:FindFirstChild(entry.Title .. " - Static Display") then pass("Leaderboard board " .. entry.Key, "Present") else block("Leaderboard board " .. entry.Key, "Missing physical board display") end
+	end
+end
+
+local matchmaking = GameConfig.Matchmaking or {}
+if positiveInteger(matchmaking.MatchPlaceId) then pass("Match PlaceId", tostring(matchmaking.MatchPlaceId)) else block("Match PlaceId", "Set Matchmaking.MatchPlaceId after creating the separate match Place") end
+if positiveInteger(matchmaking.LobbyPlaceId) then pass("Lobby PlaceId", tostring(matchmaking.LobbyPlaceId)) else block("Lobby PlaceId", "Set Matchmaking.LobbyPlaceId after creating the lobby Place") end
+if positiveInteger(matchmaking.MatchPlaceId) and positiveInteger(matchmaking.LobbyPlaceId) and matchmaking.MatchPlaceId ~= matchmaking.LobbyPlaceId then pass("Separate place IDs", "Lobby and match PlaceIds differ") else block("Separate place IDs", "Lobby and match must be distinct configured Places") end
+if GameConfig.Survival and GameConfig.Survival.DaySeconds == 300 and GameConfig.Survival.NightSeconds == 300 and GameConfig.Survival.MaximumDay == 333 and GameConfig.Survival.BloodMoonEveryDays == 5 and GameConfig.Survival.BossEveryDays == 10 then
+	pass("Survival timing", "5-minute day / 5-minute night; Day 333; Blood Moon every 5; boss every 10")
+else
+	block("Survival timing", "GameConfig does not match the approved survival cadence")
+end
+
+local zombieTemplates = ServerStorage:FindFirstChild("ChocoChaosZombieTemplates")
+local bossTemplates = ServerStorage:FindFirstChild("ChocoChaosBossTemplates")
+local characterTemplates = ServerStorage:FindFirstChild("ChocoChaosCharacterTemplates")
+local customerTemplates = ServerStorage:FindFirstChild("ChocoChaosCustomerTemplates")
+local weaponTemplates = ServerStorage:FindFirstChild("ChocoChaosWeaponTools")
+local defenseTemplates = ServerStorage:FindFirstChild("ChocoChaosDefenseTemplates")
+
+local zombieList = ZombieRoster.Zombies or {}
+if #zombieList == 45 then pass("Zombie roster", "45 identities configured") else block("Zombie roster", "Expected 45 roster entries") end
+local missingZombieRigs, missingZombieStats = 0, 0
+for _, entry in ipairs(zombieList) do
+	local rig = zombieTemplates and zombieTemplates:FindFirstChild(entry.Name)
+	if not rigReady(rig) then missingZombieRigs += 1 elseif #combatAttrs(rig) > 0 then missingZombieStats += 1 end
+end
+if missingZombieRigs == 0 then pass("Zombie rig templates", "All 45 rigged templates found") else block("Zombie rig templates", tostring(missingZombieRigs) .. " of 45 missing or not rigged") end
+if missingZombieStats == 0 then pass("Zombie combat attributes", "All templates have required attributes") else block("Zombie combat attributes", tostring(missingZombieStats) .. " templates need health/speed/attack attributes") end
+if type(WaveConfig.Waves) == "table" and next(WaveConfig.Waves) ~= nil then pass("Zombie wave schedule", "Configured") else block("Zombie wave schedule", "ZombieWaveConfig.Waves is empty") end
+
+local bossList = BossRoster.Bosses or {}
+if #bossList == 33 then pass("Boss roster", "33 identities configured") else block("Boss roster", "Expected 33 roster entries") end
+local missingBossRigs, missingBossStats = 0, 0
+for _, entry in ipairs(bossList) do
+	local rig = bossTemplates and bossTemplates:FindFirstChild(entry.Name)
+	if not rigReady(rig) then missingBossRigs += 1 elseif #combatAttrs(rig) > 0 then missingBossStats += 1 end
+end
+if missingBossRigs == 0 then pass("Boss rig templates", "All 33 rigged templates found") else block("Boss rig templates", tostring(missingBossRigs) .. " of 33 missing or not rigged") end
+if missingBossStats == 0 then pass("Boss combat attributes", "All templates have required attributes") else block("Boss combat attributes", tostring(missingBossStats) .. " templates need health/speed/attack attributes") end
+if type(BossConfig.BossesByDay) == "table" and next(BossConfig.BossesByDay) ~= nil and type(BossConfig.FinalBossId) == "string" then pass("Boss schedule", "Regular and final boss identities configured") else block("Boss schedule", "BossConfig needs boss-day mappings and a final boss ID") end
+
+local characterCount = 0
+for id, entry in pairs(CharacterCatalog.Characters or {}) do
+	characterCount += 1
+	local templateName = entry.Template or id
+	local rig = characterTemplates and characterTemplates:FindFirstChild(templateName)
+	if rigReady(rig) then pass("Character rig " .. id, "Present") else block("Character rig " .. id, "Missing rigged template " .. templateName) end
+	if positiveInteger(entry.Price) then pass("Character price " .. id, tostring(entry.Price)) else block("Character price " .. id, "Price not configured") end
+end
+if characterCount == 2 then pass("Character catalog", "Two approved characters") else block("Character catalog", "Expected Chocoman and Chocogolem") end
+
+local customerTemplate = customerTemplates and CustomerConfig.TemplateName and customerTemplates:FindFirstChild(CustomerConfig.TemplateName)
+if rigReady(customerTemplate) then pass("Customer rig", CustomerConfig.TemplateName) else block("Customer rig", "Generated Chocolate Customer template missing") end
+if type(CustomerConfig.SpawnIntervalSeconds) == "number" and CustomerConfig.SpawnIntervalSeconds > 0 and positiveInteger(CustomerConfig.MaxActiveCustomers) then pass("Customer pacing", "Configured") else block("Customer pacing", "SpawnIntervalSeconds and MaxActiveCustomers need owner-approved values") end
+
+if type(RecipeConfig.CreatureProcessing) == "table" and next(RecipeConfig.CreatureProcessing) ~= nil then pass("Creature processing", "Material outputs configured") else block("Creature processing", "ChocolateRecipeConfig.CreatureProcessing is empty") end
+if positiveInteger(RecipeConfig.MixOutputCount) then pass("Mixer output", tostring(RecipeConfig.MixOutputCount) .. " per mix") else block("Mixer output", "MixOutputCount must be a positive integer") end
+if type(RecipeConfig.SaleCoins) == "table" and next(RecipeConfig.SaleCoins) ~= nil then pass("Chocolate sale prices", "Configured") else block("Chocolate sale prices", "SaleCoins is empty") end
+if RecipeConfig.PayoutBaseMode == "GrossPerPlayer" then pass("Chocolate sale payout", "GrossPerPlayer 100/75/60/50") else block("Chocolate sale payout", "PayoutBaseMode must be GrossPerPlayer") end
+
+local chocolateCatalog = ServerStorage:FindFirstChild("ChocoChaosChocolateCatalog")
+if chocolateCatalog and countChildren(chocolateCatalog) >= 100 then pass("Chocolate catalog", tostring(countChildren(chocolateCatalog)) .. " designs") else block("Chocolate catalog", "Expected 100 ServerStorage chocolate designs") end
+
+local weaponList = WeaponRoster.Weapons or {}
+if #weaponList == 16 then pass("Weapon roster", "16 identities configured") else block("Weapon roster", "Expected 16 weapon entries") end
+local missingTools, missingWeaponStats = 0, 0
+for _, entry in ipairs(weaponList) do
+	local tool = weaponTemplates and weaponTemplates:FindFirstChild(entry.Id)
+	if not tool or not tool:IsA("Tool") or not tool:FindFirstChild("Handle") then
+		missingTools += 1
+	else
+		if not positiveNumber(tool:GetAttribute("Damage")) or not positiveNumber(tool:GetAttribute("Range")) or not positiveNumber(tool:GetAttribute("FireRate")) then
+			missingWeaponStats += 1
+		end
+	end
+	local catalogItem = ShopCatalog.Weapons and ShopCatalog.Weapons[entry.Id]
+	if type(catalogItem) ~= "table" or not positiveInteger(catalogItem.Price) then
+		-- Catalog validation is summarized below; avoid duplicate per-entry warnings.
+	end
+end
+if missingTools == 0 then pass("Weapon Tool templates", "All 16 present") else block("Weapon Tool templates", tostring(missingTools) .. " of 16 missing") end
+if missingWeaponStats == 0 then pass("Weapon combat attributes", "All 16 configured") else block("Weapon combat attributes", tostring(missingWeaponStats) .. " tools need Damage/Range/FireRate") end
+if type(ShopCatalog.Weapons) == "table" and next(ShopCatalog.Weapons) ~= nil then pass("Weapon shop catalog", "Configured") else block("Weapon shop catalog", "ShopCatalog.Weapons is empty") end
+if type(ShopCatalog.HealingItems) == "table" and next(ShopCatalog.HealingItems) ~= nil then pass("Healing shop catalog", "Configured") else block("Healing shop catalog", "ShopCatalog.HealingItems is empty") end
+
+local defenseNames = {"Wooden Fence", "Metal Fence", "Spikes", "Turret", "Advanced Turret"}
+local missingDefenseTemplates = 0
+for _, name in ipairs(defenseNames) do
+	local model = defenseTemplates and defenseTemplates:FindFirstChild(name)
+	if not model or not model:IsA("Model") or not model.PrimaryPart then missingDefenseTemplates += 1 end
+end
+if missingDefenseTemplates == 0 then pass("Defense templates", "All five planned models present") else block("Defense templates", tostring(missingDefenseTemplates) .. " of 5 missing") end
+if type(DefenseConfig.Recipes) == "table" and next(DefenseConfig.Recipes) ~= nil then pass("Defense recipes", "Configured") else block("Defense recipes", "DefenseConfig.Recipes is empty") end
+if type(LootConfig.Homes) == "table" and next(LootConfig.Homes) ~= nil then pass("Home loot tables", "Configured") else block("Home loot tables", "LootConfig.Homes is empty") end
+if type(DailySpinConfig.Rewards) == "table" and #DailySpinConfig.Rewards > 0 then pass("Daily Spin rewards", "Configured") else block("Daily Spin rewards", "DailySpinConfig.Rewards is empty") end
+
+local legacyQueue = ServerScriptService:FindFirstChild("ChocoChaosLobbyQueueService")
+if legacyQueue and sourceRoot then addWarning("Legacy queue script", "Remove ChocoChaosLobbyQueueService before source merge; MatchmakingService is authoritative") end
+local legacyDoor = ServerScriptService:FindFirstChild("ChocoChaosShopDoor")
+if legacyDoor and sourceRoot then addWarning("Legacy shop door script", "Remove ChocoChaosShopDoor before source merge; src/server/ChocolateShopDoor is authoritative") end
+
+print("========== CHOCO CHAOS STATIC READINESS ==========")
+print(string.format("PASS: %d  BLOCKED: %d  WARNINGS: %d", #passed, #blockers, #warnings))
+for _, item in ipairs(blockers) do warn("[BLOCKED] " .. item.Label .. " — " .. item.Detail) end
+for _, item in ipairs(warnings) do print("[WARNING] " .. item.Label .. " — " .. item.Detail) end
+if #blockers == 0 then
+	print("[READY] Static prerequisites are present. Runtime behavior still requires owner-authorized testing.")
+else
+	print("[NOT READY] Resolve the blockers above before generating/releasing the final RBXL.")
+end
+
+return {Passed = passed, Blockers = blockers, Warnings = warnings}

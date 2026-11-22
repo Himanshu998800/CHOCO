@@ -167,3 +167,9 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - The panel displays Day 333 victory, Town Heart defeat, or another match end with day/mode/difficulty.
 - ReturnToLobby is server-validated but disabled until GameConfig.Matchmaking.LobbyPlaceId is configured.
 - Win/loss rewards and revive costs remain unconfigured; no values were invented.
+
+
+### Static readiness audit — 2026-11-22
+
+- Added studio/ValidateChocoChaosReadiness.luau for read-only inspection of source integration, map structures, templates, config values, and place IDs.
+- It is not a gameplay test and has not been run.
