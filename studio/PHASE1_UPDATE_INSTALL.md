@@ -179,3 +179,10 @@ The following old client scripts are intentionally left as comment-only stubs: `
 
 
 Resident display rigs with Motor6D joints now receive a lightweight client-side procedural walk cycle while the server moves them around their homes during Day. Static display models without rig joints still use whole-model movement and cannot show limb articulation until replaced with a proper rig.
+
+
+## Read-only readiness validation
+
+After syncing source and running the Studio asset generators, run `studio/ValidateChocoChaosSetup.luau` in Edit mode. It checks the required map folders and models, generated ServerStorage assets, weapon/shop/stat consistency, defense recipe templates, consumable and loot config, customer NPC setup, place IDs, zombie/boss schedules, and animation/sound asset slots. It prints PASS/WARN/BLOCK totals and makes no changes to the place.
+
+Current source-level blockers to resolve before the game can be called ready: `GameConfig.Matchmaking.MatchPlaceId` and `LobbyPlaceId` are still 0; `ZombieWaveConfig.Waves` is empty; `BossConfig.Bosses` and `BossesByDay` are empty. The validator will report these as BLOCK items.
