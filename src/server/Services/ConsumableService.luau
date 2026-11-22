@@ -177,6 +177,7 @@ function Service.Use(player, itemId, targetUserId)
 end
 
 function Service.Init()
+	Players.RespawnTime = 20 -- leaves a short, readable window for a teammate revival
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local remote = remotes:FindFirstChild("UseConsumable") or Instance.new("RemoteFunction")
 	remote.Name, remote.Parent = "UseConsumable", remotes
