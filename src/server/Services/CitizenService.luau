@@ -72,6 +72,7 @@ end
 local function hideAtNight(state)
 	if not state.Model.Parent then return end
 	state.Busy = true
+	state.Model:SetAttribute("ChocoCitizenWalking", false)
 	movePivot(state, state.HomePivot, 2.5)
 	setVisible(state, false)
 	state.Model:SetAttribute("CitizenSheltered", true)
@@ -91,7 +92,10 @@ local function roamDuringDay(state, token)
 		local offset = Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
 		local targetPosition = homePosition + offset
 		local target = CFrame.new(targetPosition) * (home - home.Position)
-		if not movePivot(state, target, math.random(4, 7)) then break end
+		state.Model:SetAttribute("ChocoCitizenWalking", true)
+		local moved = movePivot(state, target, math.random(4, 7))
+		state.Model:SetAttribute("ChocoCitizenWalking", false)
+		if not moved then break end
 		task.wait(math.random(2, 5))
 	end
 	state.Busy = false
