@@ -1,0 +1,100 @@
+# CHOCO CHAOS — Animation and Audio System
+
+Status: implementation specification; animation/audio asset IDs and runtime wiring are still pending. Do not mark these features complete until the assets are uploaded, wired, and checked in Studio.
+
+## Design goals
+
+All animation and audio must be event-driven, reusable, multiplayer-visible where appropriate, and safe to run on both R6 and R15-compatible rigs. Gameplay decisions stay server-authoritative. Clients may play presentation effects, but they must never decide damage, inventory, sales, rewards, or match state.
+
+## 1. Zombie animation profiles
+
+Every generated zombie/boss template should carry a visual profile attribute, separate from combat balance:
+- `ChocoAnimationProfile`: Walker, Runner, Heavy, Crawler, Exploder, Boss, or Custom.
+- `ChocoSpawnEffect`: Standard, CocoaBurst, SmokePuff, or Portal.
+- `ChocoSoundProfile`: Zombie, Runner, Heavy, Crawler, Exploder, or Boss.
+
+Animation clips to author/upload: Idle, Walk, Run, Attack, HitReact, Death, Spawn, and Special. Runners use a faster run cycle; heavy/big creatures use a slower, weightier walk and attack; crawlers use a low locomotion set. The Exploder gets a distinct warning/charge and defeat sequence. Its blast is a stylized, non-realistic visual shockwave and sound cue; any actual gameplay effect remains controlled by server-side combat rules and approved balance config.
+
+Do not derive health, speed, attack damage, radius, cooldown, or wave counts from visual profile names. Those remain in the approved gameplay configs.
+
+## 2. Player weapon animations
+
+Author clips by fictional weapon category, not by individual real-world firearm mechanism:
+- Equip / Unequip
+- Idle hold
+- Aim
+- Use / Fire
+- Reload (only for weapons that later receive a reload system)
+- Hit / melee swing for melee tools
+
+The existing weapon names and combat validation remain unchanged. Animation playback must not bypass server validation or create a client-side damage path. The server remains authoritative for hits and cooldowns.
+
+## 3. Chocolate production
+
+Mixer sequence: idle machine loop, ingredient drop-in, mixing/whisk motion, progress pulse, finished chocolate reveal, and pickup. Play the completion sound only after the server confirms that mixing succeeded. Do not play a success animation on rejected or failed mixing requests.
+
+The mixer station currently exists as a named shop fixture; a dedicated animated machine model still needs to be added to the saved place. The visual pass must preserve the station's current location and all existing map geometry.
+
+## 4. Eating chocolate
+
+Add a server-validated EatChocolate request that consumes one item from the player's actual match inventory before any animation or sound is played. On success, play the character eating animation, a small chocolate bite/vanish effect, and a short playful "yum yum yum" voice/sound. On failure, do not play the success effect. Apply a short server-side cooldown to prevent spam. The exact sound should be an original/appropriately licensed asset, not a copied cartoon recording.
+
+## 5. NPC customer lifecycle
+
+Customers should use pathfinding and matching locomotion clips:
+Spawn/Enter → Walk to display → Browse/Idle → Walk to checkout → Receive chocolate → Eat/Happy reaction → Exit/Despawn.
+
+The sale/payout happens only after the server confirms the purchase. The eating animation and yum sound happen only after that success. Customer spawn interval and active-customer cap remain unset until approved values are supplied. Do not make the NPC spawner appear enabled while its config or rig is missing.
+
+## 6. Day/night presentation
+
+Keep the existing five-minute day / five-minute night gameplay schedule. Add smooth, replicated lighting transitions:
+- Day: warm sunlight, clear visibility, calm town ambience.
+- Sunset: gradual warm shift, long shadows, shop lights begin to glow.
+- Night: cooler/darker lighting, moonlight, atmospheric fog, street lamps and shop windows lit.
+- Blood Moon: red-tinted atmosphere and distinct ambience on the configured five-day cadence.
+- Boss Night: additional distant boss ambience and visual cues on the configured ten-day cadence.
+- Sunrise: gradual return to daylight and a sunrise ambience cue.
+
+Lighting changes are cosmetic only. They must not alter damage, zombie stats, movement, or survival timing.
+
+## 7. Sound event catalogue
+
+Use one centralized sound registry with configurable Roblox asset IDs and volume/rolloff settings. Required events:
+- Zombie: spawn, footsteps, idle groan, chase, attack, hit, defeat, special/exploder warning, special burst.
+- Weapons: equip, use/fire, melee swing, impact, reload where applicable.
+- Production: ingredient drop, mixer start/loop, mixer finish, chocolate pickup, stock restock.
+- Shop/NPC: door bell, customer footsteps, browse, order, purchase, eating/yum, happy reaction, leave.
+- World: day ambience, sunset, night ambience, blood moon, boss night, sunrise, lamps.
+- UI: button, panel open/close, purchase success/failure, warning.
+
+Audio should be spatial for world/NPC/weapon events, with distance rolloff and rate limits. Avoid looping one-shots, overlapping repeated sounds, or excessive simultaneous emitters. Add a user master-audio setting and respect it for every client-side sound.
+
+## 8. Required asset work and acceptance checks
+
+Animation clips must be authored in Roblox Animation Editor and published to an account/group that owns the experience. Record each resulting `rbxassetid://...` in the central config. Audio clips must likewise be uploaded/approved and have their IDs recorded. Never invent IDs or point at random public assets.
+
+Acceptance checks (after owner authorizes Studio testing):
+1. Each zombie profile visibly uses its correct idle and locomotion clips.
+2. Attack, hit, death, and special clips do not get stuck or override one another.
+3. Big/fast/crawler profiles are visually distinct without silently changing balance values.
+4. Each weapon category plays the correct equip/use animation; the server still validates every hit.
+5. Mixer animation and success sound play only after successful server mixing.
+6. Eating consumes exactly one owned chocolate; failed requests produce no animation/sound.
+7. Customers enter, browse, checkout, eat after confirmed sale, and leave without getting stuck.
+8. Day/night, blood moon, boss night, and sunrise transitions blend smoothly and do not change the existing schedule.
+9. Master audio off mutes all presentation sounds.
+10. No missing animation/audio asset warnings, no duplicate event connections, and no significant frame-rate regression.
+
+## Implementation order
+
+1. Central animation/audio registry and presentation event service.
+2. Day/night lighting and ambience.
+3. Zombie locomotion, profile clips, spawn/defeat presentation.
+4. Player weapon equip/use animations.
+5. Mixer sequence and success feedback.
+6. Server-validated chocolate eating.
+7. Customer lifecycle and reactions.
+8. Audio polish, master-volume integration, and performance pass.
+
+Do not claim this feature set is complete based on this document alone. The existing project currently has zombie pathfinding, server-validated weapon hits, server-side chocolate mixing, customer pathfinding/purchase flow, and the day/night timer, but the animation/audio assets and full presentation wiring are still outstanding.
