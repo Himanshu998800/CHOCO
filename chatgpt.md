@@ -445,3 +445,9 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added `Sway` to `ChocoChaosAmbientAnimation.client.luau`; animated the in-match health bar/damage response and smoothed zombie overhead health bars.
 - Expanded `ValidateChocoChaosReadiness.luau` to check cinematic road/home/lobby details, role-specific rig/tool/chocolate upgrades, visible kiosk samples, animation profile assignment and presentation LocalScripts.
 - Source-only status: none of the Studio passes or new client behavior have been executed in Roblox Studio here. No saved RBXL, Play test, screenshots, desktop/mobile QA or asset placement verification has been done. Published animation IDs remain empty; procedural motion is a fallback, not a replacement for authored clips.
+
+
+### Carry, salvage and scrapper visual follow-up — 2026-11-22
+- Extended `studio/Phase1CinematicDetailPass.luau` to finish all eight consumable/ammo pickup models with readable enamel nameplates and float accents; finish six salvage templates and the generated salvageable props in homes with material/yield badges; and add an enamel sign/status jewels to the Town Scrapper.
+- Expanded `ValidateChocoChaosReadiness.luau` to check all eight pickup finishes, all six salvage-template finishes, all generated home salvage props and the scrapper presentation details.
+- These are additive decorative details. The existing ProximityPrompts, item IDs, salvage yields, tools, combat stats and economy are unchanged. Studio application and interaction clearance checks remain pending.
