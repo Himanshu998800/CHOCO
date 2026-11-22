@@ -236,3 +236,5 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added `studio/ConfigureCreaturePresentationProfiles.luau` to tag generated zombie/boss rigs as Walker, Runner, Heavy, Crawler, Exploder, or Boss. These tags are visual only and do not change combat balance.
 - Added Studio setup notes to `studio/PHASE1_UPDATE_INSTALL.md`.
 - This is a source foundation only. No Roblox animation IDs are configured, so no animation clip can play until the owner authors and publishes the assets. Attack, hit-react, spawn, special, weapon, mixer, eating, and customer animation events remain outstanding. No Studio execution or gameplay test was performed.
+
+- Follow-up visual pass: the client presentation controller now adds a brief non-colliding spawn pulse for newly appearing zombies and a larger cosmetic shockwave when an Exploder-profile zombie is defeated. The effect is visual-only and applies no damage or gameplay force. Still requires Studio inspection.
