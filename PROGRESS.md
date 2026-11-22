@@ -304,3 +304,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 ## New approved feature scope — 2026-11-22
 - Added BAG_VACUUM_SALVAGE_UPGRADES.md covering Starter Sack (6 slots), upgradeable sack tiers, Vacuum Bag (15 zombie capacity), contextual Drop/Throw, home-prop salvage and Scrapper deposits, server-authoritative gun reload/ammo, Town Heart upgrades and shop equipment progression.
 - This is currently a design/acceptance specification. Runtime code and Studio asset integration are not yet complete; do not describe these systems as playable.
+
+
+### Defense placement usability — 2026-11-22
+
+- Crafting UI now overlays local green floor markers/outlines over valid invisible placement zones during place/move mode. Markers clear on success, closing the panel, leaving the crafting area, or match end; failed placement keeps the mode active for correction.
+- Updated town layout generator output to match the current source configuration state. No Studio visual test performed.
