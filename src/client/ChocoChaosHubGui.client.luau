@@ -169,9 +169,10 @@ recipesEmpty.Parent = recipes.body
 corner(recipesEmpty, 10)
 
 local inventory = makePanel("Inventory", "INVENTORY", "Collected items and chocolate ingredients will appear here.")
+inventory.frame.Size = UDim2.fromOffset(440, 360)
 local inventoryEmpty = Instance.new("TextLabel")
 inventoryEmpty.Position = UDim2.fromOffset(0, 74)
-inventoryEmpty.Size = UDim2.new(1, 0, 0, 142)
+inventoryEmpty.Size = UDim2.new(1, 0, 0, 184)
 inventoryEmpty.BackgroundColor3 = cocoaLight
 inventoryEmpty.Text = "YOUR INVENTORY IS EMPTY"
 inventoryEmpty.TextXAlignment = Enum.TextXAlignment.Left
@@ -188,15 +189,20 @@ corner(inventoryEmpty, 10)
 
 local function refreshInventory()
     local rows = {"CONSUMABLES"}
-    local hasItems = false
+    local consumables = {}
     for itemId, definition in pairs(ConsumableConfig.Items) do
         local count = math.max(0, tonumber(player:GetAttribute("Consumable_" .. itemId)) or 0)
-        if count > 0 then
-            hasItems = true
-            table.insert(rows, string.format("%s  ×%d", definition.Name or itemId, count))
-        end
+        if count > 0 then table.insert(consumables, {Name = definition.Name or itemId, Count = count}) end
     end
-    if not hasItems then table.insert(rows, "No consumables yet. Search houses and chests.") end
+    table.sort(consumables, function(a, b) return a.Name < b.Name end)
+    if #consumables == 0 then
+        table.insert(rows, "No consumables yet. Search houses and chests.")
+    else
+        for index = 1, math.min(4, #consumables) do
+            table.insert(rows, string.format("%s  ×%d", consumables[index].Name, consumables[index].Count))
+        end
+        if #consumables > 4 then table.insert(rows, string.format("and %d more consumable types", #consumables - 4)) end
+    end
 
     local weaponNames = {}
     local function collectTools(container)
@@ -214,7 +220,7 @@ local function refreshInventory()
         table.insert(rows, "No weapons equipped or carried.")
     else
         for index = 1, math.min(4, #weaponNames) do table.insert(rows, "• " .. weaponNames[index]) end
-        if #weaponNames > 4 then table.insert(rows, string.format("and %d more", #weaponNames - 4)) end
+        if #weaponNames > 4 then table.insert(rows, string.format("and %d more weapons", #weaponNames - 4)) end
     end
     inventoryEmpty.Text = table.concat(rows, "\n")
 end
