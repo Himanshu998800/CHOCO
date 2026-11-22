@@ -123,7 +123,8 @@ local roadDetailCount = 0
 if road and road:IsA("BasePart") then
 	local detail = ownedFolder(town, "ChocoChaos Cinematic Road Dressing")
 	local topY = road.Position.Y + road.Size.Y / 2 + 0.055
-	local crossingZ = -137
+	local forecourt = town:FindFirstChild("Chocolate Shop Forecourt")
+	local crossingZ = forecourt and (forecourt.Position.Z + forecourt.Size.Z / 2 + 5) or -137
 	local roadWidth = math.max(24, road.Size.X - 5)
 	local roadX = road.Position.X
 
@@ -192,7 +193,13 @@ if homes then
 		if house:IsA("Model") then
 			local previousDressing = house:FindFirstChild("ChocoChaos Cinematic Utility Dressing")
 			if previousDressing then previousDressing:Destroy() end
-			local boxCf, boxSize = house:GetBoundingBox()
+			local volume = house:FindFirstChild("House Volume")
+			local boxCf, boxSize
+			if volume and volume:IsA("BasePart") then
+				boxCf, boxSize = volume.CFrame, volume.Size
+			else
+				boxCf, boxSize = house:GetBoundingBox()
+			end
 			local center = boxCf.Position
 			local baseY = center.Y - boxSize.Y / 2
 			local width = boxSize.X
