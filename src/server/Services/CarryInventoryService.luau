@@ -118,6 +118,20 @@ function Service.DropItem(player, index, amount)
 	return true, "Dropped " .. slot.Name .. " x" .. amount
 end
 
+local function giveStarterSack(player)
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	if not backpack then return end
+	if backpack:FindFirstChild(Config.StarterSackName) or (player.Character and player.Character:FindFirstChild(Config.StarterSackName)) then return end
+	local tool = Instance.new("Tool")
+	tool.Name = Config.StarterSackName
+	tool.RequiresHandle = false
+	tool.CanBeDropped = false
+	tool.ToolTip = "Starter Sack • 6 storage slots"
+	tool:SetAttribute("EquipmentType", "Sack")
+	tool:SetAttribute("SackCapacity", Config.StarterSackCapacity)
+	tool.Parent = backpack
+end
+
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
@@ -129,9 +143,21 @@ function Service.Init()
 	bind("GetInventory", Service.GetInventory)
 	bind("SelectInventorySlot", Service.SelectSlot)
 	bind("DropInventoryItem", Service.DropItem)
+	local function setupPlayer(player)
+		if active(player) then
+			inventory(player)
+			giveStarterSack(player)
+			publish(player)
+		end
+		player.CharacterAdded:Connect(function()
+			task.defer(function() if active(player) then giveStarterSack(player); publish(player) end end)
+		end)
+	end
 	MatchState.MatchStarted:Connect(function()
-		for _, player in ipairs(MatchState.GetParticipants()) do inventory(player); publish(player) end
+		for _, player in ipairs(MatchState.GetParticipants()) do setupPlayer(player) end
 	end)
+	for _, player in ipairs(Players:GetPlayers()) do setupPlayer(player) end
+	Players.PlayerAdded:Connect(setupPlayer)
 	MatchState.MatchEnded:Connect(function()
 		for _, player in ipairs(Players:GetPlayers()) do inventories[player.UserId], selected[player.UserId] = nil, nil; player:SetAttribute("ChocoInventorySlotCount", 0) end
 		local folder = workspace:FindFirstChild("ChocoChaosCarryPickups")
