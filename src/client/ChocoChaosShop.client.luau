@@ -29,16 +29,6 @@ panel.Name = "ShopPanel"
 panel.AnchorPoint, panel.Position, panel.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.new(0.9, 0, 0.78, 0)
 panel.BackgroundColor3, panel.Visible, panel.Parent = Color3.fromRGB(35, 25, 27), false, gui
 local constraint = Instance.new("UISizeConstraint"); constraint.MaxSize = Vector2.new(620, 520); constraint.MinSize = Vector2.new(280, 300); constraint.Parent = panel
-local uiScale = Instance.new("UIScale")
-uiScale.Parent = gui
-local function updateScale()
-	local camera = workspace.CurrentCamera
-	if not camera then return end
-	local viewport = camera.ViewportSize
-	uiScale.Scale = math.clamp(math.min(viewport.X / 900, viewport.Y / 650), 0.72, 1)
-end
-updateScale()
-if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale) end
 local panelCorner = Instance.new("UICorner"); panelCorner.CornerRadius = UDim.new(0, 16); panelCorner.Parent = panel
 local panelStroke = Instance.new("UIStroke"); panelStroke.Color = Color3.fromRGB(214, 163, 94); panelStroke.Thickness = 1.6; panelStroke.Parent = panel
 
