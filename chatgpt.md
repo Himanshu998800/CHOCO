@@ -211,3 +211,12 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 
 - Added `studio/PolishChocoChaos3DAssetModels.luau`: generated zombie/boss/character/customer rigs receive layered chest armor, arm bracers, shin guards, rivets, and extra boss shoulder crests; generated chocolate models receive individual trays, gold edging, corner bonbon studs, and display-name plaques. Only CHOCO-generated assets are modified; custom models are preserved.
 - This pass must run after both creature and chocolate catalog generators. It is not yet executed in Studio.
+
+
+## Weapon and defense prop visual upgrade — 2026-11-22
+
+- Added `studio/PolishWeaponDefenseVisuals.luau`, to run after `GenerateWeaponDefenseTemplates.luau`.
+- Generated weapon Tools receive fictional premium finishes: sculpted enamel side panels, grip texture ribs, decorative rivets, sealed glowing cocoa energy-cell styling, status lights, and ornamental muzzle collars. Weapon IDs and catalog display names are preserved.
+- Generated turrets and defense models receive layered armour plates, brass trim, reinforced corners, base feet, and glowing cores.
+- These remain original fictional, non-functional Roblox props—not exact real-world firearm replicas. No firing/operating mechanisms or weapon balance values were added.
+- Script is committed but has not yet been run in Roblox Studio.
