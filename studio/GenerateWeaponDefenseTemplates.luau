@@ -99,8 +99,29 @@ local function makeWeapon(folder, entry, index)
 		toolPart(tool, handle, "Wafer Guard", Vector3.new(1.4, 0.18, 0.45), Vector3.new(0, 0, -0.65), GOLD, Enum.Material.Metal)
 		toolPart(tool, handle, "Chocolate Wafer Blade", Vector3.new(entry.Id == "Sword" and 0.55 or 0.38, 0.25, entry.Id == "Sword" and 3.2 or 2.1), Vector3.new(0, 0, -2.2), CREAM, Enum.Material.SmoothPlastic, Enum.PartType.Wedge)
 		toolPart(tool, handle, "Candy Pommel", Vector3.new(0.55, 0.55, 0.55), Vector3.new(0, 0, 0.75), accent, Enum.Material.Neon, Enum.PartType.Ball)
+	elseif entry.Id == "CandyBow" then
+		toolPart(tool, handle, "Candy Bow Grip", Vector3.new(0.75, 1.1, 0.65), Vector3.new(0, 0, 0), GOLD, Enum.Material.WoodPlanks)
+		toolPart(tool, handle, "Upper Wafer Bow Limb", Vector3.new(0.48, 2.7, 0.55), Vector3.new(0, 1.65, -0.1), accent, Enum.Material.SmoothPlastic, Enum.PartType.Wedge)
+		toolPart(tool, handle, "Lower Wafer Bow Limb", Vector3.new(0.48, 2.7, 0.55), Vector3.new(0, -1.65, -0.1), accent, Enum.Material.SmoothPlastic, Enum.PartType.Wedge)
+		toolPart(tool, handle, "Candy Bowstring", Vector3.new(0.12, 4.2, 0.12), Vector3.new(0, 0, -0.28), CREAM, Enum.Material.Neon)
+		toolPart(tool, handle, "Bow Bonbon", Vector3.new(0.7, 0.7, 0.7), Vector3.new(0, 0, -0.4), GOLD, Enum.Material.Neon, Enum.PartType.Ball)
+	elseif entry.Id == "FrostWand" then
+		toolPart(tool, handle, "Frost Wand Shaft", Vector3.new(0.5, 3.6, 0.5), Vector3.new(0, 0, -1.5), accent, Enum.Material.Metal, Enum.PartType.Cylinder)
+		toolPart(tool, handle, "Frost Crystal", Vector3.new(1.15, 1.6, 1.15), Vector3.new(0, 0, -3.3), CREAM, Enum.Material.Ice, Enum.PartType.Wedge)
+		toolPart(tool, handle, "Crystal Glow", Vector3.new(0.55, 0.55, 0.55), Vector3.new(0, 0, -3.3), Color3.fromRGB(140, 224, 255), Enum.Material.Neon, Enum.PartType.Ball)
+	elseif entry.Id == "SyrupSprayer" then
+		toolPart(tool, handle, "Syrup Sprayer Body", Vector3.new(1.35, 1.25, 2.4), Vector3.new(0, 0.15, -0.9), accent, Enum.Material.SmoothPlastic)
+		toolPart(tool, handle, "Syrup Glass Tank", Vector3.new(1.1, 1.5, 1.0), Vector3.new(0, 0.95, 0.45), Color3.fromRGB(214, 117, 87), Enum.Material.Glass)
+		toolPart(tool, handle, "Syrup Nozzle", Vector3.new(0.62, 0.62, 1.7), Vector3.new(0, 0.18, -2.6), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
+		toolPart(tool, handle, "Syrup Bubble", Vector3.new(0.55, 0.55, 0.55), Vector3.new(0, 0.95, 0.45), CREAM, Enum.Material.Neon, Enum.PartType.Ball)
+	elseif entry.Id == "CocoaBurstLauncher" then
+		toolPart(tool, handle, "Cocoa Burst Launcher Body", Vector3.new(1.7, 1.2, 2.8), Vector3.new(0, 0.2, -1.1), accent, Enum.Material.Metal)
+		for lane = -1, 1 do
+			toolPart(tool, handle, "Burst Candy Barrel " .. (lane + 2), Vector3.new(0.62, 0.62, 2.1), Vector3.new(lane * 0.55, 0.2, -3.2), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
+		end
+		toolPart(tool, handle, "Burst Cocoa Core", Vector3.new(0.75, 0.75, 0.75), Vector3.new(0, 0.95, -1.1), CREAM, Enum.Material.Neon, Enum.PartType.Ball)
 	else
-		-- A toy-like cocoa blaster silhouette: no realistic receiver, sights, or mechanisms.
+		-- Original toy-like cocoa blaster silhouette, intentionally non-realistic.
 		toolPart(tool, handle, "Cocoa Blaster Body", Vector3.new(1.15, 0.85, 2.2), Vector3.new(0, 0.2, -1.1), accent, Enum.Material.SmoothPlastic)
 		toolPart(tool, handle, "Wafer Candy Barrel", Vector3.new(0.58, 0.58, 1.6), Vector3.new(0, 0.2, -2.65), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
 		toolPart(tool, handle, "Frosting Muzzle", Vector3.new(0.88, 0.88, 0.5), Vector3.new(0, 0.2, -3.45), CREAM, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
