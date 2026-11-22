@@ -156,3 +156,6 @@ The client presentation source watches `Town/Active Customers` and plays the opt
 `PresentationConfig.Customer` now provides Idle, Walk, Eat, and Happy animation ID slots. The server creates `Town/Active Customers` at initialization, and the client customer presentation controller watches it. Blank IDs mean the customer lifecycle and default humanoid movement continue, but custom clips will not play until published IDs are supplied.
 
 The weapon controller includes procedural class-specific fallback poses for Melee, Magic, HeavyEnergy, and standard ranged tools, plus a short equip blend. Published owner-authored clips take precedence. Revival now uses bounded character-load waits and catches errors to avoid leaving the consumable use lock stuck.
+
+
+The client script `src/client/ChocoChaosDefenseFeedback.client.luau` displays server-confirmed results from turret ammo loading and defense repair proximity prompts.
