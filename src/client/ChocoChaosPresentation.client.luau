@@ -63,11 +63,13 @@ local function playAction(state, name)
 	local track = state.Tracks[name]
 	stopLocomotion(state)
 	state.Action = name
+	state.ActionToken = (state.ActionToken or 0) + 1
+	local actionToken = state.ActionToken
 	state.ActionUntil = os.clock() + math.max(track and track.Length or 0, name == "Spawn" and 0.65 or 0.42)
 	if track then
 		track:Play(Config.Playback.FadeTime)
 		track.Ended:Once(function()
-			if state.Destroyed then return end
+			if state.Destroyed or state.Dead or state.ActionToken ~= actionToken then return end
 			state.ActionUntil = 0
 			state.Action = nil
 			playMovement(state)
@@ -167,7 +169,7 @@ RunService.RenderStepped:Connect(function()
 		local profile = model:GetAttribute("ChocoAnimationProfile") or "Walker"
 		local moving = (state.LastSpeed or 0) > 0.5
 		local frequency = profile == "Runner" and 13 or (profile == "Heavy" or profile == "Boss") and 5 or 8
-		local amplitude = profile == "Heavy" or profile == "Boss" and 0.7 or 0.48
+		local amplitude = (profile == "Heavy" or profile == "Boss") and 0.7 or 0.48
 		local phase = now * frequency
 		local swing = moving and math.sin(phase) * amplitude or math.sin(phase * 0.5) * 0.055
 		local root = joints.RootJoint
