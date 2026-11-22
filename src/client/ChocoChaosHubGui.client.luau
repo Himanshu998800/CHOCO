@@ -213,7 +213,8 @@ local function refreshInventory()
     if #weaponNames == 0 then
         table.insert(rows, "No weapons equipped or carried.")
     else
-        for _, name in ipairs(weaponNames) do table.insert(rows, "• " .. name) end
+        for index = 1, math.min(4, #weaponNames) do table.insert(rows, "• " .. weaponNames[index]) end
+        if #weaponNames > 4 then table.insert(rows, string.format("and %d more", #weaponNames - 4)) end
     end
     inventoryEmpty.Text = table.concat(rows, "\n")
 end
