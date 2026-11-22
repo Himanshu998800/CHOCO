@@ -95,7 +95,7 @@ end)
 resultRemote.OnClientEvent:Connect(function(payload)
 	if type(payload) ~= "table" then return end
 	title.Text = tostring(payload.Title or "MATCH ENDED")
-	summary.Text = string.format("Day %d  •  %s  •  %s", tonumber(payload.Day) or 1, tostring(payload.Mode or "Unknown"), tostring(payload.Difficulty or "Unknown"))
+	summary.Text = string.format("Day %d  •  %s  •  %s\nSurvived %d full days  •  +%d permanent Choco Coins", tonumber(payload.Day) or 1, tostring(payload.Mode or "Unknown"), tostring(payload.Difficulty or "Unknown"), tonumber(payload.DaysSurvived) or 0, tonumber(payload.ChocoCoinsAwarded) or 0)
 	canReturn = payload.CanReturnToLobby == true
 	if canReturn then
 		returnButton.Text = "RETURN TO LOBBY"
