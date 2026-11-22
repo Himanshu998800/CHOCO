@@ -56,10 +56,10 @@ local function attach(model)
 		state.Action = model:GetAttribute("ChocoCustomerAction") or "Idle"
 		local function play(name)
 			local track = tracks[name]
-			if not track then return false end
 			for otherName, otherTrack in pairs(tracks) do
 				if otherName ~= name then otherTrack:Stop(0.12) end
 			end
+			if not track then return false end
 			if not track.IsPlaying then track:Play(0.12) end
 			return true
 		end
