@@ -106,16 +106,12 @@ local function renderItems()
 	if type(catalog) ~= "table" then return end
 	local items = activeShop == "Healing" and catalog.HealingItems or catalog.Weapons
 	addSection(activeShop == "Healing" and "HEALING & SURVIVAL" or "WEAPON ARMORY")
-	local itemIds = {}
-	for itemId in pairs(items or {}) do table.insert(itemIds, itemId) end
-	table.sort(itemIds)
-	if #itemIds == 0 then
+	if type(items) ~= "table" or #items == 0 then
 		addSection("No items are currently configured.")
 		return
 	end
-	for _, itemId in ipairs(itemIds) do
-		local selectedItemId = itemId
-		local item = items[selectedItemId]
+	for _, item in ipairs(items) do
+		local selectedItemId = item.Id
 		local row = Instance.new("Frame")
 		row.Size, row.BackgroundColor3 = UDim2.new(1, -4, 0, 58), Color3.fromRGB(64, 46, 47)
 		row.Parent = list
