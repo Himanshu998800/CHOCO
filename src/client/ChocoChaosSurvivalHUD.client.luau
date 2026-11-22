@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
@@ -42,6 +43,10 @@ status.BackgroundTransparency = 0.08
 status.Parent = gui
 corner(status, 12)
 stroke(status, Color3.fromRGB(195, 145, 88), 1.5)
+local statusStroke = status:FindFirstChildOfClass("UIStroke")
+local statusScale = Instance.new("UIScale")
+statusScale.Scale = 1
+statusScale.Parent = status
 
 local dayText = Instance.new("TextLabel")
 dayText.BackgroundTransparency = 1
@@ -273,11 +278,40 @@ local function watchCharacter(character)
 	if maxHealthConnection then maxHealthConnection:Disconnect(); maxHealthConnection = nil end
 	local humanoid = character:WaitForChild("Humanoid", 8)
 	if not humanoid then return end
+	local previousHealth
 	local function update()
 		local ratio = humanoid.MaxHealth > 0 and math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1) or 0
-		healthFill.Size = UDim2.fromScale(ratio, 1)
+		local fillColor = ratio <= 0.25 and Color3.fromRGB(203, 74, 75)
+			or ratio <= 0.55 and Color3.fromRGB(222, 164, 83)
+			or Color3.fromRGB(89, 183, 116)
+		TweenService:Create(healthFill, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.fromScale(ratio, 1),
+			BackgroundColor3 = fillColor,
+		}):Play()
 		healthLabel.Text = string.format("HEALTH  %d / %d", math.ceil(humanoid.Health), math.ceil(humanoid.MaxHealth))
-		healthFill.BackgroundColor3 = ratio <= 0.25 and Color3.fromRGB(203, 74, 75) or Color3.fromRGB(89, 183, 116)
+
+		if previousHealth and humanoid.Health < previousHealth and statusStroke then
+			TweenService:Create(statusScale, TweenInfo.new(0.075, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Scale = 1.035,
+			}):Play()
+			TweenService:Create(statusStroke, TweenInfo.new(0.08), {
+				Color = Color3.fromRGB(220, 96, 96),
+				Thickness = 2.1,
+			}):Play()
+			task.delay(0.1, function()
+				if not status.Parent then return end
+				TweenService:Create(statusScale, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					Scale = 1,
+				}):Play()
+				if statusStroke.Parent then
+					TweenService:Create(statusStroke, TweenInfo.new(0.22), {
+						Color = Color3.fromRGB(195, 145, 88),
+						Thickness = 1.5,
+					}):Play()
+				end
+			end)
+		end
+		previousHealth = humanoid.Health
 	end
 	healthConnection = humanoid.HealthChanged:Connect(update)
 	maxHealthConnection = humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(update)
