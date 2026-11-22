@@ -310,3 +310,5 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Retired the old `ChocoChaosDefenseHUD` because it duplicated world-click handlers with the newer mobile-capable crafting/defense UI.
 - Retired the old `ChocoChaosConsumables` hotbar because it duplicated the SurvivalHUD hotbar and could invoke a consumable twice per key press.
 - Moved the crafting open button above the production button and moved defense action feedback below the boss health bar to prevent UI overlap.
+
+- Added client-side procedural limb movement for resident NPC display rigs while their server-controlled daytime roaming tween is active. This improves walking appearance where the resident models contain Motor6D joints; non-rig static models still move as whole models.
