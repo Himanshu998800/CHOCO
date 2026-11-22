@@ -76,6 +76,37 @@ status.TextColor3 = colors.Text
 status.Text = ""
 status.Parent = panel
 
+local healthPanel = Instance.new("Frame")
+healthPanel.Name = "HealthMeter"
+healthPanel.AnchorPoint = Vector2.new(0.5, 1)
+healthPanel.Position = UDim2.new(0.5, 0, 1, -116)
+healthPanel.Size = UDim2.fromOffset(240, 24)
+healthPanel.BackgroundColor3 = colors.Background
+healthPanel.Visible = false
+healthPanel.Parent = gui
+local healthCorner = Instance.new("UICorner"); healthCorner.CornerRadius = UDim.new(0, 8); healthCorner.Parent = healthPanel
+local healthTrack = Instance.new("Frame")
+healthTrack.Position = UDim2.fromOffset(5, 5)
+healthTrack.Size = UDim2.new(1, -10, 1, -10)
+healthTrack.BackgroundColor3 = colors.Empty
+healthTrack.BorderSizePixel = 0
+healthTrack.Parent = healthPanel
+local trackCorner = Instance.new("UICorner"); trackCorner.CornerRadius = UDim.new(0, 6); trackCorner.Parent = healthTrack
+local healthFill = Instance.new("Frame")
+healthFill.Size = UDim2.fromScale(1, 1)
+healthFill.BackgroundColor3 = Color3.fromRGB(104, 183, 125)
+healthFill.BorderSizePixel = 0
+healthFill.Parent = healthTrack
+local fillCorner = Instance.new("UICorner"); fillCorner.CornerRadius = UDim.new(0, 6); fillCorner.Parent = healthFill
+local healthText = Instance.new("TextLabel")
+healthText.BackgroundTransparency = 1
+healthText.Size = UDim2.fromScale(1, 1)
+healthText.Font = Enum.Font.GothamBold
+healthText.TextSize = 10
+healthText.TextColor3 = colors.Text
+healthText.ZIndex = 2
+healthText.Parent = healthTrack
+
 local slots = {}
 for index, item in ipairs(items) do
 	local button = Instance.new("TextButton")
@@ -171,9 +202,21 @@ for index, item in ipairs(items) do
 	end)
 end
 
+local function refreshHealth()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local health = humanoid and humanoid.Health or 0
+	local maximum = humanoid and humanoid.MaxHealth or 100
+	local ratio = maximum > 0 and math.clamp(health / maximum, 0, 1) or 0
+	healthFill.Size = UDim2.fromScale(ratio, 1)
+	healthFill.BackgroundColor3 = ratio <= 0.25 and Color3.fromRGB(204, 82, 75) or ratio <= 0.55 and Color3.fromRGB(220, 167, 77) or Color3.fromRGB(104, 183, 125)
+	healthText.Text = string.format("HEALTH  %d / %d", math.ceil(health), math.ceil(maximum))
+end
+
 local function refresh()
 	local active = player:GetAttribute("InChocoMatch") == true
-	panel.Visible = active
+	panel.Visible, healthPanel.Visible = active, active
+	refreshHealth()
 	if not active then status.Text = ""; return end
 	for _, item in ipairs(items) do
 		local amount = math.max(0, math.floor(tonumber(player:GetAttribute("Consumable_" .. item.Id)) or 0))
@@ -202,7 +245,7 @@ local function bindHealth()
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid then return end
-	humanoid.HealthChanged:Connect(function() refresh() end)
+	humanoid.HealthChanged:Connect(function() refreshHealth() end)
 end
 player.CharacterAdded:Connect(function() task.wait(0.25); bindHealth(); refresh() end)
 if player.Character then bindHealth() end
