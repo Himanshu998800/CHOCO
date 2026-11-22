@@ -7,3 +7,12 @@
 
 ## Known bugs
 - No gameplay test or playtest has been run; deferred as requested.
+
+
+## Additional Phase 1 application blockers — 2026-11-22
+
+- The latest queue, town-polish, shop-door, and HUD updates are authored in repository source but have not been executed in Roblox Studio. This session has GitHub repository access but no connected Roblox Studio scene/save tool.
+- Run the two Phase 1 passes in Edit mode and install the three runtime scripts using studio/PHASE1_UPDATE_INSTALL.md; then save the place from Studio. The committed CHOCO_CHAOS.rbxl remains the previous checkpoint until that save is performed and synchronized.
+- The new queue countdown ends in a ready status only. Match teleport is intentionally not implemented until Phase 2.
+- Recipes and Inventory panels are navigation/UI shells with empty states. Their actual item/recipe data and gameplay actions are not implemented yet.
+- No Play test or gameplay test has been run, in keeping with the owner's instruction.

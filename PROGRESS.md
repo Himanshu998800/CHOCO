@@ -76,3 +76,14 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - These sales, points, healing, and gun purchases are planned features only. The buildings and machine models are visual foundations; prices, healing effects, stock rules, and transaction systems are not implemented or approved yet.
 - Planning assumption: “points” refers to the existing Choco Coins, to avoid introducing an unapproved second currency. Confirm this before building a separate points score.
 - Phase 1 remains active. No gameplay test was run and no phase transition occurred.
+
+
+### Owner-approved follow-up — 2026-11-22 (source authored; Studio application pending)
+
+- Reworked the four queue pads into fixed Solo, Duo, Trio, and Squad modes with capacities 1/2/3/4, a 20-second countdown, and a BillboardGui attached directly to each physical pad. Countdown completion shows a ready state; matchmaking teleport remains unwired for Phase 2.
+- Authored a town polish pass to add eight furnished NPC homes (target 24 total), brass-edged road details, a defined Town Heart plaza, and a direct Chocolate Shop forecourt connector.
+- Authored a Chocolate Shop interaction pass with an open-front doorway shell, two framed display windows, a hinged door assembly, doorstep, counter, and display shelving.
+- Added a server script to animate the shop door open/closed and a client HUD script with Settings, Recipes, and Inventory buttons. Settings has a local master-audio toggle; Recipes and Inventory show empty states until their data systems are implemented.
+- Added studio/PHASE1_UPDATE_INSTALL.md with exact Roblox Studio application steps.
+- These are committed source changes only. They have not been executed in Roblox Studio, the live scene has not been saved, and the binary .rbxl has not been modified by this session.
+- No Play session, gameplay test, matchmaking teleport, or later phase was started.

@@ -32,3 +32,16 @@ The planned match loop has players cooperatively run the Chocolate Shop: process
 - `LOBBY_DESIGN_REFERENCES.md` — lobby footprint and layout.
 - `studio/ChocoChaosQueueService.server.luau` — touch queues and leave prompt.
 - `studio/Phase1LobbyFacingAndQueuePass.luau` — lobby building facing, spin path, and queue touch settings.
+
+
+## Latest owner-approved Phase 1 additions — 2026-11-22
+
+- Queue pads are four distinct modes: Pad 1 Solo (1 player), Pad 2 Duo (2), Pad 3 Trio (3), and Pad 4 Squad (4). Each starts a 20-second countdown when its first player joins. The floating BillboardGui is attached to the physical pad; touching the pad or join plate is still the join action. Players leave through the existing ProximityPrompt.
+- Queue countdown completion currently displays a ready state only. Match teleporting is still a Phase 2 task; do not claim a match starts until that system exists.
+- Expand the town from 16 to 24 furnished NPC homes, refine the main road, give the Town Heart a clear plaza, and connect the main Chocolate Shop entrance to its forecourt.
+- The main Chocolate Shop gets an actual open doorway, hinged open/close door, framed glass windows, and interior display fixtures.
+- Add Settings, Recipes, and Inventory navigation panels through studio/ChocoChaosHubGui.client.luau. Settings currently has a local master-audio toggle; Recipes and Inventory show honest empty states until their gameplay data systems exist.
+- New Studio passes: studio/Phase1TownHeartHomesRoadPass.luau and studio/Phase1ChocolateShopInteractionPass.luau.
+- Runtime scripts to install in Studio: studio/ChocoChaosQueueService.server.luau in ServerScriptService, studio/ChocoChaosShopDoor.server.luau in ServerScriptService, and studio/ChocoChaosHubGui.client.luau in StarterPlayerScripts.
+- studio/PHASE1_UPDATE_INSTALL.md contains the manual Studio application steps. GitHub source edits do not modify the open Studio scene or the binary .rbxl automatically.
+- No Play test or phase transition is authorized. Apply the passes in Edit mode, save the place, and wait for the owner to request testing.
