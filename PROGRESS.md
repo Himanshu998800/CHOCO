@@ -324,3 +324,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 
 - Inventory panel summarizes sorted consumables and weapons; boss bar is constrained for mobile; turret health/ammo labels no longer share the same vertical offset.
 - No Studio or Play test was run.
+
+
+## 2026-11-22 — Six-slot carry inventory source slice
+- Added shared carry rules: six inventory/hand slots total, up to twelve matching Zombie/Wood/Metal items per stack. Starter Sack, Vacuum Bag and weapons are excluded from this stack limit.
+- Added server-authoritative carry inventory APIs for reading, adding, selecting and dropping eligible stack items. Adds are all-or-nothing when space is insufficient to prevent partial-grant duplication.
+- Added dropped-item world pickups with server-side match checks and a six-slot hand-slot HUD with keyboard/touch selection and Drop action.
+- Added Starter Sack equipment grant to active match participants; its independent six-slot sack storage/upgrades are still pending.
+- Connected the service through src/server/Bootstrap.server.luau.
+- Not Studio-synced or Play-tested. No RBXL generated. Vacuum capture/throw, salvage/scrapper, ammo/reload, Sack storage/upgrades, Town Heart tiers and shop equipment upgrades remain pending.
