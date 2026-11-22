@@ -95,7 +95,7 @@ local function attachZombie(model)
 	for _, item in ipairs(model:GetDescendants()) do
 		if item:IsA("Motor6D") then motors[item.Name] = item end
 	end
-	local state = {Tracks = {}, Connections = {}, Motors = motors, LastSpeed = 0, ActionUntil = 0, Destroyed = false, Dead = false}
+	local state = {Tracks = {}, Connections = {}, Motors = motors, LastSpeed = 0, ActionUntil = 0, Destroyed = false, Dead = false, PhaseOffset = math.random() * math.pi * 2}
 	activeTracks[model] = state
 	local initialRoot = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
 	if initialRoot then makeSpawnPulse(initialRoot.Position, model:GetAttribute("ChocoSpawnEffect") == "CocoaBurst" or model:GetAttribute("ChocoSpawnEffect") == "Portal") end
@@ -167,55 +167,127 @@ RunService.RenderStepped:Connect(function()
 	local now = os.clock()
 	for model, state in pairs(activeTracks) do
 		if state.Destroyed or state.Dead or not model.Parent then continue end
+
 		local actionTrack = state.Action and state.Tracks[state.Action]
 		local actionTrackPlaying = actionTrack and actionTrack.IsPlaying
 		local speed = state.LastSpeed or 0
-		local movementTrack
-		if speed > Config.Playback.MovementThreshold then
-			movementTrack = (speed >= Config.Playback.RunSpeedThreshold and state.Tracks.Run) or state.Tracks.Walk
-		else
-			movementTrack = state.Tracks.Idle
+		local movementTrack = speed > Config.Playback.MovementThreshold
+			and ((speed >= Config.Playback.RunSpeedThreshold and state.Tracks.Run) or state.Tracks.Walk)
+			or state.Tracks.Idle
+		if actionTrackPlaying or (state.ActionUntil <= now and movementTrack and movementTrack.IsPlaying) then
+			continue
 		end
-		if actionTrackPlaying or (state.ActionUntil <= now and movementTrack and movementTrack.IsPlaying) then continue end
-		if state.ActionUntil > 0 and now >= state.ActionUntil then state.ActionUntil = 0; state.Action = nil end
+		if state.ActionUntil > 0 and now >= state.ActionUntil then
+			state.ActionUntil = 0
+			state.Action = nil
+		end
+
 		local joints = state.Motors
-		for _, joint in pairs(joints) do joint.Transform = CFrame.identity end
+		for _, joint in pairs(joints) do
+			joint.Transform = CFrame.identity
+		end
+
 		local profile = model:GetAttribute("ChocoAnimationProfile") or "Walker"
-		local moving = (state.LastSpeed or 0) > 0.5
-		local frequency = profile == "Runner" and 13 or (profile == "Heavy" or profile == "Boss") and 5 or 8
-		local amplitude = (profile == "Heavy" or profile == "Boss") and 0.7 or 0.48
-		local phase = now * frequency
-		local swing = moving and math.sin(phase) * amplitude or math.sin(phase * 0.5) * 0.055
-		local root = joints.RootJoint
+		local moving = speed > 0.5
+		local phaseOffset = state.PhaseOffset or 0
+		local frequency = profile == "Runner" and 12.5
+			or profile == "Crawler" and 5.2
+			or (profile == "Heavy" or profile == "Boss") and 4.6
+			or profile == "Exploder" and 7.2
+			or 7.8
+		local amplitude = profile == "Runner" and 0.82
+			or profile == "Crawler" and 0.28
+			or (profile == "Heavy" or profile == "Boss") and 0.34
+			or profile == "Exploder" and 0.58
+			or 0.53
+		local phase = now * frequency + phaseOffset
+		local gait = moving and math.sin(phase) * amplitude or 0
+		local idleWave = math.sin(now * 1.55 + phaseOffset)
+		local bob = moving and math.abs(math.sin(phase * 2)) * (profile == "Heavy" and 0.045 or 0.075)
+			or math.sin(now * 2.1 + phaseOffset) * (profile == "Exploder" and 0.045 or 0.025)
+
+		local rootJoint = joints.RootJoint
+		local neck = joints.Neck
+		local waist = joints.Waist
 		local leftHip, rightHip = joints["Left Hip"], joints["Right Hip"]
 		local leftShoulder, rightShoulder = joints["Left Shoulder"], joints["Right Shoulder"]
+
 		if state.Action == "Attack" and state.ActionUntil > now then
 			local progress = 1 - math.clamp((state.ActionUntil - now) / 0.42, 0, 1)
 			local strike = math.sin(progress * math.pi)
 			if rightShoulder then rightShoulder.Transform = CFrame.Angles(-1.7 * strike, 0, 0.15) end
-			if root then root.Transform = CFrame.Angles(0.25 * strike, 0, 0) end
+			if leftShoulder then leftShoulder.Transform = CFrame.Angles(-0.32 * strike, 0, -0.18) end
+			if rootJoint then rootJoint.Transform = CFrame.Angles(0.25 * strike, 0, 0) end
+			if neck then neck.Transform = CFrame.Angles(0.18 * strike, 0, 0) end
 		elseif state.Action == "HitReact" and state.ActionUntil > now then
 			local progress = math.clamp((state.ActionUntil - now) / 0.42, 0, 1)
-			if root then root.Transform = CFrame.Angles(-0.35 * progress, 0, 0) end
+			if rootJoint then rootJoint.Transform = CFrame.Angles(-0.35 * progress, 0, 0.12 * progress) end
 			if leftShoulder then leftShoulder.Transform = CFrame.Angles(-0.7 * progress, 0, -0.35) end
 			if rightShoulder then rightShoulder.Transform = CFrame.Angles(-0.7 * progress, 0, 0.35) end
+			if neck then neck.Transform = CFrame.Angles(-0.22 * progress, 0, -0.12 * progress) end
 		elseif state.Action == "Spawn" and state.ActionUntil > now then
 			local progress = math.clamp((state.ActionUntil - now) / 0.65, 0, 1)
-			if root then root.Transform = CFrame.new(0, -0.18 * progress, 0) * CFrame.Angles(0.2 * progress, 0, 0) end
+			if rootJoint then rootJoint.Transform = CFrame.new(0, -0.18 * progress, 0) * CFrame.Angles(0.2 * progress, 0, 0) end
 			if leftShoulder then leftShoulder.Transform = CFrame.Angles(-0.55 * progress, 0, -0.2) end
 			if rightShoulder then rightShoulder.Transform = CFrame.Angles(-0.55 * progress, 0, 0.2) end
+			if neck then neck.Transform = CFrame.Angles(-0.18 * progress, 0, 0) end
 		elseif state.Action == "Special" and state.ActionUntil > now then
 			local progress = 1 - math.clamp((state.ActionUntil - now) / 0.42, 0, 1)
 			local pulse = math.sin(progress * math.pi)
-			if root then root.Transform = CFrame.new(0, 0.12 * pulse, 0) * CFrame.Angles(-0.3 * pulse, 0, 0) end
+			if rootJoint then rootJoint.Transform = CFrame.new(0, 0.12 * pulse, 0) * CFrame.Angles(-0.3 * pulse, 0, 0) end
 			if leftShoulder then leftShoulder.Transform = CFrame.Angles(-1.25 * pulse, 0, -0.55 * pulse) end
 			if rightShoulder then rightShoulder.Transform = CFrame.Angles(-1.25 * pulse, 0, 0.55 * pulse) end
+			if neck then neck.Transform = CFrame.Angles(0.2 * pulse, 0, 0) end
 		else
-			if root then root.Transform = CFrame.new(0, moving and math.abs(math.sin(phase * 2)) * 0.08 or math.sin(phase) * 0.025, 0) * CFrame.Angles(profile == "Crawler" and -0.28 or 0.035, 0, 0) end
-			if leftHip then leftHip.Transform = CFrame.Angles(swing, 0, 0) end
-			if rightHip then rightHip.Transform = CFrame.Angles(-swing, 0, 0) end
-			if leftShoulder then leftShoulder.Transform = CFrame.Angles(-swing * 0.72, 0, profile == "Crawler" and -0.45 or -0.06) end
-			if rightShoulder then rightShoulder.Transform = CFrame.Angles(swing * 0.72, 0, profile == "Crawler" and 0.45 or 0.06) end
+			local lean = profile == "Crawler" and -0.48
+				or profile == "Runner" and -0.18
+				or (profile == "Heavy" or profile == "Boss") and -0.1
+				or profile == "Exploder" and 0.015
+				or 0.07
+			local roll = profile == "Runner" and math.sin(phase) * 0.045
+				or profile == "Exploder" and idleWave * 0.045
+				or math.sin(now * 0.8 + phaseOffset) * 0.018
+			if rootJoint then
+				rootJoint.Transform = CFrame.new(0, bob, 0) * CFrame.Angles(lean, 0, roll)
+			end
+
+			if profile == "Crawler" then
+				if leftHip then leftHip.Transform = CFrame.Angles(gait * 0.42, 0, -0.12) end
+				if rightHip then rightHip.Transform = CFrame.Angles(-gait * 0.42, 0, 0.12) end
+				if leftShoulder then leftShoulder.Transform = CFrame.Angles(-0.55 + gait * 0.38, 0, -0.5) end
+				if rightShoulder then rightShoulder.Transform = CFrame.Angles(-0.68 - gait * 0.38, 0, 0.48) end
+			elseif profile == "Runner" then
+				if leftHip then leftHip.Transform = CFrame.Angles(gait, 0, 0) end
+				if rightHip then rightHip.Transform = CFrame.Angles(-gait, 0, 0) end
+				if leftShoulder then leftShoulder.Transform = CFrame.Angles(-gait * 0.9 - 0.12, 0, -0.12) end
+				if rightShoulder then rightShoulder.Transform = CFrame.Angles(gait * 0.9 - 0.12, 0, 0.12) end
+			elseif profile == "Heavy" or profile == "Boss" then
+				local heavySwing = gait * 0.68
+				if leftHip then leftHip.Transform = CFrame.Angles(heavySwing, 0, 0) end
+				if rightHip then rightHip.Transform = CFrame.Angles(-heavySwing, 0, 0) end
+				if leftShoulder then leftShoulder.Transform = CFrame.Angles(-heavySwing * 0.55 - 0.16, 0, -0.15) end
+				if rightShoulder then rightShoulder.Transform = CFrame.Angles(heavySwing * 0.55 - 0.16, 0, 0.15) end
+			elseif profile == "Exploder" then
+				if leftHip then leftHip.Transform = CFrame.Angles(gait * 0.75, 0, 0) end
+				if rightHip then rightHip.Transform = CFrame.Angles(-gait * 0.75, 0, 0) end
+				local lift = moving and -0.34 or -0.2 - math.max(0, idleWave) * 0.06
+				if leftShoulder then leftShoulder.Transform = CFrame.Angles(lift, 0, -0.16) end
+				if rightShoulder then rightShoulder.Transform = CFrame.Angles(lift, 0, 0.16) end
+			else
+				if leftHip then leftHip.Transform = CFrame.Angles(gait, 0, 0) end
+				if rightHip then rightHip.Transform = CFrame.Angles(-gait, 0, 0) end
+				if leftShoulder then leftShoulder.Transform = CFrame.Angles(-gait * 0.72 - 0.12, 0, -0.08 + idleWave * 0.025) end
+				if rightShoulder then rightShoulder.Transform = CFrame.Angles(gait * 0.72 - 0.05, 0, 0.08) end
+			end
+
+			if neck then
+				local nod = moving and math.sin(phase * 2) * 0.045 or math.sin(now * 1.2 + phaseOffset) * 0.075
+				local look = math.sin(now * 0.72 + phaseOffset) * (profile == "Crawler" and 0.12 or 0.075)
+				neck.Transform = CFrame.Angles(nod, look, idleWave * 0.025)
+			end
+			if waist then
+				waist.Transform = CFrame.Angles(0, math.sin(phase) * (moving and 0.035 or 0.015), roll * 0.35)
+			end
 		end
 	end
 end)
