@@ -423,3 +423,10 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Updated `studio/3D_ASSET_GENERATION_GUIDE.md` and `ANIMATION_SOUND_SYSTEM.md` with application order and acceptance checks.
 - Important: these are committed source scripts only. Roblox Studio has not been available to execute them here. Do not say the new props, upgraded models, ambient motion or UI have been installed or Play-tested until the owner syncs source, runs the Studio pass and validates them.
 - Published animation IDs remain blank in `PresentationConfig.luau`; existing procedural zombie presentation is not a substitute for owner-authored clips. Map visuals, object placement, tool grip clearance, UI behavior and mobile performance still need in-Studio inspection.
+
+
+### Premium visual pass follow-up — 2026-11-22
+- Extended `Phase1PremiumVisualPass.luau` so the separately cloned chocolate display models on the Choco Bakery kiosk receive the same premium topper, foil mark and sugar-pearl details as the ServerStorage catalog models.
+- Replaced new unsupported wedge-shape enum references with supported Part shapes in the premium pass.
+- Extended `ValidateChocoChaosReadiness.luau` to check the premium rig/weapon/chocolate/home/lobby assets, visible chocolate samples, ambient tags and the two new client LocalScripts. Corrected the premium home-folder lookup to use a local path at the validator's actual scope.
+- Still source-only: no Roblox Studio execution or syntax/runtime verification in Studio has occurred.
