@@ -6,6 +6,7 @@ local MatchState = require(script.Parent.MatchStateService)
 local Service = {}
 local useLocks = {}
 local boostTokens = {}
+local activeBoosts = {}
 
 local function isActive(player)
 	local state = MatchState.GetState()
@@ -65,6 +66,7 @@ local function applyTimedBoost(player, humanoid, itemId, definition)
 	local tokenKey = tostring(player.UserId) .. ":" .. itemId
 	boostTokens[tokenKey] = (boostTokens[tokenKey] or 0) + 1
 	local token = boostTokens[tokenKey]
+	activeBoosts[tokenKey] = {Player = player, Humanoid = humanoid, Character = character, Kind = definition.Kind}
 	if definition.Kind == "Speed" then
 		local baseline = tonumber(humanoid:GetAttribute("ChocoBaseWalkSpeed")) or humanoid.WalkSpeed
 		humanoid:SetAttribute("ChocoBaseWalkSpeed", baseline)
@@ -85,6 +87,7 @@ local function applyTimedBoost(player, humanoid, itemId, definition)
 	end
 	task.delay(definition.Duration, function()
 		if boostTokens[tokenKey] ~= token then return end
+		activeBoosts[tokenKey] = nil
 		if not player.Parent then return end
 		if definition.Kind == "Speed" and humanoid.Parent == character then
 			humanoid.WalkSpeed = tonumber(humanoid:GetAttribute("ChocoBaseWalkSpeed")) or 16
@@ -162,6 +165,7 @@ function Service.Use(player, itemId, targetUserId)
 		task.spawn(function()
 			for _ = 1, ticks do
 				task.wait((definition.Duration or ticks) / ticks)
+				if not isActive(player) then break end
 				if humanoid.Parent == character and humanoid.Health > 0 then applyHeal(player, humanoid, perTick) else break end
 			end
 		end)
@@ -174,6 +178,32 @@ function Service.Use(player, itemId, targetUserId)
 	if not success then restore(player, itemId) end
 	useLocks[player] = nil
 	return success, message
+end
+
+local function clearPlayerBoosts(player)
+	for tokenKey, boost in pairs(activeBoosts) do
+		if boost.Player == player then
+			boostTokens[tokenKey] = (boostTokens[tokenKey] or 0) + 1
+			local humanoid = boost.Humanoid
+			if humanoid and humanoid.Parent == boost.Character then
+				if boost.Kind == "Speed" then
+					humanoid.WalkSpeed = tonumber(humanoid:GetAttribute("ChocoBaseWalkSpeed")) or 16
+					humanoid:SetAttribute("ChocoBaseWalkSpeed", nil)
+				elseif boost.Kind == "Jump" then
+					if humanoid.UseJumpPower then
+						humanoid.JumpPower = tonumber(humanoid:GetAttribute("ChocoBaseJumpPower")) or 50
+						humanoid:SetAttribute("ChocoBaseJumpPower", nil)
+					else
+						humanoid.JumpHeight = tonumber(humanoid:GetAttribute("ChocoBaseJumpHeight")) or 7.2
+						humanoid:SetAttribute("ChocoBaseJumpHeight", nil)
+					end
+				end
+			end
+			activeBoosts[tokenKey] = nil
+		end
+	end
+	player:SetAttribute("ChocoDamageBoostUntil", 0)
+	player:SetAttribute("ChocoDamageBoostMultiplier", 1)
 end
 
 function Service.Init()
@@ -193,6 +223,7 @@ function Service.Init()
 	for _, player in ipairs(Players:GetPlayers()) do initialize(player) end
 	Players.PlayerRemoving:Connect(function(player)
 		useLocks[player] = nil
+		clearPlayerBoosts(player)
 		for key in pairs(boostTokens) do
 			if string.sub(key, 1, #tostring(player.UserId) + 1) == tostring(player.UserId) .. ":" then boostTokens[key] = nil end
 		end
@@ -200,8 +231,7 @@ function Service.Init()
 	MatchState.MatchEnded:Connect(function()
 		for _, player in ipairs(Players:GetPlayers()) do
 			for itemId in pairs(Config.Items) do setCount(player, itemId, 0) end
-			player:SetAttribute("ChocoDamageBoostUntil", 0)
-			player:SetAttribute("ChocoDamageBoostMultiplier", 1)
+			clearPlayerBoosts(player)
 		end
 	end)
 end
