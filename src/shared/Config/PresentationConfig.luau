@@ -9,6 +9,7 @@ return table.freeze({
 		Exploder = table.freeze({Idle = "", Walk = "", Run = "", Attack = "", HitReact = "", Death = "", Spawn = "", Special = ""}),
 		Boss = table.freeze({Idle = "", Walk = "", Run = "", Attack = "", HitReact = "", Death = "", Spawn = "", Special = ""}),
 	}),
+	Customer = table.freeze({Idle = "", Walk = "", Eat = "", Happy = ""}),
 	WeaponDefault = table.freeze({Equip = "", Idle = "", Use = "", Reload = ""}),
 	Weapons = table.freeze({}),
 	Sounds = table.freeze({
