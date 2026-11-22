@@ -76,16 +76,26 @@ local function setBuildZoneHighlights(enabled)
 	if not zones then return end
 	for _, zone in ipairs(zones:GetChildren()) do
 		if zone:IsA("BasePart") and zone:GetAttribute("ChocoChaosGeneratedBuildZone") == true then
-			local highlight = Instance.new("Highlight")
-			highlight.Name = "LocalDefenseBuildZoneHighlight"
-			highlight.Adornee = zone
-			highlight.FillColor = Color3.fromRGB(96, 214, 151)
-			highlight.FillTransparency = 0.84
-			highlight.OutlineColor = Color3.fromRGB(147, 255, 190)
-			highlight.OutlineTransparency = 0.08
-			highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-			highlight.Parent = workspace
-			table.insert(zoneHighlights, highlight)
+			local marker = Instance.new("Part")
+			marker.Name = "LocalDefenseBuildZoneMarker"
+			marker.Size = Vector3.new(zone.Size.X, 0.14, zone.Size.Z)
+			marker.CFrame = zone.CFrame * CFrame.new(0, -zone.Size.Y / 2 + 0.08, 0)
+			marker.Anchored = true
+			marker.CanCollide = false
+			marker.CanTouch = false
+			marker.CanQuery = false
+			marker.Material = Enum.Material.ForceField
+			marker.Color = Color3.fromRGB(96, 214, 151)
+			marker.Transparency = 0.76
+			marker.Parent = workspace
+			local outline = Instance.new("SelectionBox")
+			outline.Name = "BuildZoneOutline"
+			outline.Adornee = marker
+			outline.Color3 = Color3.fromRGB(147, 255, 190)
+			outline.LineThickness = 0.055
+			outline.SurfaceTransparency = 1
+			outline.Parent = marker
+			table.insert(zoneHighlights, marker)
 		end
 	end
 end
