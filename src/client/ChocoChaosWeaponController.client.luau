@@ -1,5 +1,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("ChocoChaosShared").Config.PresentationConfig)
 
@@ -48,6 +50,45 @@ local function loadTracks(tool)
 	return state
 end
 
+local function showWeaponEffect(tool, state)
+	local handle = tool:FindFirstChild("Handle")
+	if not handle or not handle:IsA("BasePart") then return end
+	local effect = Instance.new("Part")
+	effect.Name = state.Class == "Melee" and "ChocoCandySlash" or "ChocoWeaponFlash"
+	effect.Anchored = true
+	effect.CanCollide = false
+	effect.CanTouch = false
+	effect.CanQuery = false
+	effect.Material = Enum.Material.Neon
+	effect.Transparency = 0.16
+	local color = state.Class == "Magic" and Color3.fromRGB(147, 190, 255)
+		or state.Class == "Energy" and Color3.fromRGB(119, 235, 211)
+		or state.Class == "HeavyEnergy" and Color3.fromRGB(255, 157, 91)
+		or state.Class == "Melee" and Color3.fromRGB(255, 221, 151)
+		or Color3.fromRGB(255, 193, 119)
+	effect.Color = color
+	if state.Class == "Melee" then
+		effect.Size = Vector3.new(0.16, 2.8, 0.28)
+		effect.CFrame = handle.CFrame * CFrame.new(0, 0, -1.7) * CFrame.Angles(0, 0, math.rad(-35))
+	else
+		effect.Shape = Enum.PartType.Ball
+		effect.Size = Vector3.new(0.42, 0.42, 0.42)
+		effect.CFrame = handle.CFrame * CFrame.new(0, 0.12, -3.4)
+	end
+	effect.Parent = workspace
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Brightness = 1.2
+	light.Range = 8
+	light.Parent = effect
+	local targetSize = state.Class == "Melee" and Vector3.new(0.08, 4.2, 0.16) or Vector3.new(1.2, 1.2, 1.2)
+	TweenService:Create(effect, TweenInfo.new(0.13, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = targetSize,
+		Transparency = 1,
+	}):Play()
+	Debris:AddItem(effect, 0.18)
+end
+
 local function bindTool(tool)
 	if not tool:IsA("Tool") or bound[tool] then return end
 	bound[tool] = true
@@ -90,6 +131,7 @@ local function bindTool(tool)
 			if state.Tracks.Use then state.Tracks.Use:Play(Config.Playback.FadeTime) end
 		end
 		fireRemote:FireServer(tool.Name, direction.Unit)
+		if state then showWeaponEffect(tool, state) end
 	end)
 	tool.Unequipped:Connect(function()
 		if state then
