@@ -3,7 +3,6 @@ local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.LootConfig)
 local MatchState = require(script.Parent.MatchStateService)
-local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 local resultRemote
@@ -39,10 +38,6 @@ local function grant(player, reward)
 		if type(reward.Id) ~= "string" or type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Resource reward is not configured" end
 		local ok, value = MatchState.AddTeamResource(reward.Id, reward.Amount)
 		return ok, ok and (reward.Id .. " +" .. reward.Amount) or value
-	elseif rewardType == "ChocoCoins" then
-		if type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Coin reward is not configured" end
-		local ok, value = Data.AddChocoCoins(player, reward.Amount)
-		return ok, ok and ("Choco Coins +" .. reward.Amount) or value
 	elseif rewardType == "Chocolate" then
 		if type(reward.Id) ~= "string" or type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Chocolate reward is not configured" end
 		local catalog = ServerStorage:FindFirstChild("ChocoChaosChocolateCatalog")
