@@ -67,10 +67,12 @@ local function applyTimedBoost(player, humanoid, itemId, definition)
 	boostTokens[tokenKey] = (boostTokens[tokenKey] or 0) + 1
 	local token = boostTokens[tokenKey]
 	activeBoosts[tokenKey] = {Player = player, Humanoid = humanoid, Character = character, Kind = definition.Kind}
+
 	if definition.Kind == "Speed" then
 		local baseline = tonumber(humanoid:GetAttribute("ChocoBaseWalkSpeed")) or humanoid.WalkSpeed
 		humanoid:SetAttribute("ChocoBaseWalkSpeed", baseline)
 		humanoid.WalkSpeed = baseline * definition.Multiplier
+		player:SetAttribute("ChocoSpeedBoostActive", true)
 	elseif definition.Kind == "Jump" then
 		if humanoid.UseJumpPower then
 			local baseline = tonumber(humanoid:GetAttribute("ChocoBaseJumpPower")) or humanoid.JumpPower
@@ -81,27 +83,44 @@ local function applyTimedBoost(player, humanoid, itemId, definition)
 			humanoid:SetAttribute("ChocoBaseJumpHeight", baseline)
 			humanoid.JumpHeight = baseline * definition.Multiplier
 		end
+		player:SetAttribute("ChocoJumpBoostActive", true)
 	elseif definition.Kind == "Damage" then
 		player:SetAttribute("ChocoDamageBoostUntil", os.clock() + definition.Duration)
 		player:SetAttribute("ChocoDamageBoostMultiplier", definition.Multiplier)
+		player:SetAttribute("ChocoDamageBoostActive", true)
 	end
-	task.delay(definition.Duration, function()
+
+	local function expireBoost()
 		if boostTokens[tokenKey] ~= token then return end
+		boostTokens[tokenKey] = token + 1
 		activeBoosts[tokenKey] = nil
-		if not player.Parent then return end
-		if definition.Kind == "Speed" and humanoid.Parent == character then
-			humanoid.WalkSpeed = tonumber(humanoid:GetAttribute("ChocoBaseWalkSpeed")) or 16
-		elseif definition.Kind == "Jump" and humanoid.Parent == character then
-			if humanoid.UseJumpPower then
-				humanoid.JumpPower = tonumber(humanoid:GetAttribute("ChocoBaseJumpPower")) or 50
-			else
-				humanoid.JumpHeight = tonumber(humanoid:GetAttribute("ChocoBaseJumpHeight")) or 7.2
+		if humanoid.Parent == character then
+			if definition.Kind == "Speed" then
+				humanoid.WalkSpeed = tonumber(humanoid:GetAttribute("ChocoBaseWalkSpeed")) or 16
+				humanoid:SetAttribute("ChocoBaseWalkSpeed", nil)
+			elseif definition.Kind == "Jump" then
+				if humanoid.UseJumpPower then
+					humanoid.JumpPower = tonumber(humanoid:GetAttribute("ChocoBaseJumpPower")) or 50
+					humanoid:SetAttribute("ChocoBaseJumpPower", nil)
+				else
+					humanoid.JumpHeight = tonumber(humanoid:GetAttribute("ChocoBaseJumpHeight")) or 7.2
+					humanoid:SetAttribute("ChocoBaseJumpHeight", nil)
+				end
 			end
-		elseif definition.Kind == "Damage" then
-			player:SetAttribute("ChocoDamageBoostUntil", 0)
-			player:SetAttribute("ChocoDamageBoostMultiplier", 1)
 		end
-	end)
+		if player.Parent then
+			if definition.Kind == "Speed" then player:SetAttribute("ChocoSpeedBoostActive", false)
+			elseif definition.Kind == "Jump" then player:SetAttribute("ChocoJumpBoostActive", false)
+			elseif definition.Kind == "Damage" then
+				player:SetAttribute("ChocoDamageBoostUntil", 0)
+				player:SetAttribute("ChocoDamageBoostMultiplier", 1)
+				player:SetAttribute("ChocoDamageBoostActive", false)
+			end
+		end
+	end
+
+	task.delay(definition.Duration, expireBoost)
+	humanoid.Died:Once(expireBoost)
 end
 
 local function reviveNearby(player, targetUserId)
@@ -215,6 +234,9 @@ local function clearPlayerBoosts(player)
 	end
 	player:SetAttribute("ChocoDamageBoostUntil", 0)
 	player:SetAttribute("ChocoDamageBoostMultiplier", 1)
+	player:SetAttribute("ChocoSpeedBoostActive", false)
+	player:SetAttribute("ChocoJumpBoostActive", false)
+	player:SetAttribute("ChocoDamageBoostActive", false)
 end
 
 function Service.Init()
@@ -229,6 +251,9 @@ function Service.Init()
 		end
 		if player:GetAttribute("ChocoDamageBoostUntil") == nil then player:SetAttribute("ChocoDamageBoostUntil", 0) end
 		if player:GetAttribute("ChocoDamageBoostMultiplier") == nil then player:SetAttribute("ChocoDamageBoostMultiplier", 1) end
+		for _, name in ipairs({"ChocoSpeedBoostActive", "ChocoJumpBoostActive", "ChocoDamageBoostActive"}) do
+			if player:GetAttribute(name) == nil then player:SetAttribute(name, false) end
+		end
 	end
 	Players.PlayerAdded:Connect(initialize)
 	for _, player in ipairs(Players:GetPlayers()) do initialize(player) end
