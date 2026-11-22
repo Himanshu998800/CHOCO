@@ -7,6 +7,7 @@ local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local fireRemote = remotes:WaitForChild("FireWeapon")
 local mouse = player:GetMouse()
+local UserInputService = game:GetService("UserInputService")
 local bound = setmetatable({}, {__mode = "k"})
 local equippedState
 
@@ -69,8 +70,14 @@ local function bindTool(tool)
 		local character = player.Character
 		local head = character and (character:FindFirstChild("Head") or character:FindFirstChild("HumanoidRootPart"))
 		if not head then return end
-		local target = mouse.Hit.Position
-		local direction = target - head.Position
+		local camera = workspace.CurrentCamera
+		local direction
+		if UserInputService.TouchEnabled and camera then
+			direction = camera.CFrame.LookVector
+		else
+			local target = mouse.Hit.Position
+			direction = target - head.Position
+		end
 		if direction.Magnitude < 0.1 then
 			local camera = workspace.CurrentCamera
 			direction = camera and camera.CFrame.LookVector or head.CFrame.LookVector
