@@ -430,3 +430,9 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Replaced new unsupported wedge-shape enum references with supported Part shapes in the premium pass.
 - Extended `ValidateChocoChaosReadiness.luau` to check the premium rig/weapon/chocolate/home/lobby assets, visible chocolate samples, ambient tags and the two new client LocalScripts. Corrected the premium home-folder lookup to use a local path at the validator's actual scope.
 - Still source-only: no Roblox Studio execution or syntax/runtime verification in Studio has occurred.
+
+
+### Gameplay HUD refinement — 2026-11-22
+- Added `src/client/ChocoChaosGameplayUIRefinement.client.luau` to apply consistent cocoa/gold styling, responsive scale, hover/press feedback and entrance motion across the in-match survival HUD, consumable hotbar, carry slots, shop panel and leaderboard.
+- Extended the static readiness validator to require the new gameplay UI script as well as the hub UI refinement and ambient animation scripts.
+- UI source only; mouse/touch behavior and different viewport sizes still require in-Studio Play testing.
