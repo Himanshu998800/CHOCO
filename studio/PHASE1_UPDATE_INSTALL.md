@@ -142,3 +142,10 @@ The client source now includes a seven-slot consumable hotbar with health meter,
 Placed turrets receive a ProximityPrompt to load exactly 200 Ammo Boxes and a live overhead ammo counter. Repair prompts are only created when their repair costs are configured. The server validates the active match, range, target defense, team resources, and Match Cash.
 
 Weapon purchases validate the weapon roster stats before charging Match Cash and assign Damage, Range, FireRate, and WeaponClass server-side. This prevents charging a player for a weapon that has no combat stats. Match-end cleanup restores timed consumable boosts and stops healing-over-time ticks.
+
+
+## Daytime customers and action animations
+
+The shopper service is initialized with DayNightService. It spawns customers only during Day, walks them to the shop counter, gives them a brief browse period, executes the server-validated purchase, then emits Eat and Happy action attributes before the customer exits. At Night and match end, active customers are removed. Path movement uses bounded waits to prevent stuck NPCs from permanently occupying the active-customer limit.
+
+The client presentation source watches `Town/Active Customers` and plays the optional Walk/Eat/Happy clips from `PresentationConfig.Customer`. These IDs are blank until published by the owner. Zombie Spawn, Attack, and HitReact action attributes are now wired to configured profile tracks by the client presentation controller. Melee weapon hits use a server-validated forward cone and line-of-sight check.
