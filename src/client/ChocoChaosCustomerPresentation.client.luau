@@ -65,13 +65,18 @@ local function attach(model)
 		end
 		local function setAction(action)
 			state.Action = action
-			if action == "Walk" then play("Walk")
-			elseif action == "Eat" then play("Eat")
-			elseif action == "Happy" then play("Happy")
-			elseif action == "Browse" then play("Idle")
+			if action == "Walk" then
+				play("Walk")
+			elseif action == "Eat" then
+				play("Eat")
+			elseif action == "Happy" then
+				play("Happy")
+			elseif action == "Browse" or action == "Idle" then
+				if not play("Idle") then
+					for _, track in pairs(tracks) do track:Stop(0.12) end
+				end
 			else
-				if tracks.Eat then tracks.Eat:Stop(0.12) end
-				if tracks.Happy then tracks.Happy:Stop(0.12) end
+				for _, track in pairs(tracks) do track:Stop(0.12) end
 			end
 		end
 		setAction(state.Action)
@@ -106,6 +111,7 @@ RunService.RenderStepped:Connect(function()
 			local preferred = state.Action == "Eat" and state.Tracks.Eat
 				or state.Action == "Happy" and state.Tracks.Happy
 				or state.Action == "Walk" and state.Tracks.Walk
+				or (state.Action == "Browse" or state.Action == "Idle") and state.Tracks.Idle
 			if preferred and preferred.IsPlaying then customPlaying = true end
 			if not customPlaying then
 				local joints = state.Joints
