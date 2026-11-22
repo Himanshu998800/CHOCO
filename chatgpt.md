@@ -204,3 +204,6 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - It adds facade detailing and lighting to the existing Choco Bakery Kiosk, Character Shop, and Daily Spin Pavilion without adding duplicate buildings or changing queue/gameplay systems.
 - The script refreshes only its own generated detail folders. It does not replace the map, move existing houses, remove gameplay objects, or alter the saved RBXL automatically.
 - Run after `Phase1TownHeartHomesRoadPass.luau` and the existing lobby/building passes in Studio Edit mode. It has not yet been executed or visually inspected in Studio.
+
+
+- The town home pass was expanded from the 24-home layout toward 32 furnished NPC homes. It adds eight outer-ring candidates, checks their positions against existing home pivots to reduce collisions, and reports how many were added. The final count must be confirmed after the Studio pass runs.
