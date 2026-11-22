@@ -90,6 +90,7 @@ local function runAI(zombie, token, town)
 		zombie:Destroy(); active[zombie] = nil; return
 	end
 	local nextAttack = 0
+	local attackCount = 0
 	while zombie.Parent and humanoid.Health > 0 and token == waveToken and MatchState.GetState().Active do
 		local target = chooseTarget(zombie, town)
 		local position = target and positionOf(target)
