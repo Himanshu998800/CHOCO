@@ -1,4 +1,5 @@
--- Match-only consumables. Effects are server-authoritative and intentionally
+-- DRAFT match-only consumable effects; owner balance review is still required before release.
+-- Effects are server-authoritative and intentionally
 -- independent from shop prices; items enter inventory through configured loot rewards.
 return table.freeze({
 	MaxStack = 9,
