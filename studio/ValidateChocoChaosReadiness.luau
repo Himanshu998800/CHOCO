@@ -88,6 +88,8 @@ local DailySpinConfig = requireConfig(configFolder, "DailySpinConfig")
 local CharacterCatalog = requireConfig(configFolder, "CharacterCatalog")
 local ChocolateCatalogConfig = requireConfig(configFolder, "ChocolateCatalogConfig")
 local HeartConfig = requireConfig(configFolder, "TownHeartConfig")
+local CarryConfig = requireConfig(configFolder, "CarryConfig")
+local SalvageConfig = requireConfig(configFolder, "SalvageConfig")
 local LeaderboardConfig = requireConfig(configFolder, "LeaderboardConfig")
 
 local world = Workspace:FindFirstChild("ChocoChaos_Phase1")
@@ -100,7 +102,7 @@ if lobby then pass("Lobby map", "Found") else block("Lobby map", "Missing") end
 local sourceRoot = ServerScriptService:FindFirstChild("ChocoChaosServer")
 local services = sourceRoot and sourceRoot:FindFirstChild("Services")
 if services then
-	for _, name in ipairs({"MatchStateService", "MatchmakingService", "DayNightService", "ZombieService", "BossService", "TownHeartService", "MatchResultService", "ChocolateProductionService", "NPCShopperService", "CombatService", "DefenseService", "TurretService", "LootService", "ShopService", "PlayerDataService", "LeaderboardService", "LeaderboardBoardService", "RejoinService", "DailySpinService", "CharacterShopService", "CharacterAppearanceService"}) do
+	for _, name in ipairs({"MatchStateService", "MatchmakingService", "DayNightService", "ZombieService", "BossService", "TownHeartService", "MatchResultService", "ChocolateProductionService", "NPCShopperService", "CombatService", "DefenseService", "TurretService", "LootService", "ShopService", "PlayerDataService", "LeaderboardService", "LeaderboardBoardService", "RejoinService", "DailySpinService", "CharacterShopService", "CharacterAppearanceService", "CarryInventoryService", "SalvageService"}) do
 		if services:FindFirstChild(name) then pass("Server service " .. name, "Present") else block("Server service " .. name, "Missing from source-mapped Services folder") end
 	end
 else
@@ -109,7 +111,7 @@ end
 local clientRoot = StarterPlayer:FindFirstChild("StarterPlayerScripts")
 local clientFolder = clientRoot and clientRoot:FindFirstChild("ChocoChaosClient")
 if clientFolder then
-	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult"}) do
+	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult", "ChocoChaosCarryHUD", "ChocoChaosSalvageFeedback"}) do
 		local found = false
 		for _, child in ipairs(clientFolder:GetChildren()) do
 			if child.Name == name or child.Name:find(name, 1, true) then found = true break end
@@ -230,7 +232,7 @@ end
 if missingChocolateModels == 0 and simpleChocolateModels == 0 then pass("Chocolate 3D models", "All 100 catalog entries have multi-part 3D models") else block("Chocolate 3D models", tostring(missingChocolateModels) .. " missing; " .. tostring(simpleChocolateModels) .. " have fewer than five 3D parts") end
 
 local weaponList = WeaponRoster.Weapons or {}
-if #weaponList == 16 then pass("Weapon roster", "16 identities configured") else block("Weapon roster", "Expected 16 weapon entries") end
+if #weaponList == 24 then pass("Weapon roster", "24 identities configured") else block("Weapon roster", "Expected 24 weapon entries") end
 local missingTools, missingWeaponStats = 0, 0
 for _, entry in ipairs(weaponList) do
 	local tool = weaponTemplates and weaponTemplates:FindFirstChild(entry.Id)
@@ -246,7 +248,7 @@ for _, entry in ipairs(weaponList) do
 		-- Catalog validation is summarized below; avoid duplicate per-entry warnings.
 	end
 end
-if missingTools == 0 then pass("Weapon Tool templates", "All 16 present") else block("Weapon Tool templates", tostring(missingTools) .. " of 16 missing") end
+if missingTools == 0 then pass("Weapon Tool templates", "All 24 present") else block("Weapon Tool templates", tostring(missingTools) .. " of 24 missing") end
 if missingWeaponStats == 0 then pass("Weapon combat attributes", "All 16 configured") else block("Weapon combat attributes", tostring(missingWeaponStats) .. " tools need Damage/Range/FireRate") end
 if type(ShopCatalog.Weapons) == "table" and next(ShopCatalog.Weapons) ~= nil then pass("Weapon shop catalog", "Configured") else block("Weapon shop catalog", "ShopCatalog.Weapons is empty") end
 if type(ShopCatalog.HealingItems) == "table" and next(ShopCatalog.HealingItems) ~= nil then pass("Healing shop catalog", "Configured") else block("Healing shop catalog", "ShopCatalog.HealingItems is empty") end
@@ -261,6 +263,72 @@ if missingDefenseTemplates == 0 then pass("Defense templates", "All five planned
 if type(DefenseConfig.Recipes) == "table" and next(DefenseConfig.Recipes) ~= nil then pass("Defense recipes", "Configured") else block("Defense recipes", "DefenseConfig.Recipes is empty") end
 if type(LootConfig.Homes) == "table" and next(LootConfig.Homes) ~= nil then pass("Home loot tables", "Configured") else block("Home loot tables", "LootConfig.Homes is empty") end
 if type(DailySpinConfig.Rewards) == "table" and #DailySpinConfig.Rewards > 0 then pass("Daily Spin rewards", "Configured") else block("Daily Spin rewards", "DailySpinConfig.Rewards is empty") end
+
+
+-- Carry and salvage 3D assets plus their runtime contracts.
+if CarryConfig.SlotCount == 6 and CarryConfig.StackLimit == 12
+	and CarryConfig.StackableCategories and CarryConfig.StackableCategories.Zombie == true
+	and CarryConfig.StackableCategories.Wood == true and CarryConfig.StackableCategories.Metal == true then
+	pass("Carry inventory limits", "Six hand/inventory slots; twelve per eligible stack")
+else
+	block("Carry inventory limits", "CarryConfig must define six slots and twelve per Zombie/Wood/Metal stack")
+end
+if CarryConfig.StarterSackCapacity == 6 and CarryConfig.VacuumBagCapacity == 15 then
+	pass("Separate bag capacities", "Starter Sack 6 storage slots; Vacuum Bag 15 capture capacity")
+else
+	block("Separate bag capacities", "Sack and Vacuum Bag capacities must remain separate from hand slots")
+end
+
+local carryTools = ServerStorage:FindFirstChild("ChocoChaosCarryTools")
+local missingCarryTools = 0
+for _, name in ipairs({"Starter Sack", "Vacuum Bag"}) do
+	local tool = carryTools and carryTools:FindFirstChild(name)
+	if not tool or not tool:IsA("Tool") or not tool:FindFirstChild("Handle") or modelPartCount(tool) < 5 then
+		missingCarryTools += 1
+	end
+end
+if missingCarryTools == 0 then pass("Carry equipment 3D models", "Starter Sack and Vacuum Bag have multi-part Tool geometry") else block("Carry equipment 3D models", tostring(missingCarryTools) .. " carry Tools missing a detailed Handle model") end
+
+local itemModels = ServerStorage:FindFirstChild("ChocoChaosItemModels")
+local itemModelNames = {"Bandage", "FirstAidKit", "RevivalKit", "HealingPotion", "SpeedBoostPotion", "JumpBoostPotion", "DamageBoostPotion", "TurretAmmoBox"}
+local missingItemModels = 0
+for _, name in ipairs(itemModelNames) do
+	local model = itemModels and itemModels:FindFirstChild(name)
+	if not model or not model:IsA("Model") or not model.PrimaryPart or modelPartCount(model) < 3 then missingItemModels += 1 end
+end
+if missingItemModels == 0 then pass("Consumable and ammo 3D models", "All seven consumables and the Turret Ammo Box are modeled") else block("Consumable and ammo 3D models", tostring(missingItemModels) .. " of 8 models missing or incomplete") end
+
+local salvageTemplates = ServerStorage:FindFirstChild("ChocoChaosSalvageTemplates")
+local salvageNames = {"WoodenChair", "WoodenTable", "WallPainting", "MetalCan", "MetalLamp", "MetalShelf"}
+local missingSalvageTemplates = 0
+for _, name in ipairs(salvageNames) do
+	local model = salvageTemplates and salvageTemplates:FindFirstChild(name)
+	local definition = SalvageConfig.Items and SalvageConfig.Items[name]
+	if not model or not model:IsA("Model") or not model.PrimaryPart or not definition
+		or model:GetAttribute("ScrapType") ~= (definition and definition.Category)
+		or tonumber(model:GetAttribute("ScrapYield")) ~= (definition and definition.Amount) then
+		missingSalvageTemplates += 1
+	end
+end
+if missingSalvageTemplates == 0 then pass("Salvageable furniture templates", "Six wood/metal prop templates match configured yields") else block("Salvageable furniture templates", tostring(missingSalvageTemplates) .. " of 6 templates missing or misconfigured") end
+
+local scrapper = town and town:FindFirstChild("ChocoChaosScrapper")
+if scrapper and scrapper:IsA("Model") and scrapper.PrimaryPart and scrapper:FindFirstChildWhichIsA("ProximityPrompt", true) then
+	pass("Town Scrapper 3D model", "Machine, PrimaryPart and interaction prompt present")
+else
+	block("Town Scrapper 3D model", "Run GenerateCarryAndSalvageModels to create the scrapper model and prompt")
+end
+
+if homes then
+	local incompleteHomes = 0
+	for _, home in ipairs(homes:GetChildren()) do
+		if home:IsA("Model") then
+			local props = home:FindFirstChild("ChocoChaosSalvageProps")
+			if not props or countChildren(props) < 6 then incompleteHomes += 1 end
+		end
+	end
+	if incompleteHomes == 0 then pass("NPC home salvage props", "Every home has six salvageable furniture/metal props") else block("NPC home salvage props", tostring(incompleteHomes) .. " homes need the additive salvage model pass") end
+end
 
 local legacyQueue = ServerScriptService:FindFirstChild("ChocoChaosLobbyQueueService")
 if legacyQueue and sourceRoot then addWarning("Legacy queue script", "Remove ChocoChaosLobbyQueueService before source merge; MatchmakingService is authoritative") end
