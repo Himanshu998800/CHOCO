@@ -413,3 +413,13 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Hardened the additive generator so it preserves custom models/folders instead of overwriting them. Corrected upright can/lamp cylinder dimensions and per-home furniture pivot heights so generated props rest at the floor and wall paintings sit above it.
 - Updated the readiness audit for all 24 weapon entries, the current 16-home town plan, the six salvage templates, eight pickup models and both carry Tools.
 - Source review only. Studio execution and visual placement checks are still required before claiming the 3D assets are installed or working in the live place.
+
+
+### Premium world, catalog and UI visual pass — 2026-11-22
+
+- Added `studio/Phase1PremiumVisualPass.luau`: additive/idempotent visual finish for generated zombie/boss/character rigs, fantasy weapon Tools and 100 chocolate models; detailed house-front props; premium bakery-kiosk dressing; lobby entry arch; and restrained Lighting post-processing. It refreshes only its own folders and preserves map geometry, gameplay prompts and balance values.
+- Added `src/client/ChocoChaosAmbientAnimation.client.luau`: lightweight client-local float/pulse/spin presentation for explicitly tagged decorative parts.
+- Added `src/client/ChocoChaosUIRefinement.client.luau`: hover/press feedback, panel entrance motion, gradient/stroke polish and soft blur for the existing hub GUI. Original button actions and layout are retained.
+- Updated `studio/3D_ASSET_GENERATION_GUIDE.md` and `ANIMATION_SOUND_SYSTEM.md` with application order and acceptance checks.
+- Important: these are committed source scripts only. Roblox Studio has not been available to execute them here. Do not say the new props, upgraded models, ambient motion or UI have been installed or Play-tested until the owner syncs source, runs the Studio pass and validates them.
+- Published animation IDs remain blank in `PresentationConfig.luau`; existing procedural zombie presentation is not a substitute for owner-authored clips. Map visuals, object placement, tool grip clearance, UI behavior and mobile performance still need in-Studio inspection.
