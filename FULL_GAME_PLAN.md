@@ -1,136 +1,245 @@
 # CHOCO CHAOS — Full Game Plan
 
-## Project goal
+**Last updated:** 2026-11-22  
+**Current phase:** Phase 1 of 10 — Visual Foundation  
+**Status:** Visual foundation is substantially built; Phase 1 is not signed off.  
+**Current saved place:** `CHOCO_CHAOS.rbxl` (also mirrored at `Downloads/Place1.rbxl`).
 
-Build CHOCO CHAOS as an original four-player cooperative Roblox survival game. Players defend the chocolate town, collect and process resources, make and sell chocolate, craft shared defenses, and survive through Day 333. The game is PvE; match progress is temporary, while purchased characters and lobby Choco Coins are permanent.
+## 1. Game goal
 
-Work through these ten phases in order. Stay in the current phase until its exit gate is met. Gameplay testing is deferred to Phase 9 at the owner's request; do not claim untested systems work.
+Build an original cooperative Roblox survival game where up to four players defend a chocolate town from chocolate-themed zombies. During each match, the team gathers resources, operates the town's chocolate production shop, sells chocolate to NPC customers, earns points/Choco Coins, buys healing from the Healing Shop and guns from the Gun and Weapons Shop, crafts defenses, and protects the Town Heart. The final survival goal is Day 333.
 
-## Phase 1 — Visual Foundation *(current)*
+The game is PvE. Match progress is temporary. The currently approved permanent player data is purchased characters and lobby Choco Coins. Do not invent a permanent weapon collection, shop prices, healing amounts, recipes, or the Day 333 story.
 
-Build and finish the visible game spaces and original art before advancing:
+## 2. What the owner asked for
 
-- Separate lobby and match-town spaces in the Roblox experience; keep the lobby and town physically apart. Phase 2 will make them separate Roblox Places.
-- Finish the outdoor bakery-market lobby: exactly four square queue pads, Character Shop, Recipe Collection, 24-hour Daily Spin, and clear lobby signage. Current layout is 320×280 studs, bounded by invisible walls and topped with cocoa-brick frosting walls; the large lobby slab and Chocolate Vault hall are removed and replaced with 224 sand ground tiles and a compact Choco Bakery kiosk.
-- Keep all 100 named chocolate models as assets; six are displayed at the small bakery counter and the full set is in `ServerStorage.ChocoChaosChocolateCatalog`.
-- Finish the medium-sized enclosed town: exactly one permanently open entrance gate, straight road from gate to the Chocolate Shop at the far end, central Town Heart, scattered loot homes, separate weapons and healing shops, and no player homes or basements.
-- Refine original player characters, all 16 prompted weapon designs, 45 zombie visual types, and 33 boss visual types. Keep creature names/designs distinct; do not treat the candidate list as an approved spawn schedule.
-- Keep the three starting Chocolate Shop facilities exact: Creature/Zombie Scrapper, Chocolate Mixer, and Chocolate Stock Tables.
+### World and lobby
 
-**Current state:** 16 furnished homes, three town shops, the open gate/road/heart layout, two detailed player character concepts, 16 weapon displays, 100 chocolate designs, 11 zombie concepts, and 3 boss concepts are present. The queue service has been authored but not play-tested. The 45-zombie and 33-boss visual targets remain incomplete. Current Studio `Place1.rbxl` changes are unsaved.
+- Keep the lobby and match town in distinct physical locations. Do not join them on one baseplate. Separate Roblox Places and matchmaking teleporting are Phase 2 work.
+- Make the lobby compact, enclosed, chocolate-themed, and easy to read. The current target is a 320 × 280-stud courtyard with no gate, no surrounding apron, and invisible collision bounds.
+- Keep exactly four square matchmaking pads. Touching a pad should join it; the first player should activate invisible walls around that queue.
+- The current focused lobby should contain one bakery, one Character Shop, one Daily Spin pavilion, the four pads, paved paths, and a few chocolate models. Avoid extra halls and unrelated builds.
+- Keep lobby Recipe Collection access as a compact UI/collection screen; do not add a separate hall while the owner wants only the three lobby buildings.
+- Build a separate medium town with one permanently open entrance gate, a straight main road, the Chocolate Shop at the far end, the Town Heart near the middle, scattered NPC houses, and separate Gun and Weapons and Healing shops.
+- Houses are loot locations. Do not add player homes or basements.
 
-**Exit gate:** visual audit is complete, the 45/33 creature visual targets are present, the lobby/town/art checklist is complete, and the live place is saved. Do not start Phase 2 before then.
+### Gameplay and economy
 
-## Phase 2 — Lobby and Matchmaking
+- Let the team run the Chocolate Shop by processing creature materials, manually mixing chocolates, and keeping the Stock Tables supplied. NPC customers automatically buy available stock.
+- Reward players with points for chocolate sales and the other approved match sources. The master prompt calls the main currency **Choco Coins**, while the latest request calls it **points**. For planning, treat points as Choco Coins unless the owner asks for a separate score currency; do not create a second wallet without confirmation.
+- When injured, players can go to the Healing Shop and buy a healing item. Players can also buy weapons from the town Gun and Weapons Shop.
+- Shop costs, healing strength, gun prices, and exact item behavior have not been approved. Leave these values open for design review; never invent them in code.
+- Preserve the cooperative rules, party sale payout table, 10-minute day, zombie targeting, Blood Moon cadence, boss cadence, and Day 333 ending goal from the master prompt.
 
-- Turn each of the four lobby pads into a separate maximum-four-player queue and match instance.
-- Start a 30-second countdown when the first player joins.
-- Make the first player Host; only the Host selects Easy, Medium, Hard, or Insane. Transfer Host automatically if they leave.
-- Do not allow joining an ongoing match.
-- On disconnect, offer rejoin or cancel. Keep rejoin available while the match exists and has not been empty for five minutes; permanently close rejoin after that empty period.
-- Route each pad into a separate match instance using Roblox's supported place/teleport flow. Handle failures and return players safely to the lobby.
+### Asset targets
 
-**Exit gate:** four queues have isolated match state, host/difficulty rules, countdown, disconnect handling, and safe teleport return paths.
+- 100 chocolate designs.
+- 45 zombie visual types and 33 boss visual types.
+- Visual designs for the 16 named weapons in the master prompt. Keep the weapon name `SK12` as written.
+- Original characters, creatures, buildings, machines, and UI. Do not copy Bake or Die assets. References can guide layout only.
 
-## Phase 3 — Town and World Systems
+## 3. What is built now
 
-- Set up the match-world state and team-shared resource/state interfaces used by later phases.
-- Implement NPC houses as loot locations for wood, metal, other resources, and occasional uncommon chests containing healing chocolate or a gun.
-- Preserve the approved targeting rules: zombies do not attack homes, the Chocolate Shop, or production machines; they target players, defensive structures in their way, and the Town Heart.
-- Keep the single gate open and use it as the zombie entrance. Do not add player homes or basements.
-- Connect town doors, shops, the Town Heart, loot locations, and legal defense placement areas to the match world.
+### Roblox place and map layout
 
-**Exit gate:** the town can be entered and navigated in a match; approved world objects and loot locations work without changing the map layout rules.
+- The saved place contains physically separate lobby and town areas in one Roblox Place. It is not yet split into separate Roblox Places.
+- The lobby is 320 × 280 studs, uses 224 separate ground tiles, has invisible outer bounds, and has continuous 36-stud chocolate perimeter walls with no gate.
+- The compact lobby has exactly four square queue pads, one Choco Bakery kiosk, one Character Shop, and one Daily Spin pavilion. All three buildings face the courtyard. A single premium paver path network connects the spawn, pads, and service buildings. Three small 3D chocolate models sit along the path.
+- Static lobby character displays are anchored.
+- The town is expanded with 16 furnished NPC houses, three town shops, a straight road, an open entrance gate, a Town Heart, surrounding landscape, and invisible bounds.
 
-## Phase 4 — Day/Night and Zombie Survival
+### Art and assets
 
-- Implement the fixed 10-minute day: five minutes of day and five minutes of night.
-- Spawn zombies at night through the gate; kill all remaining zombies at sunrise.
-- Make zombies slightly stronger as days progress. Unlock rare types on owner-approved days.
-- Start a Blood Moon every five days: strengthen normal zombies but never the boss.
-- Spawn a different boss every ten days; bosses strengthen as progression advances and may coincide with a Blood Moon without receiving its buff.
-- Support Easy, Medium, Hard, and Insane while keeping Day 333 as the final survival target on every difficulty.
-- Avoid inventing final spawn schedules, health values, or difficulty multipliers where the owner has not approved them.
+- The 100-design chocolate catalog is preserved in `ServerStorage.ChocoChaosChocolateCatalog`; six samples are shown at the bakery counter.
+- The project tracks 16 visual weapon designs. Their display group was removed from the compact lobby; confirm their current storage/location before Phase 1 sign-off.
+- Eleven zombie concepts and three boss concepts are recorded in progress. The 45-zombie and 33-boss visual targets are incomplete.
+- Chocoman and Chocogolem are character concepts. Static lobby display characters are anchored.
 
-**Exit gate:** match clock, wave lifecycle, targeting, sunrise cleanup, rare unlock hooks, Blood Moon and boss rules follow the approved timing.
+### Functionality and verification status
 
-## Phase 5 — Chocolate Production and NPC Sales
+- The lobby queue service is authored and installed. It accepts touch on a square pad or its outer join plate, tracks up to four players per pad, activates invisible queue walls, updates the status sign, and provides a leave prompt.
+- Queue behavior has not been play-tested. Match countdown, host/difficulty selection, separate match instances, teleporting, and rejoin handling are not implemented yet.
+- The town shops, chocolate machines, customer purchases, injury healing purchases, and gun purchases are currently visual foundations. They do not yet provide functional inventory, currency, products, or NPC sales.
+- No gameplay test has been run. The owner asked to defer testing until later.
 
-- Process defeated creatures through the single Creature/Zombie Scrapper; each creature type yields its approved materials.
-- Unlock a recipe automatically the first time its creature is processed. Do not require blueprint hunting.
-- Keep the Chocolate Mixer manual at first. Validate ingredient combinations and record results without changing owner-approved recipes silently.
-- Store finished chocolate on the Chocolate Stock Tables; NPC customers automatically take and buy available stock.
-- Split NPC-sale payout per player exactly as approved: 1 player 100%, 2 players 75%, 3 players 60%, 4 players 50%.
-- Keep the conveyor and automatic mixer as upgrades unlocked through Crafting Table progression; the actual craft/upgrade flow is completed in Phase 6.
+## 4. Core match loop
 
-**Exit gate:** creature materials flow through the three approved facilities into stock and NPC sales, with shared match state and correct party payout shares.
+1. **Queue and deploy:** Players use one of four lobby pads. Phase 2 will form a maximum-four-player match, select a host and difficulty, then teleport the group into a separate match Place.
+2. **Prepare the town:** Players explore the town, gather materials from approved loot locations, and locate the chocolate, healing, and gun shops.
+3. **Survive the day/night cycle:** The team prepares during the five-minute day and defends during the five-minute night. Zombies enter through the open gate and target players, defensive structures in their way, and the Town Heart.
+4. **Collect and process:** Players defeat creatures and take their drops to the Creature/Zombie Scrapper. Processing a new creature automatically unlocks its associated recipe.
+5. **Run the Chocolate Shop:** Players manually combine materials in the Chocolate Mixer, then place finished stock on the Chocolate Stock Tables. NPC customers automatically purchase available stock. Shop operation means the team makes and restocks product; no manual cashier system is specified.
+6. **Earn points/Choco Coins:** Credit NPC chocolate-sale rewards using the approved party payout percentages. Match earnings also come from approved kills, chests, houses, bosses, and progression. Wallets are individual; crafting resources are team-shared where specified.
+7. **Recover and arm:** Injured players can visit the Healing Shop and buy healing. Players can visit the Gun and Weapons Shop to buy a weapon. Exact prices and item effects await owner approval. Player weapon ammunition is unlimited under the master prompt.
+8. **Build defenses:** Processed wood and metal feed the Crafting Table. The team builds, moves, repairs, and uses defenses around town while protecting the Town Heart.
+9. **Advance or lose:** Repeat through escalating days, rare creature unlocks, Blood Moons every five days, and a different boss every ten days. Losing the Town Heart ends the match; surviving through Day 333 wins.
+10. **Settle the match:** Apply the approved win/loss/leave reward rules. Only purchased characters and lobby Choco Coins persist. Match inventory, resources, and progression reset.
 
-## Phase 6 — Crafting and Defense
+## 5. Economy and shop rules
 
-- Attach the separate Wood and Metal Scrapper to the Crafting Table and show processed shared resources in a visible meter.
+### Currency and payout
+
+- Main currency in the master prompt: Choco Coins. The latest owner wording also says “points”; use Choco Coins as the working name for those points unless the owner explicitly requests a separate score.
+- Each player has an individual wallet. Match resources for crafting are shared by the team; do not merge individual wallets.
+- The approved payout per player for NPC chocolate sales is:
+
+| Players in match | Sale payout per player |
+|---:|---:|
+| 1 | 100% |
+| 2 | 75% |
+| 3 | 60% |
+| 4 | 50% |
+
+- Apply this table exactly. Confirm the payout base if implementation requires interpreting whether the percentages apply to gross sale value or a per-player share; do not silently reinterpret them.
+- Match coin sources include zombie kills, chests, NPC houses, chocolate sales, bosses, and progression.
+- Permanent lobby Choco Coins are saved. Losing yields only a very small part of match-earned currency; the exact percentage is open. Leaving without rejoining yields zero match reward. A returning player may retain match rewards. Day 333 victory gives a moderate Choco Coin reward.
+
+### Chocolate Shop
+
+- Start with exactly three facilities: Creature/Zombie Scrapper, manual Chocolate Mixer, and Chocolate Stock Tables.
+- Creature types yield their approved materials. Recipes unlock on first processing; no blueprint hunt.
+- Players operate a cooperative production loop by processing, mixing, and restocking. NPCs automatically take and buy stock.
+- The conveyor and automatic mixer are later upgrades unlocked from the Crafting Table. Do not add them as starting facilities.
+- Add the requested short showcase animation and “yum yum yum” sound on an NPC purchase during presentation/economy polish. Do not add them before the underlying purchase system exists.
+
+### Healing Shop
+
+- The shop is a separate town building. During a match, an injured player can buy healing there using match-earned points/Choco Coins.
+- Purchase and health changes must be server-authoritative and validated against the player's wallet and current health.
+- Healing item types, prices, healing amounts, inventory/consumable rules, stock limits, and use cooldowns are open decisions. Do not fabricate them.
+
+### Gun and Weapons Shop
+
+- The shop is separate from the Chocolate Shop and Healing Shop. During a match, players can spend match-earned points/Choco Coins to buy weapons there.
+- Weapon list and visual identities follow the 16-item master prompt. Weapon purchases, ownership, prices, and any restrictions must be server-authoritative.
+- Player ammunition is unlimited. Turrets still require 200 ammo boxes at once.
+- The master prompt only saves purchased characters and lobby Choco Coins. Treat gun ownership as match-only unless the owner approves a permanent unlock system.
+
+## 6. Ten sequential development phases
+
+### Phase 1 — Visual Foundation *(current)*
+
+Complete the lobby and town environment, four lobby pads, bakery, Character Shop, Daily Spin, Chocolate Shop, separate gun/healing shops, Town Heart, NPC houses, gate, road, player characters, zombie designs, and boss designs. Keep lobby and town physically apart and build clean 3D presentation. Complete the 100 chocolate, 45 zombie, 33 boss, and 16 weapon visual targets. No advanced gameplay implementation before the visual foundation is signed off.
+
+**Already done:** saved Roblox place, separate physical lobby/town areas, current compact lobby, four square pads and queue service structure, bakery/Character Shop/Daily Spin, expanded enclosed town, 16 houses, three shop buildings, Town Heart, 100 chocolate models, character concepts, and initial zombie/boss concepts.  
+**Remaining:** complete/review the 45/33 creature art targets, verify the 16 weapon design assets after the lobby exhibit removal, finish visual art sign-off, and confirm all maps/buildings meet the current layout.  
+**Exit gate:** requested Phase 1 assets and visual checks are complete; owner reviews and approves moving on. Do not begin Phase 2 early.
+
+### Phase 2 — Lobby Matchmaking
+
+- Separate lobby and match into distinct Roblox Places.
+- Keep four isolated queues, each capped at four players. Start a 30-second countdown after the first player joins.
+- First player is Host and chooses Easy, Medium, Hard, or Insane. Transfer Host if they leave. Do not join a match after it begins.
+- Route each pad to a distinct match instance and return all players safely when the match ends.
+- On disconnect, offer rejoin or cancel. Rejoin remains open while the match exists and until it has been empty for five minutes; close it permanently after that period.
+- Handle teleport failures, duplicate join requests, queue cleanup, and players who leave.
+
+**Exit gate:** four-player queue, countdown, host/difficulty, isolated match launch, disconnect/rejoin rules, and safe return flow are implemented.
+
+### Phase 3 — Town and World Systems
+
+- Create the match state and team-shared resource interfaces.
+- Implement house loot for wood, metal, other resources, and occasional uncommon chests with healing chocolate or a gun.
+- Connect the gate, road, shops, Town Heart, loot locations, and legal defense placement areas to the match world.
+- Preserve target rules: zombies do not attack NPC houses, the Chocolate Shop, or production machines. They target players, defensive structures in their way, and the Town Heart. Do not invent extra target types.
+- Do not add player homes or basements.
+
+**Exit gate:** players can navigate and use the town world objects and loot locations while the approved layout and targeting constraints remain intact.
+
+### Phase 4 — Day/Night and Zombie Survival
+
+- A game day is exactly ten minutes: five minutes day, five minutes night.
+- Spawn zombies at night through the single open town gate. Kill remaining zombies at sunrise.
+- Make zombies slightly stronger each day and unlock rare types only on owner-approved days.
+- Blood Moon every five days strengthens normal zombies but never the boss.
+- A different boss appears every ten days. Bosses grow stronger as progression advances and can coincide with a Blood Moon without receiving its buff.
+- Every difficulty has the same Day 333 final goal. Do not invent final spawn schedules, health values, or multipliers.
+
+**Exit gate:** clock, waves, target selection, sunrise cleanup, rare unlock hooks, Blood Moon, and boss cadence follow the approved rules.
+
+### Phase 5 — Chocolate Production and NPC Sales
+
+- Process defeated creatures through the single Creature/Zombie Scrapper; material yields follow approved creature data.
+- Unlock a recipe automatically the first time a creature is processed.
+- Let players review recipes unlocked during the match through the Recipe Collection UI. Recipes reset with temporary match state unless the owner approves saving them.
+- Keep the Chocolate Mixer manual initially. Validate material combinations; do not silently change owner-approved recipes.
+- Place finished chocolate on the Chocolate Stock Tables. NPC customers automatically purchase available stock.
+- Award player points/Choco Coins for sales using the exact approved 1/2/3/4 player payout table.
+- Add protections against selling unavailable, duplicate, or already-purchased stock.
+- The team is responsible for production and restocking; do not add cashier interactions unless the owner asks.
+- Conveyor and automatic mixer are Crafting Table upgrades from Phase 6.
+
+**Exit gate:** creature materials can become chocolate stock and NPC sales, with correct individual payouts and team production state.
+
+### Phase 6 — Crafting and Defense
+
+- Attach the Wood and Metal Scrapper to the Crafting Table and display processed shared resources in a visible meter.
 - Craft Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret.
-- Let players place and move shared defenses around town. Give fences HP and require both material and money for repairs.
-- Require 200 ammo boxes at once for a turret. Player weapon ammunition stays unlimited.
-- Add the Phase 5 conveyor and automatic-mixer upgrades through the Crafting Table.
-- Keep exact upgrade tiers and percentage changes open until the owner approves them.
+- Let players place and move shared defenses around town. Fences have HP; repair costs both materials and money.
+- A turret requires 200 ammo boxes at once. Player weapon ammo remains unlimited.
+- Unlock the conveyor and automatic mixer here. Upgrade tiers and speed values await approval.
 
-**Exit gate:** shared resources, crafting, placement, movement, repair costs, turret ammunition, and upgrade paths are connected to the town/survival loop.
+**Exit gate:** shared resources, crafting, placement, movement, repairs, ammo-box rule, and upgrades connect to the match loop.
 
-## Phase 7 — Economy and Character System
+### Phase 7 — Economy, Healing/Gun Shops, and Characters
 
-- Use individual Choco Coin wallets. Save only permanent lobby Choco Coins and purchased characters; keep match progress temporary.
-- Award match coins through approved sources: zombie kills, chests, houses, chocolate sales, bosses, and progression.
-- On loss, return only a very small portion of match-earned coins; exact percentage needs owner approval.
-- Leaving without rejoining yields zero match reward. A player who rejoins may retain their match rewards.
-- Give a moderate Choco Coin victory reward only after surviving Day 333.
-- Sell characters in the lobby for Choco Coins. Players can change character only in the lobby. Abilities do not stack except explicitly approved teammate enchantments. Chocoman and Chocogolem are confirmed concepts; other abilities require owner approval.
-- Make the spin wheel reset individually 24 hours after a player's last spin. Keep reward contents open until approved.
-- Implement defeat/revive choices only after the owner approves prices and conditions: restart, return to lobby, revive the full team, or revive only the paying player.
+- Use server-authoritative individual Choco Coin wallets. Persist only lobby Choco Coins and purchased characters. Match progress and purchased match items reset.
+- Implement approved match earnings, tiny defeat retention, zero reward for leaving without rejoining, rejoin reward retention, and Day 333 victory reward.
+- Implement Healing Shop purchase flow for injured players and Gun and Weapons Shop purchase flow. Validate wallet, stock/catalog, player state, and purchase duplication on the server. Use owner-approved prices/effects only.
+- Characters are bought with lobby Choco Coins and can be changed only in the lobby. Do not stack abilities except explicitly approved teammate enchantments. Chocoman and Chocogolem are confirmed concepts; other ability designs need approval.
+- Daily Spin resets individually 24 hours after a player's last spin; exact rewards are open.
+- Implement defeat/revive choices only after the owner approves costs and conditions: restart, return to lobby, revive the full team, or revive only the payer.
 
-**Exit gate:** secure server-side wallet and purchase handling, approved persistence only, character selection rules, sale/reward accounting, and owner-approved unresolved values.
+**Exit gate:** secure wallet and purchase systems, healing and gun access, approved persistence, character selection, reward settlement, and unresolved economy values approved.
 
-## Phase 8 — Presentation and UX Polish
+### Phase 8 — Presentation and UX Polish
 
-- Finish consistent HUD, lobby, queue, shop, recipe, crafting, and day/night UI for desktop, mobile, and controller layouts.
-- Add the approved NPC purchase presentation: a short chocolate showcase animation and the requested “yum yum yum” purchase sound.
-- Refine character/zombie/boss animations, weapon presentation, environment lighting, sound cues, accessibility, and onboarding.
-- Remove placeholder buttons or labels that imply unimplemented functionality.
-- Keep visual and audio assets original; do not copy Bake or Die models or other game assets.
+- Complete readable HUD and shop, recipe, crafting, queue, injury/health, day/night, and match-end UI for desktop, mobile, and controller.
+- Provide Recipe Collection access from the lobby UI without adding a fourth lobby building.
+- Add the “yum yum yum” audio and chocolate showcase animation after a successful NPC purchase.
+- Refine character/zombie/boss animations, weapon presentation, map lighting, onboarding, accessibility, and sound cues.
+- Remove placeholder buttons or text that imply unavailable behavior. Use original art; do not copy another game.
 
-**Exit gate:** all player-facing screens and cues communicate actual game state and are visually consistent across supported devices.
+**Exit gate:** player-facing visuals communicate real game state and are consistent on supported devices.
 
-## Phase 9 — Testing, Security, and Optimization
+### Phase 9 — Testing, Security, and Optimization
 
-- Run the deferred gameplay tests only after the owner is ready to test.
-- Test solo and four-player matches, pad capacity/countdown/host changes, disconnect and rejoin windows, day/night timing, waves, boss/Blood Moon overlap, production, payout splits, crafting, repairs, character purchases, daily rewards, and match-end rewards.
-- Review server authority and remote validation for currency, purchases, damage, rewards, and queue membership.
-- Exercise DataStore and teleport failure cases, duplicate reward protection, respawns, and players leaving during state changes.
-- Profile the town, 45-zombie/33-boss catalogs, AI and four-player scenes; reduce excess parts and expensive work where needed.
-- Fix critical defects before proceeding. Do not claim verified behavior unless the test actually passed.
+Gameplay testing is intentionally deferred until the owner says to begin.
+
+- Test solo and four-player queue, countdown, capacity, host changes, teleport failures, disconnect/rejoin window, and safe return.
+- Test day/night, zombie entry/targeting, sunrise cleanup, Blood Moon/boss overlap, and progression.
+- Test house loot, creature processing, recipes, manual mixing, stock tables, NPC purchases, and every party payout count.
+- Test player injuries and healing purchases, gun purchases, currency validation, crafting, repairs, turret ammo-box costs, character buys, spin reset, match defeat, reconnect, and Day 333 rewards.
+- Audit RemoteEvent/RemoteFunction validation, server authority, DataStore/teleport failure handling, duplicate rewards, respawns, and leaving during state changes.
+- Profile town, 45 zombie/33 boss assets, AI, and four-player sessions; reduce excess parts and expensive work where required.
+- Fix critical defects before moving on. Never call a feature tested unless the relevant test actually passed.
 
 **Exit gate:** critical gameplay/security issues are closed, performance is acceptable on target devices, and regression checks cover the full match loop.
 
-## Phase 10 — Release Readiness and Launch
+### Phase 10 — Release Readiness and Launch
 
-- Finalize onboarding, game icon/thumbnail, store descriptions, settings, private-server behavior, support/feedback routes, and release checklist.
-- Confirm the approved permanent data fields, economy values, monetization/revive terms, platform compatibility, and Roblox content requirements.
-- Complete the Day 333 secret-ending story only from owner-provided direction; do not invent it. Verify the same cinematic is shown to every player and players return to lobby afterward.
-- Release privately for a final owner review, then publish only when explicitly authorized. Monitor crashes, saves, teleports, queue fill, and match completion after launch.
+- Prepare onboarding, icon/thumbnail, store page, settings, private-server behavior, support/feedback path, and release checklist.
+- Confirm permanent data fields, economy values, healing and weapon purchase terms, revive rules, platform compatibility, and Roblox content requirements.
+- Complete the Day 333 secret-ending story only from owner-provided direction. Ensure all players see the same cinematic and return to the lobby afterward.
+- Prepare a private release candidate for owner review. Publish only with explicit owner approval. Monitor crashes, saves, teleports, queue fill, shop sales, and match completion after launch.
 
-**Exit gate:** the owner approves the release candidate and publishing action; the Day 333 ending and all monetization details are approved and present.
+**Exit gate:** owner approves the release candidate and publish action; ending and monetization details are approved.
 
-## Rules that apply to every phase
+## 7. Open decisions — do not invent
 
-- Preserve the master prompt and `DECISIONS.md`; ask before changing approved rules or assigning open values.
-- Work in small, ordered batches. Fix the current phase before beginning the next.
-- Prefer targeted changes over rewriting whole systems. Keep scripts organized and server-authoritative.
-- Defer gameplay tests until Phase 9 at the owner's request. Visual/structural inspection is not a gameplay test.
-- Do not commit without explicit permission. Save the Roblox place in Studio after meaningful milestones; documentation files do not save the live place.
+- Whether “points” is simply the existing Choco Coin currency or a separate score.
+- Whether sale percentages apply to gross sale value or another base; preserve the stated percentages until clarified.
+- Chocolate prices, healing items and restore amounts, gun prices, shop stock/restock, and whether healing is instant or a consumable.
+- Exact recipe outcomes, machine upgrade tiers/speeds, defense prices/HP, and defeat coin retention percentage.
+- Daily-spin reward table, revive price/conditions, additional character abilities, zombie/boss unlock days and spawn schedule.
+- Day 333 ending story.
 
-## Open owner decisions
+## 8. Rules for all future work
 
-- Full zombie/boss visual roster review and later spawn schedule/unlock days.
-- Chocolate recipe outcomes and machine upgrade tiers/speed values.
-- Exact defeat coin retention, daily-spin rewards, Robux revive prices/conditions, and other economy values not set in the master prompt.
-- Additional playable characters and their abilities.
-- Day 333 secret-ending story.
+- Follow the original master prompt and `DECISIONS.md`; do not silently change approved rules.
+- Finish the current phase and its exit gate before moving on. Work through one user-requested task at a time.
+- Make targeted edits. Do not rewrite whole scripts to fix a small bug.
+- Do not start gameplay tests before the owner asks; update the plan to reflect that testing remains deferred.
+- Keep mechanics server-authoritative, secure, and modular. Keep visuals separate from working systems.
+- Keep documentation current. Do not claim a feature works unless verified.
+- Do not publish the game without explicit approval.

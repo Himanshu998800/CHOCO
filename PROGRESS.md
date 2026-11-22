@@ -69,3 +69,10 @@ Status: In progress.
 
 ### Next
 Continue Phase 1 with the remaining visual review and the requested zombie/boss catalog designs. Gameplay testing remains deferred. Stay in Phase 1 until the visual foundation is complete.
+
+### Planning update — 2026-11-22
+- Rewrote `FULL_GAME_PLAN.md` as the detailed 10-phase plan, with a clear “requested / built / remaining” status, current lobby and town layout, approved survival rules, and phase exit gates.
+- Added the owner-requested match loop: players operate and restock the Chocolate Shop, NPCs buy available chocolate, players earn points/Choco Coins, injured players buy healing at the Healing Shop, and players buy guns from the Gun and Weapons Shop.
+- These sales, points, healing, and gun purchases are planned features only. The buildings and machine models are visual foundations; prices, healing effects, stock rules, and transaction systems are not implemented or approved yet.
+- Planning assumption: “points” refers to the existing Choco Coins, to avoid introducing an unapproved second currency. Confirm this before building a separate points score.
+- Phase 1 remains active. No gameplay test was run and no phase transition occurred.

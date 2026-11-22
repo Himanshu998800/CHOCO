@@ -21,6 +21,8 @@ The lobby is 320 × 280 studs with tiled ground and invisible outer bounds. It h
 
 The town contains 16 furnished NPC homes, three town shops, the Town Heart, and visual creature displays. The 100-design chocolate catalog is stored in `ServerStorage.ChocoChaosChocolateCatalog`; six designs are shown at the bakery counter. The current visual targets are 45 zombie types and 33 boss types. Static lobby display characters are anchored.
 
+The planned match loop has players cooperatively run the Chocolate Shop: process creature drops, mix chocolate, restock the tables, and sell automatically to NPC customers. Players earn points/Choco Coins and can buy healing at the Healing Shop when injured or buy guns from the Gun and Weapons Shop. These game systems are not implemented yet. Use existing Choco Coins as “points” for planning unless the owner asks for a separate score; do not invent prices, healing effects, stock rules, or permanent gun ownership.
+
 ## Useful files
 
 - `FULL_GAME_PLAN.md` — 10-phase roadmap and phase exit gates.

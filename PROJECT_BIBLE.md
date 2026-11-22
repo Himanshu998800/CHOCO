@@ -108,3 +108,11 @@ These are provisional names to guide model production toward the requested count
 31. Sugarplum Juggernaut
 32. Gilded Cocoa Overlord
 33. Platinum Praline Dragon
+
+## Newly requested in-match shop loop
+
+- Players cooperate to run the town Chocolate Shop by processing creature drops, manually mixing chocolates, and keeping the Stock Tables supplied. NPC customers automatically buy finished stock, following the approved NPC-sale payout table in the master prompt.
+- Players earn points from chocolate sales and approved match rewards. The master prompt already defines Choco Coins as the currency, so use “points” as Choco Coins for planning unless the owner explicitly requests a separate score.
+- Injured players can visit the separate Healing Shop and buy healing. Players can buy guns from the separate Gun and Weapons Shop.
+- Prices, healing effects, consumable rules, shop stock, and gun unlocks are not specified yet. Keep them open until approved. Gun purchases are match-only under the current persistence rule; player weapon ammo is unlimited.
+- This loop is planned gameplay, not implemented. The current town shops and chocolate facilities are visual foundations.

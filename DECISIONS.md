@@ -18,3 +18,11 @@
 - Add lobby display models for crafting, scrapping, mixing, chocolate collections, weapon collections, and leaderboard boards. These are displays in Phase 1, not functional systems.
 - Make the lobby and match town separate Roblox places when matchmaking is implemented in Phase 2. Keep both visual areas organized in the current Phase 1 place until then.
 - NPC purchase sounds and chocolate showcase animations belong with later NPC/economy/shop behavior; do not implement them in Phase 1.
+
+## Newly requested gameplay scope
+
+- Players cooperatively operate the town Chocolate Shop by producing and restocking chocolate; NPC customers buy available stock.
+- Players earn points from chocolate sales and use the Healing Shop when injured and the Gun and Weapons Shop to buy guns.
+- Planning assumption only: use existing Choco Coins for the requested points until the owner confirms a separate score/currency. Do not create a second wallet silently.
+- Shop prices, healing behavior/effects, stock rules, and gun purchase unlocks remain open. Do not invent values.
+- This scope belongs to the later production and economy phases. Current shop/machine models are visual only; functional purchase/sale systems have not been built.

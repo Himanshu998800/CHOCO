@@ -12,6 +12,9 @@
 - Owner-approved expanded Phase 1 targets are 45 zombie visuals, 33 boss visuals, 100 chocolate designs, and visual forms for the 16 prompted weapons. Deliver them in asset batches, not as gameplay systems.
 - The lobby bakery, Character Shop, and Daily Spin face into the shared southern courtyard. The Daily Spin pavilion was rotated to face its paved approach. The lobby and town have separate physical map areas in the current place. Separate Roblox PlaceIds and queue-to-map teleporting remain Phase 2 tasks; the lobby chocolate and equipment displays remain static.
 - NPC purchase audio, showcase animations, machine behavior, and functional leaderboards are later-phase systems.
+- The owner has requested a player-run Chocolate Shop loop: the team processes and mixes chocolate, restocks the tables, NPCs buy stock, and players earn points. The project already uses individual Choco Coins; use that currency as the planning meaning of “points” until confirmed otherwise. The production, NPC sales, and payout systems are not yet implemented.
+- Injured players are intended to buy healing at the separate Healing Shop, and guns at the Gun and Weapons Shop. These purchase systems are planned for Phase 7; prices, item effects, stock, and gun unlock rules remain open. Do not add permanent gun data under the current save rules.
+- Use server-authoritative validation for sales, currency awards, healing purchases, gun purchases, stock, and inventory. No such transaction system exists in the current visual-only town shops.
 
 ## Conventions
 - Organize generated geometry into named Models and folders.
