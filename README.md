@@ -69,3 +69,8 @@ LeaderboardBoardService refreshes the three in-world boards every 60 seconds fro
 ## Currency
 
 All awarded Choco Coins use the persistent PlayerData profile wallet and update lifetime-earned leaderboard totals. Healing/weapon and character purchases spend that same wallet. Refunds do not count as earned currency.
+
+
+## NPC customers
+
+NPCShopperService pathfinds rigged customer models to the Chocolate Shop checkout and triggers the validated stock-purchase flow. CustomerConfig and customer rig assets are still required before it spawns customers; the old timer-only sales loop has been removed.

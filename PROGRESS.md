@@ -174,3 +174,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Daily Spin rewards already use the persistent wallet and now inherit the same earned-total tracking.
 
 - Aligned defense repair purchases with the persistent Choco Coins wallet; material costs are refunded if the coin spend fails.
+
+
+### Physical NPC customer flow — 2026-11-22
+
+- Added NPCShopperService with server-side customer rig cloning, pathfinding to the Chocolate Shop checkout, stock detection, and calls into the validated purchase/payout handler.
+- Added Customer Spawn Point and Customer Checkout Point to the incremental Chocolate Shop Studio pass.
+- Removed the old background-only auto-sale timer so stock sales are tied to shopper arrival.
+- CustomerConfig is empty and ServerStorage.ChocoChaosCustomerTemplates has no approved rig yet; the shopper service is intentionally disabled until these are configured.

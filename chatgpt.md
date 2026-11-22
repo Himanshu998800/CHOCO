@@ -104,3 +104,8 @@ LeaderboardBoardService now updates the three physical lobby boards from the glo
 Choco Coins from chocolate sales, loot and Daily Spin now credit the persistent profile wallet. Healing and weapon shops spend that same wallet. PlayerDataService centrally records lifetime coins earned for the global leaderboard; character-shop refunds do not inflate that total.
 
 Defense repair, when configured, also spends persistent Choco Coins rather than a separate match wallet.
+
+
+### NPC customers
+
+NPCShopperService now supports spawning a rigged customer, pathfinding to the Chocolate Shop checkout, and purchasing stocked chocolate through the server-side payout flow. The shop Studio pass adds customer spawn/checkout points. CustomerConfig and the customer rig template are still missing, so spawning remains disabled until configured.

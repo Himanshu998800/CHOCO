@@ -89,3 +89,9 @@
 - This flow depends on profile loading and DataStore availability. It has not been runtime-tested.
 
 - Defense repair prices remain unconfigured; once configured, the repair handler uses persistent Choco Coins and refunds consumed materials if payment fails.
+
+
+## NPC customer blocker — 2026-11-22
+
+- NPCShopperService is authored, but CustomerConfig has no template name, spawn interval, or active-customer cap. ServerStorage.ChocoChaosCustomerTemplates also needs a rigged customer model.
+- The Chocolate Shop pass creates the spawn/checkout points, but the pass must be applied to the generated place. Sales also require approved recipe sale prices and payout-base interpretation.

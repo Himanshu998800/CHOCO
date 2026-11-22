@@ -20,6 +20,7 @@ local Defense = require(services.DefenseService)
 local Turrets = require(services.TurretService)
 local Loot = require(services.LootService)
 local LeaderboardBoards = require(services.LeaderboardBoardService)
+local NPCShoppers = require(services.NPCShopperService)
 local CharacterAppearance = require(services.CharacterAppearanceService)
 local CharacterShop = require(services.CharacterShopService)
 local DailySpin = require(services.DailySpinService)
@@ -42,6 +43,7 @@ if town then
 	Defense.Init()
 	Turrets.Init()
 	Loot.Init()
+	NPCShoppers.Init()
 end
 if lobby then
 	Matchmaking.Init()

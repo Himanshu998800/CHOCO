@@ -322,3 +322,10 @@ The repository now contains a configurable zombie AI engine and Town Heart damag
 - Choco Coins from chocolate sales, loot, and Daily Spin now credit the persistent PlayerData profile wallet and automatically record lifetime earned totals for the global Choco Coins leaderboard.
 - Healing Shop and Gun and Weapons Shop now spend the same persistent Choco Coins wallet shown in the HUD, rather than a separate temporary match-only balance.
 - Character purchase refunds are explicitly excluded from lifetime-earned leaderboard totals.
+
+
+### Physical NPC customer source foundation
+
+- Added NPCShopperService. When configured, it clones a rigged customer from ServerStorage.ChocoChaosCustomerTemplates, pathfinds from the shop's customer spawn point to checkout, and invokes the server-side stock purchase flow.
+- The Chocolate Shop Studio pass now creates the customer spawn and checkout points alongside the scrapper, mixer, and stock table.
+- CustomerConfig is empty and no customer rig template exists. The service remains disabled until the template and spawn pacing are approved/configured. Automatic sales are now driven by actual shopper arrivals rather than a background stock timer.

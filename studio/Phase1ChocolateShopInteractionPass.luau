@@ -225,5 +225,13 @@ for index = 1, 4 do
 end
 stockTop:SetAttribute("IsChocolateStockTable", true)
 
+
+local customerSpawn = part(interior, "Customer Spawn Point", Vector3.new(2, 1, 2),
+	CFrame.new(center.X, 1, center.Z - 12), cream, Enum.Material.SmoothPlastic)
+customerSpawn.Transparency, customerSpawn.CanCollide, customerSpawn.CanTouch, customerSpawn.CanQuery = 1, false, false, false
+local customerCheckout = part(interior, "Customer Checkout Point", Vector3.new(2, 1, 2),
+	CFrame.new(center.X, 1, center.Z + 4), cream, Enum.Material.SmoothPlastic)
+customerCheckout.Transparency, customerCheckout.CanCollide, customerCheckout.CanTouch, customerCheckout.CanQuery = 1, false, false, false
+
 shop:SetAttribute("ChocolateShopDoorAssemblyReady", true)
-return "Main Chocolate Shop upgraded with an enterable hinged doorway, framed glass windows, service counter, chocolate displays, functional scrapper/mixer/stock-table stations, and their required named interaction parts. Add ChocoChaosShopDoor.server.luau to ServerScriptService to animate the door.";
+return "Main Chocolate Shop upgraded with an enterable hinged doorway, framed glass windows, service counter, chocolate displays, functional scrapper/mixer/stock-table stations, customer spawn/checkout points, and their required named interaction parts. Add ChocoChaosShopDoor.server.luau to ServerScriptService to animate the door.";

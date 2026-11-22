@@ -114,23 +114,6 @@ function Service.TryCustomerPurchase(itemId)
 end
 
 function Service.Init()
-	local interval = tonumber(Config.CustomerPurchaseIntervalSeconds)
-	if interval and interval > 0 then
-		task.spawn(function()
-			while true do
-				task.wait(interval)
-				if MatchState.GetState().Active then
-					for itemId, count in pairs(MatchState.GetChocolateStock()) do
-						if count > 0 then
-							local sold, reason = Service.TryCustomerPurchase(itemId)
-							if not sold then warn("[ChocoChaos] NPC purchase skipped:", itemId, reason) end
-							break
-						end
-					end
-				end
-			end
-		end)
-	end
 
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function remote(name, callback)
