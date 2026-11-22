@@ -185,6 +185,24 @@ if road and road:IsA("BasePart") then
 	roadDetailCount += 1
 end
 
+	-- Rain-darkened asphalt catches a little light near the road edges.
+	-- These shallow, non-collidable glints stay clear of the crosswalk and drain grates.
+	local puddleSpecs = {
+		{-1, -0.39, 2.4, 5.8}, {1, -0.30, 3.1, 4.6},
+		{-1, -0.13, 2.0, 4.2}, {1, 0.08, 2.7, 5.4},
+		{-1, 0.25, 3.0, 4.8}, {1, 0.39, 2.2, 5.9},
+	}
+	for _, spec in ipairs(puddleSpecs) do
+		local puddle = part(detail, "Rainwater Asphalt Reflection",
+			Vector3.new(spec[3], 0.035, spec[4]),
+			CFrame.new(roadX + spec[1] * (road.Size.X * 0.35), topY + 0.012, road.Position.Z + road.Size.Z * spec[2]),
+			Color3.fromRGB(104, 132, 140), Enum.Material.Glass, Enum.PartType.Ball, 0.42)
+		puddle.Reflectance = 0.16
+		puddle.CastShadow = false
+		roadDetailCount += 1
+	end
+end
+
 -- 2) Give the current NPC homes some believable utility details without changing them.
 local homes = town:FindFirstChild("NPC Homes - loot locations")
 local homesDressed = 0
@@ -278,37 +296,46 @@ if homes then
 	end
 end
 
--- 3) Add compact, low-profile seating and wayfinding to the lobby's outer promenades.
+-- 3) Dress the lobby's actual perimeter, deriving every placement from Lobby Floor.
+-- The previous fixed world coordinates could land hundreds of studs away after map edits.
+local lobbyFloor = lobby:FindFirstChild("Lobby Floor")
+assert(lobbyFloor and lobbyFloor:IsA("BasePart"), "Lobby Floor is missing; cannot place perimeter dressing safely")
 local lobbyDetail = ownedFolder(lobby, "ChocoChaos Cinematic Lobby Dressing")
 local lobbyProps = 0
+local floorSize = lobbyFloor.Size
+local promenadeX = math.max(10, math.min(floorSize.X * 0.39, floorSize.X / 2 - 16))
 
-local function bench(position, yaw)
-	local cf = CFrame.new(position) * CFrame.Angles(0, yaw or 0, 0)
+local function lobbyAnchor(localX, localZ, yaw)
+	return lobbyFloor.CFrame
+		* CFrame.new(localX, floorSize.Y / 2 + 0.025, localZ)
+		* CFrame.Angles(0, yaw or 0, 0)
+end
+
+local function bench(anchor)
 	part(lobbyDetail, "Cocoa Market Bench Seat",
-		Vector3.new(9, 0.48, 2.2), cf * CFrame.new(0, 1.9, 0),
+		Vector3.new(9, 0.48, 2.2), anchor * CFrame.new(0, 1.9, 0),
 		COLORS.Milk, Enum.Material.WoodPlanks)
 	part(lobbyDetail, "Cocoa Market Bench Back",
-		Vector3.new(9, 2.0, 0.48), cf * CFrame.new(0, 3.0, 0.86),
+		Vector3.new(9, 2.0, 0.48), anchor * CFrame.new(0, 3.0, 0.86),
 		COLORS.Cocoa, Enum.Material.WoodPlanks)
 	for _, x in ipairs({-3.5, 3.5}) do
 		part(lobbyDetail, "Bench Forged Support",
-			Vector3.new(0.45, 1.8, 1.5), cf * CFrame.new(x, 0.9, 0),
+			Vector3.new(0.45, 1.8, 1.5), anchor * CFrame.new(x, 0.9, 0),
 			COLORS.Steel, Enum.Material.Metal)
 	end
 	lobbyProps += 3
 end
 
-local function planter(position)
-	local cf = CFrame.new(position)
+local function planter(anchor)
 	part(lobbyDetail, "Market Planter Stone Base",
-		Vector3.new(6, 1.4, 5), cf * CFrame.new(0, 0.7, 0),
+		Vector3.new(6, 1.4, 5), anchor * CFrame.new(0, 0.7, 0),
 		COLORS.Cocoa, Enum.Material.WoodPlanks)
 	for _, offset in ipairs({
 		Vector3.new(-1.2, 2.3, 0), Vector3.new(1.1, 2.4, 0.25),
 		Vector3.new(0, 2.8, -0.65), Vector3.new(0.1, 2.2, 0.8),
 	}) do
 		local leaf = part(lobbyDetail, "Market Planter Foliage",
-			Vector3.new(2.6, 2.5, 2.6), cf * CFrame.new(offset),
+			Vector3.new(2.6, 2.5, 2.6), anchor * CFrame.new(offset),
 			COLORS.Mint, Enum.Material.Grass, Enum.PartType.Ball)
 		leaf:SetAttribute("ChocoAmbientMotion", "Sway")
 		leaf:SetAttribute("ChocoAmbientAmplitude", 0.045)
@@ -316,9 +343,9 @@ local function planter(position)
 	lobbyProps += 1
 end
 
-local function wayfinding(position, title, subtitle)
+local function wayfinding(anchor, title, subtitle)
 	local post = part(lobbyDetail, "Market Wayfinding Sign Post",
-		Vector3.new(0.55, 9, 0.55), CFrame.new(position + Vector3.new(0, 4.5, 0)),
+		Vector3.new(0.55, 9, 0.55), anchor * CFrame.new(0, 4.5, 0),
 		COLORS.Dark, Enum.Material.Metal)
 	local board = part(lobbyDetail, "Market Wayfinding Enamel Board",
 		Vector3.new(8.5, 3.4, 0.72), post.CFrame * CFrame.new(0, 3.1, 0),
@@ -330,14 +357,14 @@ local function wayfinding(position, title, subtitle)
 	lobbyProps += 2
 end
 
--- The island is 360 by 320 around X=900, Z=-385. Keep these props at the perimeter
--- and clear of the queue pads, bakery counter, character shop and daily-spin pavilion.
-bench(Vector3.new(752, 1.25, -402), math.rad(90))
-bench(Vector3.new(1048, 1.25, -402), math.rad(-90))
-planter(Vector3.new(758, 1.1, -476))
-planter(Vector3.new(1042, 1.1, -476))
-wayfinding(Vector3.new(752, 1.2, -330), "MARKET", "BAKERY  •  COLLECTION")
-wayfinding(Vector3.new(1048, 1.2, -330), "PLAY", "MATCH QUEUES  •  REWARDS")
+-- Side promenades remain clear of the central queues, bakery counter and showroom.
+-- X spacing is relative to the floor size; Z offsets distribute seating, planting and signs.
+bench(lobbyAnchor(-promenadeX, floorSize.Z * 0.02, math.rad(-90)))
+bench(lobbyAnchor(promenadeX, floorSize.Z * 0.02, math.rad(90)))
+planter(lobbyAnchor(-promenadeX, floorSize.Z * 0.29))
+planter(lobbyAnchor(promenadeX, floorSize.Z * 0.29))
+wayfinding(lobbyAnchor(-promenadeX, floorSize.Z * 0.43, math.rad(-90)), "MARKET", "BAKERY  •  COLLECTION")
+wayfinding(lobbyAnchor(promenadeX, floorSize.Z * 0.43, math.rad(90)), "PLAY", "MATCH QUEUES  •  REWARDS")
 
 -- 4) Add profile-specific candy armor/face details to the generated character rigs.
 local rigFolders = {
