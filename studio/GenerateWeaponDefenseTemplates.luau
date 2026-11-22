@@ -134,6 +134,37 @@ local function makeWeapon(folder, entry, index)
 			toolPart(tool, handle, "Burst Candy Barrel " .. (lane + 2), Vector3.new(0.62, 0.62, 2.1), Vector3.new(lane * 0.55, 0.2, -3.2), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
 		end
 		toolPart(tool, handle, "Burst Cocoa Core", Vector3.new(0.75, 0.75, 0.75), Vector3.new(0, 0.95, -1.1), CREAM, Enum.Material.Neon, Enum.PartType.Ball)
+	elseif entry.Class == "HeavyEnergy" then
+		-- Oversized fantasy launcher built from wafer shells and glowing candy capsules.
+		toolPart(tool, handle, "Heavy Cocoa Capsule Body", Vector3.new(1.8, 1.55, 3.5), Vector3.new(0, 0.2, -1.35), accent, Enum.Material.Metal)
+		toolPart(tool, handle, "Oversized Wafer Tube", Vector3.new(1.1, 1.1, 3.4), Vector3.new(0, 0.25, -3.7), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
+		toolPart(tool, handle, "Frosted Candy Aperture", Vector3.new(1.45, 1.45, 0.65), Vector3.new(0, 0.25, -5.35), CREAM, Enum.Material.Neon, Enum.PartType.Ball)
+		toolPart(tool, handle, "Side Cocoa Capsule", Vector3.new(0.8, 1.5, 1.25), Vector3.new(1.05, 0.35, -1.35), GOLD, Enum.Material.Glass)
+		toolPart(tool, handle, "Heavy Candy Core", Vector3.new(0.8, 0.8, 0.8), Vector3.new(0, 1.1, -1.2), accent, Enum.Material.Neon, Enum.PartType.Ball)
+	elseif entry.Id == "laserGun" then
+		toolPart(tool, handle, "Laser Candy Wand Body", Vector3.new(0.9, 0.85, 2.5), Vector3.new(0, 0.15, -1.1), accent, Enum.Material.Metal)
+		toolPart(tool, handle, "Laser Crystal Rail", Vector3.new(0.45, 0.45, 2.9), Vector3.new(0, 0.8, -1.6), Color3.fromRGB(128, 235, 218), Enum.Material.Neon)
+		toolPart(tool, handle, "Laser Ring Emitter", Vector3.new(1.25, 1.25, 0.5), Vector3.new(0, 0.15, -3), CREAM, Enum.Material.Neon, Enum.PartType.Ball)
+		toolPart(tool, handle, "Laser Bonbon Cell", Vector3.new(0.75, 0.75, 0.75), Vector3.new(0, -0.65, -0.5), accent, Enum.Material.Neon, Enum.PartType.Ball)
+	elseif entry.Id == "PumpShotgun" or entry.Id == "BarrelShotgun" or entry.Id == "sk12" then
+		toolPart(tool, handle, "Wide Wafer Blaster Shell", Vector3.new(1.5, 1.05, 2.8), Vector3.new(0, 0.2, -1.1), accent, Enum.Material.WoodPlanks)
+		local barrelCount = entry.Id == "sk12" and 3 or 2
+		for lane = 1, barrelCount do
+			local x = (lane - (barrelCount + 1) / 2) * 0.58
+			toolPart(tool, handle, "Frosted Candy Barrel " .. lane, Vector3.new(0.48, 0.48, 2.25), Vector3.new(x, 0.25, -3.45), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
+			toolPart(tool, handle, "Wafer Muzzle Ring " .. lane, Vector3.new(0.68, 0.68, 0.35), Vector3.new(x, 0.25, -4.55), CREAM, Enum.Material.Neon, Enum.PartType.Ball)
+		end
+		toolPart(tool, handle, "Bonbon Pump Grip", Vector3.new(1.7, 0.55, 0.75), Vector3.new(0, -0.55, -2.4), GOLD, Enum.Material.SmoothPlastic)
+	elseif entry.Id == "DesertEagle" or entry.Id == "Revolver" or entry.Id == "SemiAutomaticPistol" then
+		toolPart(tool, handle, "Compact Bonbon Blaster Body", Vector3.new(1.05, 0.85, 1.9), Vector3.new(0, 0.2, -0.75), accent, Enum.Material.SmoothPlastic)
+		toolPart(tool, handle, "Short Wafer Emitter", Vector3.new(0.55, 0.55, 1.3), Vector3.new(0, 0.2, -2.25), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
+		toolPart(tool, handle, "Candy Sight Crystal", Vector3.new(0.48, 0.48, 0.48), Vector3.new(0, 0.78, -0.7), CREAM, Enum.Material.Neon, Enum.PartType.Ball)
+		toolPart(tool, handle, "Frosted Grip", Vector3.new(0.82, 0.95, 0.72), Vector3.new(0, -0.7, -0.1), GOLD, Enum.Material.SmoothPlastic)
+	elseif entry.Id == "p90" or entry.Id == "ump" or entry.Id == "m416" or entry.Id == "akm" or entry.Id == "minimum" then
+		toolPart(tool, handle, "Candy Pulse Blaster Shell", Vector3.new(1.25, 1.0, 2.7), Vector3.new(0, 0.2, -1.1), accent, Enum.Material.SmoothPlastic)
+		toolPart(tool, handle, "Long Wafer Energy Tube", Vector3.new(0.58, 0.58, entry.Id == "p90" and 1.1 or 1.8), Vector3.new(0, 0.2, -3.25), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
+		toolPart(tool, handle, "Side Bonbon Magazine", Vector3.new(0.72, 1.25, 0.9), Vector3.new(0.82, -0.55, -1.05), CREAM, Enum.Material.SmoothPlastic)
+		toolPart(tool, handle, "Energy Status Gem", Vector3.new(0.5, 0.5, 0.5), Vector3.new(0, 0.85, -1.1), accent, Enum.Material.Neon, Enum.PartType.Ball)
 	else
 		-- Original toy-like cocoa blaster silhouette, intentionally non-realistic.
 		toolPart(tool, handle, "Cocoa Blaster Body", Vector3.new(1.15, 0.85, 2.2), Vector3.new(0, 0.2, -1.1), accent, Enum.Material.SmoothPlastic)
