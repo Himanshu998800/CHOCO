@@ -414,7 +414,6 @@ for _, folderName in ipairs(rigFolders) do
 							Vector3.new(0.86, 0.86, 0.34) * scale,
 							Vector3.new(0, 0.12, 0.62) * scale,
 							COLORS.Coral, Enum.Material.Neon, Enum.PartType.Ball)
-						core:SetAttribute("ChocoAmbientMotion", "Pulse")
 						for stud = 1, 4 do
 							local angle = math.pi * 2 * stud / 4
 							welded(detail, torso, "Exploder Core Frame Stud " .. stud,
