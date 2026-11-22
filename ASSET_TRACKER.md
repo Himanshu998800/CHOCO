@@ -150,3 +150,8 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - Extended ambient prop animation with a low-amplitude `Sway` mode for decorative foliage.
 - Added validator coverage for cinema-detail folders, role detail attributes, animation profile assignment, weapon/chocolate model finishes and client presentation scripts.
 - Installation remains pending: run `ConfigureCreaturePresentationProfiles.luau`, apply `Phase1PremiumVisualPass.luau`, then `Phase1CinematicDetailPass.luau`; sync current `src/client` via Rojo and run the static validator. No Studio execution, RBXL save, screenshots or runtime test has occurred in this session. Published animation asset IDs remain blank.
+
+
+### Pickup, salvage and scrapper visual finish — 2026-11-22
+- The cinematic Studio pass now adds enamel labels and accents to the eight consumable/ammo pickup models, material/yield badges to six salvage templates and home salvage props, and a sign/status jewel finish to the Town Scrapper.
+- Validator coverage includes each new model group. The details are source-only and must be inspected in Roblox Studio for scale, legibility and ProximityPrompt clearance.
