@@ -350,3 +350,15 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - The Survival HUD now displays a compact active-boost strip for Speed, Jump, and Damage.
 - The match HUD, shop, and crafting panels remain the existing specialized UI scripts; no duplicate UI controller was left in the source tree.
 - Source-only change; no Studio or Play test was run.
+
+
+### Owner-approved feature direction — sack, vacuum, salvage and progression — 2026-11-22
+
+- New matches give every player a Starter Sack with 6 item slots. Sack capacity upgrades are available from the match shop and as NPC-home/boss loot.
+- A separate Vacuum Bag can capture eligible zombies, maximum 15. It has contextual Drop/Throw actions; captured zombies are selected and released through a validated Throw action.
+- Sack Drop lets players drop owned carried items. Sack/vacuum contextual controls must be usable on desktop and touch.
+- NPC-home furniture and props (chairs, tables, paintings, metal cans and other tagged metal/wood objects) become salvageable. A Scrapper at the Crafting Table converts carried salvage into the existing shared Wood/Metal team resources.
+- Add server-authoritative weapon magazines/reserve ammo and reload. Do not enable Reload UI until each weapon has approved ammo values; melee weapons have no reload.
+- Add tiered Town Heart upgrades and equipment upgrades for Chocolate, Healing and Weapons shops. Costs/effects must be explicitly configured, not guessed.
+- Full design and acceptance criteria: BAG_VACUUM_SALVAGE_UPGRADES.md. This file is a specification only; runtime implementation, Studio assets and validation remain pending.
+- Preserve owner instruction: do not run Play tests or generate the final RBXL until explicitly requested.
