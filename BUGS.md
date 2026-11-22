@@ -16,3 +16,12 @@
 - The new queue countdown ends in a ready status only. Match teleport is intentionally not implemented until Phase 2.
 - Recipes and Inventory panels are navigation/UI shells with empty states. Their actual item/recipe data and gameplay actions are not implemented yet.
 - No Play test or gameplay test has been run, in keeping with the owner's instruction.
+
+
+## Repository-first implementation blockers — 2026-11-22
+
+- Matchmaking cannot launch until Matchmaking.MatchPlaceId is set to the separate match PlaceId. The current value is intentionally 0 and the service fails closed.
+- The new source tree must be merged into the existing map by Codex. A code-only Rojo build does not contain the existing Workspace map and must not replace the known-good .rbxl.
+- DataStore session locking, profile saving, OrderedDataStore leaderboards, matchmaking teleport behavior, and day/night progression have not been runtime-tested.
+- Zombie spawning/AI, Town Heart and defense damage, loot, chocolate processing/sales, crafting, healing and weapon purchases, reward settlement, and rejoin recovery are not yet implemented.
+- The previous Studio queue script is deprecated. Do not install it alongside src/server/Services/MatchmakingService.luau.

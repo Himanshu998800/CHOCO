@@ -28,3 +28,17 @@
 3. Review the lobby/town viewport, then save the current place with Studio's Save operation. A local `.rbxl` place saves to its source file.
 
 Studio MCP generated the scene and allowed visual review. The current saved local place is mirrored at `Downloads/Place1.rbxl` and the project root `CHOCO_CHAOS.rbxl`.
+
+
+## Repository-first full-game source architecture — 2026-11-22
+
+The owner requested completing the source implementation before generating the final .rbxl. The repository now has a Rojo mapping:
+- src/shared -> ReplicatedStorage/ChocoChaosShared
+- src/server -> ServerScriptService/ChocoChaosServer
+- src/client -> StarterPlayer/StarterPlayerScripts/ChocoChaosClient
+
+Codex should merge these source instances into the existing place and preserve Workspace geometry/assets. A direct code-only Rojo build does not include the existing map and must not overwrite the known-good binary checkpoint.
+
+Current source services include PlayerDataService (approved persistent profile fields with a session lease), LeaderboardService (OrderedDataStore rankings), MatchStateService (validated match teleport payload and temporary team/player state), DayNightService (approved five-minute day/night cadence and milestone flags), and MatchmakingService (four touch pads, capacity four each, 30-second countdown, host-selected difficulty, reserved-server teleport and failure recovery).
+
+The separate match PlaceId is not yet configured. Matchmaking must remain disabled until that ID exists. The old Studio queue script is deprecated; do not install it in parallel with the source service. Source code has not been runtime-tested. Gameplay testing remains deferred until the owner asks.

@@ -37,3 +37,15 @@
 - Countdown expiry may show a ready state but must not pretend to teleport or start a match. Matchmaking and teleporting remain Phase 2.
 - Phase 1 passes and runtime scripts must be applied in Roblox Studio and saved into the .rbxl by the owner/Studio workflow. Do not claim the binary place is updated merely because repository scripts were committed.
 - No Play testing or phase transition unless explicitly requested.
+
+
+## Owner direction — repository-first delivery (2026-11-22)
+
+- Build the complete game implementation in repository source before generating/synchronizing the final .rbxl. Codex is expected to merge the source into the existing map; preserve existing Workspace geometry and assets.
+- Keep the ten-phase feature dependencies as the implementation guide, but do not stop to generate a binary place between source phases. This direction supersedes the earlier requirement to finish the current visual-only phase before any source work in later systems.
+- Use the Rojo source mapping for code organization. A code-only Rojo build must not be mistaken for the complete map or used to overwrite the existing binary checkpoint.
+- Matchmaking uses four physical touch pads, each with capacity four. The first player is host, the host selects Easy/Medium/Hard/Insane, and the queue countdown is 30 seconds. Transfer host if they leave. Do not silently change these rules to Solo/Duo/Trio/Squad capacity tiers.
+- Matchmaking launch remains disabled until the separate match PlaceId is configured.
+- Continue to defer Play testing and gameplay tests until the owner explicitly asks. Do not claim untested source is verified.
+- Preserve the approved persistence boundary: only lobby Choco Coins and purchased characters persist. Match resources and progression are temporary.
+- Continue not to invent unapproved prices, healing effects, recipe formulas, material yields, weapon balance, crafting costs, revive costs, or reward values.

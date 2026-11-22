@@ -45,3 +45,14 @@ The planned match loop has players cooperatively run the Chocolate Shop: process
 - Runtime scripts to install in Studio: studio/ChocoChaosQueueService.server.luau in ServerScriptService, studio/ChocoChaosShopDoor.server.luau in ServerScriptService, and studio/ChocoChaosHubGui.client.luau in StarterPlayerScripts.
 - studio/PHASE1_UPDATE_INSTALL.md contains the manual Studio application steps. GitHub source edits do not modify the open Studio scene or the binary .rbxl automatically.
 - No Play test or phase transition is authorized. Apply the passes in Edit mode, save the place, and wait for the owner to request testing.
+
+
+## Owner direction — repository-first full game
+
+The owner now wants the complete game's source implemented in GitHub before generating the final .rbxl. Codex should merge src into the existing map and preserve Workspace geometry; a code-only Rojo build is not a complete game place.
+
+Source structure: default.project.json maps src/shared, src/server, and src/client. Server systems are server-authoritative. Keep the ten-phase feature dependencies as the implementation guide, but source work can proceed without generating a binary place between phases.
+
+Current source systems: player profile persistence for lobby Choco Coins and purchased characters; global leaderboards for days survived, zombie kills, and lifetime Choco Coins earned; teleport-data match initialization; five-minute day/five-minute night cycle; Blood Moon cadence every five days; boss-night flag every ten days; Day 333 victory boundary; four touch queues with four-player capacity, 30-second countdown, host-selected difficulty, and reserved-server launch contract.
+
+Matchmaking is disabled until Config.Matchmaking.MatchPlaceId is set. The previous studio queue service is deprecated and must not be installed alongside the source MatchmakingService. Gameplay testing remains deferred until explicitly requested. Do not invent unapproved prices, effects, recipes, yields, crafting costs, weapon balance, or rewards.

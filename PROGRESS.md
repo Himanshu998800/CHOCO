@@ -87,3 +87,14 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added studio/PHASE1_UPDATE_INSTALL.md with exact Roblox Studio application steps.
 - These are committed source changes only. They have not been executed in Roblox Studio, the live scene has not been saved, and the binary .rbxl has not been modified by this session.
 - No Play session, gameplay test, matchmaking teleport, or later phase was started.
+
+
+### Repository-first full-game source work — 2026-11-22
+
+- Owner requested completing the game's source implementation in the repository before generating the final .rbxl. Existing map geometry must be preserved when Codex merges source; code-only Rojo output is not the finished map.
+- Added Rojo source mapping, shared approved configuration, server-authoritative profile persistence for lobby Choco Coins and purchased characters, global OrderedDataStore leaderboards, match state from CHOCO_MATCH_V1 teleport data, and the approved 5-minute day / 5-minute night cycle through Day 333.
+- Added source matchmaking for four physical touch pads, each with four-player capacity, 30-second countdown, first-player host, host-selected difficulty, reserved-server teleport contract, and failure recovery.
+- Added client queue selection and global leaderboard presentation.
+- Match PlaceId remains 0 until the separate match Place exists; matchmaking correctly refuses to launch while it is unset.
+- This is source implementation, not a tested or complete game. Zombie AI, wave spawn configuration, loot, damage/health systems, recipes/material yields, chocolate sales, crafting costs, shop prices/effects, match settlement, and rejoin behavior remain.
+- No Play test or gameplay test was run.

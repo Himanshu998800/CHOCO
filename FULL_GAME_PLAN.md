@@ -243,3 +243,20 @@ Gameplay testing is intentionally deferred until the owner says to begin.
 - Keep mechanics server-authoritative, secure, and modular. Keep visuals separate from working systems.
 - Keep documentation current. Do not claim a feature works unless verified.
 - Do not publish the game without explicit approval.
+
+
+## Owner direction — source-first full-game implementation (2026-11-22)
+
+The owner has changed the delivery order: finish the complete game's repository source implementation first, then have Codex merge/build the final place file. Do not treat the existing binary .rbxl as the working source of truth during implementation. Preserve the ten-phase feature order and dependencies, but do not require a new binary place build between phases. The existing map geometry must be preserved when Codex merges the source; a code-only Rojo build is not a replacement for the map.
+
+The source implementation has started:
+- Rojo source mapping under default.project.json, with shared config, server services, and client scripts.
+- Persistent player profile foundation for lobby Choco Coins and purchased characters, including session locks and autosave.
+- Global OrderedDataStore leaderboards for days survived, zombies killed, and Choco Coins earned, with a client leaderboard panel.
+- Match-state initialization from validated CHOCO_MATCH_V1 teleport data.
+- Approved 5-minute day / 5-minute night cycle, Blood Moon every five days, boss-night flag every ten days, and Day 333 victory boundary.
+- Four server-owned touch queues, each with four-player capacity, 30-second countdown, first-player host, host-selected difficulty, reserved-server teleport contract, and safe failure behavior.
+
+Implementation status is not release-ready. The separate match PlaceId is not configured; the queues intentionally fail closed until it is. Rejoin persistence, zombie AI/spawning, town damage, loot, production recipes/material yields, shop prices/effects, crafting costs, and full reward settlement remain to be implemented. Do not claim a system is complete until its required code and data contracts exist.
+
+The binary place should be generated only after the source implementation is complete and reviewed. Codex must merge the scripts into the existing map rather than replacing the Workspace with an empty code-only project. Gameplay testing remains deferred until the owner explicitly requests it.

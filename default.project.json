@@ -1,0 +1,9 @@
+{
+  "name": "ChocoChaos",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {"ChocoChaosShared": {"$path": "src/shared"}},
+    "ServerScriptService": {"ChocoChaosServer": {"$path": "src/server"}},
+    "StarterPlayer": {"StarterPlayerScripts": {"ChocoChaosClient": {"$path": "src/client"}}}
+  }
+}

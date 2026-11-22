@@ -1,0 +1,128 @@
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local Config = require(game:GetService("ReplicatedStorage").ChocoChaosShared.Config.GameConfig)
+
+local Service = {}
+local store = DataStoreService:GetDataStore(Config.Data.ProfileStoreName)
+local profiles, saving = {}, {}
+local closing = false
+
+local function normalize(raw)
+	raw = type(raw) == "table" and raw or {}
+	local data = type(raw.Data) == "table" and raw.Data or raw
+	local characters = {}
+	for _, id in ipairs(type(data.PurchasedCharacters) == "table" and data.PurchasedCharacters or {}) do
+		if type(id) == "string" and Config.ApprovedCharacters[id] then table.insert(characters, id) end
+	end
+	return {ChocoCoins = math.max(0, math.floor(tonumber(data.ChocoCoins) or 0)), PurchasedCharacters = characters}
+end
+
+local function ownsSession(meta)
+	return type(meta) == "table" and meta.SessionJobId == game.JobId
+end
+
+local function load(player)
+	local key, now = "Player_" .. player.UserId, os.time()
+	for attempt = 1, Config.Data.ProfileLoadAttempts do
+		local acquired = false
+		local ok, result = pcall(function()
+			return store:UpdateAsync(key, function(old)
+				old = type(old) == "table" and old or {}
+				local meta = type(old.Meta) == "table" and old.Meta or {}
+				local expired = (tonumber(meta.SessionExpiresAt) or 0) <= now
+				if meta.SessionJobId and meta.SessionJobId ~= game.JobId and not expired then return nil end
+				acquired = true
+				return {SchemaVersion = Config.Data.ProfileSchemaVersion, Data = normalize(old), Meta = {SessionJobId = game.JobId, SessionExpiresAt = now + Config.Data.SessionLockSeconds}}
+			end)
+		end)
+		if ok and acquired and result then
+			profiles[player] = normalize(result)
+			player:SetAttribute("ChocoCoins", profiles[player].ChocoCoins)
+			player:SetAttribute("ProfileLoaded", true)
+			return true
+		end
+		if not ok then warn("[ChocoChaos] Profile load failed", player.UserId, result) end
+		if player.Parent ~= Players then return false end
+		task.wait(math.min(attempt * 2, 10))
+	end
+	player:SetAttribute("ProfileLoadFailed", true)
+	warn("[ChocoChaos] Profile lock/load unavailable for", player.UserId)
+	return false
+end
+
+local function save(player, releaseLock)
+	local profile = profiles[player]
+	if not profile or saving[player] then return false end
+	saving[player] = true
+	local snapshot = {ChocoCoins = profile.ChocoCoins, PurchasedCharacters = table.clone(profile.PurchasedCharacters)}
+	local now = os.time()
+	local ok, result = pcall(function()
+		return store:UpdateAsync("Player_" .. player.UserId, function(old)
+			old = type(old) == "table" and old or {}
+			if not ownsSession(old.Meta) then return nil end
+			return {SchemaVersion = Config.Data.ProfileSchemaVersion, Data = snapshot, Meta = releaseLock and {SessionJobId = nil, SessionExpiresAt = 0} or {SessionJobId = game.JobId, SessionExpiresAt = now + Config.Data.SessionLockSeconds}}
+		end)
+	end)
+	saving[player] = nil
+	if not ok or result == nil then warn("[ChocoChaos] Profile save failed", player.UserId, result); return false end
+	return true
+end
+
+function Service.GetProfile(player) return profiles[player] end
+function Service.GetChocoCoins(player) local p = profiles[player]; return p and p.ChocoCoins end
+function Service.AddChocoCoins(player, amount)
+	local p = profiles[player]; amount = tonumber(amount)
+	if not p or not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid award or profile not loaded" end
+	p.ChocoCoins += amount
+	player:SetAttribute("ChocoCoins", p.ChocoCoins)
+	return true, p.ChocoCoins
+end
+function Service.TrySpendChocoCoins(player, amount)
+	local p = profiles[player]; amount = tonumber(amount)
+	if not p or not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid amount or profile not loaded" end
+	if p.ChocoCoins < amount then return false, "Not enough Choco Coins" end
+	p.ChocoCoins -= amount
+	player:SetAttribute("ChocoCoins", p.ChocoCoins)
+	return true, p.ChocoCoins
+end
+function Service.OwnsCharacter(player, id)
+	local p = profiles[player]
+	return p ~= nil and table.find(p.PurchasedCharacters, id) ~= nil
+end
+function Service.RecordPurchasedCharacter(player, id)
+	local p = profiles[player]
+	if not p or type(id) ~= "string" or not Config.ApprovedCharacters[id] then return false, "Unknown character or profile not loaded" end
+	if table.find(p.PurchasedCharacters, id) then return true, "Already owned" end
+	table.insert(p.PurchasedCharacters, id)
+	return true
+end
+function Service.Init()
+	Players.PlayerAdded:Connect(load)
+	for _, player in ipairs(Players:GetPlayers()) do task.spawn(load, player) end
+	Players.PlayerRemoving:Connect(function(player)
+		while saving[player] do task.wait(0.1) end
+		save(player, true)
+		profiles[player] = nil
+	end)
+	task.spawn(function()
+		while not closing do
+			task.wait(Config.Data.AutosaveSeconds)
+			for player in pairs(profiles) do task.spawn(save, player, false) end
+		end
+	end)
+	game:BindToClose(function()
+		closing = true
+		local pending = 0
+		for player in pairs(profiles) do
+			pending += 1
+			task.spawn(function()
+				while saving[player] do task.wait(0.1) end
+				save(player, true)
+				pending -= 1
+			end)
+		end
+		local deadline = os.clock() + 25
+		while pending > 0 and os.clock() < deadline do task.wait(0.1) end
+	end)
+end
+return Service
