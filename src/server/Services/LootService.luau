@@ -45,6 +45,9 @@ local function grant(player, reward)
 		return ok, ok and ("Choco Coins +" .. reward.Amount) or value
 	elseif rewardType == "Chocolate" then
 		if type(reward.Id) ~= "string" or type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Chocolate reward is not configured" end
+		local catalog = ServerStorage:FindFirstChild("ChocoChaosChocolateCatalog")
+		local chocolate = catalog and catalog:FindFirstChild(reward.Id)
+		if not chocolate or not chocolate:IsA("Model") then return false, "Chocolate reward asset is unavailable" end
 		local ok, value = MatchState.AddPlayerChocolate(player, reward.Id, reward.Amount)
 		return ok, ok and (reward.Id .. " +" .. reward.Amount) or value
 	elseif rewardType == "Healing" then

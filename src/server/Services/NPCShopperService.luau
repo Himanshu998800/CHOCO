@@ -4,6 +4,7 @@ local MatchState = require(script.Parent.MatchStateService)
 local Production = require(script.Parent.ChocolateProductionService)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.CustomerConfig)
+local ProductionConfig = require(ReplicatedStorage.ChocoChaosShared.Config.ChocolateRecipeConfig)
 
 local Service = {}
 local activeCount = 0
@@ -19,7 +20,7 @@ end
 
 local function firstStockedItem()
 	for itemId, count in pairs(MatchState.GetChocolateStock()) do
-		if count > 0 then return itemId end
+		if count > 0 and type(ProductionConfig.SaleCoins[itemId]) == "number" and ProductionConfig.SaleCoins[itemId] > 0 then return itemId end
 	end
 	return nil
 end
