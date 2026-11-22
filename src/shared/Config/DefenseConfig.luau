@@ -1,4 +1,4 @@
--- Match-only defense crafting and turret values.
+-- DRAFT match-only defense crafting and turret values; owner balance review is still required before release.
 -- These are abstract game balance values for the original candy-fantasy props.
 return table.freeze({
 	Recipes = table.freeze({
