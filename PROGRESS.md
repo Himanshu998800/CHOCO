@@ -343,3 +343,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added `studio/3D_ASSET_GENERATION_GUIDE.md` and extended the static readiness audit to check 45 zombies, 33 bosses, 24 weapons, 5 defenses, 100 chocolates, carry tools, item models, salvage props and new services. Corrected stale expected counts (24 weapons and 16 homes).
 - Important: the Studio generator was committed but NOT run here. The actual generated assets are not confirmed in the live place; no screenshots, Play tests or RBXL save were performed.
 - Still pending: Sack's separate 6-slot storage/upgrades, Vacuum zombie capture/15-slot storage/throw, weapon magazine/reload, mobile combat controls, Town Heart tiers, shop equipment upgrades and final visual/animation review.
+
+
+### 3D asset generator review — 2026-11-22
+- Hardened the additive generator so it preserves custom models/folders instead of overwriting them. Corrected upright can/lamp cylinder dimensions and per-home furniture pivot heights so generated props rest at the floor and wall paintings sit above it.
+- Updated the readiness audit for all 24 weapon entries, the current 16-home town plan, the six salvage templates, eight pickup models and both carry Tools.
+- Source review only. Studio execution and visual placement checks are still required before claiming the 3D assets are installed or working in the live place.
