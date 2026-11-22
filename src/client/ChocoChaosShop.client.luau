@@ -28,7 +28,17 @@ local panel = Instance.new("Frame")
 panel.Name = "ShopPanel"
 panel.AnchorPoint, panel.Position, panel.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.new(0.9, 0, 0.78, 0)
 panel.BackgroundColor3, panel.Visible, panel.Parent = Color3.fromRGB(35, 25, 27), false, gui
-local constraint = Instance.new("UISizeConstraint"); constraint.MaxSize = Vector2.new(620, 520); constraint.MinSize = Vector2.new(300, 330); constraint.Parent = panel
+local constraint = Instance.new("UISizeConstraint"); constraint.MaxSize = Vector2.new(620, 520); constraint.MinSize = Vector2.new(280, 300); constraint.Parent = panel
+local uiScale = Instance.new("UIScale")
+uiScale.Parent = gui
+local function updateScale()
+	local camera = workspace.CurrentCamera
+	if not camera then return end
+	local viewport = camera.ViewportSize
+	uiScale.Scale = math.clamp(math.min(viewport.X / 900, viewport.Y / 650), 0.72, 1)
+end
+updateScale()
+if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale) end
 local panelCorner = Instance.new("UICorner"); panelCorner.CornerRadius = UDim.new(0, 16); panelCorner.Parent = panel
 local panelStroke = Instance.new("UIStroke"); panelStroke.Color = Color3.fromRGB(214, 163, 94); panelStroke.Thickness = 1.6; panelStroke.Parent = panel
 
@@ -113,20 +123,26 @@ local function renderItems()
 	for _, item in ipairs(items) do
 		local selectedItemId = item.Id
 		local row = Instance.new("Frame")
-		row.Size, row.BackgroundColor3 = UDim2.new(1, -4, 0, 58), Color3.fromRGB(64, 46, 47)
+		row.Size, row.BackgroundColor3 = UDim2.new(1, -4, 0, 74), Color3.fromRGB(64, 46, 47)
 		row.Parent = list
 		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 9); corner.Parent = row
 		local name = Instance.new("TextLabel")
-		name.Position, name.Size = UDim2.fromOffset(12, 6), UDim2.new(1, -142, 0, 22)
+		name.Position, name.Size = UDim2.fromOffset(12, 4), UDim2.new(1, -142, 0, 22)
 		name.BackgroundTransparency, name.TextColor3 = 1, Color3.fromRGB(255, 231, 192)
 		name.Font, name.TextSize, name.TextXAlignment = Enum.Font.GothamBold, 13, Enum.TextXAlignment.Left
 		name.TextTruncate, name.Text = Enum.TextTruncate.AtEnd, item.Name
 		name.Parent = row
 		local price = Instance.new("TextLabel")
-		price.Position, price.Size = UDim2.fromOffset(12, 30), UDim2.new(1, -142, 0, 18)
+		price.Position, price.Size = UDim2.fromOffset(12, 52), UDim2.new(1, -142, 0, 17)
 		price.BackgroundTransparency, price.TextColor3 = 1, Color3.fromRGB(213, 176, 133)
 		price.Font, price.TextSize, price.TextXAlignment = Enum.Font.GothamMedium, 11, Enum.TextXAlignment.Left
 		price.Text = tostring(item.Price or "—") .. " Match Cash"; price.Parent = row
+		local detail = Instance.new("TextLabel")
+		detail.Position, detail.Size = UDim2.fromOffset(12, 28), UDim2.new(1, -142, 0, 22)
+		detail.BackgroundTransparency, detail.TextColor3 = 1, Color3.fromRGB(199, 174, 148)
+		detail.Font, detail.TextSize, detail.TextXAlignment = Enum.Font.Gotham, 10, Enum.TextXAlignment.Left
+		detail.TextTruncate, detail.Text = Enum.TextTruncate.AtEnd, item.Description or "Match-only item"
+		detail.Parent = row
 		local buy = Instance.new("TextButton")
 		buy.AnchorPoint, buy.Position, buy.Size = Vector2.new(1, 0.5), UDim2.new(1, -9, 0.5, 0), UDim2.fromOffset(104, 36)
 		buy.BackgroundColor3, buy.TextColor3 = Color3.fromRGB(185, 119, 67), Color3.fromRGB(34, 24, 25)
