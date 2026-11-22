@@ -210,3 +210,5 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 
 - Added WeaponRosterConfig with all 16 exact owner-provided names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher.
 - Preserved original spelling/capitalization. ShopCatalog.Weapons remains empty until matching Tool templates and approved prices are available.
+
+- Corrected the 16 static weapon display names in Phase1LobbyCollectionsPass to match the exact WeaponRosterConfig names.

@@ -113,3 +113,5 @@
 ## Weapon content blocker — 2026-11-22
 
 - The exact 16 names are captured in WeaponRosterConfig, but no complete set of 16 weapon Tool templates, approved prices, or Damage/Range/FireRate attributes is present. ShopCatalog.Weapons remains empty, so weapon purchases are correctly unavailable.
+
+- The updated lobby collections pass must be rerun during Codex RBXL generation so its static weapon display captions use the exact owner-provided names.

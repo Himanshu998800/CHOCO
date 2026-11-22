@@ -66,3 +66,6 @@ No Roblox Studio Play tests or gameplay tests have been run. Source commits do n
 ### Weapon roster update — 2026-11-22
 
 The exact 16 owner-provided weapon names are now stored in WeaponRosterConfig: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. Original spelling/capitalization is preserved, including minimum and grenade laucher. Weapon Tool templates, damage/range/fire-rate attributes, prices, and shop catalog entries remain unconfigured.
+
+
+The Phase1LobbyCollectionsPass weapon display list has been corrected to match WeaponRosterConfig exactly, including the owner's original spelling/capitalization. Apply the updated pass when generating the RBXL.

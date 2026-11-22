@@ -130,7 +130,7 @@ end
 local armory=Instance.new("Folder");armory.Name="16 Weapon Designs - Visual Catalog";armory.Parent=exhibit
 part(armory,"Armory Backboard",Vector3.new(2,31,112),Vector3.new(-144,16,-367),Color3.fromRGB(67,48,44),Enum.Material.WoodPlanks)
 for _,z in ipairs({-413,-321}) do part(armory,"Armory Gold Edge",Vector3.new(1,31,1),Vector3.new(-142.5,16,z),gold,Enum.Material.Metal) end
-local weapons={"Knife","Sword","Desert Eagle","Revolver","Semi-Automatic Pistol","Pump Shotgun","Double-Barrel Shotgun","SK12","UMP","M416","AKM","P90","Minigun","Laser Gun","Rocket Launcher","Grenade Launcher"}
+local weapons={"Knife","Sword","Desert Eagle","Revolver","Semi-Automatic Pistol","Pump Shotgun","Barrel Shotgun","sk12","ump","m416","akm","p90","minimum","laser gun","rocket launcher","grenade laucher"}
 local metals={Color3.fromRGB(73,62,58),Color3.fromRGB(119,85,52),Color3.fromRGB(69,80,79),Color3.fromRGB(106,54,50)}
 local function weaponCaption(host,text)
 	local gui=Instance.new("BillboardGui");gui.Name="Weapon Name Display";gui.Adornee=host;gui.Size=UDim2.fromOffset(82,16);gui.StudsOffsetWorldSpace=Vector3.new(3,2.5,0);gui.AlwaysOnTop=false;gui.Parent=host
