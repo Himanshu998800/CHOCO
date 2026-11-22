@@ -116,6 +116,12 @@ function Service.Init(dayNight)
 		return
 	end
 	phase = "Day"
+	local _, _, town = getPoints()
+	if town and not town:FindFirstChild("Active Customers") then
+		local folder = Instance.new("Folder")
+		folder.Name = "Active Customers"
+		folder.Parent = town
+	end
 	if dayNight then
 		dayNight.PhaseChanged:Connect(function(nextPhase)
 			phase = nextPhase
