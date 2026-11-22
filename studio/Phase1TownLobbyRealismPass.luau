@@ -262,6 +262,7 @@ local lobbyDetails = folder(lobby, "Phase1 Lobby Architecture Upgrade")
 clear(lobbyDetails)
 local targets = {
     ["Choco Bakery"] = true,
+    ["Choco Bakery Kiosk"] = true,
     ["Character Shop"] = true,
     ["Daily Spin"] = true,
     ["Daily Spin Pavilion"] = true,
