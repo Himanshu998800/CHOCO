@@ -108,7 +108,7 @@ local function attachDefensePrompts(model, recipe)
 	local healthGui = Instance.new("BillboardGui")
 	healthGui.Name = "DefenseHealthStatus"
 	healthGui.Size = UDim2.fromOffset(164, 38)
-	healthGui.StudsOffsetWorldSpace = Vector3.new(0, 4.2, 0)
+	healthGui.StudsOffsetWorldSpace = Vector3.new(0, recipe.IsTurret == true and 6.6 or 4.2, 0)
 	healthGui.MaxDistance = 100
 	healthGui.AlwaysOnTop = true
 	healthGui.Parent = host
@@ -164,7 +164,7 @@ local function attachDefensePrompts(model, recipe)
 		local ammoGui = Instance.new("BillboardGui")
 		ammoGui.Name = "TurretAmmoStatus"
 		ammoGui.Size = UDim2.fromOffset(150, 34)
-		ammoGui.StudsOffsetWorldSpace = Vector3.new(0, 5, 0)
+		ammoGui.StudsOffsetWorldSpace = Vector3.new(0, 4.4, 0)
 		ammoGui.MaxDistance = 90
 		ammoGui.AlwaysOnTop = true
 		ammoGui.Parent = host
