@@ -23,7 +23,7 @@
 - Matchmaking cannot launch until Matchmaking.MatchPlaceId is set to the separate match PlaceId. The current value is intentionally 0 and the service fails closed.
 - The new source tree must be merged into the existing map by Codex. A code-only Rojo build does not contain the existing Workspace map and must not replace the known-good .rbxl.
 - DataStore session locking, profile saving, OrderedDataStore leaderboards, matchmaking teleport behavior, and day/night progression have not been runtime-tested.
-- Zombie spawning/AI, Town Heart and defense damage, loot, chocolate processing/sales, crafting, healing and weapon purchases, reward settlement, and rejoin recovery are not yet implemented.
+- Source foundations now exist for zombie AI, Town Heart damage, loot, production/sales, crafting/defenses, healing/weapon purchases, and rejoin. They remain incomplete as playable systems because required configs, rigged assets, placement zones, place IDs, and match settlement values are missing; none have been runtime-tested.
 - The previous Studio queue script is deprecated. Do not install it alongside src/server/Services/MatchmakingService.luau.
 
 
@@ -125,3 +125,14 @@
 - Fixed the Day 333 final boss comparison to use GameConfig.Survival.MaximumDay. The previous lookup used a nonexistent top-level GameConfig.MaximumDay.
 - Fixed ShopService.PurchaseWeapon to spend the persistent Choco Coins profile wallet, matching the approved wallet contract. It previously spent MatchState.MatchCoins, which was not credited by the current approved reward flow.
 - These fixes have not been runtime-tested. Keep test/play mode deferred until the owner asks.
+
+
+## Additional full-game source blockers — 2026-11-22
+
+- studio/GenerateCreatureRigTemplates.luau is authored but not yet executed. ServerStorage still needs generated rig folders before NPC customers, characters, zombies, and bosses can use those templates.
+- Generated rigs intentionally omit gameplay attributes. ZombieWaveConfig, BossConfig, creature drop attributes, and combat values remain unconfigured; waves and bosses must remain disabled until approved values are supplied.
+- Town Heart now uses the owner-confirmed 100 starting HP and 1,000 maximum HP. Its upgrade prompt remains disabled until UpgradeAmount and UpgradeCost are approved.
+- CustomerConfig names the generated Chocolate Customer template, but SpawnIntervalSeconds and MaxActiveCustomers remain unset.
+- CharacterCatalog prices remain unset. Generated character templates must be created in ServerStorage before character appearance replacement can be used.
+- Chocolate recipes/yields/sale prices, loot tables, healing and weapon catalog values, defense recipes/stats/placement zones, Daily Spin rewards, and separate place IDs remain outstanding.
+- No runtime or Play testing has been performed.

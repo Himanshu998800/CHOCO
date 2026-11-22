@@ -360,3 +360,19 @@ The owner now wants the complete game source and systems implemented in the repo
 
 - Set PayoutBaseMode to GrossPerPlayer. The displayed chocolate SaleCoins value is the basis for each player's payout, multiplied by the party percentage: 1 player 100%, 2 players 75% each, 3 players 60% each, 4 players 50% each. This is not a shared party pool.
 - Chocolate SaleCoins and NPC spawn interval remain unconfigured; the formula itself is no longer blocked.
+
+
+## Repository-first source continuation — 2026-11-22
+
+The owner wants the complete game source implemented in GitHub before Codex generates the final RBXL. Continue across all systems while retaining the ten-phase roadmap. Do not generate the final place or start Play tests yet.
+
+New source work:
+- Fixed BossService initialization and the Day 333 final-boss config lookup.
+- Fixed weapon purchases to use the persistent Choco Coins profile wallet.
+- Added TownHeartConfig with 100 starting HP and a 1,000 HP maximum. TownHeartService displays health and provides a server-side upgrade prompt; upgrade amount and cost remain open.
+- Added an idempotent Studio rig-generation pass for all 45 zombie and 33 boss roster entries, Chocoman, Chocogolem, and a Chocolate Customer. Generated templates are not combat-ready until approved gameplay attributes and schedules are configured.
+- CustomerConfig references the generated customer template but keeps spawn pacing unset.
+- Added scale-aware spawn positioning and source-mapped Settings/Recipes/Inventory panels.
+- Updated Studio integration notes to avoid installing duplicate legacy queue and door scripts.
+
+These changes are source-authored and have not been executed in Studio or runtime-tested. Remaining blockers in ASSET_TRACKER.md and BUGS.md remain real.

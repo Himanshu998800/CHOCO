@@ -121,3 +121,10 @@ These are provisional names to guide model production toward the requested count
 ## Workflow direction update — 2026-11-22
 
 The owner has changed the build order: implement the complete game systems and content source in the repository first; use Codex to generate/build the final RBXL from that repository after the source game is ready. The earlier Phase 1-only gameplay freeze is superseded. Keep the 10-phase plan as an organization and tracking framework, but continue source implementation across the full game. Do not generate the final RBXL or run Play tests unless requested.
+
+
+## Town Heart health rule — owner-confirmed
+
+- The Town Heart starts with 100 HP.
+- Players can upgrade it with money up to a maximum of 1,000 HP.
+- The exact HP increment per upgrade and coin cost are not yet recorded. Keep those config values unset until the owner confirms them.

@@ -126,7 +126,9 @@ local function spawnOne(name, spawnPosition, token, templateFolderName)
 		warn("[ChocoChaos] Template requires HumanoidRootPart, Humanoid, MaxHealth and MoveSpeed:", name)
 		clone:Destroy(); return
 	end
-	clone:PivotTo(CFrame.new(spawnPosition))
+	local rigScale = tonumber(clone:GetAttribute("ChocoChaosRigScale")) or 1
+	local groundOffset = 3 * math.max(0, rigScale - 1)
+	clone:PivotTo(CFrame.new(spawnPosition + Vector3.new(0, groundOffset, 0)))
 	for _, descendant in ipairs(clone:GetDescendants()) do
 		if descendant:IsA("BasePart") then descendant.Anchored = false end
 	end

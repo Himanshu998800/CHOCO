@@ -42,7 +42,7 @@ The planned match loop has players cooperatively run the Chocolate Shop: process
 - The main Chocolate Shop gets an actual open doorway, hinged open/close door, framed glass windows, and interior display fixtures.
 - Add Settings, Chocolate Collection, and Inventory navigation panels through studio/ChocoChaosHubGui.client.luau. Settings currently has a local master-audio toggle; Chocolate Collection and Inventory show honest empty states until their gameplay data systems exist.
 - New Studio passes: studio/Phase1TownHeartHomesRoadPass.luau and studio/Phase1ChocolateShopInteractionPass.luau.
-- Runtime scripts to install in Studio: studio/ChocoChaosQueueService.server.luau in ServerScriptService, studio/ChocoChaosShopDoor.server.luau in ServerScriptService, and studio/ChocoChaosHubGui.client.luau in StarterPlayerScripts.
+- Legacy scripts under studio are not the active runtime implementation. Use src/server/Services/MatchmakingService and src/server/ChocolateShopDoor through default.project.json; ChocoChaosHubGui is source-mapped under src/client.
 - studio/PHASE1_UPDATE_INSTALL.md contains the manual Studio application steps. GitHub source edits do not modify the open Studio scene or the binary .rbxl automatically.
 - No Play test or phase transition is authorized. Apply the passes in Edit mode, save the place, and wait for the owner to request testing.
 
@@ -141,3 +141,14 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - BossService reads the Day 333 limit from GameConfig.Survival.MaximumDay.
 - Weapon purchases now spend the persistent Choco Coins profile wallet, consistent with the approved wallet flow used by healing, characters, production, loot, and Daily Spin.
 - These are source-level fixes only; no gameplay tests or RBXL generation have been run.
+
+
+### Full-game source continuation — 2026-11-22
+
+- Town Heart rule: 100 starting HP, 1,000 maximum HP. TownHeartService now creates a health display and a proximity upgrade prompt. UpgradeAmount and UpgradeCost are unset until approved.
+- studio/GenerateCreatureRigTemplates.luau reads the roster/catalog modules and generates R6 templates for 45 zombies, 33 bosses, Chocoman, Chocogolem, and one Chocolate Customer. It leaves balance, drop, and schedule attributes unset.
+- CustomerConfig points to Chocolate Customer, but spawn interval/cap remain unset.
+- ZombieService and NPCShopperService account for rig scale when positioning spawned models.
+- ChocoChaosHubGui is mapped into src/client.
+- Use source-mapped MatchmakingService and ChocolateShopDoor. The older studio queue/door scripts are legacy and must not be installed alongside them.
+- No tests or RBXL generation were run.

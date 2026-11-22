@@ -1,8 +1,6 @@
--- Configure only approved NPC customer assets and spawn pacing.
--- TemplateName must exist under ServerStorage.ChocoChaosCustomerTemplates.
--- SpawnIntervalSeconds and MaxActiveCustomers must be approved before spawning begins.
+-- Template name is fixed by the generated asset pass; spawn pacing stays owner-configured.
 return table.freeze({
-	TemplateName = nil,
+	TemplateName = "Chocolate Customer",
 	SpawnIntervalSeconds = nil,
 	MaxActiveCustomers = nil,
 })

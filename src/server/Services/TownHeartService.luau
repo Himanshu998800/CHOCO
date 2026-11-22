@@ -1,20 +1,129 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.ChocoChaosShared.Config.TownHeartConfig)
 local MatchState = require(script.Parent.MatchStateService)
+local Data = require(script.Parent.PlayerDataService)
+
 local Service = {}
 local heartModel
+local heartRoot
+local healthLabel
+local healthFill
+local upgradePrompt
 local destroyed = Instance.new("BindableEvent")
 Service.Destroyed = destroyed.Event
+
+local function isParticipant(player)
+	return MatchState.GetState().Active and table.find(MatchState.GetParticipants(), player) ~= nil
+end
+
+local function validUpgradeConfig()
+	return type(Config.UpgradeCost) == "number" and Config.UpgradeCost > 0
+		and Config.UpgradeCost == math.floor(Config.UpgradeCost)
+		and type(Config.UpgradeAmount) == "number" and Config.UpgradeAmount > 0
+		and Config.UpgradeAmount == math.floor(Config.UpgradeAmount)
+end
+
+local function updateDisplay()
+	if not heartModel then return end
+	local health = tonumber(heartModel:GetAttribute("Health")) or 0
+	local maximum = tonumber(heartModel:GetAttribute("MaxHealth")) or Config.MaximumHealth
+	local ratio = maximum > 0 and math.clamp(health / maximum, 0, 1) or 0
+	if healthLabel then
+		healthLabel.Text = string.format("TOWN HEART  •  %d / %d HP", math.floor(health), math.floor(maximum))
+	end
+	if healthFill then
+		healthFill.Size = UDim2.fromScale(ratio, 1)
+	end
+	if upgradePrompt then
+		upgradePrompt.Enabled = validUpgradeConfig() and health < maximum
+		upgradePrompt.ObjectText = string.format("Town Heart  •  %d / %d HP", math.floor(health), math.floor(maximum))
+		if validUpgradeConfig() then
+			upgradePrompt.ActionText = string.format("Upgrade +%d HP  •  %d Coins", Config.UpgradeAmount, Config.UpgradeCost)
+		else
+			upgradePrompt.ActionText = "Upgrade unavailable"
+		end
+	end
+end
+
+local function createHealthDisplay()
+	local gui = heartRoot:FindFirstChild("Town Heart Health Display")
+	if gui then gui:Destroy() end
+	gui = Instance.new("BillboardGui")
+	gui.Name = "Town Heart Health Display"
+	gui.Adornee = heartRoot
+	gui.Size = UDim2.fromOffset(300, 64)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 10, 0)
+	gui.AlwaysOnTop = true
+	gui.MaxDistance = 220
+	gui.LightInfluence = 0
+	gui.Parent = heartRoot
+
+	local card = Instance.new("Frame")
+	card.Name = "Card"
+	card.Size = UDim2.fromScale(1, 1)
+	card.BackgroundColor3 = Color3.fromRGB(49, 29, 27)
+	card.BackgroundTransparency = 0.08
+	card.BorderSizePixel = 0
+	card.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = card
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(231, 183, 105)
+	stroke.Thickness = 2
+	stroke.Parent = card
+
+	healthLabel = Instance.new("TextLabel")
+	healthLabel.Name = "Health"
+	healthLabel.Position = UDim2.fromOffset(8, 5)
+	healthLabel.Size = UDim2.new(1, -16, 0, 25)
+	healthLabel.BackgroundTransparency = 1
+	healthLabel.TextColor3 = Color3.fromRGB(255, 231, 192)
+	healthLabel.Font = Enum.Font.GothamBold
+	healthLabel.TextSize = 16
+	healthLabel.Parent = card
+
+	local track = Instance.new("Frame")
+	track.Name = "HealthTrack"
+	track.Position = UDim2.fromOffset(10, 36)
+	track.Size = UDim2.new(1, -20, 0, 16)
+	track.BackgroundColor3 = Color3.fromRGB(87, 49, 43)
+	track.BorderSizePixel = 0
+	track.Parent = card
+	local trackCorner = Instance.new("UICorner")
+	trackCorner.CornerRadius = UDim.new(1, 0)
+	trackCorner.Parent = track
+
+	healthFill = Instance.new("Frame")
+	healthFill.Name = "HealthFill"
+	healthFill.Size = UDim2.fromScale(1, 1)
+	healthFill.BackgroundColor3 = Color3.fromRGB(105, 191, 115)
+	healthFill.BorderSizePixel = 0
+	healthFill.Parent = track
+	local fillCorner = Instance.new("UICorner")
+	fillCorner.CornerRadius = UDim.new(1, 0)
+	fillCorner.Parent = healthFill
+end
 
 function Service.GetHealth()
 	return heartModel and tonumber(heartModel:GetAttribute("Health")) or nil
 end
 
+function Service.GetMaximumHealth()
+	return heartModel and tonumber(heartModel:GetAttribute("MaxHealth")) or nil
+end
+
 function Service.ApplyDamage(amount, source)
 	local health = Service.GetHealth()
 	amount = tonumber(amount)
-	if not health or not amount or amount <= 0 then return false, "Town Heart health/damage is not configured" end
+	if not health or not amount or amount <= 0 then
+		return false, "Town Heart health/damage is not configured"
+	end
 	local nextHealth = math.max(0, health - amount)
 	heartModel:SetAttribute("Health", nextHealth)
 	heartModel:SetAttribute("LastDamageSource", tostring(source or "Unknown"))
+	updateDisplay()
 	if nextHealth <= 0 then
 		destroyed:Fire(source)
 		MatchState.End("TownHeartDestroyed")
@@ -22,9 +131,62 @@ function Service.ApplyDamage(amount, source)
 	return true, nextHealth
 end
 
+function Service.Upgrade(player)
+	if not isParticipant(player) then return false, "You are not in an active match" end
+	if not heartRoot then return false, "Town Heart is unavailable" end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or (root.Position - heartRoot.Position).Magnitude > Config.PromptDistance then
+		return false, "Move closer to the Town Heart"
+	end
+	if not validUpgradeConfig() then return false, "Town Heart upgrade cost and amount are not configured" end
+	local health, maximum = Service.GetHealth(), Service.GetMaximumHealth()
+	if not health or not maximum or health >= maximum then return false, "Town Heart is already at maximum health" end
+	local paid, result = Data.TrySpendChocoCoins(player, Config.UpgradeCost)
+	if not paid then return false, result end
+	local nextHealth = math.min(maximum, health + Config.UpgradeAmount)
+	heartModel:SetAttribute("Health", nextHealth)
+	heartModel:SetAttribute("LastUpgradeUserId", player.UserId)
+	updateDisplay()
+	return true, nextHealth
+end
+
 function Service.Init()
 	local root = workspace:WaitForChild("ChocoChaos_Phase1")
 	heartModel = root:WaitForChild("Town"):WaitForChild("Town Heart")
-	if Service.GetHealth() == nil then warn("[ChocoChaos] Town Heart damage disabled until approved Health/MaxHealth attributes are configured.") end
+	heartRoot = heartModel:IsA("Model") and (heartModel.PrimaryPart or heartModel:FindFirstChildWhichIsA("BasePart", true)) or heartModel
+	if not heartRoot or not heartRoot:IsA("BasePart") then
+		warn("[ChocoChaos] Town Heart has no BasePart; health service is disabled.")
+		return
+	end
+
+	local maximum = tonumber(heartModel:GetAttribute("MaxHealth")) or Config.MaximumHealth
+	local health = tonumber(heartModel:GetAttribute("Health")) or Config.StartingHealth
+	maximum = math.clamp(maximum, 1, Config.MaximumHealth)
+	health = math.clamp(health, 0, maximum)
+	heartModel:SetAttribute("MaxHealth", maximum)
+	heartModel:SetAttribute("Health", health)
+	createHealthDisplay()
+
+	upgradePrompt = heartRoot:FindFirstChild("Town Heart Upgrade Prompt")
+	if not upgradePrompt then
+		upgradePrompt = Instance.new("ProximityPrompt")
+		upgradePrompt.Name = "Town Heart Upgrade Prompt"
+		upgradePrompt.HoldDuration = 0.35
+		upgradePrompt.MaxActivationDistance = Config.PromptDistance
+		upgradePrompt.RequiresLineOfSight = false
+		upgradePrompt.Parent = heartRoot
+	end
+	upgradePrompt.Triggered:Connect(function(player)
+		local ok, result = Service.Upgrade(player)
+		if not ok then
+			warn("[ChocoChaos] Town Heart upgrade rejected:", player.UserId, result)
+		end
+	end)
+	updateDisplay()
+	if health <= 0 then
+		warn("[ChocoChaos] Town Heart is already at zero health; match defeat will occur when a match starts and damage is applied.")
+	end
 end
+
 return Service

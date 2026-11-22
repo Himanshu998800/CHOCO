@@ -222,3 +222,14 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Fixed the Day 333 final-boss boundary to read GameConfig.Survival.MaximumDay, matching the actual configuration schema.
 - Fixed weapon purchases to spend the same persistent Choco Coins wallet as healing, character purchases, production sales, loot, and Daily Spin. The previous call used the separate match-only wallet, which had no active reward source and could make every weapon purchase fail.
 - These are static source corrections only. No Play session, test, or RBXL generation was run.
+
+
+### Full-game source continuation — 2026-11-22
+
+- Added an idempotent Studio rig-generation pass for all 45 zombie roster entries, all 33 boss entries, Chocoman, Chocogolem, and a Chocolate Customer. It preserves custom rigs and deliberately omits combat stats, drops, and schedules. The pass has not yet been executed in Studio.
+- Added TownHeartConfig with the owner-confirmed 100 starting HP and 1,000 maximum HP. TownHeartService now owns the health state, damage, world health bar, and proximity upgrade prompt. Upgrade amount and coin cost remain unset.
+- CustomerConfig now references the generated Chocolate Customer asset; spawn pacing remains unconfigured.
+- Added scale-aware spawn positioning for generated zombie/boss/customer rigs.
+- Moved the Settings/Recipes/Inventory HUD into src/client so it is included by the Rojo source mapping.
+- Updated Studio integration notes: source-mapped MatchmakingService and ChocolateShopDoor are authoritative; legacy studio scripts must not be installed as duplicate runtime services.
+- No Play tests, RBXL generation, or publishing were run.

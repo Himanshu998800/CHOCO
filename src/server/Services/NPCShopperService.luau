@@ -50,7 +50,8 @@ local function spawnCustomer(itemId)
 	customer.PrimaryPart = root
 	customer.Name = "Chocolate Shop Customer"
 	customer.Parent = workspace
-	customer:PivotTo(spawnPoint.CFrame)
+	local rigScale = tonumber(customer:GetAttribute("ChocoChaosRigScale")) or 1
+	customer:PivotTo(spawnPoint.CFrame * CFrame.new(0, 2 * rigScale, 0))
 	local reached = walkTo(humanoid, root, checkoutPoint.Position)
 	if reached and MatchState.GetState().Active then
 		local sold, reason = Production.TryCustomerPurchase(itemId)

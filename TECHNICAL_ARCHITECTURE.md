@@ -122,3 +122,13 @@ ZombieRosterConfig and BossRosterConfig contain the 45 and 33 candidate identiti
 WeaponRosterConfig stores the 16 exact master-prompt display names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. ShopCatalog.Weapons remains empty until each weapon has an approved ToolTemplate, price, and server-read Damage/Range/FireRate attributes. CombatService already supports the generic Tool contract.
 
 Chocolate sale payout uses GrossPerPlayer: perPlayer = SaleCoins × PartySalePayoutPercent[partySize] / 100. The approved percentages are 100/75/60/50 for party sizes 1/2/3/4. SaleCoins and NPC spawn pacing remain data-configured.
+
+
+## Full-game source content pipeline — 2026-11-22
+
+- TownHeartConfig records the approved baseline of 100 starting HP and 1,000 maximum HP. UpgradeAmount and UpgradeCost are deliberately nil until owner approval. TownHeartService creates the world health bar and a server-validated ProximityPrompt upgrade path that stays disabled until both values are configured.
+- studio/GenerateCreatureRigTemplates.luau reads ZombieRosterConfig, BossRosterConfig, and CharacterCatalog after the Rojo shared tree is merged. It creates original R6 rig templates in ServerStorage for 45 zombies, 33 bosses, Chocoman, Chocogolem, and one Chocolate Customer. It preserves non-generated custom rigs and does not assign gameplay balance/drop/schedule attributes.
+- ZombieService and NPCShopperService apply root-height offsets based on generated rig scale.
+- CustomerConfig now references the generated template name, but spawn pacing remains owner-configured.
+- The Settings/Recipes/Inventory client panel is source-mapped under src/client.
+- The source-mapped MatchmakingService and ChocolateShopDoor scripts are the only active queue/door controllers. Do not manually install the legacy studio scripts with similar responsibilities.

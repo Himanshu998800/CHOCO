@@ -91,3 +91,15 @@ ZombieRosterConfig contains the 45 candidate zombie names and BossRosterConfig c
 WeaponRosterConfig stores the 16 exact master-prompt names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. Shop purchase entries and Tool assets remain unconfigured until approved.
 
 Chocolate sales use the approved GrossPerPlayer payout formula: displayed SaleCoins multiplied by the 1/2/3/4-player percentage of 100/75/60/50 for each player. Chocolate sale prices and customer spawn settings still need values.
+
+
+## Source-first game readiness updates — 2026-11-22
+
+- Town Heart baseline: 100 starting HP and 1,000 maximum HP. Upgrade increment and Choco Coin cost remain unset.
+- TownHeartService now owns the health attribute, floating health bar, damage handling, and a server-validated proximity upgrade prompt.
+- studio/GenerateCreatureRigTemplates.luau creates R6 templates for all 45 zombie and 33 boss roster entries, Chocoman, Chocogolem, and a Chocolate Customer. It leaves combat stats, drops, and schedules unset.
+- ZombieService and NPCShopperService use scale-aware spawn offsets for generated rigs.
+- CustomerConfig references the generated Chocolate Customer template, while spawn pacing remains unconfigured.
+- ChocoChaosHubGui is source-mapped under src/client.
+- The source-mapped MatchmakingService and ChocolateShopDoor are authoritative. Do not install legacy queue or door scripts from studio as duplicates.
+- These additions are source-authored only. No Studio execution, Play tests, or RBXL generation has occurred.

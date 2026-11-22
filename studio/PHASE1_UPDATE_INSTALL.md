@@ -1,22 +1,55 @@
-# Source-first project workflow
+# CHOCO CHAOS — source-first Studio integration
 
-The owner wants the complete game implemented in repository source before the final .rbxl is generated. Codex should merge the source tree into the existing CHOCO_CHAOS.rbxl map and preserve all existing Workspace geometry and assets.
+The owner has chosen to complete the full game source in this repository before generating the final RBXL. Do not generate or overwrite the binary place yet, and do not start a Play session unless the owner asks.
 
-## Source mapping
+## Runtime source
 
-default.project.json maps:
-- src/shared -> ReplicatedStorage/ChocoChaosShared
-- src/server -> ServerScriptService/ChocoChaosServer
-- src/client -> StarterPlayer/StarterPlayerScripts/ChocoChaosClient
+default.project.json maps the complete runtime source:
 
-The studio folder contains legacy Edit-mode passes and references. Do not install the deprecated studio/ChocoChaosQueueService.server.luau in addition to the source MatchmakingService; that would create duplicate touch handlers.
+- src/shared → ReplicatedStorage/ChocoChaosShared
+- src/server → ServerScriptService/ChocoChaosServer
+- src/client → StarterPlayer/StarterPlayerScripts/ChocoChaosClient
 
-## Build and merge
+Codex should merge this source into the existing place while preserving the current Workspace map and ServerStorage assets.
 
-A Rojo build of default.project.json is a code-only source model unless the existing map is explicitly merged. Do not use that code-only output to replace the current Workspace or the known-good binary checkpoint. Use Codex to merge the source mapping into the existing map, then generate and review the final .rbxl after the complete game source is ready.
+Do not manually install studio/ChocoChaosQueueService.server.luau. It is a legacy queue script. src/server/Services/MatchmakingService.luau is the active queue implementation.
 
-## Required configuration
+Do not manually install studio/ChocoChaosShopDoor.server.luau. The active source-mapped door controller is src/server/ChocolateShopDoor.server.luau.
 
-Set Matchmaking.MatchPlaceId in src/shared/Config/GameConfig.luau after creating the separate match Place. Until it is configured, matchmaking rejects queue joins with a clear message.
+## Studio-only content passes
 
-Enable API Services in a published test experience before verifying DataStores. Gameplay testing remains deferred until the owner explicitly requests it.
+After the source tree has been merged so its shared config modules are available, run the following scripts from Roblox Studio's Command Bar in Edit mode when preparing the final place:
+
+1. studio/Phase1TownHeartHomesRoadPass.luau
+2. studio/Phase1ChocolateShopInteractionPass.luau
+3. studio/GenerateCreatureRigTemplates.luau
+
+The creature-rig pass creates generated R6 template models for the 45 zombie roster entries, 33 boss roster entries, Chocoman, Chocogolem, and one Chocolate Customer. It preserves custom templates already present. These are visual/rig foundations only: it deliberately does not assign combat stats, drops, wave schedules, boss schedules, shop prices, or rewards.
+
+The Chocolate Shop pass creates the exact named production stations and customer points used by ChocolateProductionService and NPCShopperService.
+
+## Approved Town Heart baseline
+
+TownHeartConfig uses the owner-provided 100 starting HP and 1,000 HP maximum. The upgrade amount and Choco Coin cost are still unset. The service displays a world health bar and exposes an upgrade prompt only after those two values are approved and configured.
+
+## Remaining config blockers
+
+Do not invent values to make disabled systems appear complete. The following still need owner-approved content values and/or rig assets:
+
+- Zombie wave counts, difficulty schedules, per-rig health/speed/attack values, and drop attributes
+- Boss-day mapping, final boss identity, and boss rig combat attributes
+- Chocolate recipes, material yields, output counts, sale prices, and customer spawn pacing
+- Loot entries, weights, and reward amounts
+- Healing item effects/prices and weapon prices/catalog attributes
+- Defense crafting/repair recipes, stats, and legal placement zones
+- Daily Spin reward weights/amounts
+- Town Heart upgrade increment and cost
+- Match PlaceId and Lobby PlaceId
+
+The global leaderboard and persistent profile source is present, but DataStore/OrderedDataStore behavior still needs later owner-authorized testing.
+
+## Safety of the build workflow
+
+- Do not run studio/BuildPhase1.luau; it replaces the Phase 1 root.
+- Keep the known-good CHOCO_CHAOS.rbxl checkpoint until Codex has merged the source and inspected the generated place.
+- No Play tests, live publishing, or RBXL replacement until the owner explicitly requests that step.

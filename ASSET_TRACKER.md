@@ -69,3 +69,12 @@ The exact 16 owner-provided weapon names are now stored in WeaponRosterConfig: K
 
 
 The Phase1LobbyCollectionsPass weapon display list has been corrected to match WeaponRosterConfig exactly, including the owner's original spelling/capitalization. Apply the updated pass when generating the RBXL.
+
+
+## Additional full-game source assets — 2026-11-22
+
+- Authored studio/GenerateCreatureRigTemplates.luau for 45 zombie templates, 33 boss templates, Chocoman, Chocogolem, and one Chocolate Customer. The pass is not yet executed in Studio.
+- Generated rigs are visual/rig foundations only; they have no combat stats, drops, spawn schedules, boss schedules, or balance attributes. Existing custom templates are preserved.
+- Added TownHeartConfig and updated TownHeartService for 100 starting HP, 1,000 maximum HP, a floating health bar, and a proximity upgrade path. Upgrade increment and price remain open.
+- CustomerConfig now references the generated Chocolate Customer template; spawn interval and active-customer cap remain unset.
+- The Chocolate Shop pass creates the named production stations and customer points expected by the production and shopper services.
