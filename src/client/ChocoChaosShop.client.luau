@@ -106,7 +106,15 @@ local function renderItems()
 	if type(catalog) ~= "table" then return end
 	local items = activeShop == "Healing" and catalog.HealingItems or catalog.Weapons
 	addSection(activeShop == "Healing" and "HEALING & SURVIVAL" or "WEAPON ARMORY")
-	for _, item in ipairs(items or {}) do
+	local itemIds = {}
+	for itemId in pairs(items or {}) do table.insert(itemIds, itemId) end
+	table.sort(itemIds)
+	if #itemIds == 0 then
+		addSection("No items are currently configured.")
+		return
+	end
+	for _, itemId in ipairs(itemIds) do
+		local item = items[itemId]
 		local row = Instance.new("Frame")
 		row.Size, row.BackgroundColor3 = UDim2.new(1, -4, 0, 58), Color3.fromRGB(64, 46, 47)
 		row.Parent = list
@@ -130,7 +138,7 @@ local function renderItems()
 		buy.Activated:Connect(function()
 			buy.Active = false
 			local remote = activeShop == "Healing" and buyHealing or buyWeapon
-			local ok, success, message = pcall(function() return remote:InvokeServer(item.Id) end)
+			local ok, success, message = pcall(function() return remote:InvokeServer(itemId) end)
 			status.Text = ok and (message or (success and "Purchase complete" or "Purchase failed")) or "Shop connection failed"
 			cash.Text = "¢ " .. tostring(player:GetAttribute("MatchCash") or 0)
 			buy.Active = true
