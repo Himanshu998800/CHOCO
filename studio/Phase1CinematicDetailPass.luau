@@ -192,9 +192,23 @@ if road and road:IsA("BasePart") then
 		{-1, 0.25, 3.0, 4.8}, {1, 0.39, 2.2, 5.9},
 	}
 	for _, spec in ipairs(puddleSpecs) do
+		local puddleZ = road.Position.Z + road.Size.Z * spec[2]
+		-- Nudge any candidate away from the crossing, stop line and drain grates.
+		for _ = 1, 2 do
+			if math.abs(puddleZ - crossingZ) < 10 then
+				puddleZ += puddleZ < crossingZ and -12 or 12
+			end
+			for _, drainOffset in ipairs({-115, -40, 35, 110, 205}) do
+				local drainZ = road.Position.Z + drainOffset
+				if math.abs(puddleZ - drainZ) < 7 then
+					puddleZ += puddleZ < drainZ and -9 or 9
+				end
+			end
+		end
+		puddleZ = math.clamp(puddleZ, road.Position.Z - road.Size.Z / 2 + 8, road.Position.Z + road.Size.Z / 2 - 8)
 		local puddle = part(detail, "Rainwater Asphalt Reflection",
 			Vector3.new(spec[3], 0.035, spec[4]),
-			CFrame.new(roadX + spec[1] * (road.Size.X * 0.35), topY + 0.012, road.Position.Z + road.Size.Z * spec[2]),
+			CFrame.new(roadX + spec[1] * (road.Size.X * 0.35), topY + 0.012, puddleZ),
 			Color3.fromRGB(104, 132, 140), Enum.Material.Glass, Enum.PartType.Ball, 0.42)
 		puddle.Reflectance = 0.16
 		puddle.CastShadow = false
