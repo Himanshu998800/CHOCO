@@ -197,3 +197,6 @@ The shop panel now displays item descriptions and weapon class/damage/range summ
 After syncing the latest source, re-run `studio/GenerateWeaponDefenseTemplates.luau` in Edit mode to refresh generated candy-fantasy weapon silhouettes. It preserves custom templates. Then run `studio/ValidateChocoChaosSetup.luau` and resolve BLOCK items before Play testing.
 
 Source hardening: turret scans are throttled to 0.1 seconds; loot-granted weapons receive the validated combat attributes required by CombatService. No Play test or RBXL generation has been run.
+
+
+The Survival HUD also displays active Speed, Jump, and Damage boost states. Boosts end when their duration expires or the boosted character dies; the server restores baseline movement values and clears the active flags. This remains source-only until Studio Play testing.
