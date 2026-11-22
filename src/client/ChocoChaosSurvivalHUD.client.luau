@@ -109,6 +109,7 @@ grid.Parent = hotbar
 
 local slots = {}
 local busy = false
+local toastSequence = 0
 local statusToast = Instance.new("TextLabel")
 statusToast.AnchorPoint = Vector2.new(0.5, 1)
 statusToast.Position = UDim2.new(0.5, 0, 1, -105)
@@ -123,9 +124,13 @@ statusToast.Parent = gui
 corner(statusToast, 8)
 
 local function toast(message)
+	toastSequence += 1
+	local sequence = toastSequence
 	statusToast.Text = tostring(message)
 	statusToast.Visible = true
-	task.delay(2.4, function() statusToast.Visible = false end)
+	task.delay(2.4, function()
+		if sequence == toastSequence then statusToast.Visible = false end
+	end)
 end
 
 local function nearestEliminatedTeammate()
@@ -233,8 +238,10 @@ UserInputService.InputBegan:Connect(function(input, processed)
 end)
 
 local healthConnection
+local maxHealthConnection
 local function watchCharacter(character)
 	if healthConnection then healthConnection:Disconnect(); healthConnection = nil end
+	if maxHealthConnection then maxHealthConnection:Disconnect(); maxHealthConnection = nil end
 	local humanoid = character:WaitForChild("Humanoid", 8)
 	if not humanoid then return end
 	local function update()
@@ -244,7 +251,7 @@ local function watchCharacter(character)
 		healthFill.BackgroundColor3 = ratio <= 0.25 and Color3.fromRGB(203, 74, 75) or Color3.fromRGB(89, 183, 116)
 	end
 	healthConnection = humanoid.HealthChanged:Connect(update)
-	humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(update)
+	maxHealthConnection = humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(update)
 	update()
 end
 player.CharacterAdded:Connect(watchCharacter)
