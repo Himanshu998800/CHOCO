@@ -220,3 +220,10 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Generated turrets and defense models receive layered armour plates, brass trim, reinforced corners, base feet, and glowing cores.
 - These remain original fictional, non-functional Roblox props—not exact real-world firearm replicas. No firing/operating mechanisms or weapon balance values were added.
 - Script is committed but has not yet been run in Roblox Studio.
+
+
+### Animation and audio system — 2026-11-22
+
+- Added `ANIMATION_SOUND_SYSTEM.md` as the implementation specification for zombie archetype animations, player weapon animations, chocolate mixer sequences, server-validated chocolate eating with a playful yum sound, customer shopping/eating lifecycle, day/night/Blood Moon/Boss Night transitions, and a centralized sound event registry.
+- This is a specification only. The current source still needs the presentation service, runtime event wiring, Roblox animation uploads, approved sound assets, and Studio verification. Do not claim the animations or sounds are implemented yet.
+- Preserve existing gameplay balance and server authority: visual archetypes do not set zombie stats; successful server operations gate mixer/eating/customer success effects; weapon animation never determines hit results.
