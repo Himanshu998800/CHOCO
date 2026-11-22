@@ -1,2 +1,2 @@
--- RETIRED: this legacy shop HUD duplicated the newer nearby-shop UI and iterated keyed catalogs incorrectly.
--- src/client/ChocoChaosShop.client.luau is the single active Healing Shop / Weapon Armory interface.
+-- RETIRED: this legacy shop HUD created a second overlapping shop panel and used the old H/G keyboard flow.
+-- src/client/ChocoChaosShop.client.luau is the single active nearby Healing Shop / Weapon Armory interface.
