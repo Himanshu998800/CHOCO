@@ -306,7 +306,7 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 ### Duplicate client input/UI cleanup — 2026-11-22
 
 - Retired the old `ChocoChaosWeaponInput` because it duplicated the active weapon controller's Tool.Activated handler and could fire two shots per click.
-- Retired the old `ChocoChaosShopHUD` because it duplicated the nearby-shop UI and used array iteration for keyed shop catalogs, rendering empty lists.
+- Retired the old `ChocoChaosShopHUD` because it duplicated the nearby-shop UI and exposed a second H/G keyboard panel, which could overlap the active shop interface.
 - Retired the old `ChocoChaosDefenseHUD` because it duplicated world-click handlers with the newer mobile-capable crafting/defense UI.
 - Retired the old `ChocoChaosConsumables` hotbar because it duplicated the SurvivalHUD hotbar and could invoke a consumable twice per key press.
 - Moved the crafting open button above the production button and moved defense action feedback below the boss health bar to prevent UI overlap.
