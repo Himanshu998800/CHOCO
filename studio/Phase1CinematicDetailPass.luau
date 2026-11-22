@@ -309,17 +309,42 @@ if homes then
 	end
 end
 
--- 3) Dress the lobby's actual perimeter, deriving every placement from Lobby Floor.
--- The previous fixed world coordinates could land hundreds of studs away after map edits.
+-- 3) Dress the actual lobby perimeter.
+-- BakeOrDieLobbyPass replaces the legacy Lobby Floor with marked ground tiles,
+-- so derive placement from the tile mosaic when the old floor part is absent.
 local lobbyFloor = lobby:FindFirstChild("Lobby Floor")
-assert(lobbyFloor and lobbyFloor:IsA("BasePart"), "Lobby Floor is missing; cannot place perimeter dressing safely")
+local lobbyFrame
+local floorSize
+if lobbyFloor and lobbyFloor:IsA("BasePart") then
+	lobbyFrame = lobbyFloor.CFrame
+	floorSize = lobbyFloor.Size
+else
+	local mosaic = lobby:FindFirstChild("Bake Or Die Lobby Ground Mosaic")
+	assert(mosaic, "Lobby Floor and Bake Or Die Lobby Ground Mosaic are both missing")
+	local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
+	local topY, thickness, tileCount = -math.huge, nil, 0
+	for _, tile in ipairs(mosaic:GetChildren()) do
+		if tile:IsA("BasePart") and tile:GetAttribute("LobbyGroundTile") == true then
+			minX = math.min(minX, tile.Position.X - tile.Size.X / 2)
+			maxX = math.max(maxX, tile.Position.X + tile.Size.X / 2)
+			minZ = math.min(minZ, tile.Position.Z - tile.Size.Z / 2)
+			maxZ = math.max(maxZ, tile.Position.Z + tile.Size.Z / 2)
+			topY = math.max(topY, tile.Position.Y + tile.Size.Y / 2)
+			thickness = thickness or tile.Size.Y
+			tileCount += 1
+		end
+	end
+	assert(tileCount >= 100, "Lobby ground mosaic is incomplete; found only " .. tileCount .. " marked tiles")
+	floorSize = Vector3.new(maxX - minX, thickness or 6, maxZ - minZ)
+	lobbyFrame = CFrame.new((minX + maxX) / 2, topY - floorSize.Y / 2, (minZ + maxZ) / 2)
+end
+
 local lobbyDetail = ownedFolder(lobby, "ChocoChaos Cinematic Lobby Dressing")
 local lobbyProps = 0
-local floorSize = lobbyFloor.Size
 local promenadeX = math.max(10, math.min(floorSize.X * 0.39, floorSize.X / 2 - 16))
 
 local function lobbyAnchor(localX, localZ, yaw)
-	return lobbyFloor.CFrame
+	return lobbyFrame
 		* CFrame.new(localX, floorSize.Y / 2 + 0.025, localZ)
 		* CFrame.Angles(0, yaw or 0, 0)
 end

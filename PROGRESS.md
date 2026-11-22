@@ -413,3 +413,13 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added `studio/Phase1QueuePadUpgrade.luau`: it derives the lobby perimeter from the actual Bake Or Die ground tiles and moves the four pads inward with at least 45 studs of edge clearance. It adds mode lettering, join lettering, corner bonbons, a floor medallion and a glowing beacon; cosmetic parts remain non-collidable.
 - Expanded the static validator to check each pad's mode/capacity, touch surfaces, join/leave prompts, four invisible walls, model visuals, non-overlap, walkway clearance and 45-stud lobby-edge clearance.
 - Source-only status: Roblox Studio has not run this pass here. Apply the Studio pass, sync the queue scripts, then test all four modes with multiple Studio clients. Match teleport still needs the real MatchPlaceId.
+
+
+### Lobby compatibility and queue-pad clearance follow-up — 2026-11-22
+
+- Moved the four matchmaking pads to the southern courtyard, away from the Daily Spin Pavilion and its entrance path. Join plates now sit on the near edge of each pad rather than sticking out beyond the floor; the full queue model must retain at least 45 studs of ground-edge clearance.
+- Removed legacy static Queue Status billboards during pad regeneration so they do not overlap the server-created live queue status.
+- Fixed `Phase1CinematicDetailPass.luau` to work with the final tiled Bake Or Die lobby, which replaces/deletes the old `Lobby Floor` part. It now derives the perimeter transform and dimensions from `LobbyGroundTile` parts.
+- Expanded queue geometry validation to check every baked lobby path and the bakery, character shop and Daily Spin buildings for pad overlap.
+- Added explicit controller selection paths and gamepad reconnect focus to the queue panel.
+- Source-only. Run the refreshed Studio passes, sync the queue client script, run the validator and test with multiple Studio clients before treating pad spacing or matchmaking as installed/verified.

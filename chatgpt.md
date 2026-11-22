@@ -477,3 +477,13 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added `studio/Phase1QueuePadUpgrade.luau` to reposition the four queue pads relative to the actual lobby ground mosaic, at least 45 studs inside the perimeter and clear of the central market walkway. It adds mode-labelled signs, join labels, a medallion, corner bonbons and a beacon.
 - Expanded the readiness validator for four pad modes/capacities, touch surfaces, join/leave prompts, invisible queue walls, non-overlap, central-walkway clearance and lobby-edge spacing.
 - No Roblox Studio pass execution, saved RBXL update or multiplayer Play test was performed. Do not claim queue runtime is verified. Real match launching still requires a configured MatchPlaceId.
+
+
+### Lobby compatibility and controller-navigation follow-up — 2026-11-22
+
+- Moved the four queue pads into the open southern courtyard, clear of the Daily Spin approach. Join plates are now placed on the near edge of each pad rather than outside its floor footprint; the pass checks at least 45 studs of ground-edge clearance.
+- Queue pad refresh removes the old static Queue Status billboard before matchmaking creates its live count/status board.
+- Fixed the cinematic lobby visual pass for the final Bake Or Die map: it now derives its anchor and size from the tiled ground mosaic when the legacy Lobby Floor part is absent.
+- Expanded the readiness validator to test pad overlaps with all lobby paver paths and the bakery, character shop and Daily Spin buildings.
+- Added explicit left/right/down gamepad selection between difficulty buttons and Leave Queue, plus focus restoration on controller connect/input.
+- Source-only status remains: no Roblox Studio execution, saved RBXL update or multi-client Play test has been performed.

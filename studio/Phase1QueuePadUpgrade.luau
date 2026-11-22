@@ -47,7 +47,8 @@ local CONFIG = {
 local PAD_SIZE = Vector3.new(34, 1, 34)
 local JOIN_SIZE = Vector3.new(16, 1, 10)
 local PAD_Y = 1.5
-local PAD_Z = centerZ + 35
+-- Place the pads in the open southern courtyard, clear of the shops and Spin Pavilion path.
+local PAD_Z = centerZ + 87
 
 local function ensureFolder(parent, name)
 	local folder = parent:FindFirstChild(name)
@@ -241,12 +242,16 @@ for _, config in ipairs(CONFIG) do
 	end
 
 	local join = ensurePart(model, "Touch to Join " .. config.Index, JOIN_SIZE,
-		floor.CFrame * CFrame.new(0, 0, 27), config.Accent, Enum.Material.Neon)
+		floor.CFrame * CFrame.new(0, 0, 11.5), config.Accent, Enum.Material.Neon)
 	join.CanCollide, join.CanTouch, join.CanQuery = true, true, true
 
 	local sign = ensurePart(model, "Queue Status Sign", Vector3.new(10, 4.5, 0.8),
 		floor.CFrame * CFrame.new(0, 5, 0), Color3.fromRGB(54, 35, 34), Enum.Material.WoodPlanks)
 	sign.CanCollide, sign.CanTouch, sign.CanQuery = false, false, true
+	local legacyBillboard = sign:FindFirstChild("Queue Status")
+	if legacyBillboard and legacyBillboard:IsA("BillboardGui") then
+		legacyBillboard:Destroy()
+	end
 
 	local walls = ensureFolder(model, "Invisible Queue Walls")
 	local wallSpecs = {
@@ -308,4 +313,4 @@ for _, model in ipairs(pads:GetChildren()) do
 	end
 end
 
-return "Four Solo/Duo/Trio/Squad queue pads repositioned with at least 45 studs of edge clearance; touch surfaces, join/leave prompts, queue walls and decorative visuals rebuilt safely."
+return "Four Solo/Duo/Trio/Squad queue pads repositioned into the southern courtyard with at least 45 studs of edge clearance; join plates sit on the near edge of each pad, with touch surfaces, prompts, queue walls and decorative visuals rebuilt safely."

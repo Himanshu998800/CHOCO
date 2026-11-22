@@ -251,13 +251,41 @@ if lobby then
 	end
 
 	local lobbyPaths = lobby:FindFirstChild("Bake Or Die Lobby Paths")
-	local mainWalk = lobbyPaths and lobbyPaths:FindFirstChild("Main Market Walk")
-	if mainWalk and mainWalk:IsA("BasePart") then
-		local wx0, wx1 = mainWalk.Position.X - mainWalk.Size.X / 2, mainWalk.Position.X + mainWalk.Size.X / 2
-		local wz0, wz1 = mainWalk.Position.Z - mainWalk.Size.Z / 2, mainWalk.Position.Z + mainWalk.Size.Z / 2
-		for _, bounds in ipairs(padBounds) do
-			local overlaps = bounds.MinX < wx1 and bounds.MaxX > wx0 and bounds.MinZ < wz1 and bounds.MaxZ > wz0
-			if overlaps then table.insert(queueIssues, bounds.Name .. " pad blocks the central market walkway") end
+	if lobbyPaths then
+		for _, pathPart in ipairs(lobbyPaths:GetDescendants()) do
+			if pathPart:IsA("BasePart") then
+				local pathCf, pathSize = pathPart.CFrame, pathPart.Size
+				local halfX = math.abs(pathCf.RightVector.X) * pathSize.X / 2
+					+ math.abs(pathCf.UpVector.X) * pathSize.Y / 2
+					+ math.abs(pathCf.LookVector.X) * pathSize.Z / 2
+				local halfZ = math.abs(pathCf.RightVector.Z) * pathSize.X / 2
+					+ math.abs(pathCf.UpVector.Z) * pathSize.Y / 2
+					+ math.abs(pathCf.LookVector.Z) * pathSize.Z / 2
+				local pathMinX, pathMaxX = pathCf.Position.X - halfX, pathCf.Position.X + halfX
+				local pathMinZ, pathMaxZ = pathCf.Position.Z - halfZ, pathCf.Position.Z + halfZ
+				for _, bounds in ipairs(padBounds) do
+					local overlaps = bounds.MinX < pathMaxX and bounds.MaxX > pathMinX
+						and bounds.MinZ < pathMaxZ and bounds.MaxZ > pathMinZ
+					if overlaps then
+						table.insert(queueIssues, bounds.Name .. " pad blocks lobby path " .. pathPart.Name)
+					end
+				end
+			end
+		end
+	end
+
+	for _, landmarkName in ipairs({"Choco Bakery Kiosk", "Character Shop", "Daily Spin Pavilion"}) do
+		local landmark = lobby:FindFirstChild(landmarkName)
+		if landmark and landmark:IsA("Model") then
+			local landmarkCf, landmarkSize = landmark:GetBoundingBox()
+			local hx, hz = landmarkSize.X / 2, landmarkSize.Z / 2
+			for _, bounds in ipairs(padBounds) do
+				local overlaps = bounds.MinX < landmarkCf.Position.X + hx and bounds.MaxX > landmarkCf.Position.X - hx
+					and bounds.MinZ < landmarkCf.Position.Z + hz and bounds.MaxZ > landmarkCf.Position.Z - hz
+				if overlaps then
+					table.insert(queueIssues, bounds.Name .. " pad overlaps " .. landmarkName)
+				end
+			end
 		end
 	end
 
@@ -635,32 +663,58 @@ else
 	block("Cinematic lobby promenade", "Run Phase1CinematicDetailPass to dress the side promenades")
 end
 
--- Prevent decorative lobby props from being authored off-island after layout changes.
+-- Check lobby dressing against either the legacy floor part or the final tiled ground mosaic.
 local lobbyFloor = lobby and lobby:FindFirstChild("Lobby Floor")
-if lobbyDressing and lobbyFloor and lobbyFloor:IsA("BasePart") then
+local lobbyFrame, lobbySize
+if lobbyFloor and lobbyFloor:IsA("BasePart") then
+	lobbyFrame, lobbySize = lobbyFloor.CFrame, lobbyFloor.Size
+else
+	local mosaic = lobby and lobby:FindFirstChild("Bake Or Die Lobby Ground Mosaic")
+	local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
+	local topY, thickness, tileCount = -math.huge, nil, 0
+	if mosaic then
+		for _, tile in ipairs(mosaic:GetChildren()) do
+			if tile:IsA("BasePart") and tile:GetAttribute("LobbyGroundTile") == true then
+				minX = math.min(minX, tile.Position.X - tile.Size.X / 2)
+				maxX = math.max(maxX, tile.Position.X + tile.Size.X / 2)
+				minZ = math.min(minZ, tile.Position.Z - tile.Size.Z / 2)
+				maxZ = math.max(maxZ, tile.Position.Z + tile.Size.Z / 2)
+				topY = math.max(topY, tile.Position.Y + tile.Size.Y / 2)
+				thickness = thickness or tile.Size.Y
+				tileCount += 1
+			end
+		end
+	end
+	if tileCount >= 100 then
+		lobbySize = Vector3.new(maxX - minX, thickness or 6, maxZ - minZ)
+		lobbyFrame = CFrame.new((minX + maxX) / 2, topY - lobbySize.Y / 2, (minZ + maxZ) / 2)
+	end
+end
+
+if lobbyDressing and lobbyFrame and lobbySize then
 	local outsideFloor = 0
 	for _, item in ipairs(lobbyDressing:GetDescendants()) do
 		if item:IsA("BasePart") then
-			local localCf = lobbyFloor.CFrame:ToObjectSpace(item.CFrame)
+			local localCf = lobbyFrame:ToObjectSpace(item.CFrame)
 			local xExtent = math.abs(localCf.RightVector.X) * item.Size.X / 2
 				+ math.abs(localCf.UpVector.X) * item.Size.Y / 2
 				+ math.abs(localCf.LookVector.X) * item.Size.Z / 2
 			local zExtent = math.abs(localCf.RightVector.Z) * item.Size.X / 2
 				+ math.abs(localCf.UpVector.Z) * item.Size.Y / 2
 				+ math.abs(localCf.LookVector.Z) * item.Size.Z / 2
-			if math.abs(localCf.Position.X) + xExtent > lobbyFloor.Size.X / 2 - 1
-				or math.abs(localCf.Position.Z) + zExtent > lobbyFloor.Size.Z / 2 - 1 then
+			if math.abs(localCf.Position.X) + xExtent > lobbySize.X / 2 - 1
+				or math.abs(localCf.Position.Z) + zExtent > lobbySize.Z / 2 - 1 then
 				outsideFloor += 1
 			end
 		end
 	end
 	if outsideFloor == 0 then
-		pass("Lobby perimeter placement", "All cinematic lobby props stay inside the actual Lobby Floor bounds")
+		pass("Lobby perimeter placement", "All cinematic lobby props stay inside the installed floor/mosaic bounds")
 	else
-		block("Lobby perimeter placement", tostring(outsideFloor) .. " decorative parts extend beyond the Lobby Floor; reposition them")
+		block("Lobby perimeter placement", tostring(outsideFloor) .. " decorative parts extend beyond the lobby ground bounds; reposition them")
 	end
 else
-	block("Lobby perimeter placement", "Lobby Floor or cinematic lobby dressing is missing")
+	block("Lobby perimeter placement", "Lobby ground floor/mosaic or cinematic lobby dressing is missing")
 end
 
 local puddleCount = 0

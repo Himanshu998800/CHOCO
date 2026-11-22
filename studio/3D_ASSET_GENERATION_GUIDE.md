@@ -161,3 +161,14 @@ After `studio/Phase1BakeOrDieLobbyPass.luau` has created the tiled outdoor lobby
 - Run `studio/ValidateChocoChaosReadiness.luau` and clear queue-pad geometry/interaction blockers.
 
 Source changes are committed but Studio application and multiplayer Play testing are still required. This update does not invent a PlaceId or claim that cross-place match launching is ready.
+
+
+### Queue and lobby compatibility follow-up — 2026-11-22
+
+- The queue pad row is placed in the open southern courtyard, not beside the Daily Spin entrance. Join plates now sit on the near edge of each pad rather than projecting 27 studs outside the floor, preserving at least 45 studs of boundary clearance.
+- The layout pass removes the older static Queue Status billboard before the server creates its live count/difficulty display.
+- `Phase1CinematicDetailPass.luau` now supports the actual Bake Or Die lobby, where the old `Lobby Floor` is removed and replaced by `Bake Or Die Lobby Ground Mosaic`. It derives floor center, top and dimensions from marked ground tiles.
+- The readiness validator uses the same tile-derived bounds and checks queue pads against every Bake Or Die footpath and the Choco Bakery Kiosk, Character Shop and Daily Spin Pavilion—not only the Main Market Walk.
+- The queue GUI now provides explicit left/right/down gamepad selection links and restores focus when a controller becomes active.
+
+Apply the updated queue and cinematic Studio passes, sync the queue LocalScript, then run the validator and multi-client Play tests. These fixes are still source-only until applied and tested in the saved place.

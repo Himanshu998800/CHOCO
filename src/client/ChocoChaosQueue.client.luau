@@ -172,6 +172,30 @@ leaveButton.Activated:Connect(function()
 	end
 end)
 
+-- Explicit selection paths make the difficulty row and Leave action reliable on controllers.
+local difficultyOrder = {"Easy", "Medium", "Hard", "Insane"}
+for index, difficulty in ipairs(difficultyOrder) do
+	local button = difficultyButtons[difficulty]
+	button.NextSelectionLeft = difficultyButtons[difficultyOrder[index - 1]] or button
+	button.NextSelectionRight = difficultyButtons[difficultyOrder[index + 1]] or button
+	button.NextSelectionDown = leaveButton
+end
+leaveButton.NextSelectionUp = difficultyButtons.Insane
+leaveButton.NextSelectionLeft = leaveButton
+leaveButton.NextSelectionRight = leaveButton
+
+local function focusQueuePanel()
+	if not UserInputService.GamepadEnabled or not panel.Visible then return end
+	local selected = GuiService.SelectedObject
+	-- Queue status republishes every second; preserve a valid controller selection
+	-- instead of forcing focus back to Easy throughout the countdown.
+	if selected and selected:IsA("GuiButton") and selected:IsDescendantOf(panel)
+		and selected.Selectable and selected.Active then
+		return
+	end
+	GuiService.SelectedObject = currentQueued and currentHost and difficultyButtons.Easy or leaveButton
+end
+
 local function updateScale()
 	local camera = Workspace.CurrentCamera
 	if not camera then return end
@@ -201,6 +225,7 @@ local function updateDifficultyButtons()
 		button.AutoButtonColor = currentQueued and currentHost
 		button.TextTransparency = currentQueued and currentHost and 0 or 0.42
 	end
+	leaveButton.NextSelectionUp = currentHost and difficultyButtons.Insane or leaveButton
 end
 
 stateRemote.OnClientEvent:Connect(function(data)
@@ -239,8 +264,15 @@ stateRemote.OnClientEvent:Connect(function(data)
 	leaveButton.BackgroundColor3 = currentQueued and PALETTE.Coral or PALETTE.Gold
 	updateDifficultyButtons()
 
-	if UserInputService.GamepadEnabled then
-		GuiService.SelectedObject = currentHost and difficultyButtons.Easy or leaveButton
+	focusQueuePanel()
+end)
+
+UserInputService.GamepadConnected:Connect(function()
+	task.defer(focusQueuePanel)
+end)
+UserInputService.LastInputTypeChanged:Connect(function(inputType)
+	if tostring(inputType):find("Gamepad") then
+		task.defer(focusQueuePanel)
 	end
 end)
 
