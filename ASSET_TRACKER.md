@@ -117,9 +117,12 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 
 ## Current gameplay configuration update — 2026-11-22
 
-- `ConsumableConfig` now defines Bandage, First Aid Kit, Revival Kit, Healing Potion, Speed Boost Potion, Jump Boost Potion, and Damage Boost Potion with server-authoritative effects. `ShopCatalog` contains match-cash prices for the seven healing/survival items and all 24 weapon entries.
+- `ConsumableConfig` now defines Bandage, First Aid Kit, Revival Kit, Healing Potion, Speed Boost Potion, Jump Boost Potion, and Damage Boost Potion with server-authoritative effects. `ShopCatalog` contains draft Match Cash prices for the seven healing/survival items and all 24 weapon entries; owner balance review remains pending.
 - `LootConfig` now contains default home/chest loot tables and an ammo-crate table that grants exactly 200 team AmmoBoxes. The Studio town layout pass creates six rare chest props and four invisible defense build zones; it has not yet been run in the saved place.
-- `DefenseConfig` now defines Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret recipes, resource costs, health, repair costs, and turret values. DefenseService adds placed-defense health bars; TurretService consumes one AmmoBox per shot and requires 200 to reload.
+- `DefenseConfig` now defines Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret recipes, resource costs, health, repair costs, and turret values. These are draft balance values pending owner review. DefenseService adds placed-defense health bars; TurretService consumes one AmmoBox per shot and requires 200 to reload.
 - `CustomerConfig` is set to a 22-second spawn interval and maximum three active customers, but the generated customer rig is still required in ServerStorage.
 - The active client UI set remains SurvivalHUD, Shop, Crafting, HubGui, BossHealth, and WeaponController. Legacy duplicate HUDs are retired. Weapon/shop/crafting panels have received responsive layout and feedback improvements.
 - Source configuration is not equivalent to saved-place assets. Run the Studio generators, sync Rojo source, save the RBXL, then run the read-only validator. MatchPlaceId/LobbyPlaceId remain unconfigured; zombie wave and boss schedules remain empty.
+
+
+**Economy blocker:** `ChocolateRecipeConfig.SaleCoins` is empty, so NPC sales cannot currently mint Match Cash. The shop price tables are draft values only. Do not claim the shop economy is ready until sale prices/yields are approved and configured.
