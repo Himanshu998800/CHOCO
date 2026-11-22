@@ -49,3 +49,8 @@ CombatService handles server-side hitscan damage with unlimited player ammo; eac
 ## Loot source module
 
 LootService adds server-side home search prompts, one-time-per-match loot tracking, weighted loot table selection, and validated rewards. LootConfig remains empty until reward values, drop weights, healing, weapon rewards, and rare chest rules are approved.
+
+
+## Character shop and Daily Spin
+
+CharacterShopService handles persistent character purchases and selection. CharacterAppearanceService applies rigged templates when supplied. DailySpinService enforces a 24-hour MemoryStore cooldown and weighted rewards. Character prices/rigs and daily rewards are intentionally unconfigured; no values are guessed.

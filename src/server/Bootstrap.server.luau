@@ -19,10 +19,14 @@ local Combat = require(services.CombatService)
 local Defense = require(services.DefenseService)
 local Turrets = require(services.TurretService)
 local Loot = require(services.LootService)
+local CharacterAppearance = require(services.CharacterAppearanceService)
+local CharacterShop = require(services.CharacterShopService)
+local DailySpin = require(services.DailySpinService)
 
 PlayerData.Init()
 Leaderboards.Init()
 Rejoin.Init()
+CharacterAppearance.Init()
 MatchState.Init(Rejoin)
 DayNight.Init(MatchState)
 local worldRoot = workspace:FindFirstChild("ChocoChaos_Phase1")
@@ -40,6 +44,8 @@ if town then
 end
 if lobby then
 	Matchmaking.Init()
+	CharacterShop.Init()
+	DailySpin.Init()
 end
 
 print("[ChocoChaos] Core source services initialized. Match PlaceId:", Config.Matchmaking.MatchPlaceId > 0 and Config.Matchmaking.MatchPlaceId or "not configured; launch disabled")

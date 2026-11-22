@@ -137,3 +137,13 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Supported reward contracts: shared resource, match Choco Coins, finished chocolate, instant healing, and unlimited-ammo weapon Tool.
 - Added client loot result notifications and LootConfig schema. LootConfig remains empty because reward amounts, weights/chances, healing amounts, weapon rewards, and chest spawn rules have not been approved.
 - No gameplay test was run.
+
+
+### Character shop and daily spin — 2026-11-22
+
+- Added CharacterShopService with persistent purchase records, Choco Coin spending, shop proximity validation, ownership checks, and selection.
+- Added CharacterAppearanceService to apply a rigged purchased character model on spawn when a matching ServerStorage template exists. Selected character is session-only; the first owned character is used as the default on a fresh session.
+- Added DailySpinService with an atomic MemoryStore 24-hour cooldown, weighted reward selection, and Choco Coin/approved-character reward handling.
+- Added Character Shop and Daily Spin client panels.
+- CharacterCatalog currently lists Chocoman and Chocogolem, but prices and rigged character templates are absent. DailySpinConfig has no rewards, so the spin remains disabled until approved rewards are supplied.
+- No tests were run.

@@ -291,3 +291,11 @@ The repository now contains a configurable zombie AI engine and Town Heart damag
 - Added server-owned search prompts to NPC homes and rare-chest containers, with per-match one-time loot tracking.
 - Loot reward types are data-driven: shared resources, match Choco Coins, finished chocolate, healing, and weapon Tools. All rewards are granted by the server.
 - LootConfig is intentionally empty; home drop amounts, weights/chances, healing amounts, weapon rewards, and rare-chest spawn schedules remain unapproved/unconfigured. The existing town has home models but no rare-chest population pass yet.
+
+
+### Character shop and daily-spin source foundation
+
+- Added persistent character-purchase handling using the approved profile fields (PurchasedCharacters and Choco Coins), with server-side shop proximity and price validation.
+- Added a character appearance adapter that can replace the player's avatar with a rigged model from ServerStorage.ChocoChaosCharacterTemplates. Purchased character IDs remain persistent; the selected character itself is not persisted and defaults to the first owned character on a new session.
+- Added a 24-hour MemoryStore-backed Daily Spin cooldown and weighted reward engine for Choco Coins or approved characters.
+- Added Character Shop and Daily Spin client panels. CharacterCatalog lists the approved Chocoman and Chocogolem names, but no prices or rig assets are configured. DailySpinConfig has no reward entries yet, so the spin correctly stays disabled.

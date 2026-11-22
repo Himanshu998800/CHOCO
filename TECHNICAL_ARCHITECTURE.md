@@ -74,3 +74,10 @@ DefenseService exposes server-authoritative craft/place/move/repair/load APIs. C
 LootService attaches ProximityPrompts to NPC home models and, when present, models under Town.Rare Chests. The server validates match membership and proximity, selects from a weighted LootConfig table, marks the location as searched once per match, and grants one configured reward. Supported reward types are Resource, ChocoCoins, Chocolate, Healing, and Weapon. LootedLocations is temporary match state and survives same-server rejoin.
 
 LootConfig is empty pending approved reward quantities, odds/weights, healing amounts, weapon rewards, and rare-chest schedules. The Rare Chests folder and its placement/spawn system have not been authored. This service has not been runtime-tested.
+
+
+### Character and Daily Spin services
+
+CharacterShopService uses PlayerDataService for persistent Choco Coins and PurchasedCharacters. It validates shop proximity, price, approval, and rig template availability before purchase. CharacterAppearanceService applies a rigged model from ServerStorage.ChocoChaosCharacterTemplates on spawn. SelectedCharacter is session-only; first owned character is the fallback on a new session, preserving the approved persistence boundary.
+
+DailySpinService uses MemoryStoreHashMap with an atomic 24-hour cooldown and weighted rewards. Supported reward types are ChocoCoins and approved characters. DailySpinConfig is empty pending approved reward entries. Character rig replacement and MemoryStore cooldown have not been runtime-tested.

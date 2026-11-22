@@ -60,3 +60,11 @@
 - LootConfig is empty. House/chest reward tables, resource quantities, weighted chances, healing values, and weapon rewards need approved data before searches grant loot.
 - A Rare Chests folder and chest placement/spawn pass do not exist yet. The service supports that folder when it is authored.
 - Home prompts are source-authored but not applied to the live Studio scene or runtime-tested.
+
+
+## Character / daily-spin blockers — 2026-11-22
+
+- CharacterCatalog has no prices, and ServerStorage.ChocoChaosCharacterTemplates does not yet contain rigged Chocoman/Chocogolem models. Character purchases and avatar replacement therefore remain unavailable.
+- Character selection is not persisted; purchased character IDs and Choco Coins are the only approved profile fields. On a new session, the first owned character is selected by default.
+- DailySpinConfig has no reward entries. The 24-hour MemoryStore cooldown and weighted reward handler are authored but cannot grant anything until rewards are approved.
+- MemoryStore cooldown and character avatar replacement have not been runtime-tested.

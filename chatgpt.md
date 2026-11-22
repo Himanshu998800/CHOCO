@@ -80,3 +80,10 @@ CombatService now handles server-validated hitscan weapon fire. Tool templates m
 ### Loot
 
 LootService adds server-owned search prompts to NPC homes and supports future rare chests. It tracks each location once per match and grants configured shared resources, match coins, finished chocolate, healing, or weapon Tools. LootConfig is empty; amounts, weighted chances, healing values, weapon rewards, and rare chest spawn rules are intentionally not guessed. No tests have been run.
+
+
+### Character shop and Daily Spin
+
+CharacterShopService uses persistent PurchasedCharacters and Choco Coins, validates proximity/prices, and selects owned characters. CharacterAppearanceService can apply a rigged model from ServerStorage.ChocoChaosCharacterTemplates; selected character is session-only and defaults to the first owned character on a new session. CharacterCatalog lists Chocoman and Chocogolem, but prices and rigged templates are missing.
+
+DailySpinService uses a MemoryStore-backed 24-hour cooldown and weighted rewards for Choco Coins or approved characters. DailySpinConfig is empty, so the spin UI is disabled until rewards are approved. No tests have been run.
