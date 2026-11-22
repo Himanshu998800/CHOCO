@@ -193,3 +193,14 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - `src/shared/Config/ChocolateCatalogConfig.luau` defines 100 stable chocolate catalog IDs and names.
 - `studio/GenerateChocolateCatalogModels.luau` generates 100 multi-part 3D chocolate models in ServerStorage, preserving custom models with matching IDs.
 - These scripts must be executed in Studio Edit mode and visually inspected before assets can be called ready in the saved RBXL. Source scripts alone do not mean the models have been generated into the place.
+
+
+## Town and lobby realism pass — 2026-11-22
+
+- Added `studio/Phase1TownLobbyRealismPass.luau` as a safe, repeatable, additive Edit-mode visual pass.
+- It adds architectural detailing to existing NPC homes: porch structures, framed glass windows, shutters, eaves, chimneys, garden planters, fences, shrubs, and warm porch lights.
+- It adds raised sidewalks, brass curbs, streetlamps, trees, road drains, and benches along the existing town avenue.
+- It upgrades the existing Town Heart into a more prominent civic plaza with layered stone/brass foundations, carved pillars, warm crystal lighting, trees, benches, and a sign.
+- It adds facade detailing and lighting to the existing Choco Bakery Kiosk, Character Shop, and Daily Spin Pavilion without adding duplicate buildings or changing queue/gameplay systems.
+- The script refreshes only its own generated detail folders. It does not replace the map, move existing houses, remove gameplay objects, or alter the saved RBXL automatically.
+- Run after `Phase1TownHeartHomesRoadPass.luau` and the existing lobby/building passes in Studio Edit mode. It has not yet been executed or visually inspected in Studio.
