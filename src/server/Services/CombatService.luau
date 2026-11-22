@@ -59,6 +59,9 @@ local function fire(player, toolName, aimDirection)
 	local zombieHumanoid = zombie:FindFirstChildOfClass("Humanoid")
 	if not zombieHumanoid or zombieHumanoid.Health <= 0 then return end
 	zombie:SetAttribute("LastDamagerUserId", player.UserId)
+	local boostUntil = tonumber(player:GetAttribute("ChocoDamageBoostUntil")) or 0
+	local boostMultiplier = tonumber(player:GetAttribute("ChocoDamageBoostMultiplier")) or 1
+	if boostUntil > os.clock() then damage *= math.clamp(boostMultiplier, 1, 2) end
 	zombieHumanoid:TakeDamage(damage)
 end
 
