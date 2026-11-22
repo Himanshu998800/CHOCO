@@ -272,6 +272,47 @@ if chocolateFolder then
 	end
 end
 
+-- The lobby kiosk already contains separately cloned display chocolates from the
+-- earlier lobby pass. Polish those visible samples too; the ServerStorage catalog
+-- is not a live source for clones that were created before this pass ran.
+local workspaceRoot = Workspace:FindFirstChild("ChocoChaos_Phase1")
+local workspaceLobby = workspaceRoot and workspaceRoot:FindFirstChild("Lobby")
+local workspaceBakery = workspaceLobby and workspaceLobby:FindFirstChild("Choco Bakery Kiosk")
+local sampleFolder = workspaceBakery and workspaceBakery:FindFirstChild("Chocolate Counter Samples")
+local visibleSamplesEnhanced = 0
+if sampleFolder then
+	for _, model in ipairs(sampleFolder:GetChildren()) do
+		if model:IsA("Model") and model:GetAttribute("ChocoChaosGeneratedChocolate") == true then
+			local boxCf, boxSize = model:GetBoundingBox()
+			if boxSize.Magnitude > 0 then
+				local details = refreshFolder(model, "ChocoChaosPremiumChocolatePolish")
+				local index = tonumber(model:GetAttribute("CatalogIndex")) or visibleSamplesEnhanced + 1
+				local accents = {PALETTE.Gold, PALETTE.Coral, PALETTE.Mint, PALETTE.Blue}
+				local accent = accents[((index - 1) % #accents) + 1]
+				local center = boxCf.Position
+				local topper = makePart(details, "Signature Bonbon Topper",
+					Vector3.new(0.3, 0.3, 0.3),
+					CFrame.new(center.X, center.Y + boxSize.Y / 2 + 0.2, center.Z),
+					accent, Enum.Material.Neon, Enum.PartType.Ball)
+				topper:SetAttribute("ChocoAmbientMotion", "Float")
+				topper:SetAttribute("ChocoAmbientAmplitude", 0.025)
+				makePart(details, "Front Foil Flavor Mark",
+					Vector3.new(math.clamp(boxSize.X * 0.38, 0.35, 0.9), 0.07, 0.045),
+					CFrame.new(center.X, center.Y, center.Z - boxSize.Z / 2 - 0.055),
+					PALETTE.Gold, Enum.Material.Metal)
+				for pearl = -1, 1 do
+					makePart(details, "Sugar Pearl Accent " .. pearl,
+						Vector3.new(0.13, 0.13, 0.13),
+						CFrame.new(center.X + pearl * 0.25, center.Y + boxSize.Y / 2 + 0.12, center.Z + 0.2),
+						PALETTE.Cream, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+				end
+				model:SetAttribute("ChocoChaosPremiumVisuals", true)
+				visibleSamplesEnhanced += 1
+			end
+		end
+	end
+end
+
 -- 4. Add believable home-front details to the existing town houses.
 local root = Workspace:FindFirstChild("ChocoChaos_Phase1")
 local town = root and root:FindFirstChild("Town")
