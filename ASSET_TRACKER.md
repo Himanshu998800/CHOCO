@@ -104,3 +104,12 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 
 
 - Added `studio/PolishChocoChaos3DAssetModels.luau` to give generated creature rigs layered armor/accessories and generated chocolates presentation trays, metallic edging, and name plaques. Run after the two model generators; Studio execution and visual review remain pending.
+
+
+## Weapon and defense visual pass — 2026-11-22
+
+- Added `studio/PolishWeaponDefenseVisuals.luau` for all generated weapon Tools and defense templates.
+- Weapons receive original fictional enamel panels, tactile grip ribs, decorative rivets, sealed cocoa energy-cell styling, status lights, and ornamental muzzle collars. Existing weapon IDs/display names remain unchanged.
+- Turrets and defense templates receive layered armour, brass trim, reinforced corners, and glowing energy cores.
+- The visual pass is explicitly non-functional: no real-world firearm replicas, operating mechanisms, firing behavior, damage, range, fire rate, or prices are added.
+- Run after `studio/GenerateWeaponDefenseTemplates.luau`; Studio execution and visual review are pending.
