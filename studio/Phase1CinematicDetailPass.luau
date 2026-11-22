@@ -245,9 +245,9 @@ if homes then
 						COLORS.Steel, Enum.Material.Metal)
 				end
 				local fan = part(details, "Condenser Fan Hub",
-					Vector3.new(0.36, 0.36, 0.12),
+					Vector3.new(0.36, 0.36, 0.2),
 					unit.CFrame * CFrame.new(0, 0, 0.76),
-					COLORS.Gold, Enum.Material.Metal, Enum.PartType.Cylinder)
+					COLORS.Gold, Enum.Material.Metal, Enum.PartType.Ball)
 				fan:SetAttribute("ChocoAmbientMotion", "Pulse")
 			end
 
@@ -412,13 +412,13 @@ for _, folderName in ipairs(rigFolders) do
 					elseif profile == "Exploder" then
 						local core = welded(detail, torso, "Exploder Glazed Cocoa Core",
 							Vector3.new(0.86, 0.86, 0.34) * scale,
-							Vector3.new(0, 0.12, 0.62) * scale,
+							Vector3.new(0, 0.12, -0.62) * scale,
 							COLORS.Coral, Enum.Material.Neon, Enum.PartType.Ball)
 						for stud = 1, 4 do
 							local angle = math.pi * 2 * stud / 4
 							welded(detail, torso, "Exploder Core Frame Stud " .. stud,
 								Vector3.new(0.18, 0.18, 0.15) * scale,
-								Vector3.new(math.cos(angle) * 0.62, 0.12 + math.sin(angle) * 0.62, 0.6) * scale,
+								Vector3.new(math.cos(angle) * 0.62, 0.12 + math.sin(angle) * 0.62, -0.6) * scale,
 								COLORS.Gold, Enum.Material.Metal, Enum.PartType.Ball)
 						end
 					elseif profile == "Boss" then
@@ -457,16 +457,31 @@ if weaponFolder then
 					or class == "Melee" and COLORS.Gold
 					or COLORS.Coral
 
-				welded(detail, handle, "Candy-Tech Core Window",
-					Vector3.new(0.42, 0.1, 0.62), Vector3.new(0, 0.7, -1.12),
-					accent, Enum.Material.Neon)
-				welded(detail, handle, "Enamel Crest Frame",
-					Vector3.new(0.66, 0.13, 0.78), Vector3.new(0, 0.7, -1.12),
-					COLORS.Gold, Enum.Material.Metal)
-				for side = -1, 1, 2 do
-					welded(detail, handle, "Wafer Inlay Rail " .. side,
-						Vector3.new(0.1, 0.1, 1.2), Vector3.new(side * 0.58, 0.36, -1.48),
-						COLORS.Cream, Enum.Material.SmoothPlastic)
+				if class == "Melee" then
+					welded(detail, handle, "Candy Guard Jewel",
+						Vector3.new(0.34, 0.34, 0.18), Vector3.new(0, 0.42, -0.74),
+						COLORS.Gold, Enum.Material.Neon, Enum.PartType.Ball)
+					welded(detail, handle, "Wafer Grip Inlay",
+						Vector3.new(0.18, 0.72, 0.14), Vector3.new(0, -0.18, 0.12),
+						accent, Enum.Material.Metal)
+				else
+					welded(detail, handle, "Candy-Tech Core Window",
+						Vector3.new(0.42, 0.1, 0.62), Vector3.new(0, 0.7, -1.12),
+						accent, Enum.Material.Neon)
+					-- Four slim rails form an open frame without covering the glowing window.
+					for side = -1, 1, 2 do
+						welded(detail, handle, "Enamel Crest Side Rail " .. side,
+							Vector3.new(0.08, 0.13, 0.78), Vector3.new(side * 0.25, 0.7, -1.12),
+							COLORS.Gold, Enum.Material.Metal)
+						welded(detail, handle, "Wafer Inlay Rail " .. side,
+							Vector3.new(0.1, 0.1, 1.2), Vector3.new(side * 0.58, 0.36, -1.48),
+							COLORS.Cream, Enum.Material.SmoothPlastic)
+					end
+					for edge = -1, 1, 2 do
+						welded(detail, handle, "Enamel Crest Edge Rail " .. edge,
+							Vector3.new(0.58, 0.12, 0.08), Vector3.new(0, 0.7 + edge * 0.25, -1.12),
+							COLORS.Gold, Enum.Material.Metal)
+					end
 				end
 				for pearl = 1, 3 do
 					welded(detail, handle, "Candy Status Pearl " .. pearl,
@@ -495,7 +510,7 @@ local function detailChocolate(container)
 				local accent = ({COLORS.Gold, COLORS.Coral, COLORS.Mint, COLORS.Blue})[((index - 1) % 4) + 1]
 				local center = boxCf.Position
 				local y = center.Y + boxSize.Y / 2 + 0.11
-				local z = center.Z + boxSize.Z / 2 + 0.02
+				local z = center.Z - boxSize.Z / 2 - 0.02
 				local seal = part(detail, "Raised Bonbon Foil Seal",
 					Vector3.new(0.32, 0.16, 0.32),
 					CFrame.new(center.X, y, center.Z),
