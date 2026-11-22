@@ -284,3 +284,5 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Hardened revival: the server now bounds its wait for the respawned character, preserves the revived player if their root part is delayed, and catches unexpected errors so the consumable lock is always released and the item can be restored on failure.
 - Improved procedural weapon presentation by class: melee swings, magic support-hand poses, heavy-weapon holds, and a short equip blend. Published clips still override the procedural fallback when configured.
 - No custom animation/sound IDs are fabricated. These remain owner-published assets and require Studio validation.
+
+- Added a client toast for server-confirmed turret ammo loading and defense repair prompts, so proximity actions return visible success/failure feedback.
