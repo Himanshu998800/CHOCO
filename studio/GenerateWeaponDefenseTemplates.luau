@@ -1,8 +1,8 @@
 -- CHOCO CHAOS — stylized weapon Tool and defense template generator.
 -- Run in Roblox Studio Edit mode after Rojo source modules are merged.
 -- Creates original, non-realistic chocolate/candy fantasy props only.
--- It intentionally assigns NO Damage, Range, FireRate, prices, crafting costs,
--- health, or other gameplay balance values.
+-- Weapon damage/range/fire cadence are read from the abstract game-only roster config.
+-- Prices and crafting costs remain separate and are not assigned here.
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local config = ReplicatedStorage:WaitForChild("ChocoChaosShared"):WaitForChild("Config")
@@ -82,7 +82,12 @@ local function makeWeapon(folder, entry, index)
 	tool:SetAttribute("WeaponId", entry.Id)
 	tool:SetAttribute("DisplayName", entry.Name)
 	tool:SetAttribute("ChocoChaosGeneratedTemplate", true)
-	tool:SetAttribute("VisualOnlyUntilConfigured", true)
+	tool:SetAttribute("VisualOnlyUntilConfigured", false)
+	tool:SetAttribute("UnlimitedAmmo", true)
+	tool:SetAttribute("Damage", entry.Damage)
+	tool:SetAttribute("Range", entry.Range)
+	tool:SetAttribute("FireRate", entry.FireRate)
+	tool:SetAttribute("WeaponClass", entry.Class or "Blaster")
 	tool.Parent = folder
 
 	local isBlade = entry.Id == "Knife" or entry.Id == "Sword"
