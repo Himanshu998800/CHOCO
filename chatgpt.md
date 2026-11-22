@@ -388,3 +388,12 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Turret health and ammo billboards are vertically separated to avoid overlapping labels.
 - Defense placement client overlays use translucent local floor markers plus outlines; server build-zone parts remain invisible and authoritative.
 - No Studio or Play test was run.
+
+
+### Six-slot carry inventory implementation — 2026-11-22
+
+- Added `src/shared/Config/CarryConfig.luau`: 6 carry/hand slots, maximum 12 items per stack, eligible categories Zombie/Wood/Metal. Sack, Vacuum Bag, and weapon Tools are explicitly excluded from this slot/stack limit.
+- Added `src/server/Services/CarryInventoryService.luau`: server-owned match inventory, validated add/select/drop remote functions, dropped-item pickup prompts, match-end cleanup, and a Starter Sack Tool grant for active participants.
+- Added `src/client/ChocoChaosCarryHUD.client.luau`: six responsive hand-slot buttons, keyboard selection 1–6, touch selection, and contextual Drop button (Q on desktop).
+- Bootstrap initializes the new service. This is the first runtime source slice; salvage collection, Vacuum Bag capture/throw, sack capacity upgrades, weapon magazine/reload, Town Heart tier upgrades, and shop equipment upgrades remain to be implemented.
+- No Studio sync, Play test, or RBXL generation has been run. The new source is not runtime-verified.
