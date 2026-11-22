@@ -539,7 +539,116 @@ local kiosk = lobby:FindFirstChild("Choco Bakery Kiosk")
 local samples = kiosk and kiosk:FindFirstChild("Chocolate Counter Samples")
 if samples then detailChocolate(samples) end
 
+-- 7) Finish pickup items, salvage props and the Town Scrapper with readable visual labels.
+local pickupModelsEnhanced = 0
+local itemModelsFolder = ServerStorage:FindFirstChild("ChocoChaosItemModels")
+local pickupIds = {
+	"Bandage", "FirstAidKit", "RevivalKit", "HealingPotion",
+	"SpeedBoostPotion", "JumpBoostPotion", "DamageBoostPotion", "TurretAmmoBox",
+}
+local pickupAccents = {COLORS.Cream, COLORS.Coral, COLORS.Blue, COLORS.Mint, COLORS.Gold, COLORS.Blue, COLORS.Coral, COLORS.Gold}
+if itemModelsFolder then
+	for index, id in ipairs(pickupIds) do
+		local model = itemModelsFolder:FindFirstChild(id)
+		if model and model:IsA("Model") and model:GetAttribute("ChocoChaosGeneratedItemModel") == true then
+			local previous = model:FindFirstChild("ChocoChaosPickupDetailUpgrade")
+			if previous then previous:Destroy() end
+			local boxCf, boxSize = model:GetBoundingBox()
+			if boxSize.Magnitude > 0 then
+				local detail = ownedFolder(model, "ChocoChaosPickupDetailUpgrade")
+				local center = boxCf.Position
+				local badgeWidth = math.clamp(boxSize.X * 0.9, 0.9, 2.5)
+				local badgeHeight = math.clamp(boxSize.Y * 0.28, 0.38, 0.72)
+				local plaque = part(detail, "Pickup Enamel Nameplate",
+					Vector3.new(badgeWidth, badgeHeight, 0.09),
+					CFrame.new(center.X, center.Y, center.Z - boxSize.Z / 2 - 0.08),
+					COLORS.Cocoa, Enum.Material.Metal)
+				local displayName = tostring(model:GetAttribute("DisplayName") or id)
+				addSign(plaque, string.upper(displayName), "SUPPLY PICKUP")
+				local topper = part(detail, "Pickup Candy Signal Gem",
+					Vector3.new(0.24, 0.24, 0.24),
+					CFrame.new(center.X, center.Y + boxSize.Y / 2 + 0.15, center.Z),
+					pickupAccents[index], Enum.Material.Neon, Enum.PartType.Ball)
+				topper:SetAttribute("ChocoAmbientMotion", "Float")
+				topper:SetAttribute("ChocoAmbientAmplitude", 0.025)
+				model:SetAttribute("ChocoChaosRoleVisuals", true)
+				pickupModelsEnhanced += 1
+			end
+		end
+	end
+end
+
+local salvageModelsEnhanced = 0
+local salvageIds = {"WoodenChair", "WoodenTable", "WallPainting", "MetalCan", "MetalLamp", "MetalShelf"}
+local function decorateSalvageModel(model)
+	if not model:IsA("Model") or model:GetAttribute("Salvageable") ~= true then return end
+	local previous = model:FindFirstChild("ChocoChaosSalvageDetailUpgrade")
+	if previous then previous:Destroy() end
+	local boxCf, boxSize = model:GetBoundingBox()
+	if boxSize.Magnitude <= 0 then return end
+	local detail = ownedFolder(model, "ChocoChaosSalvageDetailUpgrade")
+	local center = boxCf.Position
+	local scrapType = tostring(model:GetAttribute("ScrapType") or "Wood")
+	local yieldAmount = tonumber(model:GetAttribute("ScrapYield")) or 1
+	local accent = scrapType == "Metal" and COLORS.Mint or COLORS.Gold
+	local plaque = part(detail, "Salvage Enamel Label",
+		Vector3.new(math.clamp(boxSize.X * 0.45, 0.8, 1.9), 0.42, 0.08),
+		CFrame.new(center.X, center.Y + boxSize.Y * 0.12, center.Z - boxSize.Z / 2 - 0.06),
+		COLORS.Dark, Enum.Material.Metal)
+	addSign(plaque, string.upper(scrapType), "+" .. tostring(yieldAmount) .. " MATERIAL")
+	for side = -1, 1, 2 do
+		part(detail, "Salvage Brass Corner Cap " .. side,
+			Vector3.new(0.12, 0.18, 0.12),
+			CFrame.new(center.X + side * math.min(boxSize.X * 0.4, 0.9), center.Y + boxSize.Y / 2 + 0.04, center.Z),
+			accent, Enum.Material.Metal, Enum.PartType.Ball)
+	end
+	model:SetAttribute("ChocoChaosRoleVisuals", true)
+	salvageModelsEnhanced += 1
+end
+
+local salvageFolder = ServerStorage:FindFirstChild("ChocoChaosSalvageTemplates")
+if salvageFolder then
+	for _, id in ipairs(salvageIds) do
+		local model = salvageFolder:FindFirstChild(id)
+		if model then decorateSalvageModel(model) end
+	end
+end
+if homes then
+	for _, home in ipairs(homes:GetChildren()) do
+		local props = home:IsA("Model") and home:FindFirstChild("ChocoChaosSalvageProps")
+		if props then
+			for _, model in ipairs(props:GetChildren()) do decorateSalvageModel(model) end
+		end
+	end
+end
+
+local scrapperEnhanced = 0
+local scrapper = town:FindFirstChild("ChocoChaosScrapper")
+if scrapper and scrapper:IsA("Model") then
+	local previous = scrapper:FindFirstChild("ChocoChaosScrapperVisualUpgrade")
+	if previous then previous:Destroy() end
+	local boxCf, boxSize = scrapper:GetBoundingBox()
+	if boxSize.Magnitude > 0 then
+		local detail = ownedFolder(scrapper, "ChocoChaosScrapperVisualUpgrade")
+		local center = boxCf.Position
+		local sign = part(detail, "Town Scrapper Enamel Sign",
+			Vector3.new(math.max(4.5, boxSize.X * 0.85), 1.15, 0.18),
+			CFrame.new(center.X, center.Y + boxSize.Y / 2 + 0.85, center.Z - boxSize.Z / 2 - 0.12),
+			COLORS.Cocoa, Enum.Material.Metal)
+		addSign(sign, "TOWN SCRAPPER", "WOOD  +  METAL")
+		for side = -1, 1, 2 do
+			local lamp = part(detail, "Scrapper Status Jewel " .. side,
+				Vector3.new(0.26, 0.26, 0.26),
+				CFrame.new(center.X + side * math.min(boxSize.X * 0.38, 2.6), center.Y + boxSize.Y / 2 + 0.12, center.Z - boxSize.Z / 2 - 0.16),
+				side == -1 and COLORS.Mint or COLORS.Gold, Enum.Material.Neon, Enum.PartType.Ball)
+			lamp:SetAttribute("ChocoAmbientMotion", "Pulse")
+		end
+		scrapper:SetAttribute("ChocoChaosRoleVisuals", true)
+		scrapperEnhanced += 1
+	end
+end
+
 print(string.format(
-	"[CHOCO CHAOS] Cinematic detail pass complete: %d road details, %d NPC homes dressed, %d lobby props, %d generated rigs, %d fantasy weapons and %d chocolate models enhanced.",
-	roadDetailCount, homesDressed, lobbyProps, rigsEnhanced, weaponsEnhanced, chocolateEnhanced
+	"[CHOCO CHAOS] Cinematic detail pass complete: %d road details, %d NPC homes, %d lobby props, %d rigs, %d fantasy weapons, %d chocolates, %d pickup models, %d salvage props/templates and %d scrapper models enhanced.",
+	roadDetailCount, homesDressed, lobbyProps, rigsEnhanced, weaponsEnhanced, chocolateEnhanced, pickupModelsEnhanced, salvageModelsEnhanced, scrapperEnhanced
 ))
