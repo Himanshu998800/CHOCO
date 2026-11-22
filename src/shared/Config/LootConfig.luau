@@ -29,4 +29,6 @@ return table.freeze({
 	Chests = {},
 	DefaultHome = table.freeze(home),
 	DefaultChest = table.freeze(chest),
+	AmmoCrates = {},
+	DefaultAmmoCrate = table.freeze({Entries = {{Weight = 100, Reward = {Type = "Resource", Id = "AmmoBoxes", Amount = 200}}}}),
 })
