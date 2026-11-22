@@ -52,6 +52,7 @@ function Service.TrySpendMatchCash(player, amount)
 	if balance < amount then return false, "Not enough shop cash. Sell more chocolate." end
 	state.MatchCash[player.UserId] = balance - amount
 	player:SetAttribute("MatchCash", state.MatchCash[player.UserId])
+	player:SetAttribute("MatchDaysSurvived", Service.GetDaysSurvived(player))
 	return true, state.MatchCash[player.UserId]
 end
 function Service.AddMatchCash(player, amount)
