@@ -104,3 +104,12 @@ After `studio/GenerateCreatureRigTemplates.luau` has generated the zombie and bo
 The source-mapped client controller `src/client/ChocoChaosPresentation.client.luau` watches `Town/Active Zombies` and selects Idle/Walk/Run/Death clips from `src/shared/Config/PresentationConfig.luau`. Animation IDs are intentionally blank until the experience owner authors and publishes clips in Roblox Animation Editor. The controller will warn once per profile while IDs are missing; it will not substitute random public assets.
 
 This is an initial locomotion/death foundation only. Attack, hit-react, spawn, special ability, weapon, mixer, eating, and customer clips still require their own event wiring and approved published animation IDs. Do not mark animation work complete until those assets are configured and inspected.
+
+
+## Day/night citizens and boss health bar
+
+The runtime source now includes `src/server/Services/CitizenService.luau`, initialized from Bootstrap with DayNightService. It reuses resident display models under `Town/NPC Homes - loot locations` whose names are `NPC Resident Display` or begin with `Resident Display`. Residents roam within a small radius of their own home during Day, return to their saved home pivot, and become invisible during Night. This is a whole-model movement fallback; it does not create true limb-walk animation clips. Verify the resident model names and positions in Studio after syncing.
+
+The client script `src/client/ChocoChaosBossHealth.client.luau` adds an animated top-screen boss health bar for models marked `IsBoss`. It tracks Humanoid health and MaxHealth and hides after the boss is defeated or removed. Boss rigs must be generated and BossConfig populated before a boss encounter can appear.
+
+No Play test has been run. The boss UI and resident movement still require Studio visual inspection.
