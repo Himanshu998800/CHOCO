@@ -79,3 +79,8 @@ NPCShopperService pathfinds rigged customer models to the Chocolate Shop checkou
 ## Boss encounters
 
 BossService supports scheduled boss nights and the Day 333 final boss using rigged models from ServerStorage.ChocoChaosBossTemplates. BossConfig and the boss template folder remain to be populated with approved identities, schedules, and stats.
+
+
+## Creature catalogs
+
+ZombieRosterConfig contains the 45 candidate zombie names and BossRosterConfig contains the 33 candidate boss names from PROJECT_BIBLE.md. These are content identity catalogs only; wave/boss schedules and stats remain open.

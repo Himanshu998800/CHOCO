@@ -53,3 +53,11 @@ The owner has directed that the complete game source be implemented before Codex
 ### Verification status
 
 No Roblox Studio Play tests or gameplay tests have been run. Source commits do not prove runtime correctness. The final RBXL has not been generated.
+
+
+## Creature roster catalog update — 2026-11-22
+
+- Added ZombieRosterConfig with all 45 original zombie design candidates from PROJECT_BIBLE.md.
+- Added BossRosterConfig with all 33 original boss design candidates from PROJECT_BIBLE.md.
+- These catalogs lock the current candidate names for asset production only. They do not define stats, abilities, unlock timing, spawn days, wave counts, or difficulty balance.
+- ZombieWaveConfig and BossConfig remain empty until schedules, template assets, and gameplay values are approved.

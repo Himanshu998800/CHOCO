@@ -102,3 +102,9 @@
 - BossService is wired to NightStarted and Day 333, but BossConfig has no boss schedule or FinalBossId.
 - ServerStorage.ChocoChaosBossTemplates has no approved boss rigs. Each rig needs HumanoidRootPart, Humanoid, MaxHealth, MoveSpeed, AttackDamage, AttackRange, and AttackCooldown attributes.
 - BossService and the extended ZombieService have not been runtime-tested.
+
+
+## Creature content blockers — 2026-11-22
+
+- The 45 zombie and 33 boss candidate names are now structured in roster configs, but the remaining visual models and rigged ServerStorage templates are not complete.
+- ZombieWaveConfig and BossConfig still have no schedules or gameplay stats. BossService therefore has no boss to spawn until boss templates and schedule data are supplied.

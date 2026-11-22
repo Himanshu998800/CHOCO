@@ -119,3 +119,8 @@ BossService now supports configured boss nights and the Day 333 final boss, reus
 ### Current build-order instruction
 
 Owner changed the workflow on 2026-11-22: build the complete game source in the repository first, then have Codex generate the final RBXL. This supersedes the earlier Phase 1-only gameplay freeze. Keep the 10-phase roadmap for tracking; do not generate the RBXL or run Play tests yet.
+
+
+### Creature rosters
+
+The exact 45 zombie and 33 boss design candidates from PROJECT_BIBLE.md are now in ZombieRosterConfig and BossRosterConfig. These catalogs define names only. Models, rigged templates, stats, abilities, and spawn schedules remain outstanding.

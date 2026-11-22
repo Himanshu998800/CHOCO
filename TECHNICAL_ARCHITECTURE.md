@@ -110,3 +110,8 @@ NPCShopperService reads CustomerConfig, requires a rigged model under ServerStor
 ### Boss encounter contract
 
 BossService subscribes to DayNightService.NightStarted. It resolves BossConfig.BossesByDay for scheduled boss nights and BossConfig.FinalBossId on MaximumDay, then calls ZombieService.SpawnBoss. Boss rigs are loaded from ServerStorage.ChocoChaosBossTemplates and use the shared zombie AI. Required rig attributes are HumanoidRootPart, Humanoid, MaxHealth, MoveSpeed, AttackDamage, AttackRange, and AttackCooldown. BossConfig and templates remain empty pending approved content.
+
+
+### Creature roster data
+
+ZombieRosterConfig and BossRosterConfig contain the 45 and 33 candidate identities from PROJECT_BIBLE.md. They are intentionally separate from ZombieWaveConfig and BossConfig: identity catalogs do not authorize stats, abilities, spawn schedules, boss-day order, or difficulty balance.

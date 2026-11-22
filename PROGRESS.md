@@ -197,3 +197,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Owner explicitly changed the workflow: implement the complete game source first, then use Codex to generate the final RBXL from the repository.
 - The previous Phase 1-only gameplay freeze is superseded for source work. Keep phase tracking, but continue across the complete game.
 - Final RBXL generation and Play testing remain deferred until the owner asks.
+
+
+### Creature roster catalog — 2026-11-22
+
+- Added all 45 PROJECT_BIBLE zombie design candidates to ZombieRosterConfig.
+- Added all 33 PROJECT_BIBLE boss design candidates to BossRosterConfig.
+- Roster names are now structured data for Codex/model asset generation. Gameplay stats, wave schedules, boss days, and abilities remain unconfigured.

@@ -1,4 +1,4 @@
--- Add approved boss IDs, templates, and day schedules here.
+-- Boss IDs must match entries in BossRosterConfig. Add approved rig templates and day schedules here.
 -- Boss templates must be rigged models in ServerStorage.ChocoChaosBossTemplates.
 -- Each model must include HumanoidRootPart, Humanoid, MaxHealth, MoveSpeed,
 -- AttackDamage, AttackRange, and AttackCooldown attributes.
