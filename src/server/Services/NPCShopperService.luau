@@ -1,13 +1,16 @@
 local PathfindingService = game:GetService("PathfindingService")
 local ServerStorage = game:GetService("ServerStorage")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MatchState = require(script.Parent.MatchStateService)
 local Production = require(script.Parent.ChocolateProductionService)
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.CustomerConfig)
 local ProductionConfig = require(ReplicatedStorage.ChocoChaosShared.Config.ChocolateRecipeConfig)
 
 local Service = {}
 local activeCount = 0
+local phase = "Day"
+local phaseToken = 0
+local activeCustomers = {}
 
 local function getPoints()
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
@@ -15,68 +18,121 @@ local function getPoints()
 	local shop = town and town:FindFirstChild("Chocolate Shop")
 	local upgrade = shop and shop:FindFirstChild("Chocolate Shop Phase1 Upgrade")
 	local interior = upgrade and upgrade:FindFirstChild("Interior Fixtures")
-	return interior and interior:FindFirstChild("Customer Spawn Point"), interior and interior:FindFirstChild("Customer Checkout Point")
+	return interior and interior:FindFirstChild("Customer Spawn Point"),
+		interior and interior:FindFirstChild("Customer Checkout Point"), town
 end
 
 local function firstStockedItem()
 	for itemId, count in pairs(MatchState.GetChocolateStock()) do
-		if count > 0 and type(ProductionConfig.SaleCoins[itemId]) == "number" and ProductionConfig.SaleCoins[itemId] > 0 then return itemId end
+		if count > 0 and type(ProductionConfig.SaleCoins[itemId]) == "number" and ProductionConfig.SaleCoins[itemId] > 0 then
+			return itemId
+		end
 	end
 	return nil
 end
 
-local function walkTo(humanoid, root, destination)
+local function walkTo(customer, humanoid, root, destination, token)
 	local path = PathfindingService:CreatePath()
 	local ok = pcall(function() path:ComputeAsync(root.Position, destination) end)
 	if not ok or path.Status ~= Enum.PathStatus.Success then return false end
 	for _, waypoint in ipairs(path:GetWaypoints()) do
+		if token ~= phaseToken or phase ~= "Day" or not customer.Parent or humanoid.Health <= 0 then return false end
 		if waypoint.Action == Enum.PathWaypointAction.Jump then humanoid.Jump = true end
+		local reached = false
+		local connection = humanoid.MoveToFinished:Connect(function(success) reached = success end)
 		humanoid:MoveTo(waypoint.Position)
-		local reached = humanoid.MoveToFinished:Wait()
+		local deadline = os.clock() + 8
+		while not reached and os.clock() < deadline and token == phaseToken and phase == "Day"
+			and customer.Parent and humanoid.Health > 0 do
+			task.wait(0.12)
+		end
+		connection:Disconnect()
 		if not reached then return false end
 	end
 	return true
 end
 
-local function spawnCustomer(itemId)
+local function spawnCustomer(itemId, token)
+	if token ~= phaseToken or phase ~= "Day" or not MatchState.GetState().Active then return false end
 	local templates = ServerStorage:FindFirstChild("ChocoChaosCustomerTemplates")
 	local template = templates and Config.TemplateName and templates:FindFirstChild(Config.TemplateName)
-	local spawnPoint, checkoutPoint = getPoints()
-	if not template or not template:IsA("Model") or not spawnPoint or not checkoutPoint then return false end
+	local spawnPoint, checkoutPoint, town = getPoints()
+	if not template or not template:IsA("Model") or not spawnPoint or not checkoutPoint or not town then return false end
+	local customerFolder = town:FindFirstChild("Active Customers")
+	if not customerFolder then
+		customerFolder = Instance.new("Folder")
+		customerFolder.Name = "Active Customers"
+		customerFolder.Parent = town
+	end
 	local customer = template:Clone()
 	local humanoid = customer:FindFirstChildOfClass("Humanoid")
 	local root = customer:FindFirstChild("HumanoidRootPart")
 	if not humanoid or not root then customer:Destroy(); return false end
 	customer.PrimaryPart = root
 	customer.Name = "Chocolate Shop Customer"
-	customer.Parent = workspace
+	customer:SetAttribute("ChocoCustomerAction", "Walk")
+	customer.Parent = customerFolder
+	activeCustomers[customer] = true
 	local rigScale = tonumber(customer:GetAttribute("ChocoChaosRigScale")) or 1
 	customer:PivotTo(spawnPoint.CFrame * CFrame.new(0, 2 * rigScale, 0))
-	local reached = walkTo(humanoid, root, checkoutPoint.Position)
-	if reached and MatchState.GetState().Active then
-		local sold, reason = Production.TryCustomerPurchase(itemId)
-		if not sold then warn("[ChocoChaos] Customer could not purchase stock:", reason) end
+
+	local reached = walkTo(customer, humanoid, root, checkoutPoint.Position, token)
+	if reached and token == phaseToken and phase == "Day" and MatchState.GetState().Active then
+		customer:SetAttribute("ChocoCustomerAction", "Browse")
+		task.wait(1.2)
+		if token == phaseToken and customer.Parent then
+			local sold, reason = Production.TryCustomerPurchase(itemId)
+			if sold then
+				customer:SetAttribute("ChocoCustomerAction", "Eat")
+				task.wait(1.7)
+				if token == phaseToken and customer.Parent then
+					customer:SetAttribute("ChocoCustomerAction", "Happy")
+					task.wait(0.8)
+					walkTo(customer, humanoid, root, spawnPoint.Position, token)
+				end
+			elseif reason then
+				warn("[ChocoChaos] Customer could not purchase stock:", reason)
+			end
+		end
 	end
-	customer:Destroy()
+	if customer.Parent then customer:Destroy() end
+	activeCustomers[customer] = nil
 	return reached
 end
 
-function Service.Init()
+local function clearCustomers()
+	phaseToken += 1
+	for customer in pairs(activeCustomers) do
+		if customer.Parent then customer:Destroy() end
+		activeCustomers[customer] = nil
+	end
+end
+
+function Service.Init(dayNight)
 	local interval = tonumber(Config.SpawnIntervalSeconds)
 	local maximum = tonumber(Config.MaxActiveCustomers)
 	if not interval or interval <= 0 or not maximum or maximum <= 0 or maximum ~= math.floor(maximum) or type(Config.TemplateName) ~= "string" then
 		warn("[ChocoChaos] NPC shopper spawning is disabled until CustomerConfig and customer rig assets are configured.")
 		return
 	end
+	phase = "Day"
+	if dayNight then
+		dayNight.PhaseChanged:Connect(function(nextPhase)
+			phase = nextPhase
+			if phase ~= "Day" then clearCustomers() end
+		end)
+	end
+	MatchState.MatchEnded:Connect(clearCustomers)
 	task.spawn(function()
 		while true do
 			task.wait(interval)
-			if MatchState.GetState().Active and activeCount < maximum then
+			if phase == "Day" and MatchState.GetState().Active and activeCount < maximum then
 				local itemId = firstStockedItem()
 				if itemId then
 					activeCount += 1
+					local token = phaseToken
 					task.spawn(function()
-						local ok, err = pcall(spawnCustomer, itemId)
+						local ok, err = pcall(spawnCustomer, itemId, token)
 						if not ok then warn("[ChocoChaos] Customer spawn failed:", err) end
 						activeCount = math.max(0, activeCount - 1)
 					end)
@@ -85,4 +141,5 @@ function Service.Init()
 		end
 	end)
 end
+
 return Service
