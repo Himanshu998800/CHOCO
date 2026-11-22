@@ -1,6 +1,5 @@
 -- Asset IDs stay empty until animations are authored and published by the experience owner.
 -- Keep visual profiles separate from zombie gameplay stats.
-local Empty = table.freeze({})
 return table.freeze({
 	Profiles = table.freeze({
 		Walker = table.freeze({Idle = "", Walk = "", Run = "", Attack = "", HitReact = "", Death = "", Spawn = ""}),
@@ -10,6 +9,8 @@ return table.freeze({
 		Exploder = table.freeze({Idle = "", Walk = "", Run = "", Attack = "", HitReact = "", Death = "", Spawn = "", Special = ""}),
 		Boss = table.freeze({Idle = "", Walk = "", Run = "", Attack = "", HitReact = "", Death = "", Spawn = "", Special = ""}),
 	}),
+	WeaponDefault = table.freeze({Equip = "", Idle = "", Use = "", Reload = ""}),
+	Weapons = table.freeze({}),
 	Sounds = table.freeze({
 		ZombieSpawn = "", ZombieDeath = "", ZombieAttack = "", ZombieHit = "",
 		ExploderWarning = "", ExploderBurst = "",
