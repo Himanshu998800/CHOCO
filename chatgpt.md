@@ -61,3 +61,12 @@ Matchmaking is disabled until Config.Matchmaking.MatchPlaceId is set. The previo
 ### Survival AI foundation
 
 ZombieService now provides the server-side pathfinding/targeting/attack loop, spawns only from an explicit per-day/per-difficulty WaveConfig, and clears active zombies at sunrise. It only targets living match players, configured defenses, and the Town Heart; it does not target houses, shops, or production machines. TownHeartService ends the match when configured Heart health reaches zero. ZombieWaveConfig remains empty, and combat-ready rig templates plus approved balance/schedule attributes are required before enemies can spawn. This source is untested.
+
+
+### Matchmaking / rejoin / production / shops
+
+Matchmaking now reserves a server and registers session/user mappings in MemoryStore. The match server heartbeats the session; if the last player leaves, the five-minute rejoin window begins. A lobby UI offers rejoin. Rejoin is only supported while the original reserved server process remains alive; full match-state snapshot restore after server restart is not implemented.
+
+ChocolateProductionService provides server-authoritative creature processing, recipe unlocks, manual mixing, player chocolate inventory, stock restocking, and a configurable automatic stock-sale hook. ShopService provides server-authoritative healing and weapon purchases from match Choco Coins. Client panels exist for production and shops.
+
+ChocolateRecipeConfig and ShopCatalog are empty. Prices, healing effects, weapon catalog/tool assets, recipe formulas, material yields, sale prices, customer interval, and payout-base interpretation remain open. Party sale percentages 100/75/60/50 are preserved, but payout is blocked until the base interpretation is approved. No tests have been run.

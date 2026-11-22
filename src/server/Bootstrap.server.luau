@@ -12,13 +12,26 @@ local DayNight = require(services.DayNightService)
 local Matchmaking = require(services.MatchmakingService)
 local TownHeart = require(services.TownHeartService)
 local Zombies = require(services.ZombieService)
+local ChocolateProduction = require(services.ChocolateProductionService)
+local Rejoin = require(services.RejoinService)
+local Shops = require(services.ShopService)
 
 PlayerData.Init()
 Leaderboards.Init()
-MatchState.Init()
+Rejoin.Init()
+MatchState.Init(Rejoin)
 DayNight.Init(MatchState)
-TownHeart.Init()
-Zombies.Init(DayNight)
-Matchmaking.Init()
+local worldRoot = workspace:FindFirstChild("ChocoChaos_Phase1")
+local town = worldRoot and worldRoot:FindFirstChild("Town")
+local lobby = worldRoot and worldRoot:FindFirstChild("Lobby")
+if town then
+	TownHeart.Init()
+	Zombies.Init(DayNight)
+	ChocolateProduction.Init()
+	Shops.Init()
+end
+if lobby then
+	Matchmaking.Init()
+end
 
 print("[ChocoChaos] Core source services initialized. Match PlaceId:", Config.Matchmaking.MatchPlaceId > 0 and Config.Matchmaking.MatchPlaceId or "not configured; launch disabled")

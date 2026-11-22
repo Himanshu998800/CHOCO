@@ -33,3 +33,14 @@
 - ServerStorage.ChocoChaosZombieTemplates must contain combat-ready rig models with Humanoid, HumanoidRootPart/PrimaryPart, MaxHealth, MoveSpeed, AttackDamage, AttackRange, and AttackCooldown attributes. Existing static display concepts are not automatically valid combat rigs.
 - Town Heart damage requires an approved Health attribute. Defensive structures must expose a Health attribute before zombies can damage them.
 - Zombie kills only credit a player when the future weapon/combat system sets LastDamagerUserId on the zombie.
+
+
+## Production / shop / rejoin blockers — 2026-11-22
+
+- Matchmaking still requires a valid separate MatchPlaceId. Match server reservations and MemoryStore rejoin sessions cannot be runtime-verified until the place is configured and API services are enabled.
+- Rejoin works only while the original reserved server process is alive. Match resources, stock, match coins, day/phase, and recipe state are not snapshotted/restored after a server process restart.
+- ChocolateRecipeConfig is empty. CreatureProcessing, Recipes, output counts, sale prices, and material yields must be configured from approved values. Existing zombie templates also need DropItemId and DropCount attributes.
+- Automatic NPC stock purchases are disabled until CustomerPurchaseIntervalSeconds, SaleCoins, and PayoutBaseMode are approved. PayoutBaseMode must be either GrossPerPlayer or SharedPool; this has not been selected.
+- ShopCatalog is empty. Healing item prices/effects, weapon prices, weapon Tool assets, and the 16-item weapon catalog are not configured. Purchase handlers are present but correctly reject unconfigured items.
+- No loot system, defense crafting/placement/repair system, full combat weapon scripts, NPC customer visuals, match reward settlement, defeat/revive flow, or full save/release flow is complete.
+- None of the new production, shop, rejoin, persistence, matchmaking, or zombie systems have been runtime-tested.

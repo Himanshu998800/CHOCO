@@ -134,9 +134,16 @@ local function spawnOne(name, spawnPosition, token)
 	humanoid.MaxHealth, humanoid.Health, humanoid.WalkSpeed = maxHealth, maxHealth, speed
 	active[clone] = true
 	humanoid.Died:Connect(function()
-		local userId = tonumber(clone:GetAttribute("LastDamagerUserId"))
-		local killer = userId and Players:GetPlayerByUserId(userId)
-		if killer then task.spawn(Stats.RecordZombieKill, killer, 1) end
+		if token == waveToken and MatchState.GetState().Active then
+			local userId = tonumber(clone:GetAttribute("LastDamagerUserId"))
+			local killer = userId and Players:GetPlayerByUserId(userId)
+			if killer then task.spawn(Stats.RecordZombieKill, killer, 1) end
+			local dropId = clone:GetAttribute("DropItemId")
+			local dropCount = tonumber(clone:GetAttribute("DropCount"))
+			if type(dropId) == "string" and dropCount and dropCount > 0 and dropCount == math.floor(dropCount) then
+				MatchState.AddCreatureDrop(dropId, dropCount)
+			end
+		end
 		active[clone] = nil
 		task.delay(3, function() if clone.Parent then clone:Destroy() end end)
 	end)

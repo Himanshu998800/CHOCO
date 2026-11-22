@@ -106,3 +106,14 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added Town Heart damage handling and the Day 333 match-end hook.
 - Added an explicit wave-config schema. It is intentionally empty until approved wave counts, creature unlock days, and boss schedules are provided. Combat templates must supply their own Humanoid, root, health, speed, attack, and drop attributes; no balance values were fabricated.
 - The Town Heart's Health attribute and combat-ready zombie templates are not yet present in the current visual map, so the AI engine is not spawn-ready. This is an authored source foundation, not verified gameplay.
+
+
+### Production, shops and rejoin source work — 2026-11-22
+
+- Added MemoryStore-backed match sessions and per-player rejoin mappings. Matchmaking now reserves the match server explicitly, registers party members, and sends only the reserved-server teleport data. Match servers heartbeat their session and track the five-minute empty-server window.
+- Added a lobby rejoin panel. Match state keeps temporary data when a player disconnects and rejoins the same running reserved server.
+- Added ChocolateProductionService: server-validated creature processing, first-process recipe unlock, manual mixing, per-player finished-chocolate inventory, and stock-table restocking. Added a client production panel.
+- Added ShopService: server-side Healing Shop and Gun and Weapons Shop purchase validation, match-wallet spending, healing application, and match-only weapon Tool grants with UnlimitedAmmo attribute. Added a client shop panel.
+- Added data schemas for recipes and shop catalog. They remain empty pending approved game values and assets. Customer purchase loop is disabled until an interval, sale prices, and payout-base interpretation are approved.
+- Rejoin is not crash-resilient yet: if the reserved match server process restarts, the service rejects rejoin because full match-state snapshot restoration is not implemented.
+- Match PlaceId remains unconfigured; matchmaking is fail-closed. No Play test was run.

@@ -30,7 +30,11 @@ local function loop(myToken)
 		task.wait(Config.Survival.NightSeconds)
 		if not running or token ~= myToken then break end
 		for _, player in ipairs(matchState.GetParticipants()) do
-			task.spawn(Stats.RecordDaysSurvived, player, day)
+			local character = player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if humanoid and humanoid.Health > 0 then
+				task.spawn(Stats.RecordDaysSurvived, player, day)
+			end
 		end
 		day += 1
 	end

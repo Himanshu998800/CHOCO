@@ -49,3 +49,14 @@ The separate match PlaceId is not yet configured. Matchmaking must remain disabl
 ZombieService subscribes to DayNightService.NightStarted and Sunrise. It reads explicit per-day/per-difficulty entries from shared ZombieWaveConfig, clones ServerStorage.ChocoChaosZombieTemplates, uses PathfindingService, and targets only living participants, configured defense models, and the Town Heart. Sunrise removes remaining active zombies. TownHeartService uses the Town Heart folder's Health attribute and ends the match when it reaches zero.
 
 WaveConfig is deliberately empty pending approved spawn counts, rare unlock days, and boss order. Each combat template must provide a Humanoid, root part, MaxHealth, MoveSpeed, AttackDamage, AttackRange, and AttackCooldown attributes. The Town Heart and defense models need Health attributes. Display-only gallery models are not combat rigs. No values or schedules are invented, and this AI source has not been runtime-tested.
+
+
+### Rejoin, chocolate production and shop services
+
+RejoinService uses MemoryStore HashMaps for match sessions and player-to-match mappings. Lobby matchmaking calls ReserveServerAsync, stores the access code server-side, then teleports the queue into that reserved server. MatchStateService registers joined users, tracks active participants, marks the empty timestamp on the final departure, and closes the session after the five-minute window. Rejoin is allowed only while the original server heartbeat is fresh; a restarted server is rejected because the full match state is not persisted/restored yet.
+
+ChocolateProductionService exposes server-validated remotes for processing creature drops, unlocking recipes, manually mixing chocolate, and restocking finished items. Zombie templates can contribute team-shared creature drops through DropItemId and DropCount attributes. Automatic stock purchases are enabled only when CustomerPurchaseIntervalSeconds, recipe SaleCoins, and PayoutBaseMode are configured. The approved party percentages are 100%, 75%, 60%, and 50%; the gross-per-player versus shared-pool interpretation remains open.
+
+ShopService validates match membership, proximity to the correct shop, item configuration, match-wallet balance, and weapon template availability. Healing effects and weapon tools are configured through ShopCatalog; it is currently empty. Weapon grants are match-only and marked UnlimitedAmmo.
+
+Matchmaking, rejoin, production, shop purchases, profile persistence, and combat AI remain untested. MatchPlaceId is not configured.

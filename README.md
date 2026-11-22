@@ -27,3 +27,15 @@ Unapproved prices, recipe formulas, material yields, weapon damage, healing valu
 ## Survival source contracts
 
 ZombieService is a data-driven engine. Before waves can run, configure approved entries in src/shared/Config/ZombieWaveConfig.luau and provide combat-ready rig models in ServerStorage/ChocoChaosZombieTemplates. Each rig needs a Humanoid, root part, and MaxHealth, MoveSpeed, AttackDamage, AttackRange, and AttackCooldown attributes. Set the Town Heart Health attribute and Health attributes on defense models. Static display models are not combat rigs. Wave schedules and balance values are intentionally not guessed.
+
+
+## Current gameplay source modules
+
+- MatchmakingService and RejoinService: four four-player touch queues, host difficulty, reserved match servers, MemoryStore sessions, and a five-minute rejoin window while the same server remains alive.
+- MatchStateService and DayNightService: temporary match wallet/team inventory, teleport validation, 5/5 minute cycle, milestone flags, and Day 333 boundary.
+- ZombieService and TownHeartService: configurable gate spawns, pathfinding, target restrictions, sunrise cleanup, and Heart defeat hook.
+- ChocolateProductionService: creature processing, recipe unlocks, manual mixing, and stock restocking.
+- ShopService: server-validated healing and match-only weapon purchase flows.
+- PlayerDataService and LeaderboardService: approved persistent profile fields and global rankings.
+
+Configuration tables for zombie waves, chocolate recipes, and shop catalogs are intentionally empty. MatchPlaceId and unapproved economy/balance values must be configured before these systems can operate. Full match-state restore after a reserved server restart, NPC customer presentation, loot, crafting/defenses, combat weapon scripts, and reward settlement remain future implementation work.

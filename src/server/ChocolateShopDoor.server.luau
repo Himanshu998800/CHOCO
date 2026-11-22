@@ -1,6 +1,8 @@
 local TweenService = game:GetService("TweenService")
-local root = workspace:WaitForChild("ChocoChaos_Phase1")
-local shop = root:WaitForChild("Town"):WaitForChild("Chocolate Shop")
+local root = workspace:FindFirstChild("ChocoChaos_Phase1")
+local town = root and root:FindFirstChild("Town")
+if not town then return end
+local shop = town:WaitForChild("Chocolate Shop")
 local upgrade = shop:WaitForChild("Chocolate Shop Phase1 Upgrade")
 local assembly = upgrade:WaitForChild("Door Assembly")
 local prompt = assembly:FindFirstChildWhichIsA("ProximityPrompt", true)

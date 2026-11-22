@@ -1,0 +1,167 @@
+local MemoryStoreService = game:GetService("MemoryStoreService")
+local TeleportService = game:GetService("TeleportService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
+
+local Service = {}
+local SESSION_TTL = 3 * 24 * 60 * 60
+local sessions = MemoryStoreService:GetHashMap("ChocoChaos_MatchSessions_v1")
+local playerMatches = MemoryStoreService:GetHashMap("ChocoChaos_PlayerMatches_v1")
+local requestTimes = {}
+local heartbeatStarted = {}
+
+local function copyArray(values)
+	local result = {}
+	for _, value in ipairs(values or {}) do table.insert(result, value) end
+	return result
+end
+local function findSession(userId)
+	local ok, matchId = pcall(function() return playerMatches:GetAsync(tostring(userId)) end)
+	if not ok or type(matchId) ~= "string" then return nil, "No recent match found" end
+	local sessionOk, session = pcall(function() return sessions:GetAsync(matchId) end)
+	if not sessionOk or type(session) ~= "table" or session.Closed then return nil, "Match is no longer available" end
+	if not table.find(session.UserIds or {}, userId) then return nil, "Player is not registered for this match" end
+	if not session.ServerJobId or not session.LastHeartbeat or os.time() - session.LastHeartbeat > 60 then return nil, "Match server is no longer available" end
+	if session.EmptySince and os.time() - session.EmptySince > Config.Matchmaking.RejoinEmptyServerSeconds then
+		task.spawn(Service.CloseSession, matchId)
+		return nil, "Rejoin window has expired"
+	end
+	return session
+end
+
+function Service.CreateSession(matchId, accessCode, privateServerId, placeId, difficulty, players)
+	local userIds = {}
+	for _, player in ipairs(players) do table.insert(userIds, player.UserId) end
+	local session = {
+		MatchId = matchId, AccessCode = accessCode, PrivateServerId = privateServerId,
+		PlaceId = placeId, Difficulty = difficulty, UserIds = userIds,
+		ActiveUserIds = {}, EmptySince = nil, Closed = false, CreatedAt = os.time(),
+	}
+	local ok, err = pcall(function() sessions:SetAsync(matchId, session, SESSION_TTL) end)
+	if not ok then warn("[ChocoChaos] Could not create rejoin session:", err); return false end
+	for _, userId in ipairs(userIds) do
+		local mapped, mapError = pcall(function() playerMatches:SetAsync(tostring(userId), matchId, SESSION_TTL) end)
+		if not mapped then
+			warn("[ChocoChaos] Could not map player to match:", userId, mapError)
+			Service.CloseSession(matchId)
+			return false
+		end
+	end
+	return true
+end
+
+function Service.MarkPlayerJoined(matchId, userId)
+	local accepted = false
+	local ok, result = pcall(function()
+		return sessions:UpdateAsync(matchId, function(old)
+			if type(old) ~= "table" or old.Closed or not table.find(old.UserIds or {}, userId) then return nil end
+			if old.ServerJobId and old.ServerJobId ~= game.JobId then return nil end
+			old.ServerJobId = game.JobId
+			old.ActiveUserIds = old.ActiveUserIds or {}
+			if not table.find(old.ActiveUserIds, userId) then table.insert(old.ActiveUserIds, userId) end
+			old.EmptySince = nil
+			old.LastSeen = os.time()
+			old.LastHeartbeat = os.time()
+			accepted = true
+			return old
+		end, SESSION_TTL)
+	end)
+	if not ok then warn("[ChocoChaos] Could not mark match rejoin presence:", result); return false end
+	if not accepted or result == nil then return false end
+	if not heartbeatStarted[matchId] then
+		heartbeatStarted[matchId] = true
+		task.spawn(function()
+			while true do
+				task.wait(20)
+				local alive = false
+				local heartbeatOk = pcall(function()
+					sessions:UpdateAsync(matchId, function(old)
+						if type(old) ~= "table" or old.Closed or old.ServerJobId ~= game.JobId then return nil end
+						old.LastHeartbeat = os.time()
+						alive = true
+						return old
+					end, SESSION_TTL)
+				end)
+				if not heartbeatOk or not alive then break end
+			end
+			heartbeatStarted[matchId] = nil
+		end)
+	end
+	return true
+end
+
+function Service.MarkPlayerLeft(matchId, userId, remainingUserIds)
+	local ok, err = pcall(function()
+		sessions:UpdateAsync(matchId, function(old)
+			if type(old) ~= "table" or old.Closed then return nil end
+			local active = {}
+			for _, id in ipairs(old.ActiveUserIds or {}) do
+				if id ~= userId then table.insert(active, id) end
+			end
+			old.ActiveUserIds = active
+			if #remainingUserIds == 0 then old.EmptySince = os.time() else old.EmptySince = nil end
+			old.LastSeen = os.time()
+			return old
+		end, SESSION_TTL)
+	end)
+	if not ok then warn("[ChocoChaos] Could not update empty match timer:", err) end
+end
+
+function Service.CloseSession(matchId)
+	local ok, session = pcall(function()
+		return sessions:UpdateAsync(matchId, function(old)
+			if type(old) ~= "table" then return nil end
+			old.Closed = true
+			old.ClosedAt = os.time()
+			return old
+		end, SESSION_TTL)
+	end)
+	if not ok then warn("[ChocoChaos] Could not close match session:", session); return false end
+	if type(session) == "table" then
+		for _, userId in ipairs(session.UserIds or {}) do
+			pcall(function()
+				local mapped = playerMatches:GetAsync(tostring(userId))
+				if mapped == matchId then playerMatches:RemoveAsync(tostring(userId)) end
+			end)
+		end
+	end
+	return true
+end
+
+function Service.GetPlayerSession(userId)
+	return findSession(userId)
+end
+
+function Service.Init()
+	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
+	local findRemote = remotes:FindFirstChild("FindRejoinMatch") or Instance.new("RemoteFunction")
+	findRemote.Name, findRemote.Parent = "FindRejoinMatch", remotes
+	findRemote.OnServerInvoke = function(player)
+		local session, message = findSession(player.UserId)
+		if not session then return nil, message end
+		return {
+			Available = true, MatchId = session.MatchId, Difficulty = session.Difficulty,
+			PlaceId = session.PlaceId,
+			EmptySecondsRemaining = session.EmptySince and math.max(0, Config.Matchmaking.RejoinEmptyServerSeconds - (os.time() - session.EmptySince)) or nil,
+		}
+	end
+	local rejoinRemote = remotes:FindFirstChild("RejoinMatch") or Instance.new("RemoteFunction")
+	rejoinRemote.Name, rejoinRemote.Parent = "RejoinMatch", remotes
+	rejoinRemote.OnServerInvoke = function(player)
+		local now = os.clock()
+		if requestTimes[player.UserId] and now - requestTimes[player.UserId] < 5 then return false, "Please wait before retrying" end
+		requestTimes[player.UserId] = now
+		local session, message = findSession(player.UserId)
+		if not session then return false, message end
+		local options = Instance.new("TeleportOptions")
+		options.ReservedServerAccessCode = session.AccessCode
+		options:SetTeleportData({Schema = "CHOCO_MATCH_V1", MatchId = session.MatchId, Difficulty = session.Difficulty, IsRejoin = true})
+		local ok, err = pcall(function() TeleportService:TeleportAsync(session.PlaceId, {player}, options) end)
+		if not ok then warn("[ChocoChaos] Rejoin teleport failed:", err); return false, "Could not rejoin. Try again." end
+		return true
+	end
+	Players.PlayerRemoving:Connect(function(player) requestTimes[player.UserId] = nil end)
+end
+
+return Service

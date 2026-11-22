@@ -1,6 +1,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
+local root = workspace:FindFirstChild("ChocoChaos_Phase1")
+if not (root and root:FindFirstChild("Lobby")) then return end
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local stateRemote = remotes:WaitForChild("QueueStateChanged")
 local chooseDifficulty = remotes:WaitForChild("ChooseQueueDifficulty")

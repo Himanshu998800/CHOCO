@@ -6,6 +6,7 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
+local Rejoin = require(script.Parent.RejoinService)
 local Service = {}
 local queues, queueByPlayer, launchingQueue = {}, {}, {}
 local remoteFolder = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
@@ -109,8 +110,27 @@ local function launch(queue)
 	publish(queue)
 	local players = table.clone(queue.players)
 	local matchId = HttpService:GenerateGUID(false)
+	local reserveOk, accessCode, privateServerId = pcall(function()
+		return TeleportService:ReserveServerAsync(Config.Matchmaking.MatchPlaceId)
+	end)
+	if not reserveOk then
+		queue.launching = false
+		queue.error = "COULD NOT RESERVE MATCH SERVER"
+		warn("[ChocoChaos] ReserveServerAsync failed:", accessCode)
+		publish(queue)
+		startCountdown(queue)
+		return
+	end
+	local sessionCreated = Rejoin.CreateSession(matchId, accessCode, privateServerId, Config.Matchmaking.MatchPlaceId, queue.difficulty, players)
+	if not sessionCreated then
+		queue.launching = false
+		queue.error = "COULD NOT REGISTER REJOIN SESSION"
+		publish(queue)
+		startCountdown(queue)
+		return
+	end
 	local options = Instance.new("TeleportOptions")
-	options.ShouldReserveServer = true
+	options.ReservedServerAccessCode = accessCode
 	options:SetTeleportData({
 		Schema = "CHOCO_MATCH_V1",
 		MatchId = matchId,
@@ -123,6 +143,7 @@ local function launch(queue)
 		return TeleportService:TeleportAsync(Config.Matchmaking.MatchPlaceId, players, options)
 	end)
 	if not ok then
+		Rejoin.CloseSession(matchId)
 		for _, player in ipairs(players) do launchingQueue[player] = nil end
 		queue.launching = false
 		queue.error = "DEPLOY FAILED • RETRYING"
@@ -213,9 +234,13 @@ local function makeBillboard(floor, index)
 end
 
 function Service.Init()
-	local root = workspace:WaitForChild("ChocoChaos_Phase1")
-	local lobby = root:WaitForChild("Lobby")
-	local folder = lobby:WaitForChild("Square Game Pads - Touch Queues")
+	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
+	local lobby = root and root:FindFirstChild("Lobby")
+	local folder = lobby and lobby:FindFirstChild("Square Game Pads - Touch Queues")
+	if not folder then
+		warn("[ChocoChaos] Lobby queue pads not found in this Place; matchmaking service not started here.")
+		return
+	end
 	for _, model in ipairs(folder:GetChildren()) do
 		if model:IsA("Model") then
 			local index = tonumber(model.Name:match("(%d+)$"))

@@ -265,3 +265,13 @@ The binary place should be generated only after the source implementation is com
 ### Additional source implementation update — survival foundation
 
 The repository now contains a configurable zombie AI engine and Town Heart damage service. This does not complete the survival loop yet: the wave table is empty pending approved spawn schedules/counts, combat-ready templates and their stats are required, and the current Town Heart model has no configured health value. The approved target restrictions and sunrise cleanup are represented in the engine. Do not claim zombies are playable until those data/assets and runtime verification exist.
+
+
+### Matchmaking, rejoin, production and shop source update
+
+- Matchmaking now reserves a server per queue and stores a server-only rejoin session in MemoryStore. It tracks registered users, reserved-server access code, server heartbeat, active users, and the five-minute empty-server window. The lobby offers a rejoin panel.
+- Match state retains temporary player coins, creature drops, unlocked recipes, player chocolate inventory, team materials, and stocked chocolate while the same reserved server remains alive. If that server restarts, rejoin is rejected because a complete match snapshot restore has not yet been implemented.
+- Added server-side chocolate production APIs for creature-drop processing, automatic recipe unlock on first processing, manual recipe mixing, and restocking finished chocolate. Client production UI reads server state and calls validated remotes.
+- Added server-authoritative Healing Shop and Gun and Weapons Shop purchase handlers. They validate match membership, shop proximity, configured price/effect/tool template, wallet balance, and duplicate weapon ownership. Weapons are marked unlimited-ammo.
+- ChocolateRecipeConfig and ShopCatalog are intentionally empty. NPC purchase interval, sale prices, healing values, weapon catalog/prices, recipe formulas, material yields, and payout-base interpretation remain unapproved. The 1/2/3/4-player sale percentages are recorded exactly, but sale payout is disabled until the owner approves whether the percentage applies to gross-per-player or a shared party pool.
+- These are source implementations only; no runtime test has been run.
