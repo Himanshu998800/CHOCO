@@ -65,7 +65,6 @@ for index = 1, math.min(6, #chestHomes) do
 		local lock = makePart(chest, "Chest Cocoa Gem", Vector3.new(0.55, 0.55, 0.35), base.CFrame * CFrame.new(0, 0.55, -2.45), Color3.fromRGB(111, 205, 188), Enum.Material.Neon)
 		lock.CanCollide = false
 		chest.PrimaryPart = base
-		chest:PivotTo(CFrame.new(front + Vector3.new(0, 0, 0)))
 		made += 1
 	end
 end
