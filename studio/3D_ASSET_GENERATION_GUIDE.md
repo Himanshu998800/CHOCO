@@ -82,3 +82,6 @@ Sync these client scripts from `src/client` with the rest of the Rojo source:
 - Open Settings, Collection and Inventory from mouse and touch; confirm all original button actions still work and the blur always clears when panels close.
 
 The premium scripts are committed source only. They have not been executed in Roblox Studio or visually verified in a live Play session in this session. The procedural ambient motion does not replace the still-empty published animation IDs in `PresentationConfig.luau`.
+
+
+- `ChocoChaosGameplayUIRefinement.client.luau`: consistent cocoa/gold presentation, button hover/press motion and responsive scaling for the match status, consumable hotbar, carry inventory, shop and leaderboard screens. The script does not replace the existing remote calls or button callbacks.
