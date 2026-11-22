@@ -1,5 +1,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
 local Data = require(script.Parent.PlayerDataService)
 
@@ -8,10 +9,53 @@ local running, token, matchState = false, 0, nil
 local changed, night, sunrise = Instance.new("BindableEvent"), Instance.new("BindableEvent"), Instance.new("BindableEvent")
 Service.PhaseChanged, Service.NightStarted, Service.Sunrise = changed.Event, night.Event, sunrise.Event
 
+local visualTweenInfo = TweenInfo.new(8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+local function getOrCreateEffect(className, name)
+	local effect = Lighting:FindFirstChild(name)
+	if effect and effect.ClassName ~= className then effect:Destroy(); effect = nil end
+	if not effect then effect = Instance.new(className); effect.Name = name; effect.Parent = Lighting end
+	return effect
+end
+local atmosphere = getOrCreateEffect("Atmosphere", "ChocoChaosAtmosphere")
+local colorGrade = getOrCreateEffect("ColorCorrectionEffect", "ChocoChaosColorGrade")
+local function tweenProperties(instance, properties)
+	TweenService:Create(instance, visualTweenInfo, properties):Play()
+end
+local function applyVisualPhase(phase, blood, boss)
+	if phase == "Night" then
+		tweenProperties(Lighting, {
+			ClockTime = blood and 0.1 or 0.35,
+			Brightness = blood and 1.0 or 1.35,
+			Ambient = blood and Color3.fromRGB(82, 48, 58) or Color3.fromRGB(54, 63, 88),
+			OutdoorAmbient = blood and Color3.fromRGB(75, 38, 48) or Color3.fromRGB(48, 58, 82),
+			FogColor = blood and Color3.fromRGB(82, 35, 48) or Color3.fromRGB(34, 43, 66),
+			FogEnd = 360,
+		})
+		tweenProperties(atmosphere, {Density = blood and 0.42 or 0.32, Haze = blood and 2.2 or 1.4, Glare = 0})
+		tweenProperties(colorGrade, {
+			TintColor = blood and Color3.fromRGB(255, 166, 177) or (boss and Color3.fromRGB(185, 205, 255) or Color3.fromRGB(205, 216, 255)),
+			Saturation = blood and -0.12 or -0.05,
+			Contrast = boss and 0.12 or 0.04,
+		})
+	else
+		tweenProperties(Lighting, {
+			ClockTime = 14.2,
+			Brightness = 2.5,
+			Ambient = Color3.fromRGB(130, 119, 108),
+			OutdoorAmbient = Color3.fromRGB(150, 145, 132),
+			FogColor = Color3.fromRGB(198, 185, 160),
+			FogEnd = 900,
+		})
+		tweenProperties(atmosphere, {Density = 0.22, Haze = 0.7, Glare = 0.12})
+		tweenProperties(colorGrade, {TintColor = Color3.fromRGB(255, 245, 224), Saturation = 0.04, Contrast = 0.02})
+	end
+end
+
 local function publish(phase, day)
 	local blood = phase == "Night" and day % Config.Survival.BloodMoonEveryDays == 0
 	local boss = phase == "Night" and day % Config.Survival.BossEveryDays == 0
 	matchState.SetPhase(phase, day, blood, boss)
+	applyVisualPhase(phase, blood, boss)
 	Lighting:SetAttribute("ChocoDay", day)
 	Lighting:SetAttribute("ChocoPhase", phase)
 	Lighting:SetAttribute("IsBloodMoon", blood)
