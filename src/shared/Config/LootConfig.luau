@@ -21,7 +21,7 @@ local chest = {
 		{Weight = 10, Reward = {Type = "Consumable", Id = "JumpBoostPotion", Amount = 1}},
 		{Weight = 10, Reward = {Type = "Consumable", Id = "DamageBoostPotion", Amount = 1}},
 		{Weight = 13, Reward = {Type = "Resource", Id = "Metal", Amount = 35}},
-		{Weight = 10, Reward = {Type = "Resource", Id = "AmmoBoxes", Amount = 40}},
+		{Weight = 10, Reward = {Type = "Resource", Id = "AmmoBoxes", Amount = 200}},
 	},
 }
 return table.freeze({
