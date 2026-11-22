@@ -318,3 +318,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Confirmed the Match Cash economy is blocked because ChocolateRecipeConfig.SaleCoins is empty. Hard blockers also include both PlaceIds at 0, empty zombie waves and boss schedules, empty Daily Spin rewards, unset Town Heart upgrade amount/cost, and pending Studio-generated ServerStorage assets.
 - Added client-only visible build-zone floor markers for defense placement/moving.
 - No Studio Play test or RBXL update was performed.
+
+
+### Final UI polish follow-up — 2026-11-22
+
+- Inventory panel summarizes sorted consumables and weapons; boss bar is constrained for mobile; turret health/ammo labels no longer share the same vertical offset.
+- No Studio or Play test was run.
