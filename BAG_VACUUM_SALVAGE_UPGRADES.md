@@ -3,6 +3,13 @@
 Status: approved feature specification; runtime implementation and Studio asset wiring are pending. Do not present these systems as playable until server/client code, assets, and acceptance checks are complete.
 
 ## Core player carry system
+
+### Six-slot inventory and hand slots — owner clarification
+- The inventory/hand-slot carry bar has exactly 6 slots.
+- Each slot stacks up to 12 units of the same eligible zombie item, wood item, or metal item.
+- The six-slot count and 12-unit stack cap do not apply to the Starter Sack, Vacuum Bag, or gun/weapon Tools; those are separate equipment systems with their own capacities/ammo rules.
+- Inventory and hand-slot selection are one shared six-slot system, not six extra slots in addition to another six-slot backpack.
+- Server owns all slot data, validates every add/remove/drop, and rejects overflow without silently deleting items.
 ### Starter Sack
 - Every player joining an active match receives one Starter Sack automatically.
 - Capacity: 6 distinct item slots. A slot may contain a stack only when the item definition explicitly allows stacking.
