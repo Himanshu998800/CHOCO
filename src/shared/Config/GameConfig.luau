@@ -6,6 +6,7 @@ local Config = {
 	Leaderboards = {StorePrefix = "ChocoChaos_Global_", PageSize = 10, Stats = {DaysSurvived = "DaysSurvived", ZombiesKilled = "ZombiesKilled", ChocoCoinsEarned = "ChocoCoinsEarned"}},
 	ApprovedPersistence = {"ChocoCoins", "PurchasedCharacters"},
 	ApprovedCharacters = {Chocoman = true, Chocogolem = true},
-	-- Prices, healing values, recipes, yields, crafting costs, revive costs and rewards remain unconfigured until approved.
+	-- ShopCatalog, ConsumableConfig, DefenseConfig, and WeaponRosterConfig contain draft match-only balance values.
+	-- Final balance approval is separate; chocolate sale prices/yields, revive costs, daily-spin rewards, and place IDs remain unconfigured.
 }
 return table.freeze(Config)
