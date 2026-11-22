@@ -47,10 +47,10 @@ local function tick()
 				if now - last >= 1 / fireRate then
 					local target = findTarget(turret, zombies, range)
 					local humanoid = target and target:FindFirstChildOfClass("Humanoid")
+					lastShot[turret] = now -- throttle scans even when no target is visible
 					if humanoid and humanoid.Health > 0 then
 						humanoid:TakeDamage(damage)
 						turret:SetAttribute("AmmoBoxes", ammo - 1)
-						lastShot[turret] = now
 					end
 				end
 			end
