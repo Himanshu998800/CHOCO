@@ -104,6 +104,54 @@ end
 local function attachDefensePrompts(model, recipe)
 	local host = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
 	if not host then return end
+
+	local healthGui = Instance.new("BillboardGui")
+	healthGui.Name = "DefenseHealthStatus"
+	healthGui.Size = UDim2.fromOffset(164, 38)
+	healthGui.StudsOffsetWorldSpace = Vector3.new(0, 4.2, 0)
+	healthGui.MaxDistance = 100
+	healthGui.AlwaysOnTop = true
+	healthGui.Parent = host
+	local healthTrack = Instance.new("Frame")
+	healthTrack.Name = "Track"
+	healthTrack.Position = UDim2.fromOffset(3, 3)
+	healthTrack.Size = UDim2.new(1, -6, 0, 13)
+	healthTrack.BackgroundColor3 = Color3.fromRGB(64, 42, 42)
+	healthTrack.BorderSizePixel = 0
+	healthTrack.Parent = healthGui
+	local healthTrackCorner = Instance.new("UICorner")
+	healthTrackCorner.CornerRadius = UDim.new(0, 6)
+	healthTrackCorner.Parent = healthTrack
+	local healthFill = Instance.new("Frame")
+	healthFill.Name = "Fill"
+	healthFill.Size = UDim2.fromScale(1, 1)
+	healthFill.BackgroundColor3 = Color3.fromRGB(103, 194, 129)
+	healthFill.BorderSizePixel = 0
+	healthFill.Parent = healthTrack
+	local healthFillCorner = Instance.new("UICorner")
+	healthFillCorner.CornerRadius = UDim.new(0, 6)
+	healthFillCorner.Parent = healthFill
+	local healthText = Instance.new("TextLabel")
+	healthText.Name = "Value"
+	healthText.Position = UDim2.fromOffset(0, 18)
+	healthText.Size = UDim2.new(1, 0, 0, 18)
+	healthText.BackgroundTransparency = 1
+	healthText.Font = Enum.Font.GothamBold
+	healthText.TextColor3 = Color3.fromRGB(255, 235, 205)
+	healthText.TextSize = 11
+	healthText.Parent = healthGui
+	local function refreshHealth()
+		local maximum = tonumber(model:GetAttribute("MaxHealth")) or 0
+		local current = tonumber(model:GetAttribute("Health")) or 0
+		local ratio = maximum > 0 and math.clamp(current / maximum, 0, 1) or 0
+		healthFill.Size = UDim2.fromScale(ratio, 1)
+		healthFill.BackgroundColor3 = ratio <= 0.25 and Color3.fromRGB(220, 91, 86) or (ratio <= 0.55 and Color3.fromRGB(224, 174, 82) or Color3.fromRGB(103, 194, 129))
+		healthText.Text = string.format("%s  •  %d / %d", recipe.Name or model.Name, math.ceil(current), math.ceil(maximum))
+	end
+	model:GetAttributeChangedSignal("Health"):Connect(refreshHealth)
+	model:GetAttributeChangedSignal("MaxHealth"):Connect(refreshHealth)
+	refreshHealth()
+
 	if recipe.IsTurret == true then
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "LoadTurretAmmoPrompt"
