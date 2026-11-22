@@ -528,6 +528,67 @@ else
 	block("Cinematic visible chocolate samples", "Run Phase1CinematicDetailPass after the bakery sample models exist")
 end
 
+local cinematicPickupCount = 0
+if itemModels then
+	for _, name in ipairs({"Bandage", "FirstAidKit", "RevivalKit", "HealingPotion", "SpeedBoostPotion", "JumpBoostPotion", "DamageBoostPotion", "TurretAmmoBox"}) do
+		local model = itemModels:FindFirstChild(name)
+		if model and model:IsA("Model") and model:GetAttribute("ChocoChaosRoleVisuals") == true then
+			cinematicPickupCount += 1
+		end
+	end
+end
+if cinematicPickupCount == 8 then
+	pass("Cinematic pickup model detail", "All eight consumable/ammo pickup models have labels and finishing details")
+else
+	block("Cinematic pickup model detail", tostring(cinematicPickupCount) .. " of 8 item models enhanced; run Phase1CinematicDetailPass")
+end
+
+local cinematicSalvageCount = 0
+if salvageTemplates then
+	for _, name in ipairs({"WoodenChair", "WoodenTable", "WallPainting", "MetalCan", "MetalLamp", "MetalShelf"}) do
+		local model = salvageTemplates:FindFirstChild(name)
+		if model and model:IsA("Model") and model:GetAttribute("ChocoChaosRoleVisuals") == true then
+			cinematicSalvageCount += 1
+		end
+	end
+end
+if cinematicSalvageCount == 6 then
+	pass("Cinematic salvage model detail", "All six wood/metal salvage templates have material badges and corner details")
+else
+	block("Cinematic salvage model detail", tostring(cinematicSalvageCount) .. " of 6 templates enhanced")
+end
+
+if cinematicHomes then
+	local homesWithUndressedProps = 0
+	for _, home in ipairs(cinematicHomes:GetChildren()) do
+		if home:IsA("Model") then
+			local props = home:FindFirstChild("ChocoChaosSalvageProps")
+			local complete = props ~= nil
+			if props then
+				for _, prop in ipairs(props:GetChildren()) do
+					if prop:IsA("Model") and prop:GetAttribute("Salvageable") == true
+						and prop:GetAttribute("ChocoChaosRoleVisuals") ~= true then
+						complete = false
+						break
+					end
+				end
+			end
+			if not complete then homesWithUndressedProps += 1 end
+		end
+	end
+	if homesWithUndressedProps == 0 then
+		pass("Cinematic home salvage props", "All generated home salvage props have visual badges")
+	else
+		block("Cinematic home salvage props", tostring(homesWithUndressedProps) .. " homes have undressed salvage props")
+	end
+end
+
+if scrapper and scrapper:GetAttribute("ChocoChaosRoleVisuals") == true then
+	pass("Cinematic Town Scrapper finish", "Scrapper sign and status jewels are present")
+else
+	block("Cinematic Town Scrapper finish", "Run Phase1CinematicDetailPass after the carry/salvage generator")
+end
+
 local legacyQueue = ServerScriptService:FindFirstChild("ChocoChaosLobbyQueueService")
 if legacyQueue and sourceRoot then addWarning("Legacy queue script", "Remove ChocoChaosLobbyQueueService before source merge; MatchmakingService is authoritative") end
 local legacyDoor = ServerScriptService:FindFirstChild("ChocoChaosShopDoor")
