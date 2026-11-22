@@ -146,6 +146,7 @@ local function decoratePad(model, floor, sign, join, config)
 		Enum.PartType.Cylinder
 	)
 	medallion.CanCollide, medallion.CanTouch, medallion.CanQuery = false, false, false
+	medallion:SetAttribute("ChocoAmbientMotion", "Spin")
 
 	for sideX = -1, 1, 2 do
 		for sideZ = -1, 1, 2 do
@@ -169,6 +170,8 @@ local function decoratePad(model, floor, sign, join, config)
 				Enum.PartType.Ball
 			)
 			jewel.CanCollide, jewel.CanTouch, jewel.CanQuery = false, false, false
+			jewel:SetAttribute("ChocoAmbientMotion", "Float")
+			jewel:SetAttribute("ChocoAmbientAmplitude", 0.035)
 		end
 	end
 
@@ -191,6 +194,7 @@ local function decoratePad(model, floor, sign, join, config)
 		Enum.PartType.Ball
 	)
 	beacon.CanCollide, beacon.CanTouch, beacon.CanQuery = false, false, false
+	beacon:SetAttribute("ChocoAmbientMotion", "Pulse")
 	local light = Instance.new("PointLight")
 	light.Name = "Queue Beacon Glow"
 	light.Color = accent

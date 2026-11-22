@@ -172,3 +172,9 @@ Source changes are committed but Studio application and multiplayer Play testing
 - The queue GUI now provides explicit left/right/down gamepad selection links and restores focus when a controller becomes active.
 
 Apply the updated queue and cinematic Studio passes, sync the queue LocalScript, then run the validator and multi-client Play tests. These fixes are still source-only until applied and tested in the saved place.
+
+
+### Queue pad ambient motion — 2026-11-22
+
+- The queue-pad Studio pass now tags its brass medallion for a slow rotation, its four corner bonbons for a small float, and its mode beacon for a soft pulse. These use the existing client-local `ChocoChaosAmbientAnimation` system; they remain anchored, decorative and non-collidable.
+- Source-only; verify appearance and frame time in Roblox Studio after syncing the ambient client script and applying `Phase1QueuePadUpgrade.luau`.

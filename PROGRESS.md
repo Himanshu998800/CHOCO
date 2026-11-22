@@ -423,3 +423,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Expanded queue geometry validation to check every baked lobby path and the bakery, character shop and Daily Spin buildings for pad overlap.
 - Added explicit controller selection paths and gamepad reconnect focus to the queue panel.
 - Source-only. Run the refreshed Studio passes, sync the queue client script, run the validator and test with multiple Studio clients before treating pad spacing or matchmaking as installed/verified.
+
+
+### Queue pad ambient motion — 2026-11-22
+
+- The queue-pad Studio pass now tags its brass medallion for a slow rotation, its four corner bonbons for a small float, and its mode beacon for a soft pulse. These use the existing client-local `ChocoChaosAmbientAnimation` system; they remain anchored, decorative and non-collidable.
+- Source-only; verify appearance and frame time in Roblox Studio after syncing the ambient client script and applying `Phase1QueuePadUpgrade.luau`.
