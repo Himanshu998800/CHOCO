@@ -176,3 +176,6 @@ Rare chest loot now includes a 200 AmmoBoxes reward option, matching the 200-box
 ## Legacy client scripts retired to prevent duplicate input
 
 The following old client scripts are intentionally left as comment-only stubs: `ChocoChaosWeaponInput.client.luau`, `ChocoChaosShopHUD.client.luau`, `ChocoChaosDefenseHUD.client.luau`, and `ChocoChaosConsumables.client.luau`. Their active replacements are respectively `ChocoChaosWeaponController`, `ChocoChaosShop`, `ChocoChaosCrafting`, and `ChocoChaosSurvivalHUD`. Keeping both versions active caused duplicate weapon firing, overlapping shop/defense panels, and double consumable use.
+
+
+Resident display rigs with Motor6D joints now receive a lightweight client-side procedural walk cycle while the server moves them around their homes during Day. Static display models without rig joints still use whole-model movement and cannot show limb articulation until replaced with a proper rig.
