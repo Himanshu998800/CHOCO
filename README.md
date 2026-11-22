@@ -64,3 +64,8 @@ The four touch pads are Solo (1), Duo (2), Trio (3), and Squad (4), with a 20-se
 ## Physical leaderboards
 
 LeaderboardBoardService refreshes the three in-world boards every 60 seconds from the global OrderedDataStores: Most Days Survived, Most Zombies Killed, and Most Choco Coins Earned. Apply the updated lobby collections pass to create matching board models and rows.
+
+
+## Currency
+
+All awarded Choco Coins use the persistent PlayerData profile wallet and update lifetime-earned leaderboard totals. Healing/weapon and character purchases spend that same wallet. Refunds do not count as earned currency.

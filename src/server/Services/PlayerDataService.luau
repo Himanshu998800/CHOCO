@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local Config = require(game:GetService("ReplicatedStorage").ChocoChaosShared.Config.GameConfig)
+local Stats = require(script.Parent.PlayerStatsService)
 
 local Service = {}
 local store = DataStoreService:GetDataStore(Config.Data.ProfileStoreName)
@@ -70,11 +71,12 @@ end
 
 function Service.GetProfile(player) return profiles[player] end
 function Service.GetChocoCoins(player) local p = profiles[player]; return p and p.ChocoCoins end
-function Service.AddChocoCoins(player, amount)
+function Service.AddChocoCoins(player, amount, recordEarned)
 	local p = profiles[player]; amount = tonumber(amount)
 	if not p or not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid award or profile not loaded" end
 	p.ChocoCoins += amount
 	player:SetAttribute("ChocoCoins", p.ChocoCoins)
+	if recordEarned ~= false then task.spawn(Stats.RecordChocoCoinsEarned, player, amount) end
 	return true, p.ChocoCoins
 end
 function Service.TrySpendChocoCoins(player, amount)

@@ -1,6 +1,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.ChocolateRecipeConfig)
 local MatchState = require(script.Parent.MatchStateService)
+local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 local function validCount(value)
@@ -97,9 +98,18 @@ function Service.TryCustomerPurchase(itemId)
 	local pool = recipe.SaleCoins * percentage / 100
 	local perPlayer = Config.PayoutBaseMode == "GrossPerPlayer" and pool or pool / partySize
 	if perPlayer ~= math.floor(perPlayer) then return false, "Sale payout must resolve to whole Choco Coins" end
+	for _, player in ipairs(players) do
+		if not Data.GetProfile(player) then return false, "Player profile is not ready for Choco Coin payout" end
+	end
 	local consumed, message = MatchState.ConsumeChocolateStock(itemId, 1)
 	if not consumed then return false, message end
-	for _, player in ipairs(players) do MatchState.AddMatchCoins(player, perPlayer) end
+	for _, player in ipairs(players) do
+		local paid, payment = Data.AddChocoCoins(player, perPlayer)
+		if not paid then
+			MatchState.AddChocolateStock(itemId, 1)
+			return false, payment
+		end
+	end
 	return true, perPlayer
 end
 

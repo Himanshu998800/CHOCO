@@ -3,6 +3,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalog = require(ReplicatedStorage.ChocoChaosShared.Config.ShopCatalog)
 local MatchState = require(script.Parent.MatchStateService)
+local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 local function active(player)
@@ -44,7 +45,7 @@ function Service.PurchaseHealing(player, itemId)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then return false, "You cannot heal right now" end
 	if humanoid.Health >= humanoid.MaxHealth then return false, "You are already at full health" end
-	local paid, message = MatchState.TrySpendMatchCoins(player, item.Price)
+	local paid, message = Data.TrySpendChocoCoins(player, item.Price)
 	if not paid then return false, message end
 	humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + item.HealAmount)
 	return true, humanoid.Health

@@ -81,3 +81,9 @@
 
 - The live leaderboard board service is authored and wired into the lobby bootstrap, but the updated Phase1LobbyCollectionsPass must be applied so the physical board models use the exact three configured names and row slots.
 - OrderedDataStore read/write behavior and player-name lookups have not been runtime-tested in a published Roblox experience with API services enabled.
+
+
+## Currency consistency — 2026-11-22
+
+- Production sales, loot, Daily Spin rewards, character purchases, and match shops now use the persistent profile Choco Coins wallet. Lifetime-earned totals are recorded centrally by PlayerDataService on grants; refunds are excluded.
+- This flow depends on profile loading and DataStore availability. It has not been runtime-tested.

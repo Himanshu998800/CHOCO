@@ -45,7 +45,7 @@ function Service.Purchase(player, id)
 	local paid, message = Data.TrySpendChocoCoins(player, item.Price)
 	if not paid then return false, message end
 	local recorded, recordMessage = Data.RecordPurchasedCharacter(player, id)
-	if not recorded then Data.AddChocoCoins(player, item.Price); return false, recordMessage end
+	if not recorded then Data.AddChocoCoins(player, item.Price, false); return false, recordMessage end
 	player:SetAttribute("SelectedCharacter", id)
 	Appearance.Apply(player)
 	return true, "Character purchased"

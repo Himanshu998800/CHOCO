@@ -97,3 +97,8 @@ Runtime queues now match the four physical pad modes: Solo 1, Duo 2, Trio 3, Squ
 ### Physical leaderboards
 
 LeaderboardBoardService now updates the three physical lobby boards from the global OrderedDataStores every 60 seconds: Most Days Survived, Most Zombies Killed, and Most Choco Coins Earned. The collections pass was updated with matching board names and row slots. Studio application and live DataStore verification remain pending.
+
+
+### Choco Coins wallet
+
+Choco Coins from chocolate sales, loot and Daily Spin now credit the persistent profile wallet. Healing and weapon shops spend that same wallet. PlayerDataService centrally records lifetime coins earned for the global leaderboard; character-shop refunds do not inflate that total.

@@ -164,3 +164,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Updated the lobby collections pass to name the boards Most Days Survived, Most Zombies Killed, and Most Choco Coins Earned, with matching leaderboard keys.
 - Each board updates its five visible rows every 60 seconds with rank, player name, and value.
 - The Studio collections pass still needs to be applied to the generated place; DataStore-backed live display has not been runtime-tested.
+
+
+### Persistent Choco Coins integration — 2026-11-22
+
+- PlayerDataService now records lifetime Choco Coins earned whenever it grants Choco Coins, while keeping refunds excluded from the earned total.
+- Chocolate stock sales and Choco Coin loot now grant persistent profile currency.
+- Healing and weapon purchases now spend the same persistent Choco Coins wallet shown in the HUD.
+- Daily Spin rewards already use the persistent wallet and now inherit the same earned-total tracking.

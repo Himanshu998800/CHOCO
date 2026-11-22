@@ -315,3 +315,10 @@ The repository now contains a configurable zombie AI engine and Town Heart damag
 - Replaced the three static lobby board labels with the approved categories: Most Days Survived, Most Zombies Killed, and Most Choco Coins Earned.
 - Added LeaderboardBoardService. It reads the existing global OrderedDataStore rankings and updates the five physical rows on each board every 60 seconds.
 - The board service uses the same keys as LeaderboardConfig and displays rank, player name, and value. It requires the lobby collections pass to be applied in Studio.
+
+
+### Choco Coins wallet consistency correction
+
+- Choco Coins from chocolate sales, loot, and Daily Spin now credit the persistent PlayerData profile wallet and automatically record lifetime earned totals for the global Choco Coins leaderboard.
+- Healing Shop and Gun and Weapons Shop now spend the same persistent Choco Coins wallet shown in the HUD, rather than a separate temporary match-only balance.
+- Character purchase refunds are explicitly excluded from lifetime-earned leaderboard totals.
