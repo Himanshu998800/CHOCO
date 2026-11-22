@@ -292,3 +292,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Placed defenses now display live health bars; turret ammo counters remain. Turret scanning is throttled to 10 Hz to reduce Heartbeat overhead.
 - Loot weapon grants now attach the same combat attributes as shop purchases, preventing non-functional dropped weapons.
 - Source changes only. No Studio sync, Play test, or RBXL generation was performed.
+
+
+### Consumable boost feedback — 2026-11-22
+
+- Added active-state attributes for Speed, Jump, and Damage boosts and a compact HUD indicator.
+- Boost effects now expire on timer or Humanoid death, restore movement baselines, and use token checks to prevent stale callbacks from overriding later effects.
+- No Studio or Play test was run.
