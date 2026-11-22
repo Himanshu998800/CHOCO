@@ -312,3 +312,6 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Moved the crafting open button above the production button and moved defense action feedback below the boss health bar to prevent UI overlap.
 
 - Added client-side procedural limb movement for resident NPC display rigs while their server-controlled daytime roaming tween is active. This improves walking appearance where the resident models contain Motor6D joints; non-rig static models still move as whole models.
+
+- Added two searchable 3D Ammo Supply Crates near the Town Heart. Each grants 200 team AmmoBoxes once per match, matching the turret reload requirement; LootService attaches the server-validated prompt from DefaultAmmoCrate.
+- The nearby-shop UI now consumes the server's array-shaped catalog and sends each row's actual item ID; the server catalog is intentionally an array, not a dictionary.
