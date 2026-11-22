@@ -29,7 +29,7 @@ local function loadTracks(tool)
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if not animator then animator = Instance.new("Animator"); animator.Parent = humanoid end
 	local clips = Config.Weapons[tool.Name] or Config.WeaponDefault
-	local state = {Tracks = {}, LastUse = 0, Character = character, Class = tool:GetAttribute("WeaponClass") or "Blaster"}
+	local state = {Tracks = {}, LastUse = 0, EquipStarted = os.clock(), Character = character, Class = tool:GetAttribute("WeaponClass") or "Blaster"}
 	state.RightShoulder = character:FindFirstChild("Right Shoulder", true) or character:FindFirstChild("RightShoulder", true)
 	state.LeftShoulder = character:FindFirstChild("Left Shoulder", true) or character:FindFirstChild("LeftShoulder", true)
 	state.Procedural = not (clips and (validId(clips.Equip) or validId(clips.Idle) or validId(clips.Use)))
