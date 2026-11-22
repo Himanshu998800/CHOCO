@@ -1,4 +1,4 @@
--- Template name is fixed by the generated asset pass; spawn pacing stays owner-configured.
+-- Template name and daytime spawn pacing are configured for the generated customer rig.
 return table.freeze({
 	TemplateName = "Chocolate Customer",
 	SpawnIntervalSeconds = 22,
