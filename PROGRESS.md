@@ -386,3 +386,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Extended the cinematic detail pass to label and finish the eight carry/survival pickup models, badge the six salvage templates and their generated home props, and add an enamel sign/status jewels to the Town Scrapper.
 - Expanded the static validator to check these visual finishes as well as the previously added road, home, lobby, rig, weapon and chocolate detail.
 - Source-only; verify pickup appearance and ProximityPrompt clearance in Studio after applying the pass.
+
+
+### Lobby footprint and wet-road visual correction — 2026-11-22
+
+- Corrected the cinematic lobby dressing to derive benches, planters and directional signs from the current `Lobby Floor` transform and dimensions. The previous hard-coded X≈752/1048 coordinates did not match the source map's X≈0 lobby footprint and could place those props far outside the island.
+- Added six shallow, translucent asphalt reflections near the road edges, away from the crossing and drain grates.
+- Extended `ValidateChocoChaosReadiness.luau` to check that every cinematic lobby prop remains inside the actual floor bounds and that all six road reflections were applied.
+- Source-only correction. The Studio pass and validator have not been run in Roblox Studio; visual placement and runtime behavior remain unverified.
