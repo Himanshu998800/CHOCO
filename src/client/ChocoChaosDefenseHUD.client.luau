@@ -10,6 +10,7 @@ local stateRemote = remotes:WaitForChild("GetCraftingState")
 local craftRemote = remotes:WaitForChild("CraftDefense")
 local placeRemote = remotes:WaitForChild("PlaceDefense")
 local loadRemote = remotes:WaitForChild("LoadTurretAmmo")
+local repairRemote = remotes:WaitForChild("RepairDefense")
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ChocoChaosDefenseWorkshop"
@@ -105,8 +106,9 @@ local function makeButton(parent, text, position, size)
 	return button
 end
 
-local loadButton = makeButton(actions, "LOAD 200 AMMO", UDim2.new(0, 0, 0, 0), UDim2.new(0.57, -4, 1, 0))
-local refreshButton = makeButton(actions, "REFRESH", UDim2.new(0.57, 4, 0, 0), UDim2.new(0.43, -4, 1, 0))
+local loadButton = makeButton(actions, "LOAD AMMO", UDim2.new(0, 0, 0, 0), UDim2.new(0.34, -5, 1, 0))
+local repairButton = makeButton(actions, "REPAIR", UDim2.new(0.34, 2, 0, 0), UDim2.new(0.31, -4, 1, 0))
+local refreshButton = makeButton(actions, "REFRESH", UDim2.new(0.65, 4, 0, 0), UDim2.new(0.35, -4, 1, 0))
 
 local currentMode, selectedDefense, busy = nil, nil, false
 local currentCatalog, currentState = {}, nil
@@ -208,12 +210,13 @@ mouse.Button1Down:Connect(function()
 		currentMode, selectedDefense = nil, nil
 		busy = false
 		task.defer(refresh)
-	elseif currentMode == "Load" then
+	elseif currentMode == "Load" or currentMode == "Repair" then
 		local model = findDefenseFromTarget(mouse.Target)
-		if not model then showStatus("Click a placed turret."); return end
+		if not model then showStatus("Click a placed defense."); return end
 		busy = true
-		local success, message = invoke(loadRemote, model)
-		showStatus(message or (success and "Turret loaded" or "Could not load turret"))
+		local remote = currentMode == "Load" and loadRemote or repairRemote
+		local success, message = invoke(remote, model)
+		showStatus(message or (success and "Defense updated" or "Could not update defense"))
 		currentMode = nil
 		busy = false
 		task.defer(refresh)
@@ -223,6 +226,10 @@ end)
 loadButton.Activated:Connect(function()
 	currentMode = "Load"
 	showStatus("Click a placed turret to load 200 ammo boxes.")
+end)
+repairButton.Activated:Connect(function()
+	currentMode = "Repair"
+	showStatus("Click a damaged defense to repair it. Costs appear in the recipe config.")
 end)
 refreshButton.Activated:Connect(refresh)
 
