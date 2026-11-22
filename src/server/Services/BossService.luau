@@ -44,6 +44,11 @@ local function spawnForNight(day, _, isBossNight)
 end
 
 function Service.Init(dayNight)
+	dayNight.PhaseChanged:Connect(function(phase, day)
+		if phase == "Day" and day == 1 then
+			table.clear(spawnedDays)
+		end
+	end)
 	dayNight.NightStarted:Connect(spawnForNight)
 end
 return Service
