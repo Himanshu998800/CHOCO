@@ -371,3 +371,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added `ChocoChaosGameplayUIRefinement.client.luau` for coordinated visual styling and responsive interaction motion across the match HUD, hotbars, carry inventory, shops and leaderboards.
 - Added the gameplay UI LocalScript to the static readiness audit.
 - No mouse/touch Play test or mobile viewport test has been performed in Studio.
+
+
+## 2026-11-22 — cinematic map/model and procedural animation source pass
+- Added `studio/Phase1CinematicDetailPass.luau` for a more lived-in town and lobby: pedestrian crossing and road drainage details; rear-side house water pipes, outdoor condenser and utility boxes; promenade benches, planters and directional signs; and additional cosmetic detail for generated character rigs, fantasy weapon Tools and chocolate catalog models/sample copies.
+- The pass is additive and idempotent. It uses the original `House Volume` for home positioning and non-collidable decorative parts; it does not replace buildings, map geometry, salvageable props, prompts or gameplay settings.
+- Expanded procedural zombie fallback animation by profile, including gait/idle variation, head turns and distinct Walker/Runner/Heavy/Crawler/Exploder/Boss movement. Added per-customer idle/browse/eat/happy variation and held-tool idle sway/movement bob.
+- Added smooth match health-bar transitions/damage pulse and smoothed overhead zombie health bars. Ambient prop motion now supports foliage sway.
+- Extended the readiness audit and generation guide with the new Studio pass, profile assignment dependency and desktop/mobile review steps.
+- Important: source-only. Roblox Studio has not been run, assets have not been installed into the saved place, and no Play tests, screenshots or mobile performance checks have been performed. Published Roblox animation asset IDs remain blank in PresentationConfig.
