@@ -125,6 +125,8 @@ local function spawnOne(name, spawnPosition, token, templateFolderName)
 	if not template or not template:IsA("Model") then warn("[ChocoChaos] Missing combat-ready zombie template:", name); return end
 	local clone = template:Clone()
 	clone.Name, clone.Parent = name, zombieFolder
+	clone:SetAttribute("ChocoAction", "Spawn")
+	clone:SetAttribute("ChocoActionId", 1)
 	local root = clone.PrimaryPart or clone:FindFirstChild("HumanoidRootPart")
 	local humanoid = clone:FindFirstChildOfClass("Humanoid")
 	local maxHealth = tonumber(clone:GetAttribute("MaxHealth"))
