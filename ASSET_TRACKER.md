@@ -126,3 +126,11 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 
 
 **Economy blocker:** `ChocolateRecipeConfig.SaleCoins` is empty, so NPC sales cannot currently mint Match Cash. The shop price tables are draft values only. Do not claim the shop economy is ready until sale prices/yields are approved and configured.
+
+
+## Premium model, town/lobby and UI polish source — 2026-11-22
+
+- Added `studio/Phase1PremiumVisualPass.luau` for premium house-front dressing, bakery-market lobby details, lobby spawn arch, generated rig accessories, fantasy weapon enamel details, and signature chocolate catalog toppers/foil marks. The pass only refreshes its own detail folders and does not rebuild existing geometry or gameplay assets.
+- Added client-side ambient animation for explicitly tagged decorative parts and hub GUI motion/interaction polish in `src/client/ChocoChaosAmbientAnimation.client.luau` and `src/client/ChocoChaosUIRefinement.client.luau`.
+- This pass is source-only and not Studio-applied or visually checked. All model placement, house/door/prompt clearance, weapon grip clearance, lobby queue access, mobile UI and frame-rate checks remain pending.
+- Existing authored zombie/customer/weapon animation asset IDs in `PresentationConfig.luau` remain blank; premium ambient movement does not complete those animation clips.
