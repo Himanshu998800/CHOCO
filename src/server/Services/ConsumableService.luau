@@ -137,7 +137,10 @@ function Service.Use(player, itemId, targetUserId)
 		if humanoid.Health >= humanoid.MaxHealth then return false, "Your health is already full" end
 	elseif definition.Kind == "Speed" or definition.Kind == "Jump" or definition.Kind == "Damage" then
 		if definition.Kind == "Speed" and humanoid.WalkSpeed >= (tonumber(humanoid:GetAttribute("ChocoBaseWalkSpeed")) or humanoid.WalkSpeed) * definition.Multiplier then return false, "Speed boost is already active" end
-		if definition.Kind == "Jump" and humanoid.UseJumpPower and humanoid.JumpPower >= (tonumber(humanoid:GetAttribute("ChocoBaseJumpPower")) or humanoid.JumpPower) * definition.Multiplier then return false, "Jump boost is already active" end
+		if definition.Kind == "Jump" then
+			if humanoid.UseJumpPower and humanoid.JumpPower >= (tonumber(humanoid:GetAttribute("ChocoBaseJumpPower")) or humanoid.JumpPower) * definition.Multiplier then return false, "Jump boost is already active" end
+			if not humanoid.UseJumpPower and humanoid.JumpHeight >= (tonumber(humanoid:GetAttribute("ChocoBaseJumpHeight")) or humanoid.JumpHeight) * definition.Multiplier then return false, "Jump boost is already active" end
+		end
 		if definition.Kind == "Damage" and (tonumber(player:GetAttribute("ChocoDamageBoostUntil")) or 0) > os.clock() then return false, "Damage boost is already active" end
 	elseif definition.Kind == "Revive" then
 		local target = tonumber(targetUserId) and Players:GetPlayerByUserId(tonumber(targetUserId))
