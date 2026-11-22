@@ -23,14 +23,15 @@ local function tick(deltaTime)
 			local interval = 1 / math.max(0.1, tonumber(trap:GetAttribute("FireRate")) or 1)
 			if damage > 0 and radius > 0 then
 				local center = trap:GetPivot().Position
+				local hitTimes = nextHit[trap]
+				if not hitTimes then hitTimes = {}; nextHit[trap] = hitTimes end
 				for _, zombie in ipairs(zombies:GetChildren()) do
 					if zombie:IsA("Model") then
 						local humanoid = zombie:FindFirstChildOfClass("Humanoid")
 						local zombieRoot = zombie.PrimaryPart or zombie:FindFirstChild("HumanoidRootPart")
 						if humanoid and humanoid.Health > 0 and zombieRoot and (zombieRoot.Position - center).Magnitude <= radius then
-							local key = trap:GetDebugId() .. ":" .. zombie:GetDebugId()
-							if now >= (nextHit[key] or 0) then
-								nextHit[key] = now + interval
+							if now >= (hitTimes[zombie] or 0) then
+								hitTimes[zombie] = now + interval
 								humanoid:TakeDamage(damage)
 							end
 						end
@@ -39,7 +40,15 @@ local function tick(deltaTime)
 			end
 		end
 	end
-	for key, expires in pairs(nextHit) do if expires < now - 3 then nextHit[key] = nil end end
+	for trap, hitTimes in pairs(nextHit) do
+		if not trap.Parent then
+			nextHit[trap] = nil
+		else
+			for zombie, expires in pairs(hitTimes) do
+				if not zombie.Parent or expires < now - 3 then hitTimes[zombie] = nil end
+			end
+		end
+	end
 end
 
 function Service.Init()
