@@ -208,13 +208,13 @@ createScrapTemplate("WallPainting", "Wall Painting", "Wood", 1, function(m)
 	return frame
 end)
 createScrapTemplate("MetalCan", "Metal Can", "Metal", 2, function(m)
-	local body = part(m, "Metal Can Body", Vector3.new(0.85, 1.25, 0.85), CFrame.new(0, 0.65, 0), C.Metal, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
-	part(m, "Can Lid", Vector3.new(0.9, 0.12, 0.9), CFrame.new(0, 1.28, 0), C.Gold, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
+	local body = part(m, "Metal Can Body", Vector3.new(1.25, 0.85, 0.85), CFrame.new(0, 0.65, 0), C.Metal, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
+	part(m, "Can Lid", Vector3.new(0.12, 0.9, 0.9), CFrame.new(0, 1.28, 0), C.Gold, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
 	return body
 end)
 createScrapTemplate("MetalLamp", "Metal Lamp", "Metal", 2, function(m)
-	local base = part(m, "Lamp Base", Vector3.new(0.9, 0.18, 0.9), CFrame.new(0, 0.1, 0), C.Metal, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
-	part(m, "Lamp Stem", Vector3.new(0.18, 1.45, 0.18), CFrame.new(0, 0.9, 0), C.Gold, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
+	local base = part(m, "Lamp Base", Vector3.new(0.18, 0.9, 0.9), CFrame.new(0, 0.1, 0), C.Metal, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
+	part(m, "Lamp Stem", Vector3.new(1.45, 0.18, 0.18), CFrame.new(0, 0.9, 0), C.Gold, Enum.Material.Metal, Enum.PartType.Cylinder, true, true, CFrame.Angles(0, 0, math.rad(90)))
 	part(m, "Lamp Shade", Vector3.new(1.1, 0.55, 1.1), CFrame.new(0, 1.75, 0), C.Cream, Enum.Material.Metal, Enum.PartType.Ball, true, true)
 	return base
 end)
