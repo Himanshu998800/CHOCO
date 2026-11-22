@@ -380,3 +380,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added smooth match health-bar transitions/damage pulse and smoothed overhead zombie health bars. Ambient prop motion now supports foliage sway.
 - Extended the readiness audit and generation guide with the new Studio pass, profile assignment dependency and desktop/mobile review steps.
 - Important: source-only. Roblox Studio has not been run, assets have not been installed into the saved place, and no Play tests, screenshots or mobile performance checks have been performed. Published Roblox animation asset IDs remain blank in PresentationConfig.
+
+
+### Carry and workshop model finish follow-up — 2026-11-22
+- Extended the cinematic detail pass to label and finish the eight carry/survival pickup models, badge the six salvage templates and their generated home props, and add an enamel sign/status jewels to the Town Scrapper.
+- Expanded the static validator to check these visual finishes as well as the previously added road, home, lobby, rig, weapon and chocolate detail.
+- Source-only; verify pickup appearance and ProximityPrompt clearance in Studio after applying the pass.
