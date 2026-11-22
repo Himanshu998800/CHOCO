@@ -51,7 +51,7 @@ local function spend(player, itemId)
 end
 
 local function restore(player, itemId)
-	setCount(player, itemId, countOf(player, itemId) + 1)
+	if isActive(player) then setCount(player, itemId, countOf(player, itemId) + 1) end
 end
 
 local function applyHeal(player, humanoid, amount)
@@ -120,6 +120,7 @@ local function reviveNearby(player, targetUserId)
 	if not ok then warn("[CHOCO] Revival failed to load character:", err); return false, "Revival could not complete" end
 	local deadline = os.clock() + 8
 	while target.Parent and not target.Character and os.clock() < deadline do task.wait(0.1) end
+	if not isActive(player) or not isActive(target) then return false, "The match ended before revival completed" end
 	local revivedCharacter = target.Character
 	if not revivedCharacter then return false, "Revived character did not finish loading" end
 	local revivedHumanoid = revivedCharacter:FindFirstChildOfClass("Humanoid") or revivedCharacter:WaitForChild("Humanoid", 6)
