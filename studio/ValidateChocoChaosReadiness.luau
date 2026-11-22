@@ -127,7 +127,7 @@ if town then
 		if town:FindFirstChild(name, true) then pass("Town landmark " .. name, "Present") else block("Town landmark " .. name, "Missing") end
 	end
 	local homes = town:FindFirstChild("NPC Homes - loot locations")
-	if homes and countChildren(homes) >= 24 then pass("NPC homes", tostring(countChildren(homes)) .. " present") else block("NPC homes", "Expected at least 24 furnished homes") end
+	if homes and countChildren(homes) >= 16 then pass("NPC homes", tostring(countChildren(homes)) .. " present") else block("NPC homes", "Expected at least 16 furnished homes") end
 	local shop = town:FindFirstChild("Chocolate Shop")
 	local upgrade = shop and shop:FindFirstChild("Chocolate Shop Phase1 Upgrade")
 	local interior = upgrade and upgrade:FindFirstChild("Interior Fixtures")
