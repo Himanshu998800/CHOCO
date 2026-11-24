@@ -661,3 +661,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Hardened Town Heart finite health/damage and upgrade-proximity validation, with one-shot defeat handling. Existing approved baseline health values retained; upgrade values remain unset.
 - Source update commit: `c9c8302d9184b5e66aee9d57e592baf3d5e32ac1`.
 - Static source review only; Studio/Play testing remains deferred.
+
+
+### Latest code hardening
+- Added consumable definition/effect validation, safe healing amount checks, and finite teammate-revival position checks.
+- Source update commit: `c84d84e6db6260b86af92fe16044be98c7b2db9e`.
+- Static source checks only; Studio and Play testing remain deferred.
