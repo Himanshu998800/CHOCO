@@ -51,7 +51,7 @@ local function snapshot()
 	}
 end
 local function isParticipant(player)
-	return state.Active and player and state.Participants[player.UserId] == player
+	return state.Active and validPlayer(player) and state.Participants[player.UserId] == player
 end
 
 function Service.GetState() return snapshot() end
@@ -230,11 +230,19 @@ function Service.GetProductionState(player)
 end
 
 function Service.SetPhase(phase, day, bloodMoon, bossNight)
-	state.Phase, state.Day = phase, day or state.Day
-	state.IsBloodMoon, state.IsBossNight = bloodMoon == true, bossNight == true
+	if not state.Active or (phase ~= "Day" and phase ~= "Night") then return false end
+	day = wholeAmount(day, false)
+	if not day or day > Config.Survival.MaximumDay then return false end
+	state.Phase, state.Day = phase, day
+	state.IsBloodMoon = phase == "Night" and bloodMoon == true
+	state.IsBossNight = phase == "Night" and bossNight == true
 	for _, player in pairs(state.Participants) do
-		if player.Parent == Players then player:SetAttribute("MatchDay", state.Day); player:SetAttribute("MatchPhase", phase) end
+		if validPlayer(player) then
+			player:SetAttribute("MatchDay", state.Day)
+			player:SetAttribute("MatchPhase", phase)
+		end
 	end
+	return true
 end
 function Service.End(reason)
 	if not state.Active then return false end
@@ -249,6 +257,7 @@ function Service.End(reason)
 	return true
 end
 function Service.StartFromTeleport(player)
+	if not validPlayer(player) then return false end
 	local joinData = player:GetJoinData()
 	local data = joinData and joinData.TeleportData
 	if type(data) ~= "table" or data.Schema ~= "CHOCO_MATCH_V1" then return false end
@@ -256,7 +265,9 @@ function Service.StartFromTeleport(player)
 	local validMode = false
 	for _, mode in pairs(Config.Matchmaking.PadModes) do if mode.Name == data.Mode then validMode = true break end end
 	if not validMode then return false end
-	local matchId = tostring(data.MatchId or game.JobId)
+	if data.MatchId ~= nil and not validId(data.MatchId) then return false end
+	local matchId = data.MatchId or game.JobId
+	if not validId(matchId) then return false end
 	if state.Active and state.MatchId ~= matchId then return false end
 	if rejoinService then
 		local accepted = rejoinService.MarkPlayerJoined(matchId, player.UserId)
