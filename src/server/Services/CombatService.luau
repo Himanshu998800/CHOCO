@@ -22,6 +22,8 @@ local function getZombieModel(hitInstance, zombieFolder)
 	return nil
 end
 
+local hitFeedbackRemote
+
 local function fire(player, toolName, aimDirection)
 	if type(toolName) ~= "string" or typeof(aimDirection) ~= "Vector3" then return end
 	local match = MatchState.GetState()
@@ -88,12 +90,18 @@ local function fire(player, toolName, aimDirection)
 	local boostMultiplier = tonumber(player:GetAttribute("ChocoDamageBoostMultiplier")) or 1
 	if boostUntil > os.clock() then damage *= math.clamp(boostMultiplier, 1, 2) end
 	zombieHumanoid:TakeDamage(damage)
+	local defeated = zombieHumanoid.Health <= 0
+	if hitFeedbackRemote and player.Parent == Players then
+		hitFeedbackRemote:FireClient(player, defeated)
+	end
 end
 
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local remote = remotes:FindFirstChild("FireWeapon") or Instance.new("RemoteEvent")
 	remote.Name, remote.Parent = "FireWeapon", remotes
+	hitFeedbackRemote = remotes:FindFirstChild("WeaponHitConfirmed") or Instance.new("RemoteEvent")
+	hitFeedbackRemote.Name, hitFeedbackRemote.Parent = "WeaponHitConfirmed", remotes
 	remote.OnServerEvent:Connect(fire)
 	Players.PlayerRemoving:Connect(function(player)
 		local prefix = tostring(player.UserId) .. ":"
