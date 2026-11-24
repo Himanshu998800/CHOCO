@@ -720,3 +720,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Corrected `LootService` to look up weapon combat stats from the existing WeaponRosterConfig map using the reward ToolTemplate ID; the old undefined `stats` reference blocked weapon loot rewards.
 - Invalid or unknown ToolTemplate IDs now fail closed before cloning. No loot weights, rewards or balance values changed.
 - Commit: `4cc44fc27a893d1e4f41cad17a547b05dd79f583`. Static source review only; Roblox Studio/Play/multiplayer tests remain deferred.
+
+
+## Chocolate production interaction safety — 2026-11-24
+
+- Production actions now require a connected, living match participant. Station proximity checks validate BasePart geometry and finite positions/distances; positive whole-number validation rejects non-finite values.
+- No recipes, costs, outputs, prices or payout balance changed. Commit: `505e5fa33de2eb1deb22b5daba2c9398f1c1e385`. Static source review only; Studio/Play/multiplayer tests remain deferred.
