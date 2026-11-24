@@ -788,3 +788,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Upgrade cost and amount remain unconfigured; no new prices or upgrade values were invented.
 - Commit: `c9c8302d9184b5e66aee9d57e592baf3d5e32ac1`.
 - Validation performed: static source checks only. No Roblox Studio, Play, multiplayer, or saved-place testing was performed.
+
+
+## Latest source update — consumable validation
+- `ConsumableService.luau` now validates each consumable definition before granting or using it. Healing amounts, heal-over-time tick counts/durations, and timed boost multipliers/durations must be finite and positive (boost multipliers must exceed 1).
+- Healing rejects invalid amounts/MaxHealth values, and teammate revival checks both characters' root coordinates before distance calculations.
+- Existing consumable effects, inventory stack limit, and balance values were not changed.
+- Commit: `c84d84e6db6260b86af92fe16044be98c7b2db9e`.
+- Validation performed: static source checks only. No Roblox Studio, Play, multiplayer, or saved-place testing was performed.
