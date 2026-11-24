@@ -655,3 +655,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Hardened creature spawn requests, finite combat template stats, and AI target-distance validation in `ZombieService`.
 - Source update commit: `e66b7a135e0d491d3113eae19f8e0a2d12fe2f30`.
 - Source review only; no Roblox Studio or Play testing performed.
+
+
+### Latest code hardening
+- Hardened Town Heart finite health/damage and upgrade-proximity validation, with one-shot defeat handling. Existing approved baseline health values retained; upgrade values remain unset.
+- Source update commit: `c9c8302d9184b5e66aee9d57e592baf3d5e32ac1`.
+- Static source review only; Studio/Play testing remains deferred.
