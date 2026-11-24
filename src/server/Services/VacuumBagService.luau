@@ -27,7 +27,7 @@ local function finiteVector3(value)
 end
 
 local function active(player)
-	if not player or not player:IsA("Player") or player.Parent ~= Players then return false end
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
 	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
 end
