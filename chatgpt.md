@@ -833,3 +833,12 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Teleport initialization now rejects invalid/departed Player references and malformed supplied MatchId values rather than coercing arbitrary data into a session identifier.
 - Existing match schedules, difficulty/mode choices, economy and balance values were not changed. Static source inspection only; no Studio/Play/multiplayer tests or saved-place integration were performed.
 - Source commit: `b4db6d2cdf9cb2ff7e8fa065e151755a2388f9d0`.
+
+
+### Vacuum Bag capture and release validation — 2026-11-24
+
+- Hardened `src/server/Services/VacuumBagService.luau` to require a connected Player and a living character with a valid HumanoidRootPart for capture and release actions.
+- Added finite Vector3 checks for player/head/target positions, line-of-sight ray directions, release offsets and ground hit positions; invalid or unavailable range settings fail closed.
+- Existing capture roster, capacity, cooldowns, release boundaries, teammate spacing and creature eligibility remain unchanged. No combat stats or balance values were added.
+- Static source inspection only; no Studio execution, Play/multiplayer tests or saved-place integration performed. Roblox Studio testing remains deferred.
+- Source commits: `9d65c8e4381ecc57356a38fae73001bc643e7140` and `0c1f7be1cd41428d3c422491194f0238e55beff5`.
