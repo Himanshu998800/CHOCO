@@ -247,9 +247,9 @@ function Service.ConsumeChocolateStock(itemId, amount)
 	return true
 end
 function Service.GetProductionState(player)
-	if not validPlayer(player) then
-		return {TeamResources = copyMap(state.TeamResources), CreatureDrops = copyMap(state.CreatureDrops), PlayerChocolate = {}, ChocolateStock = copyMap(state.ChocolateStock)}
-	end
+	-- Production inventory is match-private. Never expose shared resources or stock
+	-- to lobby players, spectators, departed players, or arbitrary remote callers.
+	if not isParticipant(player) then return nil end
 	return {
 		TeamResources = copyMap(state.TeamResources),
 		CreatureDrops = copyMap(state.CreatureDrops),
