@@ -4,6 +4,29 @@ local Data = require(script.Parent.PlayerDataService)
 local Service = {}
 local applying = {}
 
+local function queueApply(player, retries)
+	task.defer(function()
+		if not player or player.Parent ~= Players
+			or not player:GetAttribute("ProfileLoaded")
+			or player:GetAttribute("ChocoChaosCustomCharacter") then
+			return
+		end
+		local selected = player:GetAttribute("SelectedCharacter")
+		if type(selected) ~= "string" or selected == "" or not Data.OwnsCharacter(player, selected) then
+			return
+		end
+		local ok = Service.Apply(player)
+		if not ok and retries > 0 then
+			task.delay(0.35, function()
+				if player.Parent == Players and player.Character
+					and not player.Character:GetAttribute("ChocoChaosCustomCharacter") then
+					queueApply(player, retries - 1)
+				end
+			end)
+		end
+	end)
+end
+
 function Service.Apply(player)
 	if not player or not player:IsA("Player") or player.Parent ~= Players then
 		return false, "Player is not connected"
@@ -57,12 +80,15 @@ function Service.Init()
 			if player:GetAttribute("SelectedCharacter") or not player:GetAttribute("ProfileLoaded") then return end
 			local profile = Data.GetProfile(player)
 			local firstOwned = profile and profile.PurchasedCharacters[1]
-			if firstOwned then player:SetAttribute("SelectedCharacter", firstOwned); task.defer(Service.Apply, player) end
+			if firstOwned then
+				player:SetAttribute("SelectedCharacter", firstOwned)
+				queueApply(player, 3)
+			end
 		end
 		player:GetAttributeChangedSignal("ProfileLoaded"):Connect(applyOwned)
 		player.CharacterAdded:Connect(function(character)
 			if character:GetAttribute("ChocoChaosCustomCharacter") then return end
-			task.defer(function() Service.Apply(player) end)
+			queueApply(player, 3)
 		end)
 		task.defer(applyOwned)
 	end
