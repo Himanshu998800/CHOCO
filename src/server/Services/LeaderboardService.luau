@@ -5,7 +5,7 @@ local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
 local BoardConfig = require(ReplicatedStorage.ChocoChaosShared.Config.LeaderboardConfig)
 
 local Service = {}
-local stores, nameCache, locks = {}, {}, {}
+local stores, nameCache, locks, requestTimes = {}, {}, {}, {}
 
 local function finiteNumber(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
@@ -124,9 +124,21 @@ function Service.Init()
 		remote.Parent = folder
 	end
 	remote.OnServerInvoke = function(player, key)
+		if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
+			return nil, "Invalid request"
+		end
 		if type(key) ~= "string" then return nil, "Invalid request" end
+		local now = os.clock()
+		local previous = requestTimes[player]
+		if previous and now - previous < 2 then
+			return nil, "Please wait before refreshing the leaderboard"
+		end
+		requestTimes[player] = now
 		return Service.GetTop(key, Config.Leaderboards.PageSize)
 	end
+	Players.PlayerRemoving:Connect(function(player)
+		requestTimes[player] = nil
+	end)
 end
 
 return Service
