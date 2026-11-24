@@ -831,3 +831,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - `MarkPlayerLeft` now verifies that the leaving user belongs to the session, rejects malformed active-user collections (including invalid or duplicate IDs), and derives `EmptySince` from the authoritative filtered `ActiveUserIds` list rather than trusting the caller-supplied remaining-player count.
 - Existing session capacity, TTL, heartbeat, grace period, rejoin routing and gameplay behavior are unchanged. Static source inspection only; no MemoryStore, teleport, Studio, Play, multiplayer or saved-place tests were performed.
 - Source commit: `9bc691d60ff86d5b5f7776b98eae8f13958f70ea`.
+
+
+## Production inventory access control — 2026-11-24
+
+- Restricted `MatchStateService.GetProductionState` to connected players registered as participants in the currently active match. Lobby players, spectators, departed players and invalid remote callers now receive no shared production snapshot.
+- Updated `ChocolateProductionService.GetProductionState` to return a controlled unavailable response when the match-state service denies access, rather than dereferencing a missing snapshot.
+- This closes a remote-query information leak affecting shared team resources, creature drops and chocolate stock. It does not change inventory, crafting, sales, prices, match eligibility or economy rules.
+- Source commits: `71f46dd0eb000ae32886d4fe2fb858f3ded0061f` and `19c51364b541a597d655c0a1e3fbade071fee924`. Static source inspection only; no Studio, Play, multiplayer or saved-place tests were performed.
