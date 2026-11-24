@@ -929,3 +929,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Character selection now restores the previous SelectedCharacter attribute if applying the newly selected appearance fails, preventing the saved selection state from drifting away from the character currently in use.
 - Corrected catalog availability to use an explicit true template-readiness result. Existing catalog entries, ownership, unlocks, prices and progression remain unchanged.
 - Source commits: `ac7febb200d5fcf03b0ec473ae9b993ae0ee4157` and `1ea072a88a81f09cfadbe5c3d454eb3dccefef2a`. Static source inspection only; no Studio, Play, respawn, multiplayer, DataStore or saved-place tests were performed.
+
+
+## Owned character appearance retry reliability — 2026-11-24
+
+- Added a bounded retry path in `src/server/Services/CharacterAppearanceService.luau` for owned-character appearance application after profile load and character respawn. Transient failures such as the character not being ready or another swap already being in progress are retried up to three times with a short delay.
+- Retries stop when the player disconnects, the profile is not loaded, the selected character is not owned, or the current character is already the custom rig. The existing in-progress guard and failure-safe clone cleanup remain in place.
+- Existing character ownership, selected character, templates and shop rules are unchanged. No gameplay values or unlocks were changed.
+- Source commits: `e6d40713f786aedfef06a8e24f6a49646653fd19` and `0cd87b9522ad272e40c7b2d11aece8421b52e587`. Static source inspection only; no Studio, Play, respawn, multiplayer or saved-place tests were performed.
