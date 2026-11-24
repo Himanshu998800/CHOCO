@@ -7,7 +7,17 @@ local Data = require(script.Parent.PlayerDataService)
 local Appearance = require(script.Parent.CharacterAppearanceService)
 
 local Service = {}
+
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function validPlayer(player)
+	return player ~= nil and player:IsA("Player") and player.Parent == Players
+end
+
 local function nearShop(player)
+	if not validPlayer(player) then return false end
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = root and root:FindFirstChild("Town")
 	local lobby = root and root:FindFirstChild("Lobby")
@@ -17,12 +27,20 @@ local function nearShop(player)
 	return shop and humanoidRoot and (humanoidRoot.Position - shop:GetPivot().Position).Magnitude <= 40
 end
 local function templateReady(item)
+	if type(item) ~= "table" or type(item.Template) ~= "string"
+		or #item.Template == 0 or #item.Template > 64 then
+		return false
+	end
 	local folder = ServerStorage:FindFirstChild("ChocoChaosCharacterTemplates")
 	local model = folder and folder:FindFirstChild(item.Template)
-	return model and model:IsA("Model") and model:FindFirstChildOfClass("Humanoid") and model:FindFirstChild("HumanoidRootPart")
+	local humanoidRoot = model and model:FindFirstChild("HumanoidRootPart")
+	return model ~= nil and model:IsA("Model")
+		and model:FindFirstChildOfClass("Humanoid") ~= nil
+		and humanoidRoot ~= nil and humanoidRoot:IsA("BasePart")
 end
 
 function Service.GetCatalog(player)
+	if not validPlayer(player) then return {} end
 	local result = {}
 	for id, item in pairs(Catalog.Characters) do
 		table.insert(result, {
@@ -36,29 +54,42 @@ function Service.GetCatalog(player)
 end
 
 function Service.Purchase(player, id)
+	if not validPlayer(player) then return false, "Player is not connected" end
+	if type(id) ~= "string" or #id == 0 or #id > 64 then return false, "Invalid character selection" end
 	if not nearShop(player) then return false, "Go to the Character Shop" end
 	local item = Catalog.Characters[id]
 	if type(item) ~= "table" or GameConfig.ApprovedCharacters[id] ~= true then return false, "Character is not approved" end
 	if Data.OwnsCharacter(player, id) then return false, "You already own this character" end
 	if not templateReady(item) then return false, "Character rig asset is unavailable" end
-	if type(item.Price) ~= "number" or item.Price <= 0 or item.Price ~= math.floor(item.Price) then return false, "Character price is not configured" end
+	if not finiteNumber(item.Price) or item.Price <= 0 or item.Price ~= math.floor(item.Price) then return false, "Character price is not configured" end
 	local paid, message = Data.TrySpendChocoCoins(player, item.Price)
 	if not paid then return false, message end
 	local recorded, recordMessage = Data.RecordPurchasedCharacter(player, id)
 	if not recorded then Data.AddChocoCoins(player, item.Price, false); return false, recordMessage end
 	player:SetAttribute("SelectedCharacter", id)
-	Appearance.Apply(player)
+	local applied = Appearance.Apply(player)
+	if not applied then
+		-- Ownership and payment are committed; keep the selection so the
+		-- CharacterAdded retry can apply it after the character is ready.
+		return true, "Character purchased; appearance will retry when your character is ready"
+	end
 	return true, "Character purchased"
 end
 
 function Service.Select(player, id)
+	if not validPlayer(player) then return false, "Player is not connected" end
+	if type(id) ~= "string" or #id == 0 or #id > 64 then return false, "Invalid character selection" end
 	local item = Catalog.Characters[id]
 	if type(item) ~= "table" or not Data.OwnsCharacter(player, id) then return false, "Character is not owned" end
 	if not nearShop(player) then return false, "Go to the Character Shop" end
 	if not templateReady(item) then return false, "Character rig asset is unavailable" end
+	local previousSelection = player:GetAttribute("SelectedCharacter")
 	player:SetAttribute("SelectedCharacter", id)
 	local ok, message = Appearance.Apply(player)
-	if not ok then return false, message end
+	if not ok then
+		player:SetAttribute("SelectedCharacter", previousSelection)
+		return false, message
+	end
 	return true, "Character selected"
 end
 
