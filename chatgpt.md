@@ -771,3 +771,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Turret ammo rule validation also rejects non-finite values. Existing configured balance values and gameplay costs were not changed.
 - Commit: `3de636bc13fb72a323c14d6f7e3dc9518031a2ae`.
 - Validation performed: source-level review only. No Roblox Studio execution, Play tests, multiplayer tests, or saved-place integration were performed, per owner instruction.
+
+
+## Latest source update — creature spawn and AI validation
+- `ZombieService.luau` now rejects spawn requests with a non-string creature name or non-finite/invalid Vector3 spawn position before cloning a template.
+- Creature combat templates must provide finite positive MaxHealth, MoveSpeed, AttackDamage, AttackRange, and AttackCooldown values. The AI also ignores non-finite computed target distances.
+- This is input/configuration hardening only: no creature stats, pathfinding cadence, damage balance, wave schedule, or boss schedule were changed.
+- Commit: `e66b7a135e0d491d3113eae19f8e0a2d12fe2f30`.
+- Validation performed: source-level checks only. Roblox Studio, Play, multiplayer, and saved-place testing remain deferred until requested.
