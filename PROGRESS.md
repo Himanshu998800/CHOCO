@@ -703,3 +703,13 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Existing capture roster, capacity, cooldowns, release boundaries, teammate spacing and creature eligibility remain unchanged. No combat stats or balance values were added.
 - Static source inspection only; no Studio execution, Play/multiplayer tests or saved-place integration performed. Roblox Studio testing remains deferred.
 - Source commits: `9d65c8e4381ecc57356a38fae73001bc643e7140` and `0c1f7be1cd41428d3c422491194f0238e55beff5`.
+
+
+### Carry inventory and dropped pickup validation — 2026-11-24
+
+- Hardened `src/server/Services/CarryInventoryService.luau` so inventory mutations require a connected Player in the active match and finite positive whole-number item amounts.
+- Hand-slot drop requests are bounded by the configured stack limit; invalid slot indices and non-finite amounts are rejected.
+- Dropping now requires a living character, valid root/forward vectors and a finite positive drop distance before creating a world pickup.
+- Pickup collection rechecks active-match eligibility. Existing slot counts, stack limits, categories, sack behavior and item balance are unchanged.
+- Static source inspection only; no Studio execution, Play/multiplayer tests or saved-place integration performed. Roblox Studio testing remains deferred.
+- Source commits: `f955c57ba372347f18a4e68a573b1127fd783850` and `3a3b39181b8d52c79b4c4eb0e9703f3e81527e01`.
