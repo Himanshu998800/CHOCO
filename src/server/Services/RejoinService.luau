@@ -65,8 +65,26 @@ local function findSession(userId)
 end
 
 function Service.CreateSession(matchId, accessCode, privateServerId, placeId, difficulty, mode, players)
-	local userIds = {}
-	for _, player in ipairs(players) do table.insert(userIds, player.UserId) end
+	placeId = positiveWhole(placeId)
+	if type(matchId) ~= "string" or matchId == "" or #matchId > 128
+		or type(accessCode) ~= "string" or accessCode == ""
+		or type(privateServerId) ~= "string" or privateServerId == ""
+		or not placeId or type(difficulty) ~= "string" or difficulty == "" or #difficulty > 32
+		or type(mode) ~= "string" or mode == "" or #mode > 32
+		or type(players) ~= "table" or #players < 1 or #players > 4 then
+		return false
+	end
+
+	local userIds, seen = {}, {}
+	for _, player in ipairs(players) do
+		if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players
+			or not positiveWhole(player.UserId) or seen[player.UserId] then
+			return false
+		end
+		seen[player.UserId] = true
+		table.insert(userIds, player.UserId)
+	end
+
 	local session = {
 		MatchId = matchId, AccessCode = accessCode, PrivateServerId = privateServerId,
 		PlaceId = placeId, Difficulty = difficulty, Mode = mode, UserIds = userIds,
@@ -86,6 +104,10 @@ function Service.CreateSession(matchId, accessCode, privateServerId, placeId, di
 end
 
 function Service.MarkPlayerJoined(matchId, userId)
+	userId = positiveWhole(userId)
+	if type(matchId) ~= "string" or matchId == "" or #matchId > 128 or not userId then
+		return false
+	end
 	local accepted = false
 	local ok, result = pcall(function()
 		return sessions:UpdateAsync(matchId, function(old)
@@ -126,6 +148,11 @@ function Service.MarkPlayerJoined(matchId, userId)
 end
 
 function Service.MarkPlayerLeft(matchId, userId, remainingUserIds)
+	userId = positiveWhole(userId)
+	if type(matchId) ~= "string" or matchId == "" or #matchId > 128
+		or not userId or type(remainingUserIds) ~= "table" then
+		return false
+	end
 	local ok, err = pcall(function()
 		sessions:UpdateAsync(matchId, function(old)
 			if type(old) ~= "table" or old.Closed then return nil end
