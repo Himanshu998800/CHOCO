@@ -992,3 +992,10 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Queue wall updates now tolerate a missing/removed wall container. Queue-slot and queue-exit character movement validate the live character, Humanoid and HumanoidRootPart, protect pivot/CFrame operations, and fail safely if the pad geometry or character changes during the operation.
 - Existing queue modes, party capacities, countdowns, host/difficulty rules, teleport behavior, movement offsets and match balance remain unchanged.
 - Source commit: `ef8b68d9c5f2b9ed08f057cbb217ef0e4680c74f`. Static source inspection only; no Roblox Studio, Play, teleport, multiplayer or saved-place tests were run.
+
+
+## Profile load disconnect race fix — 2026-11-24
+
+- Fixed a profile-loading race in `src/server/Services/PlayerDataService.luau`: if a player disconnects while the yielding DataStore lock/acquisition request is in flight, the service now avoids attaching a profile to the departed Player and attempts to release the session lock it just acquired.
+- The lock release is conditional on the stored session still belonging to this server, so it does not clear a newer server's lock. Existing profile fields, currency, progression, retry behavior and session-lock duration are unchanged.
+- Source commit: `1840fd906e82a7b5a1644909c1e2814e1e5c77b5`. Static source inspection only; no DataStore live tests, Studio, Play, multiplayer or saved-place tests were run.
