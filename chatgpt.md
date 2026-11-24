@@ -779,3 +779,12 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - This is input/configuration hardening only: no creature stats, pathfinding cadence, damage balance, wave schedule, or boss schedule were changed.
 - Commit: `e66b7a135e0d491d3113eae19f8e0a2d12fe2f30`.
 - Validation performed: source-level checks only. Roblox Studio, Play, multiplayer, and saved-place testing remain deferred until requested.
+
+
+## Latest source update — Town Heart health safety
+- `TownHeartService.luau` now validates finite health/damage values and finite player/root positions before applying damage or accepting an upgrade proximity check.
+- Invalid/non-finite configured maximum or initial health values fall back to safe configured defaults before clamping; the approved baseline remains 100 starting health and 1000 maximum health.
+- Town Heart defeat handling is now one-shot: reaching zero health fires the destruction event and ends the match only once, even if additional damage calls arrive.
+- Upgrade cost and amount remain unconfigured; no new prices or upgrade values were invented.
+- Commit: `c9c8302d9184b5e66aee9d57e592baf3d5e32ac1`.
+- Validation performed: static source checks only. No Roblox Studio, Play, multiplayer, or saved-place testing was performed.
