@@ -573,3 +573,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Checks price validity, consumable definition links, weapon roster/stat links, and the actual Tool templates expected by `ShopService` in `ServerStorage.ChocoChaosWeaponTools`.
 - Reports unlisted consumables and missing assets without changing project data. Draft shop prices remain subject to owner balance review.
 - Source-authored only; not executed in Studio and no Play tests performed.
+
+
+### Local weapon trail and impact feedback — 2026-11-24
+
+- Updated `src/client/ChocoChaosWeaponController.client.luau` with a short-lived, locally rendered neon candy trail from the equipped Tool toward the player's aim direction.
+- Added a small expanding impact flash when the local cosmetic ray hits world geometry or a creature. Color follows the existing weapon class palette; melee keeps its separate slash effect.
+- Cosmetic raycasts exclude the local character/tool and do not apply damage, change targets, or replace the server-authoritative `FireWeapon` raycast. Server combat validation remains unchanged.
+- Effects are anchored, non-collidable, non-touchable, non-queryable, shadow-free and cleaned up with Debris. Range is clamped for visual work only.
+- Source authored and statically inspected; not synced into Studio, visually inspected, or Play-tested. The saved `.rbxl` remains unchanged.
