@@ -242,3 +242,13 @@ After syncing the source tree and applying the base generators, run `studio/Phas
 Recommended order: sync source; run the existing chocolate, creature, customer, carry/salvage and fantasy prop generators as needed; ensure the current Town/Chocolate Shop/Lobby construction passes are already installed; run `PolishChocoChaos3DAssetModels` and `PolishWeaponDefenseVisuals`; run `Phase1PremiumVisualPass`; run `Phase1CinematicDetailPass`; run `Phase1UltimateAssetRealismPass`; then run the read-only `ValidateChocoChaos3DAssets` validator. Inspect all model groups in close-up before release.
 
 Do not run `BuildPhase1.luau` on the existing saved scene. The ultimate pass adds only its own detail folders and non-collidable visuals; it does not modify game balance or original map geometry. The result is high-detail stylized 3D built from Roblox geometry and materials, not bespoke photoreal meshes or PBR texture maps.
+
+## Second-stage 3D craftsmanship finish
+
+After studio/Phase1UltimateAssetRealismPass.luau has completed, run:
+
+1. studio/Phase1PhotorealCraftsmanshipPass.luau — adds the second geometry/detail layer to chocolate, healing/supply models, all generated rigs, candy-fantasy props, carry gear, salvage furniture, defenses, workshop machines, bakery fixtures, Crafting Table and Town Scrapper.
+2. studio/ValidateChocoChaosCraftsmanship.luau — read-only coverage and interaction-safety validator.
+
+This pass is rerunnable and only owns its ChocoChaosCraftsmanshipOwner folders. It does not change existing hitboxes, prompts, collisions, weapon values, recipes, rewards, inventory, map layout or the saved RBXL checkpoint. It uses native Roblox geometry and materials; it does not create imported photoreal meshes or PBR textures. Visually inspect each family in Studio before Play testing.
+

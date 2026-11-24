@@ -528,3 +528,11 @@ Then run `studio/ValidateChocoChaos3DAssets.luau` to check every asset family an
 The models are improved using Roblox primitive geometry, built-in materials and surface labels. Describe them as high-detail stylized 3D until the owner has inspected them in Studio; this pass does not supply custom mesh assets or authored PBR texture maps.
 
 The final asset pass clears its own prior detail folder before measuring model bounds, so repeated runs do not grow/shift successive detail layers. It also covers the visible salvage furniture clones placed in NPC homes, not just the ServerStorage templates.
+
+## Second-stage 3D craftsmanship pass — 2026-11-24
+- Added `studio/Phase1PhotorealCraftsmanshipPass.luau` after the previous ultimate detail pass. It is additive and rerunnable, and clears only its own `ChocoChaosCraftsmanshipOwner` folders.
+- Added a second geometry layer to the full 100 chocolates (presentation trays, rim/foot details, style-specific ganache/shell/wafers/praline/pearls), eight healing/supply models (gauze winding, case hardware, potion glass/liquid/seals/labels), generated rigs (tailoring, buttons, cuffs, shoulder and face details), candy-fantasy props, carry equipment, salvage furniture, defenses, workshop machines, bakery and Crafting Table.
+- Added a read-only validator at `studio/ValidateChocoChaosCraftsmanship.luau` for group coverage and decorative collision/touch/query flags.
+- All new pieces are decorative and use native Roblox Parts and built-in materials. Fantasy Tool props remain explicitly non-functional in real-world terms.
+- Do not describe these as photoreal imported meshes or PBR textures. No Roblox Studio execution, visual inspection, Play test, or saved RBXL change has been done in this source-only pass.
+

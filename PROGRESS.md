@@ -481,3 +481,15 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Source authored and statically checked; not yet run in Roblox Studio. No claim of photorealism or runtime success until the place is synced, visually inspected and tested.
 
 - Follow-up review made the detail pass fully rerunnable without growing model bounds and extended the salvage detailing to the furniture clones already placed inside NPC homes.
+
+### Second-stage 3D model craftsmanship — 2026-11-24
+
+- Added studio/Phase1PhotorealCraftsmanshipPass.luau as a separate rerunnable detail layer after the existing ultimate model pass.
+- Enhanced all 100 chocolates with individual tray bases, brass lips/feet, maker details and style-specific ganache, shell, wafer, praline or pearl geometry.
+- Enhanced eight healing/supply models with gauze winding, case edges/hinges/rivets, potion stopper/glass/liquid/label details and a clearly fictional sugar-cell crate finish.
+- Added tailored outerwear seams, buttons, shoulder pieces, cuffs and small face accents to all generated character, customer, zombie and boss rigs.
+- Added strongly candy-fantasy, non-functional ornamental geometry to generated weapon-like props; no real-world loading, trigger, chamber or firing mechanisms are created.
+- Added stitching/buckles to carry gear, wood/metal finish to salvage furniture, pedestal armour to defenses, and dimensional fittings to mixer/scrapper stations, bakery machinery and Crafting Table.
+- Added studio/ValidateChocoChaosCraftsmanship.luau to check required model-family coverage and ensure every new detail part is non-collidable, non-touchable and non-queryable.
+- Updated the 3D generation guide and installation order. Source-only: Roblox Studio execution, visual inspection, Play testing and saved RBXL changes have not been performed. Result should be described as high-detail stylized Roblox 3D, not photoreal imported meshes/PBR.
+

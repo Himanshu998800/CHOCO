@@ -203,3 +203,14 @@ The pass owns only its uniquely named `ChocoChaosUltimate...` detail folders. It
 Run `studio/ValidateChocoChaos3DAssets.luau` after applying the pass. It is read-only and reports coverage for each model family and confirms every part created by the ultimate pass has its interaction flags disabled.
 
 The pass uses Roblox primitive geometry, built-in materials and SurfaceGui enamel plaques. It does not create external mesh files or PBR texture maps; Studio viewport inspection is still required before describing the assets as photorealistic.
+
+## Second-stage model craftsmanship pass
+
+After the current high-detail studio/Phase1UltimateAssetRealismPass.luau has been applied, run studio/Phase1PhotorealCraftsmanshipPass.luau in Studio Edit mode. This is a separate additive pass and refreshes only folders carrying the ChocoChaosCraftsmanshipOwner ownership attribute.
+
+It adds layered display trays and model-specific ganache/shell detailing to the full 100-item chocolate catalogue; dimensional gauze, case hardware, bottle glass and liquid presentation to all eight supplies; tailored seams, cuffs, buttons and small face accents to the generated character/customer/zombie/boss rigs; stronger abstract candy-fantasy shapes to generated Tool props; reinforced stitching to carry equipment; wood/metal finishing to salvage furniture; and console, gauge, bowl, oven and crafting-bench fittings to the workshop.
+
+Recommended final sequence: run all required base generators; run the existing model polish, Premium and Cinematic passes; run Phase1UltimateAssetRealismPass.luau; run Phase1PhotorealCraftsmanshipPass.luau; then run ValidateChocoChaosCraftsmanship.luau. Rerunning the craftsmanship pass clears only its own previous detail folders before rebuilding them. Do not run the blank-place BuildPhase1.luau on the tracked saved scene.
+
+These are higher-detail stylized Roblox 3D models made from Part geometry and built-in materials, not photoreal imported meshes or custom PBR texture assets. The new geometry is decorative and is explicitly excluded from collision, touch and query. Studio application and visual inspection are still required.
+
