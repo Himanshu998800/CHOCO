@@ -679,3 +679,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added finite whole-number checks and overflow-safe counter updates across match cash, team resources, drops, chocolate inventory/stock and crafted defenses.
 - Team resource costs are fully validated before any deduction; player getters safely handle invalid/departed references.
 - No reward, recipe, resource or balance values changed. Source review only; Studio/Play testing remains deferred.
+
+
+### Loot reward and search reliability — 2026-11-24
+- Added finite loot-weight/reward validation, living-player eligibility and safe finite-distance/model checks.
+- Hardened weapon reward preparation/delivery and made failed reward grants release the searched-location marker.
+- Existing loot tables and balance unchanged. Source review only; Studio/Play tests remain deferred.
