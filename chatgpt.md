@@ -860,3 +860,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - ToolTemplate IDs are now checked for a non-empty bounded string, and missing roster entries fail closed before any Tool is cloned or delivered.
 - No weapon stats, reward tables, drop weights, prices or balance values were changed.
 - Source commit: `4cc44fc27a893d1e4f41cad17a547b05dd79f583`. Static source inspection only; no Roblox Studio, Play, multiplayer or saved-place tests were run.
+
+
+## Chocolate production interaction hardening — 2026-11-24
+
+- Hardened `ChocolateProductionService` so processing, mixing and restocking require a connected Player who is an active match participant with a living Humanoid.
+- Station proximity now verifies valid BasePart geometry and finite player/station coordinates and distance before allowing an interaction. Shared count validation now rejects NaN and infinite values.
+- Existing production recipes, output amounts, material costs, restock behavior, sale prices and payout rules were not changed.
+- Source commit: `505e5fa33de2eb1deb22b5daba2c9398f1c1e385`. Static source inspection only; no Roblox Studio, Play, multiplayer or saved-place tests were run.
