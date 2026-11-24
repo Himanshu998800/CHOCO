@@ -30,6 +30,7 @@ end
 local stateRemote = getRemote("QueueStateChanged", "RemoteEvent")
 local leaveQueueRemote = getRemote("LeaveQueue", "RemoteEvent")
 local chooseDifficulty = getRemote("ChooseQueueDifficulty", "RemoteFunction")
+local controlQueueRemote = getRemote("ControlQueue", "RemoteEvent")
 
 local SLOT_OFFSETS = {
 	Vector3.new(-7, 0, -7), Vector3.new(7, 0, -7),
@@ -57,6 +58,7 @@ local function queuePayload(queue, queued)
 		Difficulty = queue.difficulty,
 		Countdown = queue.deadline and math.max(0, math.ceil(queue.deadline - os.clock())) or nil,
 		Launching = queue.launching == true,
+		Started = queue.started == true,
 		Error = queue.error,
 		Players = names,
 		Queued = queued == true,
@@ -97,22 +99,8 @@ local function publish(queue)
 		send(player, playerPayload)
 	end
 
-	if queue.title then
-		queue.title.Text = string.upper(queue.mode.Name) .. " MODE"
-	end
-	if queue.status then
-		if queue.error then
-			queue.status.Text = queue.error
-		elseif queue.launching then
-			queue.status.Text = "DEPLOYING " .. string.upper(queue.mode.Name) .. "..."
-		elseif payload.Count == 0 then
-			queue.status.Text = "TOUCH TO JOIN • " .. string.upper(queue.mode.Name) .. " • " .. queue.mode.Capacity .. " MAX"
-		elseif not queue.difficulty then
-			queue.status.Text = string.format("%d/%d • HOST: CHOOSE DIFFICULTY", payload.Count, payload.Capacity)
-		else
-			queue.status.Text = string.format("%d/%d • %s • %ss", payload.Count, payload.Capacity, queue.difficulty, payload.Countdown or 0)
-		end
-	end
+	-- Queue state is delivered only through the player's screen GUI; no floating pad sign.
+
 end
 
 local function setWalls(queue, active)
@@ -190,7 +178,7 @@ local function makeBillboard(floor, mode)
 end
 
 local function launch(queue)
-	if queue.launching or #queue.players == 0 or not queue.difficulty then return end
+	if queue.launching or #queue.players == 0 or not queue.difficulty or not queue.started then return end
 	if not Config.Matchmaking or type(Config.Matchmaking.MatchPlaceId) ~= "number" or Config.Matchmaking.MatchPlaceId <= 0 then
 		queue.error = "MATCH PLACE ID NOT SET • QUEUE IS READY"
 		publish(queue)
@@ -274,7 +262,7 @@ local function launch(queue)
 end
 
 startCountdown = function(queue)
-	if queue.launching or #queue.players == 0 or not queue.difficulty then return end
+	if queue.launching or #queue.players == 0 or not queue.difficulty or not queue.started then return end
 	queue.token += 1
 	local token = queue.token
 	queue.deadline = os.clock() + (Config.Matchmaking.CountdownSeconds or 20)
@@ -327,11 +315,7 @@ local function addPlayer(queue, player)
 	setWalls(queue, true)
 	moveToSlot(queue, player)
 
-	if queue.difficulty and (not queue.deadline or os.clock() >= queue.deadline) then
-		startCountdown(queue)
-	else
-		publish(queue)
-	end
+	publish(queue)
 end
 
 local function removePlayer(player, moveOut, force)
@@ -356,6 +340,7 @@ local function removePlayer(player, moveOut, force)
 	if #queue.players == 0 then
 		queue.token += 1
 		queue.deadline = nil
+		queue.started = false
 		queue.difficulty = nil
 		queue.error = nil
 		queue.launching = false
@@ -363,6 +348,7 @@ local function removePlayer(player, moveOut, force)
 	elseif wasHost then
 		queue.token += 1
 		queue.deadline = nil
+		queue.started = false
 		queue.difficulty = nil
 		queue.error = nil
 	end
@@ -415,19 +401,14 @@ function Service.Init()
 				local floor = model:FindFirstChild("Square Pad Floor")
 				local sign = model:FindFirstChild("Queue Status Sign")
 				assert(join and join:IsA("BasePart") and walls and floor and floor:IsA("BasePart"), "Queue pad missing required parts: " .. model.Name)
-
-				local leavePrompt = sign and sign:FindFirstChildOfClass("ProximityPrompt")
-				if sign and not leavePrompt then
-					leavePrompt = Instance.new("ProximityPrompt")
-					leavePrompt.Parent = sign
-				end
-				if leavePrompt then
-					leavePrompt.Name = "LeaveQueuePrompt"
-					leavePrompt.ActionText = "Leave Queue"
-					leavePrompt.ObjectText = mode.Name .. " Queue"
-					leavePrompt.HoldDuration = 0
-					leavePrompt.MaxActivationDistance = 12
-					leavePrompt.RequiresLineOfSight = false
+				-- Retire old physical status signage/prompts. Queue controls live in the player's GUI.
+				if sign then sign:Destroy() end
+				for _, descendant in ipairs(model:GetDescendants()) do
+					if descendant:IsA("BillboardGui") or descendant:IsA("SurfaceGui") then
+						descendant:Destroy()
+					elseif descendant:IsA("ProximityPrompt") then
+						descendant:Destroy()
+					end
 				end
 
 				local joinPrompt = join:FindFirstChild("JoinQueuePrompt")
@@ -446,7 +427,6 @@ function Service.Init()
 				joinPrompt.MaxActivationDistance = 12
 				joinPrompt.RequiresLineOfSight = false
 
-				local title, status = makeBillboard(floor, mode)
 				local queue = {
 					index = index,
 					mode = mode,
@@ -456,8 +436,7 @@ function Service.Init()
 					floor = floor,
 					players = {},
 					token = 0,
-					title = title,
-					status = status,
+					started = false,
 				}
 				queues[index] = queue
 				model:SetAttribute("QueueMode", mode.Name)
@@ -482,13 +461,6 @@ function Service.Init()
 				joinPrompt.Triggered:Connect(function(player)
 					addPlayer(queue, player)
 				end)
-				if leavePrompt then
-					leavePrompt.Triggered:Connect(function(player)
-						if queueByPlayer[player] == queue then
-							removePlayer(player, true)
-						end
-					end)
-				end
 				registered += 1
 				publish(queue)
 			end
@@ -510,13 +482,36 @@ function Service.Init()
 
 		queue.difficulty = difficulty
 		queue.error = nil
-		if not queue.deadline or os.clock() >= queue.deadline then
-			startCountdown(queue)
-		else
-			publish(queue)
-		end
+		queue.started = false
+		queue.deadline = nil
+		queue.token += 1
+		publish(queue)
 		return true, "Difficulty selected"
 	end
+
+	controlQueueRemote.OnServerEvent:Connect(function(player, action)
+		local queue = queueByPlayer[player]
+		if not queue or queue.host ~= player or queue.launching then return end
+		if action == "Start" then
+			if not queue.difficulty then
+				sendError(player, queue.index, queue.mode, "SELECT A DIFFICULTY FIRST", queue)
+				return
+			end
+			if #queue.players ~= queue.mode.Capacity then
+				sendError(player, queue.index, queue.mode, "WAIT FOR A FULL PARTY", queue)
+				return
+			end
+			queue.started = true
+			queue.error = nil
+			startCountdown(queue)
+		elseif action == "Cancel" then
+			queue.started = false
+			queue.deadline = nil
+			queue.token += 1
+			queue.error = nil
+			publish(queue)
+		end
+	end)
 
 	leaveQueueRemote.OnServerEvent:Connect(function(player)
 		removePlayer(player, true)
