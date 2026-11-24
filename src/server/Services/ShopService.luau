@@ -12,20 +12,52 @@ local weaponStats = {}
 for _, entry in ipairs(WeaponRoster.Weapons) do
 	if type(entry.Id) == "string" then weaponStats[entry.Id] = entry end
 end
-local function active(player)
-	local state = MatchState.GetState()
-	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
 end
+
+local function active(player)
+	if not player or player.Parent ~= Players then return false end
+	local state = MatchState.GetState()
+	if not state.Active or table.find(MatchState.GetParticipants(), player) == nil then return false end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
+end
+
 local function nearShop(player, modelName)
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = root and root:FindFirstChild("Town")
 	local model = town and town:FindFirstChild(modelName)
 	local character = player.Character
 	local humanoidRoot = character and character:FindFirstChild("HumanoidRootPart")
-	return model and humanoidRoot and (humanoidRoot.Position - model:GetPivot().Position).Magnitude <= 40
+	if not model or not humanoidRoot or not humanoidRoot:IsA("BasePart") then return false end
+	local shopPosition
+	if model:IsA("Model") then
+		shopPosition = model:GetPivot().Position
+	elseif model:IsA("BasePart") then
+		shopPosition = model.Position
+	else
+		return false
+	end
+	local playerPosition = humanoidRoot.Position
+	if not finiteNumber(playerPosition.X) or not finiteNumber(playerPosition.Y) or not finiteNumber(playerPosition.Z)
+		or not finiteNumber(shopPosition.X) or not finiteNumber(shopPosition.Y) or not finiteNumber(shopPosition.Z) then
+		return false
+	end
+	local distance = (playerPosition - shopPosition).Magnitude
+	return finiteNumber(distance) and distance <= 40
 end
+
 local function validPrice(value)
-	return type(value) == "number" and value > 0 and value == math.floor(value)
+	return finiteNumber(value) and value > 0 and value == math.floor(value)
+end
+
+local function validWeaponStats(stats)
+	return type(stats) == "table"
+		and finiteNumber(stats.Damage) and stats.Damage > 0
+		and finiteNumber(stats.Range) and stats.Range > 0
+		and finiteNumber(stats.FireRate) and stats.FireRate > 0
 end
 
 function Service.GetCatalog()
@@ -56,7 +88,8 @@ function Service.GetCatalog()
 end
 
 function Service.PurchaseHealing(player, itemId)
-	if not active(player) then return false, "You are not in an active match" end
+	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 then return false, "Invalid shop item" end
+	if not active(player) then return false, "You must be alive in an active match" end
 	if not nearShop(player, "Healing Shop") then return false, "Go to the Healing Shop" end
 	local item = Catalog.HealingItems[itemId]
 	if type(item) ~= "table" or not validPrice(item.Price) or type(item.ConsumableId) ~= "string" then
@@ -70,7 +103,8 @@ function Service.PurchaseHealing(player, itemId)
 end
 
 function Service.PurchaseWeapon(player, itemId)
-	if not active(player) then return false, "You are not in an active match" end
+	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 then return false, "Invalid shop item" end
+	if not active(player) then return false, "You must be alive in an active match" end
 	if not nearShop(player, "Gun and Weapons Shop") then return false, "Go to the Gun and Weapons Shop" end
 	local item = Catalog.Weapons[itemId]
 	if type(item) ~= "table" or not validPrice(item.Price) or type(item.ToolTemplate) ~= "string" then
@@ -85,19 +119,38 @@ function Service.PurchaseWeapon(player, itemId)
 		return false, "You already own this weapon in the current match"
 	end
 	local stats = weaponStats[itemId]
-	if not stats or type(stats.Damage) ~= "number" or type(stats.Range) ~= "number" or type(stats.FireRate) ~= "number" then
+	if not validWeaponStats(stats) then
 		return false, "Weapon combat stats are not configured"
 	end
+	-- Prepare the Tool before charging. A failed clone/configuration must never
+	-- consume the player's match cash.
+	local ok, toolOrError = pcall(function()
+		local tool = template:Clone()
+		tool:SetAttribute("UnlimitedAmmo", true)
+		tool:SetAttribute("Damage", stats.Damage)
+		tool:SetAttribute("Range", stats.Range)
+		tool:SetAttribute("FireRate", stats.FireRate)
+		tool:SetAttribute("WeaponClass", type(stats.Class) == "string" and stats.Class or "Blaster")
+		tool:SetAttribute("WeaponId", itemId)
+		return tool
+	end)
+	if not ok or not toolOrError then
+		warn("[ChocoChaos] Could not prepare shop weapon:", itemId, toolOrError)
+		return false, "Weapon could not be prepared"
+	end
+	local tool = toolOrError
 	local paid, message = MatchState.TrySpendMatchCash(player, item.Price)
-	if not paid then return false, message end
-	local tool = template:Clone()
-	tool:SetAttribute("UnlimitedAmmo", true)
-	tool:SetAttribute("Damage", stats.Damage)
-	tool:SetAttribute("Range", stats.Range)
-	tool:SetAttribute("FireRate", stats.FireRate)
-	tool:SetAttribute("WeaponClass", stats.Class or "Blaster")
-	tool:SetAttribute("WeaponId", itemId)
-	tool.Parent = backpack
+	if not paid then
+		tool:Destroy()
+		return false, message
+	end
+	local parented, parentError = pcall(function() tool.Parent = backpack end)
+	if not parented then
+		tool:Destroy()
+		MatchState.AddMatchCash(player, item.Price)
+		warn("[ChocoChaos] Could not deliver purchased weapon:", itemId, parentError)
+		return false, "Weapon could not be added to inventory"
+	end
 	return true, "Weapon purchased"
 end
 
