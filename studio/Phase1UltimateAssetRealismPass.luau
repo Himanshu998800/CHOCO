@@ -139,10 +139,11 @@ end
 
 local function decorateChocolate(model, index)
 	if not model:IsA("Model") or model:GetAttribute("ChocoChaosGeneratedChocolate") ~= true then return false end
-	local boxCf, boxSize = model:GetBoundingBox()
-	if boxSize.Magnitude <= 0 then return false end
+	-- Clear this pass's previous layer before measuring the model so reruns do not expand the bounds.
 	local details = ownedFolder(model, "ChocoChaosUltimateChocolateDetail")
 	if not details then return false end
+	local boxCf, boxSize = model:GetBoundingBox()
+	if boxSize.Magnitude <= 0 then return false end
 
 	local accent = accentFor(index)
 	local topY = boxSize.Y / 2
@@ -242,10 +243,10 @@ end
 
 local function decoratePickup(model, index)
 	if not model:IsA("Model") or model:GetAttribute("ChocoChaosGeneratedItemModel") ~= true then return false end
-	local boxCf, boxSize = model:GetBoundingBox()
-	if boxSize.Magnitude <= 0 then return false end
 	local details = ownedFolder(model, "ChocoChaosUltimatePickupDetail")
 	if not details then return false end
+	local boxCf, boxSize = model:GetBoundingBox()
+	if boxSize.Magnitude <= 0 then return false end
 	local id = model.Name
 	local accent = accentFor(index)
 	local function add(name, size, offset, color, material, shape)
@@ -641,10 +642,10 @@ local function decorateSalvage(model)
 		or model:GetAttribute("Salvageable") == true
 		or model:GetAttribute("ChocoChaosGeneratedTownAsset") == true
 	if not recognized then return false end
-	local boxCf, boxSize = model:GetBoundingBox()
-	if boxSize.Magnitude <= 0 then return false end
 	local detail = ownedFolder(model, "ChocoChaosUltimatePropDetail")
 	if not detail then return false end
+	local boxCf, boxSize = model:GetBoundingBox()
+	if boxSize.Magnitude <= 0 then return false end
 	for side = -1, 1, 2 do
 		staticPart(detail, "Prop Corner Metal Stud", Vector3.new(0.12, 0.12, 0.12),
 			boxCf * CFrame.new(side * boxSize.X * 0.38, boxSize.Y * 0.36, -boxSize.Z * 0.5 - 0.035),
@@ -839,12 +840,27 @@ if salvageFolder then
 	for _, model in ipairs(salvageFolder:GetChildren()) do if decorateSalvage(model) then salvageCount += 1 end end
 end
 
+-- Existing home furniture props are separate clones of the ServerStorage templates.
+-- Decorate them too, so the visible salvage targets match the finished templates.
+local homeSalvageCount = 0
+local homes = town and town:FindFirstChild("NPC Homes - loot locations")
+if homes then
+	for _, home in ipairs(homes:GetChildren()) do
+		local props = home:IsA("Model") and home:FindFirstChild("ChocoChaosSalvageProps")
+		if props then
+			for _, model in ipairs(props:GetChildren()) do
+				if decorateSalvage(model) then homeSalvageCount += 1 end
+			end
+		end
+	end
+end
+
 local carryCount = decorateCarryTools()
 local defenseCount = decorateDefenseTemplates()
 
 print(string.format(
-	"[ChocoChaos] Ultimate 3D model finish: chocolates=%d, pickups=%d, candy props=%d, rigs=%d, workshop fixtures=%d, crafting=%s, town scrapper=%s, bakery fixtures=%d, town props=%d, salvage=%d, carry=%d, defenses=%d.",
+	"[ChocoChaos] Ultimate 3D model finish: chocolates=%d, pickups=%d, candy props=%d, rigs=%d, workshop fixtures=%d, crafting=%s, town scrapper=%s, bakery fixtures=%d, town props=%d, salvage templates+home props=%d, carry=%d, defenses=%d.",
 	chocolateCount, pickupCount, weaponCount, rigCount, workshopCount, tostring(craftingReady),
-	tostring(scrapperReady), bakeryCount, townAssetCount, salvageCount, carryCount, defenseCount
+	tostring(scrapperReady), bakeryCount, townAssetCount, salvageCount + homeSalvageCount, carryCount, defenseCount
 ))
 print("[ChocoChaos] Visual-only. New detail parts cannot collide, touch, or be queried; existing gameplay behavior is unchanged.")

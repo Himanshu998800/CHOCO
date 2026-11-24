@@ -526,3 +526,5 @@ Run `studio/Phase1UltimateAssetRealismPass.luau` only after all current base ass
 Then run `studio/ValidateChocoChaos3DAssets.luau` to check every asset family and verify that all parts created by this pass remain non-collidable, non-touchable and non-queryable. Keep the existing saved map and tracked `.rbxl` checkpoint; never rerun the blank-place `BuildPhase1.luau` against the existing scene.
 
 The models are improved using Roblox primitive geometry, built-in materials and surface labels. Describe them as high-detail stylized 3D until the owner has inspected them in Studio; this pass does not supply custom mesh assets or authored PBR texture maps.
+
+The final asset pass clears its own prior detail folder before measuring model bounds, so repeated runs do not grow/shift successive detail layers. It also covers the visible salvage furniture clones placed in NPC homes, not just the ServerStorage templates.

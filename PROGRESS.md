@@ -479,3 +479,5 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - New decoration parts are non-collidable, non-touchable and non-queryable. Original gameplay parts, prompts, balance attributes and the `.rbxl` checkpoint remain untouched.
 - Added a read-only validator for asset coverage and decoration interaction flags.
 - Source authored and statically checked; not yet run in Roblox Studio. No claim of photorealism or runtime success until the place is synced, visually inspected and tested.
+
+- Follow-up review made the detail pass fully rerunnable without growing model bounds and extended the salvage detailing to the furniture clones already placed inside NPC homes.
