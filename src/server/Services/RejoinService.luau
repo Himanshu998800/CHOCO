@@ -111,8 +111,12 @@ function Service.MarkPlayerJoined(matchId, userId)
 	local accepted = false
 	local ok, result = pcall(function()
 		return sessions:UpdateAsync(matchId, function(old)
-			if type(old) ~= "table" or old.Closed or not table.find(old.UserIds or {}, userId) then return nil end
+			if type(old) ~= "table" or old.Closed or type(old.UserIds) ~= "table"
+				or not table.find(old.UserIds, userId) then
+				return nil
+			end
 			if old.ServerJobId and old.ServerJobId ~= game.JobId then return nil end
+			if old.ActiveUserIds ~= nil and type(old.ActiveUserIds) ~= "table" then return nil end
 			old.ServerJobId = game.JobId
 			old.ActiveUserIds = old.ActiveUserIds or {}
 			if not table.find(old.ActiveUserIds, userId) then table.insert(old.ActiveUserIds, userId) end
@@ -155,13 +159,21 @@ function Service.MarkPlayerLeft(matchId, userId, remainingUserIds)
 	end
 	local ok, err = pcall(function()
 		sessions:UpdateAsync(matchId, function(old)
-			if type(old) ~= "table" or old.Closed then return nil end
-			local active = {}
+			if type(old) ~= "table" or old.Closed or type(old.UserIds) ~= "table"
+				or not table.find(old.UserIds, userId) then
+				return nil
+			end
+			if old.ActiveUserIds ~= nil and type(old.ActiveUserIds) ~= "table" then return nil end
+
+			local active, seen = {}, {}
 			for _, id in ipairs(old.ActiveUserIds or {}) do
-				if id ~= userId then table.insert(active, id) end
+				local validId = positiveWhole(id)
+				if not validId or seen[validId] then return nil end
+				seen[validId] = true
+				if validId ~= userId then table.insert(active, validId) end
 			end
 			old.ActiveUserIds = active
-			if #remainingUserIds == 0 then old.EmptySince = os.time() else old.EmptySince = nil end
+			if #active == 0 then old.EmptySince = os.time() else old.EmptySince = nil end
 			old.LastSeen = os.time()
 			return old
 		end, SESSION_TTL)
