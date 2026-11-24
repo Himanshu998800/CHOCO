@@ -536,3 +536,8 @@ The final asset pass clears its own prior detail folder before measuring model b
 - All new pieces are decorative and use native Roblox Parts and built-in materials. Fantasy Tool props remain explicitly non-functional in real-world terms.
 - Do not describe these as photoreal imported meshes or PBR textures. No Roblox Studio execution, visual inspection, Play test, or saved RBXL change has been done in this source-only pass.
 
+
+
+### Town display-prop coverage follow-up — 2026-11-24
+- Extended the second-stage 3D craftsmanship pass to process the six visible Town Rare Chests and two Ammo Supply Crates in Workspace, in addition to the salvage templates and NPC-home salvage furniture.
+- Extended the read-only validator to check for all eight decorated town displays.

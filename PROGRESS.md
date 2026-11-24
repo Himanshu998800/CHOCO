@@ -493,3 +493,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added studio/ValidateChocoChaosCraftsmanship.luau to check required model-family coverage and ensure every new detail part is non-collidable, non-touchable and non-queryable.
 - Updated the 3D generation guide and installation order. Source-only: Roblox Studio execution, visual inspection, Play testing and saved RBXL changes have not been performed. Result should be described as high-detail stylized Roblox 3D, not photoreal imported meshes/PBR.
 
+
+
+### Town chest and supply crate craftsmanship coverage — 2026-11-24
+
+- Extended the second-stage craftsmanship pass to decorate the six visible Town Rare Chests and two Ammo Supply Crates as well as the ServerStorage salvage templates and NPC-home salvage props.
+- Extended the read-only validator to require all eight town chest/crate instances and include their detail folders in the safety audit.

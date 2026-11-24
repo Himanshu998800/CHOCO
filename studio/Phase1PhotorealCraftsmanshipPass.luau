@@ -651,6 +651,17 @@ local craftingReady = decorateCraftingTable(town)
 local scrapperReady = decorateTownScrapper(town)
 local machineCount = decorateMachines(town, lobby)
 
+-- Town display chests and supply crates are separate workspace clones, not the ServerStorage templates.
+local townPropCount = 0
+for _, folderName in ipairs({"Rare Chests", "Ammo Supply Crates"}) do
+	local source = town and town:FindFirstChild(folderName)
+	if source then
+		for _, model in ipairs(source:GetChildren()) do
+			if decorateSalvage(model) then townPropCount += 1 end
+		end
+	end
+end
+
 local homeSalvageCount = 0
 local homes = town and town:FindFirstChild("NPC Homes - loot locations")
 if homes then
@@ -665,8 +676,8 @@ if homes then
 end
 
 print(string.format(
-	"[ChocoChaos] 3D craftsmanship: chocolates=%d, pickups=%d, candy props=%d, rigs=%d, carry=%d, salvage templates=%d, home salvage=%d, defenses=%d, machine groups=%d, crafting=%s, scrapper=%s.",
-	chocolateCount, pickupCount, weaponCount, rigCount, carryCount, salvageCount, homeSalvageCount,
+	"[ChocoChaos] 3D craftsmanship: chocolates=%d, pickups=%d, candy props=%d, rigs=%d, carry=%d, salvage templates=%d, town chests/crates=%d, home salvage=%d, defenses=%d, machine groups=%d, crafting=%s, scrapper=%s.",
+	chocolateCount, pickupCount, weaponCount, rigCount, carryCount, salvageCount, townPropCount, homeSalvageCount,
 	defenseCount, machineCount, tostring(craftingReady), tostring(scrapperReady)
 ))
 print("[ChocoChaos] Decorative only: all added detail parts have collisions, touch and query disabled.")

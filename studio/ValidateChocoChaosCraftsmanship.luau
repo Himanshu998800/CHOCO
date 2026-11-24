@@ -77,6 +77,18 @@ else
 	block("Mixer, creature scrapper and bakery", string.format("%d workshop + %d bakery parts; expected at least 20 + 4", workshopParts, bakeryParts))
 end
 
+local townPropCount = 0
+for _, folderName in ipairs({"Rare Chests", "Ammo Supply Crates"}) do
+	local source = town and town:FindFirstChild(folderName)
+	if source then
+		for _, item in ipairs(source:GetChildren()) do
+			if item:GetAttribute("ChocoChaosCraftsmanshipFinished") == true then townPropCount += 1 end
+		end
+	end
+end
+if townPropCount >= 8 then pass("Town rare chests and supply crates", tostring(townPropCount) .. " finished")
+else block("Town rare chests and supply crates", string.format("%d finished; expected at least 8", townPropCount)) end
+
 local detailParts, unsafe = 0, 0
 local roots = {ServerStorage}
 if world then table.insert(roots, world) end
