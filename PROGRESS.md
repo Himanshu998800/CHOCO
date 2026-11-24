@@ -467,3 +467,15 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - DailySpinService now grants coins through PlayerDataService.AddChocoCoins, updating the loaded profile and wallet attribute for normal autosave/persist-on-leave behavior.
 - The lobby wheel displays the six amounts and publishes the odds. It remains one free spin per 24 hours; there are no paid spins.
 - Source checks only; no Roblox Studio runtime, MemoryStore, DataStore or saved-place test has been performed.
+
+
+### Ultimate 3D model pass — 2026-11-24 (source authored; Studio application pending)
+- Added an additive final detailing pass for all 100 chocolates, 8 healing/supply pickups, 24 fictional candy props, player/customer/zombie/boss rigs, mixer and scrapper stations, Town Scrapper, Crafting Table, bakery mixer/oven, salvage props, carry tools and defenses.
+- Chocolates gain silhouette-specific detail such as molded grooves, wafer ridges, caramel ribbons, sugar pearls, sprinkles, crystal garnishes and product plaques.
+- Healing pickups gain case hinges/latches/corner guards, fabric wraps, glass/cork/foil potion fittings, revival-core details and a fictional sugar-cell supply-case finish.
+- Character rigs gain tailored costume layers, chest piping, belts, cheek details, cuffs and shoes; Chocoman, Chocogolem and the Chocolate Customer receive distinct model-specific accessories.
+- Fantasy prop models receive decorative enamel/candy finishes only; no realistic weapon mechanisms are added.
+- Workshop fixtures gain polished bowl rims, control-panel trim, status lights, guard ribs, branded consoles, worktop edge binding, ingredient trays and oven fittings.
+- New decoration parts are non-collidable, non-touchable and non-queryable. Original gameplay parts, prompts, balance attributes and the `.rbxl` checkpoint remain untouched.
+- Added a read-only validator for asset coverage and decoration interaction flags.
+- Source authored and statically checked; not yet run in Roblox Studio. No claim of photorealism or runtime success until the place is synced, visually inspected and tested.

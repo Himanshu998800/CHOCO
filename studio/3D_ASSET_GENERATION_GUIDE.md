@@ -192,3 +192,14 @@ Apply the updated queue and cinematic Studio passes, sync the queue LocalScript,
 
 
 The main Lobby UI now covers 3D previews on the Player Record, Global Rankings, Inventory and Settings pages as well as Home, Character Shop, Daily Spin and the Chocolate Catalogue. The catalogue renders ten 3D chocolate miniatures per page rather than loading all 100 simultaneously. Shop and action rows use a compact icon/text/button layout for narrow screens.
+
+
+## Ultimate asset-detail pass — 2026-11-24
+
+After all base models and the existing premium/cinematic model passes have been generated, run `studio/Phase1UltimateAssetRealismPass.luau` in Roblox Studio Edit mode. It adds a final high-detail geometry layer to the full 100-item chocolate catalog, all 8 healing/supply pickups, all generated fantasy candy props, player/customer/zombie/boss rigs, both Chocolate Shop production stations, the Town Scrapper, crafting table, bakery mixer/oven, salvage furniture, carry equipment and defense templates.
+
+The pass owns only its uniquely named `ChocoChaosUltimate...` detail folders. It preserves unowned models and leaves existing interaction prompts, original gameplay parts, health/damage/cost attributes, prices and tool behavior untouched. Newly created details are anchored or welded, and are non-collidable, non-touchable and non-queryable. Weapon-like visuals remain fictional candy blasters and decorative game props; the pass does not add realistic weapon mechanisms.
+
+Run `studio/ValidateChocoChaos3DAssets.luau` after applying the pass. It is read-only and reports coverage for each model family and confirms every part created by the ultimate pass has its interaction flags disabled.
+
+The pass uses Roblox primitive geometry, built-in materials and SurfaceGui enamel plaques. It does not create external mesh files or PBR texture maps; Studio viewport inspection is still required before describing the assets as photorealistic.

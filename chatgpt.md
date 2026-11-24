@@ -518,3 +518,11 @@ Use a brighter candy palette (strawberry, mint, sky, grape and lemon accents) ov
 
 ## Daily Choco Coin Wheel — 2026-11-24
 The Daily Spin reward table now contains exactly six coin prizes: 1 (70% weight), 5 (27%), 10 (2.5%), 25 (0.4%), 50 (0.09%) and 100 (0.01%). Integer weights are 7000/2700/250/40/9/1, with a total of 10,000. Therefore, prizes over 5 coins have a 3% combined chance. DailySpinService grants awards through PlayerDataService.AddChocoCoins; no temporary cosmetic rewards are used. The wheel is still one free spin per 24 hours and has no paid-spin feature. Roblox Studio and live profile persistence still need testing.
+
+
+## CHOCO CHAOS ultimate 3D model pass — 2026-11-24
+Run `studio/Phase1UltimateAssetRealismPass.luau` only after all current base asset generators and existing Premium/Cinematic visual passes. It adds detailed geometry to the chocolate catalog, healing pickups, character/customer/creature rigs, fantasy candy prop Tools, workshop machines, Crafting Table, Town Scrapper, bakery mixer/oven, salvage props, carry tools and defense templates.
+
+Then run `studio/ValidateChocoChaos3DAssets.luau` to check every asset family and verify that all parts created by this pass remain non-collidable, non-touchable and non-queryable. Keep the existing saved map and tracked `.rbxl` checkpoint; never rerun the blank-place `BuildPhase1.luau` against the existing scene.
+
+The models are improved using Roblox primitive geometry, built-in materials and surface labels. Describe them as high-detail stylized 3D until the owner has inspected them in Studio; this pass does not supply custom mesh assets or authored PBR texture maps.

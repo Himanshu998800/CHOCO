@@ -233,3 +233,12 @@ Source and Studio scripts are ready for owner-side integration, but they are not
 
 
 The current HubGui provides 3D medal/coin stat cards, 3D leaderboard row badges, medical/potion/candy-tool inventory previews and a 3D settings emblem. The 100-item chocolate catalogue pages through ten 3D models at a time. Shop and character rows use compact icon / action layouts at narrow viewport widths.
+
+
+## Final high-detail asset pass — 2026-11-24
+
+After syncing the source tree and applying the base generators, run `studio/Phase1UltimateAssetRealismPass.luau` after the existing Premium and Cinematic model polish passes. It upgrades chocolates, healing pickups, character/customer/creature rigs, fictional candy props, production mixer/scrapper stations, the Town Scrapper, Crafting Table, bakery mixer/oven, salvage furniture, carry tools, chests and defenses.
+
+Recommended order: sync source; run the existing chocolate, creature, customer, carry/salvage and fantasy prop generators as needed; ensure the current Town/Chocolate Shop/Lobby construction passes are already installed; run `PolishChocoChaos3DAssetModels` and `PolishWeaponDefenseVisuals`; run `Phase1PremiumVisualPass`; run `Phase1CinematicDetailPass`; run `Phase1UltimateAssetRealismPass`; then run the read-only `ValidateChocoChaos3DAssets` validator. Inspect all model groups in close-up before release.
+
+Do not run `BuildPhase1.luau` on the existing saved scene. The ultimate pass adds only its own detail folders and non-collidable visuals; it does not modify game balance or original map geometry. The result is high-detail stylized 3D built from Roblox geometry and materials, not bespoke photoreal meshes or PBR texture maps.
