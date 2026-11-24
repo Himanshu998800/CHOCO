@@ -89,6 +89,69 @@ local function showWeaponEffect(tool, state)
 	Debris:AddItem(effect, 0.18)
 end
 
+local function showCandyTrail(tool, direction, state)
+	if state.Class == "Melee" then return end
+	local handle = tool:FindFirstChild("Handle")
+	if not handle or not handle:IsA("BasePart") then return end
+
+	local origin = handle.Position + handle.CFrame.LookVector * math.max(0.7, handle.Size.Z * 0.5)
+	local range = math.clamp(tonumber(tool:GetAttribute("Range")) or 120, 8, 500)
+	local character = player.Character
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = character and {character, tool} or {tool}
+	params.IgnoreWater = true
+	local result = workspace:Raycast(origin, direction.Unit * range, params)
+	local finish = result and result.Position or (origin + direction.Unit * range)
+	local distance = (finish - origin).Magnitude
+	if distance < 0.5 then return end
+
+	local color = state.Class == "Magic" and Color3.fromRGB(147, 190, 255)
+		or state.Class == "Energy" and Color3.fromRGB(119, 235, 211)
+		or state.Class == "HeavyEnergy" and Color3.fromRGB(255, 157, 91)
+		or Color3.fromRGB(255, 211, 137)
+	local trail = Instance.new("Part")
+	trail.Name = "LocalChocoTrail"
+	trail.Anchored = true
+	trail.CanCollide = false
+	trail.CanTouch = false
+	trail.CanQuery = false
+	trail.CastShadow = false
+	trail.Material = Enum.Material.Neon
+	trail.Color = color
+	trail.Transparency = 0.12
+	trail.Size = Vector3.new(0.12, 0.12, distance)
+	trail.CFrame = CFrame.lookAt((origin + finish) * 0.5, finish)
+	trail.Parent = workspace
+	TweenService:Create(trail, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Transparency = 1,
+		Size = Vector3.new(0.025, 0.025, distance),
+	}):Play()
+	Debris:AddItem(trail, 0.16)
+
+	if result then
+		local impact = Instance.new("Part")
+		impact.Name = "LocalCandyImpact"
+		impact.Shape = Enum.PartType.Ball
+		impact.Anchored = true
+		impact.CanCollide = false
+		impact.CanTouch = false
+		impact.CanQuery = false
+		impact.CastShadow = false
+		impact.Material = Enum.Material.Neon
+		impact.Color = color
+		impact.Transparency = 0.18
+		impact.Size = Vector3.new(0.22, 0.22, 0.22)
+		impact.CFrame = CFrame.new(finish)
+		impact.Parent = workspace
+		TweenService:Create(impact, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Size = Vector3.new(0.9, 0.9, 0.9),
+			Transparency = 1,
+		}):Play()
+		Debris:AddItem(impact, 0.22)
+	end
+end
+
 local function bindTool(tool)
 	if not tool:IsA("Tool") or bound[tool] then return end
 	bound[tool] = true
@@ -131,7 +194,10 @@ local function bindTool(tool)
 			if state.Tracks.Use then state.Tracks.Use:Play(Config.Playback.FadeTime) end
 		end
 		fireRemote:FireServer(tool.Name, direction.Unit)
-		if state then showWeaponEffect(tool, state) end
+		if state then
+			showWeaponEffect(tool, state)
+			showCandyTrail(tool, direction, state)
+		end
 	end)
 	tool.Unequipped:Connect(function()
 		if state then
