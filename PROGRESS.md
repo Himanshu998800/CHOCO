@@ -759,3 +759,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Customer rig setup now verifies the HumanoidRootPart type and normalizes invalid/non-positive/extreme rig-scale attributes to the existing neutral scale. Customer interval, maximum active count and template name are validated before the spawn loop starts.
 - Existing customer pacing, path timeout, sale flow, payout rules, spawn interval and active-customer limit are unchanged. No customer template or gameplay balance values were invented.
 - Source commit: `9becce6e825ab8eec44c23de74e772de0f1d45a6`. Static source inspection only; no Studio, Play, multiplayer, pathfinding or saved-place tests were performed.
+
+
+## Chocolate restock input validation — 2026-11-24
+
+- Hardened `ChocolateProductionService.Restock` to require a bounded, non-empty chocolate ID that resolves to an actual Model in the approved server chocolate catalog before consuming the player's inventory.
+- Restock quantities now use the service's existing positive finite whole-number validator, rejecting NaN, infinity, fractional and non-positive values while preserving numeric-string compatibility through the existing `tonumber` conversion.
+- Existing restock interaction distance, inventory consumption, stock transfer and rollback behavior are unchanged. No recipes, stock limits, prices or economy values were changed.
+- Source commit: `0e3b836e3174727fb3d0b318e513a5e33edb29b4`. Static source inspection only; no Studio, Play, multiplayer, economy or saved-place tests were performed.
