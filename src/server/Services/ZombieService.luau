@@ -246,12 +246,15 @@ local function clearWave()
 	end
 end
 
+local MAX_WAVE_SPAWNS_PER_NIGHT = 100
+
 local function spawnNight(day, isBloodMoon, isBossNight)
 	local state = MatchState.GetState()
 	zombieFolder:SetAttribute("IsBloodMoon", isBloodMoon == true)
 	zombieFolder:SetAttribute("IsBossNight", isBossNight == true)
-	local entries = WaveConfig.Waves[day]
-	entries = entries and entries[state.Difficulty]
+	local waves = type(WaveConfig.Waves) == "table" and WaveConfig.Waves or {}
+	local dayEntries = waves[day]
+	local entries = type(dayEntries) == "table" and dayEntries[state.Difficulty] or nil
 	if type(entries) ~= "table" then
 		warn(string.format("[ChocoChaos] No approved wave configured for Day %d / %s", day, tostring(state.Difficulty)))
 		return
@@ -260,15 +263,31 @@ local function spawnNight(day, isBloodMoon, isBossNight)
 	local gate = town:FindFirstChild("Open Gate Arch")
 	local gatePosition = gate and gate.Position or Vector3.new(0, 40, 399)
 	local token = waveToken
+	local spawnedThisNight = 0
 	for _, entry in ipairs(entries) do
-		if type(entry) == "table" and type(entry.Template) == "string" and type(entry.Count) == "number" and entry.Count > 0 and entry.Count == math.floor(entry.Count) then
-			for index = 1, math.min(entry.Count, 100) do
-				if token ~= waveToken then return end
-				local offset = ((index - 1) % 9 - 4) * 6
+		if token ~= waveToken or not MatchState.GetState().Active then return end
+		if type(entry) == "table" and type(entry.Template) == "string"
+			and type(entry.Count) == "number" and entry.Count == entry.Count
+			and entry.Count > 0 and entry.Count < math.huge and entry.Count == math.floor(entry.Count) then
+			local remainingBudget = MAX_WAVE_SPAWNS_PER_NIGHT - spawnedThisNight
+			if remainingBudget <= 0 then
+				warn(string.format("[ChocoChaos] Day %d wave reached the %d-spawn safety cap; remaining entries were skipped.", day, MAX_WAVE_SPAWNS_PER_NIGHT))
+				break
+			end
+			local spawnCount = math.min(entry.Count, remainingBudget)
+			if spawnCount < entry.Count then
+				warn(string.format("[ChocoChaos] Day %d entry %s was capped from %d to %d spawns.", day, entry.Template, entry.Count, spawnCount))
+			end
+			for index = 1, spawnCount do
+				if token ~= waveToken or not MatchState.GetState().Active then return end
+				local offset = ((spawnedThisNight % 9) - 4) * 6
 				-- Spawn just outside the expanded south gate, still on Town Ground.
 				spawnOne(entry.Template, Vector3.new(gatePosition.X + offset, 3, gatePosition.Z + 8), token)
+				spawnedThisNight += 1
 				task.wait(0.32)
 			end
+		else
+			warn(string.format("[ChocoChaos] Skipping malformed wave entry on Day %d.", day))
 		end
 	end
 end
