@@ -64,8 +64,11 @@ end
 function Service.Init()
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local lobby = root and root:FindFirstChild("Lobby")
-	local exhibits = lobby and lobby:FindFirstChild("Phase1 Collections and Exhibits")
-	local folder = exhibits and exhibits:FindFirstChild("Lobby Leaderboards - Visual Boards")
+	local folder = lobby and lobby:FindFirstChild("Lobby Leaderboards - Visual Boards")
+	if not folder then
+		local exhibits = lobby and lobby:FindFirstChild("Phase1 Collections and Exhibits")
+		folder = exhibits and exhibits:FindFirstChild("Lobby Leaderboards - Visual Boards")
+	end
 	if not folder then
 		warn("[ChocoChaos] Physical leaderboard boards are not present in this Place.")
 		return

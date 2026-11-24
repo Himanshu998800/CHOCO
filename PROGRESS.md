@@ -429,3 +429,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 
 - The queue-pad Studio pass now tags its brass medallion for a slow rotation, its four corner bonbons for a small float, and its mode beacon for a soft pulse. These use the existing client-local `ChocoChaosAmbientAnimation` system; they remain anchored, decorative and non-collidable.
 - Source-only; verify appearance and frame time in Roblox Studio after syncing the ambient client script and applying `Phase1QueuePadUpgrade.luau`.
+
+
+### South-wall spawn correction and 3D arrival identity — 2026-11-24
+
+- Found that the previous Bake Or Die builder placed LobbySpawn at Z −242, outside the continuous south chocolate wall (whose inner face is near Z −259). This would strand new spawns outside the lobby boundary.
+- Updated the builder and final lobby pass to place LobbySpawn at (900, 1.5, −270), safely inside the wall and near the south courtyard.
+- Added a physical welcome sign with CHOCO CHAOS lettering and chocolate/caramel support details on the wall's inner face. No gate opening or new path was added.
+- Extended the read-only lobby validator to reject any spawn outside the inner side of the south wall and to require the welcome sign.
+- Structural source checks only; the saved place needs the new passes applied and then tested in Roblox Studio.

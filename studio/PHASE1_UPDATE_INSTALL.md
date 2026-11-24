@@ -206,3 +206,27 @@ The defense placement zones remain invisible server-side bounds. During Crafting
 
 
 The Hub inventory panel summarizes carried weapons and consumable counts. The boss bar has a constrained width for small screens. Turret health and ammo labels are vertically offset so they do not overlap.
+
+
+## Final chocolate lobby and unified GUI integration — 2026-11-24
+
+For the current lobby scene, apply the lobby passes in this exact order in Edit mode:
+
+1. studio/Phase1BakeOrDieLobbyPass.luau
+2. studio/Phase1LobbyLargeChocolateWallsAndPremiumPaths.luau
+3. studio/Phase1QueuePadUpgrade.luau
+4. studio/Phase1LobbyFacingAndQueuePass.luau
+5. studio/Phase1ChocolateLobbyReadyPass.luau
+6. studio/Phase1CinematicDetailPass.luau
+
+The final 3D lobby pass keeps the single Premium Cocoa Stone Footpaths network and removes the old path folders / detached wheel spur. It adds the physical prize wheel inside Daily Spin Pavilion, three live 10-row leaderboard boards, building interaction prompts, and the welcome sign. It moves LobbySpawn to (900, 1.5, -270), inside the continuous south chocolate wall. This replaces the previous outside spawn position.
+
+Then sync the entire src tree with default.project.json. ChocoChaosHubGui is the single lobby UI. The old ChocoChaosCharacterShop and ChocoChaosDailySpin LocalScripts are retired no-op compatibility files; do not re-enable their former duplicate windows. ChocoChaosHud is now the match-only Match Cash / day-phase HUD. ChocoChaosShop remains the match-only Healing Shop / Weapon Armory UI.
+
+Run studio/ValidateChocolateLobbyReady.luau and studio/ValidateChocoChaosReadiness.luau in Edit mode after source sync. The new lobby validator checks the interior spawn, 3D welcome sign, one path network, queue pads, physical wheel, live leaderboard boards, and source-mapped scripts.
+
+Do not run BuildPhase1.luau, Phase1LobbyReadyPass.luau, or Phase1LobbyChocolateBorderPass.luau on the current saved scene. Do not delete CHOCO_CHAOS.rbxl; it remains the only tracked place checkpoint.
+
+The 8-slice daily wheel is free once per 24 hours and awards a session-only cosmetic glow. It intentionally does not award unapproved persistent Choco Coins or permanent cosmetics. Character Shop purchases remain disabled until character prices and valid character rigs are configured.
+
+Source and Studio scripts are ready for owner-side integration, but they are not yet applied to the saved RBXL. The structural validator is read-only; Play-mode checks for proximity prompts, touch queueing, controller navigation, MemoryStore cooldown and animation are still required.

@@ -190,8 +190,9 @@ for i, name in ipairs(sampleNames) do
 	end
 end
 
+-- The southern chocolate wall is continuous. Keep the spawn inside its inner face.
 local spawn = lobby:FindFirstChild("LobbySpawn")
-if spawn and spawn:IsA("BasePart") then spawn.CFrame = CFrame.new(centerX, 1.5, centerZ + 143) end
+if spawn and spawn:IsA("BasePart") then spawn.CFrame = CFrame.new(centerX, 1.5, centerZ + 115) end
 
 local hiddenCount = 0
 for _, item in ipairs(storage:GetChildren()) do if item:IsA("Model") then hiddenCount += 1 end end

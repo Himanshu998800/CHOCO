@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
@@ -21,6 +22,7 @@ open.Position, open.Size = UDim2.new(0.5, 0, 0.72, 0), UDim2.fromOffset(190, 42)
 open.BackgroundColor3, open.TextColor3 = Color3.fromRGB(76, 43, 35), Color3.fromRGB(255, 231, 192)
 open.Text, open.TextSize, open.Font = "OPEN SHOP  [E]", 13, Enum.Font.GothamBold
 open.Visible, open.Parent = false, gui
+open.Selectable = true
 local openCorner = Instance.new("UICorner"); openCorner.CornerRadius = UDim.new(0, 10); openCorner.Parent = open
 local openStroke = Instance.new("UIStroke"); openStroke.Color = Color3.fromRGB(231, 183, 105); openStroke.Parent = open
 
@@ -48,6 +50,7 @@ local close = Instance.new("TextButton")
 close.Position, close.Size = UDim2.new(1, -40, 0, 9), UDim2.fromOffset(28, 28)
 close.BackgroundColor3, close.TextColor3, close.Text, close.Font = Color3.fromRGB(86, 49, 39), Color3.fromRGB(255, 231, 192), "×", Enum.Font.GothamBold
 close.TextSize = 20; close.Parent = panel
+close.Selectable = true
 local closeCorner = Instance.new("UICorner"); closeCorner.CornerRadius = UDim.new(0, 7); closeCorner.Parent = close
 
 local status = Instance.new("TextLabel")
@@ -137,6 +140,7 @@ local function renderItems()
 		buy.AnchorPoint, buy.Position, buy.Size = Vector2.new(1, 0.5), UDim2.new(1, -9, 0.5, 0), UDim2.fromOffset(104, 36)
 		buy.BackgroundColor3, buy.TextColor3 = Color3.fromRGB(185, 119, 67), Color3.fromRGB(34, 24, 25)
 		buy.Font, buy.TextSize, buy.Text = Enum.Font.GothamBold, 12, "BUY"; buy.Parent = row
+		buy.Selectable = true
 		local buyCorner = Instance.new("UICorner"); buyCorner.CornerRadius = UDim.new(0, 8); buyCorner.Parent = buy
 		buy.Activated:Connect(function()
 			buy.Active = false
@@ -160,6 +164,12 @@ local function openShop()
 	status.Text = activeShop == "Healing" and "Bandages, first aid and boost potions." or "Choose a match weapon for your next night."
 	renderItems()
 	panel.Visible = true
+	if UserInputService:GetLastInputType().Name:find("Gamepad") then
+		task.defer(function()
+			local firstBuy = list:FindFirstChildWhichIsA("TextButton", true)
+			GuiService.SelectedObject = firstBuy or close
+		end)
+	end
 end
 
 open.Activated:Connect(openShop)
@@ -168,11 +178,30 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then return end
 	if input.KeyCode == Enum.KeyCode.E and open.Visible then
 		if panel.Visible then panel.Visible = false else openShop() end
-	elseif input.KeyCode == Enum.KeyCode.Escape then panel.Visible = false end
+	elseif input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then
+		panel.Visible = false
+		GuiService.SelectedObject = open.Visible and open or nil
+	end
 end)
+UserInputService.LastInputTypeChanged:Connect(function(inputType)
+	if inputType.Name:find("Gamepad") then
+		task.defer(function()
+			if panel.Visible then
+				GuiService.SelectedObject = list:FindFirstChildWhichIsA("TextButton", true) or close
+			elseif open.Visible then
+				GuiService.SelectedObject = open
+			end
+		end)
+	end
+end)
+local hadOpenButton = false
 RunService.Heartbeat:Connect(function()
 	local nearby = detectShop()
 	open.Visible = nearby ~= nil and not panel.Visible
+	if open.Visible and not hadOpenButton and UserInputService:GetLastInputType().Name:find("Gamepad") then
+		GuiService.SelectedObject = open
+	end
+	hadOpenButton = open.Visible
 	open.Text = nearby == "Healing" and "HEALING SHOP  [E]" or nearby == "Weapons" and "WEAPON ARMORY  [E]" or "OPEN SHOP  [E]"
 	if panel.Visible and nearby ~= activeShop then panel.Visible = false end
 end)

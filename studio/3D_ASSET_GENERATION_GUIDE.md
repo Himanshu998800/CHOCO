@@ -178,3 +178,14 @@ Apply the updated queue and cinematic Studio passes, sync the queue LocalScript,
 
 - The queue-pad Studio pass now tags its brass medallion for a slow rotation, its four corner bonbons for a small float, and its mode beacon for a soft pulse. These use the existing client-local `ChocoChaosAmbientAnimation` system; they remain anchored, decorative and non-collidable.
 - Source-only; verify appearance and frame time in Roblox Studio after syncing the ambient client script and applying `Phase1QueuePadUpgrade.luau`.
+
+
+## 2026-11-24 final chocolate lobby additions
+
+- The lobby is built as a service hub with a visible Choco Bakery, Character Shop, Daily Spin pavilion, four square queue pads, three physical live leaderboard boards and a single connected Premium Cocoa Stone Footpaths network.
+- studio/Phase1ChocolateLobbyReadyPass.luau adds the 3D chocolate prize wheel, fixed pointer, eight prize markers, wheel interaction prompt, shop/catalog prompts, three record boards and the south-wall CHOCO CHAOS welcome sign.
+- The final lobby pass does not create walkway pieces. It removes obsolete path groups and the separate wheel-entrance spur, then removes overlapping duplicate pavers.
+- The current ground builder is an 18 × 16 mosaic (288 tiles, 360 × 320 studs). Queue pad centers are X 788 / 862 / 938 / 1012 and Z −298.
+- LobbySpawn now sits at (900, 1.5, −270), inside the unbroken south chocolate wall. It was previously outside the wall; the final structural validator checks this.
+- Apply the final pass after the queue/facing passes and before optional cinematic dressing. Run studio/ValidateChocolateLobbyReady.luau after syncing the Rojo source tree.
+- Visual structure and source were authored only; Studio application and Play-mode testing remain outstanding.

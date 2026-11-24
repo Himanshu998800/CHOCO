@@ -493,3 +493,11 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 
 - The queue-pad Studio pass now tags its brass medallion for a slow rotation, its four corner bonbons for a small float, and its mode beacon for a soft pulse. These use the existing client-local `ChocoChaosAmbientAnimation` system; they remain anchored, decorative and non-collidable.
 - Source-only; verify appearance and frame time in Roblox Studio after syncing the ambient client script and applying `Phase1QueuePadUpgrade.luau`.
+
+
+### South-wall spawn bug fix — 2026-11-24
+
+- The previous lobby spawn coordinate Z −242 was outside the current unbroken south chocolate wall. Corrected it to Z −270 in both the Bake Or Die lobby builder and the final lobby integration pass.
+- Added the 3D CHOCO CHAOS welcome sign on the inside of that wall and added an explicit validator assertion for interior spawn placement.
+- Keep the continuous wall; do not introduce extra footpaths or a gate to workaround this spawn issue.
+- Still source-only until the user applies the passes and syncs the code in Roblox Studio.
