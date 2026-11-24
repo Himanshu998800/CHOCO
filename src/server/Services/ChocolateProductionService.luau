@@ -124,8 +124,11 @@ end
 function Service.Restock(player, itemId, amount)
 	if not inMatch(player) then return false, "You are not in an active match" end
 	if not nearFacility(player, "Chocolate Stock Tables Top") then return false, "Move to the Chocolate Stock Tables" end
+	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 or not hasChocolate(itemId) then
+		return false, "Choose a valid chocolate from the catalog"
+	end
 	amount = tonumber(amount)
-	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid restock amount" end
+	if not validCount(amount) then return false, "Invalid restock amount" end
 	local consumed, message = MatchState.ConsumePlayerChocolate(player, itemId, amount)
 	if not consumed then return false, message end
 	local added, addMessage = MatchState.AddChocolateStock(itemId, amount)
