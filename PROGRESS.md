@@ -808,3 +808,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Hardened `src/server/Services/CharacterShopService.luau` so purchase and selection proximity checks fail closed unless the shop is a Model/BasePart, the player has a living Humanoid and a valid HumanoidRootPart, and both world positions contain finite coordinates.
 - Shop pivot retrieval is protected so a malformed or transiently unavailable shop cannot throw through a character purchase/selection remote. The existing 40-stud interaction radius, character prices, ownership, catalog availability and selection behavior are unchanged.
 - Source commit: `8f6707e2b8702cf2d4093289767d6211b176bf4b`. Static source inspection only; no Studio, Play, character shop, DataStore, multiplayer or saved-place tests were performed.
+
+
+## Rejoin session record validation — 2026-11-24
+
+- Hardened `src/server/Services/RejoinService.luau` before a player can inspect or use a saved rejoin session. Player IDs and match IDs are bounded/validated; session membership must be a real table containing the requesting user; heartbeat, destination PlaceId, server identifier and access code must be valid before a rejoin is offered.
+- Optional empty-server timestamps are validated before expiry arithmetic, preventing malformed MemoryStore session fields from throwing through the rejoin remote. Existing session TTL, 60-second heartbeat freshness rule, empty-server grace period, access-code routing and rejoin eligibility remain unchanged.
+- Source commit: `5f9ed46a2b61303999774d9f900928e552d29d93`. Static source inspection only; no MemoryStore, teleport, Studio, Play, multiplayer or saved-place tests were performed.
