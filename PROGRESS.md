@@ -713,3 +713,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Pickup collection rechecks active-match eligibility. Existing slot counts, stack limits, categories, sack behavior and item balance are unchanged.
 - Static source inspection only; no Studio execution, Play/multiplayer tests or saved-place integration performed. Roblox Studio testing remains deferred.
 - Source commits: `f955c57ba372347f18a4e68a573b1127fd783850` and `3a3b39181b8d52c79b4c4eb0e9703f3e81527e01`.
+
+
+## Loot weapon reward bug fix — 2026-11-24
+
+- Corrected `LootService` to look up weapon combat stats from the existing WeaponRosterConfig map using the reward ToolTemplate ID; the old undefined `stats` reference blocked weapon loot rewards.
+- Invalid or unknown ToolTemplate IDs now fail closed before cloning. No loot weights, rewards or balance values changed.
+- Commit: `4cc44fc27a893d1e4f41cad17a547b05dd79f583`. Static source review only; Roblox Studio/Play/multiplayer tests remain deferred.
