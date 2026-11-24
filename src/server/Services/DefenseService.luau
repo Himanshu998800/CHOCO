@@ -38,9 +38,13 @@ local function validModel(model)
 	return town ~= nil and model ~= nil and model:IsA("Model") and model.Parent == defenses
 end
 local function nearPosition(player, position, distance)
+	if typeof(position) ~= "Vector3" or type(distance) ~= "number" or distance <= 0 then return false end
 	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	return root ~= nil and (root.Position - position).Magnitude <= distance
+	-- Eliminated participants must not craft, place, move, repair or reload defenses.
+	return humanoid ~= nil and humanoid.Health > 0 and root ~= nil
+		and (root.Position - position).Magnitude <= distance
 end
 local function nearCraftingTable(player)
 	local town = getWorld()
