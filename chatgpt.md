@@ -693,3 +693,12 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Validates integer prices, healing shop references to existing consumable definitions, weapon catalog references to `WeaponRosterConfig`, positive damage/range/fire-rate values, and presence of each configured Tool under `ServerStorage.ChocoChaosWeaponTools`.
 - Reports configured consumables not currently listed in the healing shop. It does not create missing assets or change balance values.
 - No Studio execution, saved-place integration, or Play testing has been performed.
+
+
+### Local weapon trail and impact feedback — 2026-11-24
+
+- Updated `src/client/ChocoChaosWeaponController.client.luau` with a short-lived, locally rendered neon candy trail from the equipped Tool toward the player's aim direction.
+- Added a small expanding impact flash when the local cosmetic ray hits world geometry or a creature. Color follows the existing weapon class palette; melee keeps its separate slash effect.
+- Cosmetic raycasts exclude the local character/tool and do not apply damage, change targets, or replace the server-authoritative `FireWeapon` raycast. Server combat validation remains unchanged.
+- Effects are anchored, non-collidable, non-touchable, non-queryable, shadow-free and cleaned up with Debris. Range is clamped for visual work only.
+- Source authored and statically inspected; not synced into Studio, visually inspected, or Play-tested. The saved `.rbxl` remains unchanged.
