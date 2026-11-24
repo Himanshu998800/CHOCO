@@ -649,3 +649,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Hardened `DefenseService` against NaN/infinite positions, distances, resource costs, health, and repair values; no balance values changed.
 - Source update commit: `3de636bc13fb72a323c14d6f7e3dc9518031a2ae`.
 - Static source review only. Studio and Play testing remain deferred until requested.
+
+
+### Latest code hardening
+- Hardened creature spawn requests, finite combat template stats, and AI target-distance validation in `ZombieService`.
+- Source update commit: `e66b7a135e0d491d3113eae19f8e0a2d12fe2f30`.
+- Source review only; no Roblox Studio or Play testing performed.
