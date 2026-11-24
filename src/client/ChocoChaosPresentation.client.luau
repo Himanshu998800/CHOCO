@@ -114,6 +114,98 @@ local function makeChocolateDeathBurst(model)
 	end)
 end
 
+local function attachBossHealthBar(model, humanoid, root)
+	if model:GetAttribute("IsBoss") ~= true or not root then return nil end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "ChocoBossHealthBar"
+	gui.Adornee = root
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	gui.MaxDistance = 220
+	gui.Size = UDim2.fromOffset(250, 58)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 4.7 + (tonumber(model:GetAttribute("ChocoChaosRigScale")) or 1) * 0.65, 0)
+	gui.Parent = model
+
+	local card = Instance.new("Frame")
+	card.Name = "Card"
+	card.Size = UDim2.fromScale(1, 1)
+	card.BackgroundColor3 = Color3.fromRGB(48, 27, 25)
+	card.BackgroundTransparency = 0.12
+	card.BorderSizePixel = 0
+	card.Parent = gui
+	local cardCorner = Instance.new("UICorner")
+	cardCorner.CornerRadius = UDim.new(0, 12)
+	cardCorner.Parent = card
+	local border = Instance.new("UIStroke")
+	border.Color = Color3.fromRGB(231, 177, 103)
+	border.Thickness = 1.6
+	border.Transparency = 0.08
+	border.Parent = card
+
+	local name = Instance.new("TextLabel")
+	name.Name = "BossName"
+	name.BackgroundTransparency = 1
+	name.Position = UDim2.fromOffset(12, 4)
+	name.Size = UDim2.new(1, -24, 0, 22)
+	name.Font = Enum.Font.GothamBlack
+	name.Text = string.upper(tostring(model:GetAttribute("DisplayName") or model.Name))
+	name.TextColor3 = Color3.fromRGB(255, 231, 190)
+	name.TextSize = 14
+	name.TextXAlignment = Enum.TextXAlignment.Center
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	name.Parent = card
+
+	local track = Instance.new("Frame")
+	track.Name = "HealthTrack"
+	track.Position = UDim2.fromOffset(12, 31)
+	track.Size = UDim2.new(1, -24, 0, 14)
+	track.BackgroundColor3 = Color3.fromRGB(83, 49, 41)
+	track.BorderSizePixel = 0
+	track.ClipsDescendants = true
+	track.Parent = card
+	local trackCorner = Instance.new("UICorner")
+	trackCorner.CornerRadius = UDim.new(1, 0)
+	trackCorner.Parent = track
+
+	local fill = Instance.new("Frame")
+	fill.Name = "HealthFill"
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.BackgroundColor3 = Color3.fromRGB(224, 103, 75)
+	fill.BorderSizePixel = 0
+	fill.Parent = track
+	local fillCorner = Instance.new("UICorner")
+	fillCorner.CornerRadius = UDim.new(1, 0)
+	fillCorner.Parent = fill
+
+	local value = Instance.new("TextLabel")
+	value.Name = "HealthValue"
+	value.BackgroundTransparency = 1
+	value.Size = UDim2.fromScale(1, 1)
+	value.Font = Enum.Font.GothamBold
+	value.TextColor3 = Color3.fromRGB(255, 249, 231)
+	value.TextSize = 10
+	value.Text = string.format("%d / %d", math.ceil(humanoid.Health), math.ceil(humanoid.MaxHealth))
+	value.Parent = track
+
+	local function update(animate)
+		if not gui.Parent then return end
+		local maximum = math.max(1, humanoid.MaxHealth)
+		local ratio = math.clamp(humanoid.Health / maximum, 0, 1)
+		value.Text = string.format("%d / %d", math.max(0, math.ceil(humanoid.Health)), math.ceil(maximum))
+		local goal = {Size = UDim2.fromScale(ratio, 1)}
+		if animate then
+			TweenService:Create(fill, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal):Play()
+		else
+			fill.Size = goal.Size
+		end
+		fill.BackgroundColor3 = ratio <= 0.25 and Color3.fromRGB(225, 74, 66)
+			or ratio <= 0.55 and Color3.fromRGB(235, 151, 72)
+			or Color3.fromRGB(224, 103, 75)
+	end
+	update(false)
+	return {Gui = gui, Update = update}
+end
+
 local function makeHitFlash(model)
 	local flash = Instance.new("Highlight")
 	flash.Name = "ChocoZombieHitFlash"
@@ -210,6 +302,12 @@ local function attachZombie(model)
 	local state = {Model = model, Tracks = {}, Connections = {}, Motors = motors, LastSpeed = 0, ActionUntil = 0, Destroyed = false, Dead = false, PhaseOffset = math.random() * math.pi * 2}
 	activeTracks[model] = state
 	local initialRoot = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
+	if model:GetAttribute("IsBoss") == true then
+		state.BossBar = attachBossHealthBar(model, humanoid, initialRoot)
+		state.Connections.BossHealth = humanoid.HealthChanged:Connect(function()
+			if state.BossBar then state.BossBar.Update(true) end
+		end)
+	end
 	if initialRoot then
 		local special = model:GetAttribute("ChocoSpawnEffect") == "CocoaBurst" or model:GetAttribute("ChocoSpawnEffect") == "Portal"
 		makeSpawnPulse(initialRoot.Position, special)
@@ -252,6 +350,13 @@ local function attachZombie(model)
 		state.ActionUntil = 0
 		stopLocomotion(state)
 		makeChocolateDeathBurst(model)
+		if state.BossBar and state.BossBar.Gui then
+			local bossGui = state.BossBar.Gui
+			TweenService:Create(bossGui, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.fromOffset(250, 0),
+			}):Play()
+			Debris:AddItem(bossGui, 0.4)
+		end
 		local death = state.Tracks.Death
 		if death then
 			death:Play(Config.Playback.FadeTime)
