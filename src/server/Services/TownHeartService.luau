@@ -4,6 +4,7 @@ local Config = require(ReplicatedStorage.ChocoChaosShared.Config.TownHeartConfig
 local MatchState = require(script.Parent.MatchStateService)
 
 local Service = {}
+local defeatHandled = false
 local heartModel
 local heartRoot
 local healthLabel
@@ -12,14 +13,25 @@ local upgradePrompt
 local destroyed = Instance.new("BindableEvent")
 Service.Destroyed = destroyed.Event
 
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function finiteVector3(value)
+	return typeof(value) == "Vector3"
+		and finiteNumber(value.X)
+		and finiteNumber(value.Y)
+		and finiteNumber(value.Z)
+end
+
 local function isParticipant(player)
 	return MatchState.GetState().Active and table.find(MatchState.GetParticipants(), player) ~= nil
 end
 
 local function validUpgradeConfig()
-	return type(Config.UpgradeCost) == "number" and Config.UpgradeCost > 0
+	return finiteNumber(Config.UpgradeCost) and Config.UpgradeCost > 0
 		and Config.UpgradeCost == math.floor(Config.UpgradeCost)
-		and type(Config.UpgradeAmount) == "number" and Config.UpgradeAmount > 0
+		and finiteNumber(Config.UpgradeAmount) and Config.UpgradeAmount > 0
 		and Config.UpgradeAmount == math.floor(Config.UpgradeAmount)
 end
 
@@ -116,14 +128,15 @@ end
 function Service.ApplyDamage(amount, source)
 	local health = Service.GetHealth()
 	amount = tonumber(amount)
-	if not health or not amount or amount <= 0 then
+	if not heartModel or not finiteNumber(health) or not finiteNumber(amount) or amount <= 0 then
 		return false, "Town Heart health/damage is not configured"
 	end
 	local nextHealth = math.max(0, health - amount)
 	heartModel:SetAttribute("Health", nextHealth)
 	heartModel:SetAttribute("LastDamageSource", tostring(source or "Unknown"))
 	updateDisplay()
-	if nextHealth <= 0 then
+	if nextHealth <= 0 and not defeatHandled then
+		defeatHandled = true
 		destroyed:Fire(source)
 		MatchState.End("TownHeartDestroyed")
 	end
@@ -135,12 +148,14 @@ function Service.Upgrade(player)
 	if not heartRoot then return false, "Town Heart is unavailable" end
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not root or (root.Position - heartRoot.Position).Magnitude > Config.PromptDistance then
+	if not root or not finiteNumber(Config.PromptDistance) or Config.PromptDistance <= 0
+		or not finiteVector3(root.Position) or not finiteVector3(heartRoot.Position)
+		or (root.Position - heartRoot.Position).Magnitude > Config.PromptDistance then
 		return false, "Move closer to the Town Heart"
 	end
 	if not validUpgradeConfig() then return false, "Town Heart upgrade cost and amount are not configured" end
 	local health, maximum = Service.GetHealth(), Service.GetMaximumHealth()
-	if not health or not maximum or health >= maximum then return false, "Town Heart is already at maximum health" end
+	if not finiteNumber(health) or not finiteNumber(maximum) or maximum <= 0 or health < 0 or health >= maximum then return false, "Town Heart is already at maximum health" end
 	local paid, result = MatchState.TrySpendMatchCash(player, Config.UpgradeCost)
 	if not paid then return false, result end
 	local nextHealth = math.min(maximum, health + Config.UpgradeAmount)
@@ -159,10 +174,14 @@ function Service.Init()
 		return
 	end
 
-	local maximum = tonumber(heartModel:GetAttribute("MaxHealth")) or Config.MaximumHealth
-	local health = tonumber(heartModel:GetAttribute("Health")) or Config.StartingHealth
-	maximum = math.clamp(maximum, 1, Config.MaximumHealth)
+	local configuredMaximum = finiteNumber(Config.MaximumHealth) and Config.MaximumHealth > 0 and Config.MaximumHealth or 1000
+	local maximum = tonumber(heartModel:GetAttribute("MaxHealth"))
+	local health = tonumber(heartModel:GetAttribute("Health"))
+	if not finiteNumber(maximum) then maximum = configuredMaximum end
+	if not finiteNumber(health) then health = finiteNumber(Config.StartingHealth) and Config.StartingHealth or maximum end
+	maximum = math.clamp(maximum, 1, configuredMaximum)
 	health = math.clamp(health, 0, maximum)
+	defeatHandled = health <= 0
 	heartModel:SetAttribute("MaxHealth", maximum)
 	heartModel:SetAttribute("Health", health)
 	createHealthDisplay()
