@@ -868,3 +868,13 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Station proximity now verifies valid BasePart geometry and finite player/station coordinates and distance before allowing an interaction. Shared count validation now rejects NaN and infinite values.
 - Existing production recipes, output amounts, material costs, restock behavior, sale prices and payout rules were not changed.
 - Source commit: `505e5fa33de2eb1deb22b5daba2c9398f1c1e385`. Static source inspection only; no Roblox Studio, Play, multiplayer or saved-place tests were run.
+
+
+## Persistent profile numeric-data hardening — 2026-11-24
+
+- Hardened `PlayerDataService` profile normalization so stored Choco Coin balances and best-survival-day values must be finite, nonnegative numbers before conversion to whole numbers. Malformed, negative, NaN or infinite stored values normalize to zero rather than contaminating live profile state.
+- Duplicate approved character IDs are filtered during normalization, preventing malformed profile arrays from duplicating ownership entries.
+- Profile session-lock expiry values that are missing or non-finite are treated as expired rather than allowing invalid metadata to block profile acquisition indefinitely.
+- `RecordDaysSurvived`, `AddChocoCoins` and `TrySpendChocoCoins` now reject non-finite inputs. Coin awards also reject a non-finite resulting balance before mutating the profile.
+- Existing valid balances, approved characters, currency rules and progression values are preserved; no economy or balance values changed.
+- Source commit: `ed49a510014314c3ee0a07e110a2b59b3e4ebf60`. Static source inspection only; no Roblox Studio, Play, multiplayer, DataStore/live-service or saved-place tests were run.
