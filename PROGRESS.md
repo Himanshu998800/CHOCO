@@ -726,3 +726,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 
 - Production actions now require a connected, living match participant. Station proximity checks validate BasePart geometry and finite positions/distances; positive whole-number validation rejects non-finite values.
 - No recipes, costs, outputs, prices or payout balance changed. Commit: `505e5fa33de2eb1deb22b5daba2c9398f1c1e385`. Static source review only; Studio/Play/multiplayer tests remain deferred.
+
+
+## Persistent player profile data safety — 2026-11-24
+
+- Profile loading now normalizes malformed/non-finite stored currency and best-days values safely; duplicate approved character IDs are removed.
+- Invalid session-lock expiry metadata no longer blocks acquisition indefinitely. Profile progression and wallet mutation APIs reject NaN/infinite values, and coin awards check the resulting balance before mutation.
+- No valid balance, economy rule or progression value changed. Commit: `ed49a510014314c3ee0a07e110a2b59b3e4ebf60`. Static source inspection only; no Studio/Play/multiplayer/DataStore live tests or saved-place integration were performed.
