@@ -541,3 +541,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Every queued player retains a Leave button. The server owns host identity, party membership, countdown timing and launch validation.
 - MatchPlaceId remains 0, so teleporting is intentionally unavailable until the match place is configured.
 - Source-authored only. Studio application and all Play/multiplayer tests are deferred per owner instruction.
+
+
+## Queue UI and creature defeat polish — 2026-11-24
+
+- Queue GUI now shows a server-countdown progress strip and prevents the host from pressing Start until a difficulty is selected and the party is full for its mode. Cancel is only available during the active countdown.
+- Creature presentation now includes a non-graphic cocoa/gold sprinkle burst, a warm highlight, and a delayed local dissolve after the death pose. Temporary VFX objects are cleaned up.
+- Updated source files: `src/client/ChocoChaosQueue.client.luau`, `src/client/ChocoChaosPresentation.client.luau`.
+- Source-authored only; Studio sync, visual inspection, Play tests and saved RBXL integration remain pending.
