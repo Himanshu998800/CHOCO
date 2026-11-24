@@ -673,3 +673,9 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Refined the chocolate queue GUI with a countdown progress strip and a Start control that remains disabled until the host has selected a difficulty and the party has reached the mode's exact capacity. Cancel is shown only while the host-started countdown is active.
 - Added a non-graphic chocolate-themed creature defeat effect: a short cocoa/gold sprinkle burst, warm highlight flash, and delayed local dissolve after the death pose. Temporary effect instances are cleaned up automatically.
 - These are client source changes only. No Roblox Studio sync, visual inspection, Play test, mobile/controller test, or saved-place update has been performed.
+
+
+### Boss presentation — live overhead health UI — 2026-11-24 (source authored; Studio application pending)
+- Added a boss-only overhead nameplate and health bar to the client creature presentation layer. It displays the boss display name and current/max health, animates the fill when health changes, and shifts its fill color at low-health thresholds.
+- The bar is removed with a short collapse when the boss is defeated. It is attached only when the replicated model has `IsBoss = true`; ordinary zombies do not receive the extra UI.
+- This does not configure boss stats, schedules, rig templates, or spawning. Those remain separate blockers documented above. No Studio sync or runtime tests were performed.
