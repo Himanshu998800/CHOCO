@@ -754,3 +754,12 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - The helper also validates the supplied position type and positive distance before calculating proximity.
 - This closes an interaction gap where an eliminated participant could still invoke defense actions if their character root remained available during the respawn window. It does not change defense recipes, prices, health, resource costs or placement zones.
 - Static source checks confirm the alive-character gate and that all proximity-gated defense actions continue to use the shared helper. No Studio execution, Play test or saved-place integration has been performed.
+
+
+## Turret firing validation — 2026-11-24
+
+- Hardened `src/server/Services/TurretService.luau` so turret damage, range and fire-rate attributes must be finite positive numbers before a turret can fire.
+- Ammo must be a positive whole number. Successful shots decrement it without allowing the stored count to go below zero.
+- Immediately before applying damage, the service rechecks that the target is still inside the active-zombie folder, the turret is still inside the town defense folder, and the match remains active.
+- Existing target selection, line-of-sight raycast, turret recipes, ammo-box cost, damage values and firing cadence are unchanged.
+- Static source checks confirm finite-stat validation, whole-number ammo checks, target/turret membership rechecks and non-negative ammo decrement. No Studio execution, Play test or saved-place integration has been performed.
