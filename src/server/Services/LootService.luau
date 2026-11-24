@@ -84,7 +84,11 @@ local function grant(player, reward)
 		end
 		return false, "Unknown carry equipment reward"
 	elseif rewardType == "Weapon" then
-		if type(reward.ToolTemplate) ~= "string" then return false, "Weapon reward is not configured" end
+		if type(reward.ToolTemplate) ~= "string" or #reward.ToolTemplate == 0 or #reward.ToolTemplate > 64 then
+			return false, "Weapon reward is not configured"
+		end
+		local stats = weaponStats[reward.ToolTemplate]
+		if type(stats) ~= "table" then return false, "Weapon combat stats are unavailable" end
 		local folder = ServerStorage:FindFirstChild("ChocoChaosWeaponTools")
 		local template = folder and folder:FindFirstChild(reward.ToolTemplate)
 		local backpack = player:FindFirstChildOfClass("Backpack")
