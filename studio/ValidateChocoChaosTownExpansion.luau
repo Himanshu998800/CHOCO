@@ -96,11 +96,22 @@ if roadDetailParts >= 80 then pass("Road markings and roadside presentation", to
 else block("Road markings and roadside presentation", string.format("%d parts; expected at least 80", roadDetailParts)) end
 
 local unsafeDetails = 0
+-- These surfaces are meant to carry player movement. Every other new part is decoration.
+local walkableDetailNames = {
+	["Heart Plaza Lower Foundation"] = true,
+	["Heart Plaza Brass Reveal Tier"] = true,
+	["Heart Plaza Marble Walking Surface"] = true,
+	["Heart Plaza West Entry Step"] = true,
+	["Grand Gate Cobblestone Threshold"] = true,
+}
 local function checkVisualFolder(folder)
 	if folder then
 		for _, item in ipairs(folder:GetDescendants()) do
-			if item:IsA("BasePart") and (item.CanCollide or item.CanTouch or item.CanQuery) then
-				unsafeDetails += 1
+			if item:IsA("BasePart") then
+				local shouldCollide = walkableDetailNames[item.Name] == true
+				if (item.CanCollide ~= shouldCollide) or item.CanTouch or item.CanQuery then
+					unsafeDetails += 1
+				end
 			end
 		end
 	end
@@ -114,9 +125,9 @@ if homes then
 	end
 end
 if unsafeDetails == 0 then
-	pass("Decorative detail interaction flags", "All new ornamental parts have collision, touch and query disabled")
+	pass("Decorative detail interaction flags", "Only the plaza platform/steps and gate threshold collide; all other detail parts are non-collidable, non-touchable and non-queryable")
 else
-	block("Decorative detail interaction flags", tostring(unsafeDetails) .. " ornamental parts still have interaction flags enabled")
+	block("Decorative detail interaction flags", tostring(unsafeDetails) .. " detail parts have incorrect collision/touch/query flags")
 end
 
 print("========== CHOCO CHAOS TOWN EXPANSION VALIDATION ==========")

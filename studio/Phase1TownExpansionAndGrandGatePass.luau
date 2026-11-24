@@ -26,6 +26,7 @@ local COLORS = {
 	Glass = Color3.fromRGB(195, 228, 225),
 	Leaf = Color3.fromRGB(76, 125, 78),
 	LeafLight = Color3.fromRGB(119, 157, 87),
+	Wood = Color3.fromRGB(112, 75, 49),
 	Asphalt = Color3.fromRGB(54, 55, 58),
 }
 
@@ -291,7 +292,10 @@ local accents = {COLORS.Pink, COLORS.Gold, COLORS.Mint, COLORS.Blue, COLORS.Purp
 local addedHomes = 0
 local skippedHomes = {}
 
-local function candidateIsClear(sourceBox, size, candidateCenter, ignoreModel)
+local function candidateIsClear(sourceBox, size, candidatePivot, sourcePivot)
+	-- Use the source model's measured bounds translated by the pivot movement,
+	-- not the pivot itself; this matters when a house has an offset PrimaryPart.
+	local candidateCenter = sourceBox.Position + (candidatePivot - sourcePivot)
 	local candidateMinX = candidateCenter.X - size.X * 0.5
 	local candidateMaxX = candidateCenter.X + size.X * 0.5
 	local candidateMinZ = candidateCenter.Z - size.Z * 0.5
@@ -301,7 +305,7 @@ local function candidateIsClear(sourceBox, size, candidateCenter, ignoreModel)
 		return false
 	end
 	for _, existing in ipairs(homes:GetChildren()) do
-		if existing:IsA("Model") and existing ~= ignoreModel then
+		if existing:IsA("Model") then
 			local existingCf, existingSize = existing:GetBoundingBox()
 			local overlapX = math.abs(existingCf.Position.X - candidateCenter.X) < (existingSize.X + size.X) * 0.5
 			local overlapZ = math.abs(existingCf.Position.Z - candidateCenter.Z) < (existingSize.Z + size.Z) * 0.5
@@ -326,7 +330,7 @@ for index, spot in ipairs(homeSpots) do
 		for _, xMagnitude in ipairs({250, 255, 260}) do
 			for _, zOffset in ipairs({0, -12, 12}) do
 				local candidate = Vector3.new(side * xMagnitude, templatePivot.Position.Y, spot[2] + zOffset)
-				if candidateIsClear(templateBox, templateSize, candidate) then
+				if candidateIsClear(templateBox, templateSize, candidate, templatePivot.Position) then
 					selected = candidate
 					break
 				end
