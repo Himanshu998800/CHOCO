@@ -125,6 +125,39 @@ local function loadTracks(tool)
 	return state
 end
 
+local function showCandyBurst(origin, color, state)
+	local count = state.Class == "HeavyEnergy" and 9
+		or state.Class == "Magic" and 7
+		or state.Class == "Energy" and 6
+		or state.Class == "Melee" and 4
+		or 5
+	local spread = state.Class == "HeavyEnergy" and 1.15 or 0.72
+	for index = 1, count do
+		local angle = (math.pi * 2 * index / count) + (state.PhaseOffset or 0)
+		local direction = Vector3.new(math.cos(angle), math.sin(angle), (index % 2 == 0) and -0.45 or 0.25).Unit
+		local bead = Instance.new("Part")
+		bead.Name = "ChocoMuzzleSpark"
+		bead.Shape = index % 3 == 0 and Enum.PartType.Block or Enum.PartType.Ball
+		bead.Size = Vector3.new(0.16, 0.16, 0.16)
+		bead.Material = Enum.Material.Neon
+		bead.Color = color
+		bead.Anchored = true
+		bead.CanCollide = false
+		bead.CanTouch = false
+		bead.CanQuery = false
+		bead.CastShadow = false
+		bead.CFrame = CFrame.new(origin)
+		bead.Parent = workspace
+		local destination = origin + direction * spread
+		TweenService:Create(bead, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = destination,
+			Size = Vector3.new(0.035, 0.035, 0.035),
+			Transparency = 1,
+		}):Play()
+		Debris:AddItem(bead, 0.19)
+	end
+end
+
 local function showWeaponEffect(tool, state)
 	local handle = tool:FindFirstChild("Handle")
 	if not handle or not handle:IsA("BasePart") then return end
@@ -154,6 +187,9 @@ local function showWeaponEffect(tool, state)
 		effect.CFrame = muzzleFrame
 	end
 	effect.Parent = workspace
+	if state.Class ~= "Melee" then
+		showCandyBurst(muzzleFrame.Position, color, state)
+	end
 	local light = Instance.new("PointLight")
 	light.Color = color
 	light.Brightness = 1.2
