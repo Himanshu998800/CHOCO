@@ -792,3 +792,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Retries stop when the player disconnects, the profile is not loaded, the selected character is not owned, or the current character is already the custom rig. The existing in-progress guard and failure-safe clone cleanup remain in place.
 - Existing character ownership, selected character, templates and shop rules are unchanged. No gameplay values or unlocks were changed.
 - Source commits: `e6d40713f786aedfef06a8e24f6a49646653fd19` and `0cd87b9522ad272e40c7b2d11aece8421b52e587`. Static source inspection only; no Studio, Play, respawn, multiplayer or saved-place tests were performed.
+
+
+## Leaderboard input and numeric safety — 2026-11-24
+
+- Hardened `src/server/Services/LeaderboardService.luau` to require a connected Player, a configured leaderboard key, a positive finite whole-number amount and an explicit supported aggregation mode (`best` or `total`) before writing.
+- Ordered-store updates now normalize malformed/negative stored values, preserve best-score behavior, and fail the write rather than silently accepting an overflowing lifetime total. Update locks are still released after the protected DataStore operation.
+- Personal lookups and page sizes now reject malformed, non-finite or fractional IDs/limits safely; returned row IDs and values are normalized before formatting names and display data.
+- Existing leaderboard keys, sort order, page-size defaults, score meanings and progression rules are unchanged.
+- Source commits: `f231875e0ffdfe7f9784eb72e7da68cd48445aab` and `93f7e8df3a80421a36eaa6407fcd4f7bc637cf27`. Static source inspection only; no Studio, Play, DataStore, leaderboard, multiplayer or saved-place tests were performed.
