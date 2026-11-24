@@ -814,3 +814,13 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Player-facing getters safely return empty/default snapshots for invalid or departed Player references.
 - Existing economy rules, resource names, reward amounts, recipes and gameplay balance were not changed. Source commits: `3fe55fef` and follow-up `20f647d2`.
 - Source-level inspection only. No Roblox Studio execution, Play/multiplayer tests or saved-place integration were performed; testing remains deferred until requested.
+
+
+## Loot reward and search reliability — 2026-11-24
+
+- Hardened `src/server/Services/LootService.luau` so only living active participants can search loot locations.
+- Loot-table weights and aggregate weight totals must be finite and positive; malformed totals fail closed. Resource, chocolate and consumable rewards require valid positive whole-number amounts, while direct healing requires a finite positive amount.
+- Search proximity now checks finite character/loot positions and distance, confirms the loot model is still in Workspace, and validates its location ID.
+- Weapon rewards validate finite positive combat stats and protect Tool preparation/delivery with failure handling. Reward-grant exceptions release the location's looted marker and log the error rather than leaving the chest permanently consumed.
+- Existing loot tables, weights, reward values and balance were not changed. Source commit: `52bb0f08`.
+- Source-level inspection only. Roblox Studio, Play/multiplayer tests and saved-place integration remain deferred until requested.
