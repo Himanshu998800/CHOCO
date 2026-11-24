@@ -47,7 +47,7 @@ function Service.Record(player, key, amount, mode)
 			old = math.floor(old)
 			if mode == "best" then return math.max(old, n) end
 			local total = old + n
-			if not finiteNumber(total) then return old end
+			if not finiteNumber(total) then error("Leaderboard total limit reached") end
 			return total
 		end)
 	end)
