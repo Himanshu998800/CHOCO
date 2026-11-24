@@ -8,6 +8,81 @@ local Config = require(ReplicatedStorage:WaitForChild("ChocoChaosShared").Config
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local fireRemote = remotes:WaitForChild("FireWeapon")
+local hitFeedbackRemote = remotes:WaitForChild("WeaponHitConfirmed")
+
+local feedbackGui = Instance.new("ScreenGui")
+feedbackGui.Name = "ChocoChaosHitFeedback"
+feedbackGui.ResetOnSpawn = false
+feedbackGui.IgnoreGuiInset = true
+feedbackGui.DisplayOrder = 28
+feedbackGui.Parent = player:WaitForChild("PlayerGui")
+
+local hitMarker = Instance.new("Frame")
+hitMarker.Name = "HitMarker"
+hitMarker.AnchorPoint = Vector2.new(0.5, 0.5)
+hitMarker.Position = UDim2.fromScale(0.5, 0.5)
+hitMarker.Size = UDim2.fromOffset(1, 1)
+hitMarker.BackgroundTransparency = 1
+hitMarker.Parent = feedbackGui
+
+local markerParts = {}
+for index = 1, 4 do
+	local segment = Instance.new("Frame")
+	segment.Name = "Segment" .. index
+	segment.AnchorPoint = Vector2.new(0.5, 0.5)
+	segment.Size = UDim2.fromOffset(9, 2)
+	segment.BackgroundColor3 = Color3.fromRGB(255, 236, 190)
+	segment.BorderSizePixel = 0
+	segment.Visible = false
+	segment.Parent = hitMarker
+	markerParts[index] = segment
+end
+markerParts[1].Position = UDim2.fromOffset(-6, -6)
+markerParts[1].Rotation = 45
+markerParts[2].Position = UDim2.fromOffset(6, -6)
+markerParts[2].Rotation = -45
+markerParts[3].Position = UDim2.fromOffset(-6, 6)
+markerParts[3].Rotation = -45
+markerParts[4].Position = UDim2.fromOffset(6, 6)
+markerParts[4].Rotation = 45
+
+local hitLabel = Instance.new("TextLabel")
+hitLabel.Name = "HitLabel"
+hitLabel.AnchorPoint = Vector2.new(0.5, 0)
+hitLabel.Position = UDim2.new(0.5, 0, 0.5, 18)
+hitLabel.Size = UDim2.fromOffset(100, 20)
+hitLabel.BackgroundTransparency = 1
+hitLabel.Font = Enum.Font.GothamBlack
+hitLabel.TextSize = 11
+hitLabel.TextColor3 = Color3.fromRGB(255, 236, 190)
+hitLabel.TextStrokeTransparency = 0.45
+hitLabel.Text = ""
+hitLabel.Visible = false
+hitLabel.Parent = feedbackGui
+
+local feedbackToken = 0
+local function showHitFeedback(defeated)
+	feedbackToken += 1
+	local token = feedbackToken
+	local color = defeated and Color3.fromRGB(255, 191, 103) or Color3.fromRGB(255, 236, 190)
+	for _, segment in ipairs(markerParts) do
+		segment.Visible = true
+		segment.BackgroundColor3 = color
+		segment.Size = UDim2.fromOffset(9, 2)
+	end
+	hitLabel.Text = defeated and "DOWN!" or "HIT"
+	hitLabel.TextColor3 = color
+	hitLabel.Visible = true
+	hitLabel.TextTransparency = 0
+	task.delay(0.24, function()
+		if feedbackToken ~= token then return end
+		for _, segment in ipairs(markerParts) do
+			segment.Visible = false
+		end
+		hitLabel.Visible = false
+	end)
+end
+hitFeedbackRemote.OnClientEvent:Connect(showHitFeedback)
 local mouse = player:GetMouse()
 local UserInputService = game:GetService("UserInputService")
 local bound = setmetatable({}, {__mode = "k"})
