@@ -887,3 +887,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Reward selection now filters malformed entries, requires a bounded non-empty reward ID, the supported Coins reward type, a positive finite whole-number amount and a positive finite weight. Weight accumulation is checked for overflow; the fallback selects the last eligible reward rather than an arbitrary final config row.
 - Persisted cooldown timestamps are normalized before use, and remaining time is clamped to the configured cooldown window. Existing valid reward amounts, weights, 24-hour cooldown, wallet behavior and wheel presentation were not changed.
 - Source commit: `e5c53542c19de6ed856600eec474c36ba9d6b05d`. Static source inspection only. No Studio, Play, multiplayer, MemoryStore live tests or saved-place integration were performed.
+
+
+## Atomic party chocolate-sale payouts — 2026-11-24
+
+- Added `MatchStateService.AddMatchCashToParticipants`, which validates the active match, every recipient's participant status, duplicate recipients, the positive whole-number payout and every resulting wallet balance before mutating any participant wallet.
+- Updated `ChocolateProductionService.TryCustomerPurchase` to use the batch payout instead of crediting players one at a time. If validation fails, the consumed chocolate stock is restored and no participant receives a partial payout.
+- Existing sale prices, party payout percentages, match-cash rules and stock quantities are unchanged. This does not award permanent Choco Coins.
+- Source commits: `afafa72952c32ed56bb90082cd6215d2de454f05` and `de0c3bc3475154d03a1e9205a68fa2ea23307051`. Static source inspection only; no Studio, Play, multiplayer or live-service tests and no saved-place integration were performed.
