@@ -541,3 +541,13 @@ The final asset pass clears its own prior detail folder before measuring model b
 ### Town display-prop coverage follow-up — 2026-11-24
 - Extended the second-stage 3D craftsmanship pass to process the six visible Town Rare Chests and two Ammo Supply Crates in Workspace, in addition to the salvage templates and NPC-home salvage furniture.
 - Extended the read-only validator to check for all eight decorated town displays.
+
+## Town map expansion — 2026-11-24
+- Added `studio/Phase1TownExpansionAndGrandGatePass.luau` and the read-only `studio/ValidateChocoChaosTownExpansion.luau`.
+- Expands the town footprint to 600 x 700 studs and adds up to eight furnished NPC homes (33-40) after overlap checks.
+- Widens the existing road to 54 studs and extends it toward the south gate, with road markings, sidewalks, lamps, trees and a crosswalk.
+- Rebuilds the Town Heart plaza as a multi-tier stone/brass civic square with decorative rings, steps, pylons/lanterns, seating, planters and a sign. The existing functional Town Heart model and service are preserved.
+- Upgrades the southern entrance with wider posts, a larger arch, open ornamental gate leaves, welcome plaque, lanterns, crest and a walkable threshold. The center lane remains unobstructed.
+- New detail folders are owned by `ChocoChaosTownExpansionOwner` and safely refreshed on reruns. The pass is source-only; Studio execution, visual/walk clearance inspection, Play testing and saved place updates remain outstanding.
+- Keep the separate lobby boundary and saved RBXL checkpoint unchanged; do not rerun `BuildPhase1.luau` on the existing place.
+

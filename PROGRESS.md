@@ -499,3 +499,15 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 
 - Extended the second-stage craftsmanship pass to decorate the six visible Town Rare Chests and two Ammo Supply Crates as well as the ServerStorage salvage templates and NPC-home salvage props.
 - Extended the read-only validator to require all eight town chest/crate instances and include their detail folders in the safety audit.
+
+### Town expansion, grand avenue and gate upgrade — 2026-11-24
+
+- Added studio/Phase1TownExpansionAndGrandGatePass.luau as a separate rerunnable town-map pass.
+- Expanded Town Ground and perimeter bounds to 600 x 700 studs and extended the existing wall/tower/battlement ring while preserving a wide southern opening.
+- Added up to eight new furnished NPC homes (33-40) in the new east/west residential strips. Placement checks existing home model bounds to avoid overlap.
+- Widened the existing Main Road from its prior 34-stud width to 54 studs and extended it to the entrance, with edge inlays, center dashes, sidewalks, roadside lamps/trees and an entrance crosswalk.
+- Rebuilt the Town Heart plaza with a multi-tier stone/brass platform, inlay rings, entry steps, carved lamp pylons, benches, planters and a dedicated plaza sign. The existing Town Heart model, health attributes, prompts and service are preserved.
+- Enlarged the south gate posts/arch and added open ornamental gate leaves, a welcome plaque, lanterns, crest and threshold paving. The road's central passage remains open.
+- Added studio/ValidateChocoChaosTownExpansion.luau to check 40 homes, road width, perimeter alignment, gate opening, Town Heart plaza and decorative interaction flags.
+- Source-only: Roblox Studio execution, visual inspection, walking clearance checks, Play testing and saved RBXL changes have not been performed. The tracked place checkpoint is preserved.
+

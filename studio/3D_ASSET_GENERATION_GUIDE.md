@@ -214,3 +214,11 @@ Recommended final sequence: run all required base generators; run the existing m
 
 These are higher-detail stylized Roblox 3D models made from Part geometry and built-in materials, not photoreal imported meshes or custom PBR texture assets. The new geometry is decorative and is explicitly excluded from collision, touch and query. Studio application and visual inspection are still required.
 
+## Town expansion, grand avenue, Town Heart and southern gate
+
+After the existing town foundation, footprint, home expansion and Town Heart / streetscape passes have been applied, run studio/Phase1TownExpansionAndGrandGatePass.luau in Roblox Studio Edit mode. It expands the town ground and perimeter to a 600 x 700-stud footprint, creates furnished NPC Homes 33-40 along the new east/west residential strips, widens the existing Main Road to 54 studs, replaces the narrow-road streetscape with lane markings / sidewalks / lamps / trees / a gate crosswalk, rebuilds the Town Heart as a larger multi-tier plaza, and upgrades the existing southern entrance into a wide open gate with towers, arch, lanterns and a readable welcome plaque.
+
+The south gate remains open and aligned with the road. Do not add a closed gate bar across the center lane. The existing Town Heart model, health attributes, upgrade prompt, crafting station, shops, NPC home residents, match systems and inventory are preserved. The pass refreshes only folders marked ChocoChaosTownExpansionOwner and uses overlap checks before placing new homes.
+
+After applying it, run studio/ValidateChocoChaosTownExpansion.luau in Edit mode. Walk-test house access, the expanded sidewalks, Town Heart approach and gate clearance before Play mode. Do not run BuildPhase1.luau on the existing saved scene.
+

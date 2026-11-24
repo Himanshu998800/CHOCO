@@ -252,3 +252,17 @@ After studio/Phase1UltimateAssetRealismPass.luau has completed, run:
 
 This pass is rerunnable and only owns its ChocoChaosCraftsmanshipOwner folders. It does not change existing hitboxes, prompts, collisions, weapon values, recipes, rewards, inventory, map layout or the saved RBXL checkpoint. It uses native Roblox geometry and materials; it does not create imported photoreal meshes or PBR textures. Visually inspect each family in Studio before Play testing.
 
+## Town expansion and grand gate
+
+Apply after the existing town passes have populated the current houses, ground, walls, main road and Town Heart:
+
+1. studio/Phase1FootprintWallAndLandmarkPass.luau (only if the current saved place still needs the expanded base footprint).
+2. studio/Phase1ExpandedHomesPass.luau and studio/Phase1TownHeartHomesRoadPass.luau (only if the corresponding house rings are not already present).
+3. studio/Phase1TownLobbyRealismPass.luau (only if the existing home/streetscape/Town Heart detail pass has not yet been applied).
+4. studio/Phase1TownExpansionAndGrandGatePass.luau.
+5. studio/ValidateChocoChaosTownExpansion.luau.
+
+The new pass expands to 40 homes, widens the existing Main Road to 54 studs, adds a crosswalk / curb / street furniture, rebuilds the multi-tier Town Heart plaza, and enlarges the southern open gate to a 136-stud wall opening (with more than 100 studs of clear passage between its posts). Do not add a closed door across the center of the gate. The new details are separate and rerunnable; the Town Heart model and its gameplay health/upgrade behavior are not replaced.
+
+Do not rerun BuildPhase1.luau or the old lobby border scripts on the current saved place. Keep the continuous chocolate lobby wall and its existing separate lobby map intact.
+
