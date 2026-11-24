@@ -149,12 +149,10 @@ function Service.TryCustomerPurchase(itemId)
 	if not validCount(perPlayer) then return false, "Payout is below one Choco Coin" end
 	local consumed, message = MatchState.ConsumeChocolateStock(itemId, 1)
 	if not consumed then return false, message end
-	for _, player in ipairs(players) do
-		local paid, payment = MatchState.AddMatchCash(player, perPlayer)
-		if not paid then
-			MatchState.AddChocolateStock(itemId, 1)
-			return false, payment
-		end
+	local paid, payment = MatchState.AddMatchCashToParticipants(players, perPlayer)
+	if not paid then
+		MatchState.AddChocolateStock(itemId, 1)
+		return false, payment
 	end
 	return true, perPlayer
 end
