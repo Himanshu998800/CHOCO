@@ -14,6 +14,7 @@ local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local stateRemote = remotes:WaitForChild("QueueStateChanged")
 local chooseDifficulty = remotes:WaitForChild("ChooseQueueDifficulty")
 local leaveQueue = remotes:WaitForChild("LeaveQueue")
+local controlQueue = remotes:WaitForChild("ControlQueue")
 
 local PALETTE = {
 	Cocoa = Color3.fromRGB(53, 31, 29),
@@ -104,6 +105,7 @@ layout.Parent = buttons
 
 local currentHost = false
 local currentQueued = false
+local currentStarted = false
 local difficultyButtons = {}
 local difficultyStrokes = {}
 local optionColors = {
@@ -159,11 +161,26 @@ for index, difficulty in ipairs({"Easy", "Medium", "Hard", "Insane"}) do
 	makeDifficultyButton(difficulty, index)
 end
 
-local leaveButton = Instance.new("TextButton")
-leaveButton.Name = "LeaveOrClose"
-leaveButton.AnchorPoint = Vector2.new(0.5, 0)
-leaveButton.Position = UDim2.new(0.5, 0, 0, 151)
-leaveButton.Size = UDim2.fromOffset(176, 38)
+local function makeActionButton(name, label, x, color)
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Position = UDim2.fromOffset(x, 151)
+	button.Size = UDim2.fromOffset(132, 38)
+	button.BackgroundColor3 = color
+	button.Text = label
+	button.TextColor3 = PALETTE.Cocoa
+	button.Font = Enum.Font.GothamBlack
+	button.TextSize = 12
+	button.Selectable = true
+	button.Parent = panel
+	ChocolateUI.DecorateButton(button, color)
+	return button
+end
+
+local startButton = makeActionButton("StartQueue", "START", 14, PALETTE.Mint)
+local cancelButton = makeActionButton("CancelCountdown", "CANCEL", 154, PALETTE.Lemon)
+local leaveButton = makeActionButton("LeaveOrClose", "LEAVE QUEUE", 294, PALETTE.Coral)
+cancelButton.Visible = false
 leaveButton.BackgroundColor3 = PALETTE.Coral
 leaveButton.Text = "LEAVE QUEUE"
 leaveButton.TextColor3 = PALETTE.Cocoa
@@ -172,6 +189,17 @@ leaveButton.TextSize = 13
 leaveButton.Selectable = true
 leaveButton.Parent = panel
 ChocolateUI.DecorateButton(leaveButton, PALETTE.Coral)
+startButton.Activated:Connect(function()
+	if currentQueued and currentHost then
+		startButton.Text = "STARTING..."
+		controlQueue:FireServer("Start")
+	end
+end)
+cancelButton.Activated:Connect(function()
+	if currentQueued and currentHost then
+		controlQueue:FireServer("Cancel")
+	end
+end)
 leaveButton.Activated:Connect(function()
 	if currentQueued then
 		leaveButton.Text = "LEAVING..."
@@ -193,8 +221,14 @@ for index, difficulty in ipairs(difficultyOrder) do
 	button.NextSelectionDown = leaveButton
 end
 leaveButton.NextSelectionUp = difficultyButtons.Insane
-leaveButton.NextSelectionLeft = leaveButton
+leaveButton.NextSelectionLeft = cancelButton
 leaveButton.NextSelectionRight = leaveButton
+startButton.NextSelectionRight = cancelButton
+startButton.NextSelectionUp = difficultyButtons.Easy
+cancelButton.NextSelectionLeft = startButton
+cancelButton.NextSelectionRight = leaveButton
+cancelButton.NextSelectionUp = difficultyButtons.Insane
+leaveButton.NextSelectionLeft = cancelButton
 
 local function focusQueuePanel()
 	if not UserInputService.GamepadEnabled or not panel.Visible then return end
@@ -240,6 +274,10 @@ local function updateDifficultyButtons()
 		if caption then caption.TextTransparency = currentQueued and currentHost and 0 or 0.48 end
 	end
 	leaveButton.NextSelectionUp = currentHost and difficultyButtons.Insane or leaveButton
+	startButton.Visible = currentQueued and currentHost and not currentStarted
+	cancelButton.Visible = currentQueued and currentHost and currentStarted
+	startButton.Active = startButton.Visible
+	cancelButton.Active = cancelButton.Visible
 end
 
 stateRemote.OnClientEvent:Connect(function(data)
@@ -247,6 +285,7 @@ stateRemote.OnClientEvent:Connect(function(data)
 	if data.Left == true then
 		currentQueued = false
 		currentHost = false
+		currentStarted = false
 		panel.Visible = false
 		updateDifficultyButtons()
 		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel) then
@@ -257,6 +296,7 @@ stateRemote.OnClientEvent:Connect(function(data)
 
 	currentQueued = data.Queued == true
 	currentHost = currentQueued and data.HostUserId == player.UserId
+	currentStarted = data.Started == true
 	panel.Visible = true
 
 	local mode = string.upper(data.Mode or ("QUEUE " .. tostring(data.Index or "")))
@@ -276,14 +316,19 @@ stateRemote.OnClientEvent:Connect(function(data)
 		status.Text = "MATCH IS DEPLOYING..."
 	elseif not data.Difficulty then
 		status.Text = currentHost and "YOU ARE HOST • SELECT A DIFFICULTY" or ("HOST: " .. (data.HostName or "Waiting"))
+	elseif currentStarted then
+		status.Text = string.upper(data.Difficulty) .. (countdown and (" • STARTS IN " .. countdown) or " • COUNTDOWN")
 	else
-		status.Text = string.upper(data.Difficulty) .. (countdown and (" • STARTS IN " .. countdown) or " • PREPARING")
+		status.Text = string.upper(data.Difficulty) .. " • HOST CAN START WHEN PARTY IS FULL"
 	end
 
 	local names = type(data.Players) == "table" and data.Players or {}
 	playersLabel.Text = "PARTY: " .. (#names > 0 and table.concat(names, "  •  ") or "—")
-	leaveButton.Text = currentQueued and "LEAVE QUEUE" or "CLOSE"
+	leaveButton.Text = currentQueued and "LEAVE" or "CLOSE"
 	leaveButton.BackgroundColor3 = currentQueued and PALETTE.Coral or PALETTE.Gold
+	startButton.Text = currentStarted and "STARTED" or "START"
+	startButton.Visible = currentQueued and currentHost and not currentStarted
+	cancelButton.Visible = currentQueued and currentHost and currentStarted
 	updateDifficultyButtons()
 
 	focusQueuePanel()
@@ -302,6 +347,7 @@ player:GetAttributeChangedSignal("ChocoChaosLobbyQueue"):Connect(function()
 	if player:GetAttribute("ChocoChaosLobbyQueue") == nil and currentQueued then
 		currentQueued = false
 		currentHost = false
+		currentStarted = false
 		panel.Visible = false
 		updateDifficultyButtons()
 		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel) then
