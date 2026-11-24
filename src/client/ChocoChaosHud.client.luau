@@ -3,7 +3,7 @@
 -- This script only displays live match phase and temporary Match Cash.
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
-local TweenService = game:GetService("TweenService")
+local ChocolateUI = require(script.Parent:WaitForChild("ChocoChaosChocolateUI"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -31,38 +31,39 @@ local function makeCard(name, position, size, color)
 	frame.BorderSizePixel = 0
 	frame.Visible = false
 	frame.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 10)
-	corner.Parent = frame
-	local outline = Instance.new("UIStroke")
-	outline.Color = gold
-	outline.Thickness = 1.2
-	outline.Transparency = 0.2
-	outline.Parent = frame
+	ChocolateUI.DecoratePanel(frame, 10)
 	return frame
 end
 
 local cashCard = makeCard("MatchCashCard", UDim2.new(1, -18, 0, 18), UDim2.fromOffset(196, 42), cocoaLight)
 local cashText = Instance.new("TextLabel")
 cashText.Name = "MatchCash"
-cashText.Size = UDim2.fromScale(1, 1)
+cashText.Position = UDim2.fromOffset(42, 0)
+cashText.Size = UDim2.new(1, -48, 1, 0)
 cashText.BackgroundTransparency = 1
 cashText.Text = "SHOP CASH  •  0"
 cashText.TextColor3 = cream
 cashText.TextSize = 15
 cashText.Font = Enum.Font.GothamBold
 cashText.Parent = cashCard
+local cashIcon = ChocolateUI.CreateIcon(cashCard, "3D Match Cash Bonbon", UDim2.fromOffset(34, 34), "coin")
+cashIcon.Position = UDim2.fromOffset(4, 4)
+cashIcon.BackgroundTransparency = 1
 
 local phaseCard = makeCard("MatchPhaseCard", UDim2.new(1, -18, 0, 68), UDim2.fromOffset(196, 42), cocoa)
 local phaseText = Instance.new("TextLabel")
 phaseText.Name = "MatchPhase"
-phaseText.Size = UDim2.fromScale(1, 1)
+phaseText.Position = UDim2.fromOffset(42, 0)
+phaseText.Size = UDim2.new(1, -48, 1, 0)
 phaseText.BackgroundTransparency = 1
 phaseText.Text = "DAY 1  •  DAY"
 phaseText.TextColor3 = gold
 phaseText.TextSize = 14
 phaseText.Font = Enum.Font.GothamBold
 phaseText.Parent = phaseCard
+local phaseIcon = ChocolateUI.CreateIcon(phaseCard, "3D Match Phase Bonbon", UDim2.fromOffset(34, 34), "bonbon")
+phaseIcon.Position = UDim2.fromOffset(4, 4)
+phaseIcon.BackgroundTransparency = 1
 
 local function updateVisibility()
 	local active = player:GetAttribute("InChocoMatch") == true

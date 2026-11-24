@@ -438,3 +438,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added a physical welcome sign with CHOCO CHAOS lettering and chocolate/caramel support details on the wall's inner face. No gate opening or new path was added.
 - Extended the read-only lobby validator to reject any spawn outside the inner side of the south wall and to require the welcome sign.
 - Structural source checks only; the saved place needs the new passes applied and then tested in Roblox Studio.
+
+
+### Final 3D page coverage and responsive layout — 2026-11-24
+
+- Extended the main lobby ViewportFrame previews into Player Record stat cards, global leaderboard rows, inventory consumables, carried tool rows and the Settings audio switch.
+- Added dedicated small 3D previews for medical kits, potions and abstract candy-fantasy tools in the lobby UI. Shop tool icons stay stylized and decorative.
+- Fixed the 3D catalogue / character row layout to reserve the correct width for text, preview and action buttons. Compact screens use smaller 3D thumbnails and smaller action controls; the match shop does the same based on viewport width.
+- Added a Reset of the lobby panel scroll position whenever a different page opens.
+- Source-level Luau block-balance check completed on the shared UI module, queue, shop, HUD, main HubGui, 3D world-polish pass and lobby validator. This is not a Luau compiler / Roblox Studio test.

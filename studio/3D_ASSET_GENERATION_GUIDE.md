@@ -189,3 +189,6 @@ Apply the updated queue and cinematic Studio passes, sync the queue LocalScript,
 - LobbySpawn now sits at (900, 1.5, −270), inside the unbroken south chocolate wall. It was previously outside the wall; the final structural validator checks this.
 - Apply the final pass after the queue/facing passes and before optional cinematic dressing. Run studio/ValidateChocolateLobbyReady.luau after syncing the Rojo source tree.
 - Visual structure and source were authored only; Studio application and Play-mode testing remain outstanding.
+
+
+The main Lobby UI now covers 3D previews on the Player Record, Global Rankings, Inventory and Settings pages as well as Home, Character Shop, Daily Spin and the Chocolate Catalogue. The catalogue renders ten 3D chocolate miniatures per page rather than loading all 100 simultaneously. Shop and action rows use a compact icon/text/button layout for narrow screens.

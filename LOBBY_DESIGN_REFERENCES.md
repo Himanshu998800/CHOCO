@@ -68,3 +68,6 @@ Do not run studio/BuildPhase1.luau on the existing saved scene. Do not rerun leg
 - Inventory lists match consumables; match resources are not part of permanent profile storage.
 - The wheel is free and awards session-only cosmetic glow. No unapproved persistent reward values are invented.
 - The source changes and Studio passes still require application and Play-mode testing in Roblox Studio before the lobby can be declared bug-free.
+
+
+The Player Record and Global Rankings pages use 3D medal / coin miniatures; the Inventory page uses 3D medical kits, potions and abstract candy-tool icons; Settings has a 3D audio emblem. Character, catalogue and inventory rows shrink their icon and action-button spacing on compact screens. No page loads all 100 chocolate thumbnails at once: ten catalogue models are rendered on the active page.

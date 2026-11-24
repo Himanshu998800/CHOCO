@@ -501,3 +501,12 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - Added the 3D CHOCO CHAOS welcome sign on the inside of that wall and added an explicit validator assertion for interior spawn placement.
 - Keep the continuous wall; do not introduce extra footpaths or a gate to workaround this spawn issue.
 - Still source-only until the user applies the passes and syncs the code in Roblox Studio.
+
+
+### Records, inventory and responsive 3D page finish — 2026-11-24
+
+- Player Record stat rows and Global Rankings rows each show 3D medal / coin miniatures.
+- Inventory lists consumables with medical-kit / potion miniatures and carried Tools with a stylized candy-wand preview. Settings uses a 3D audio emblem.
+- 3D item/action rows now reserve layout space for icon, title, description and button; narrow screens use compact dimensions so buttons and text do not run over each other.
+- Main Hub GUI resets scroll to the top when switching pages. Ten chocolate models per page remain the cap for catalogue preview count.
+- Source-level block matching passed for the changed Luau scripts; Roblox Studio syntax/runtime and device testing remain outstanding.

@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
+local ChocolateUI = require(script.Parent:WaitForChild("ChocoChaosChocolateUI"))
 
 local player = Players.LocalPlayer
 local worldRoot = workspace:WaitForChild("ChocoChaos_Phase1", 30)
@@ -42,22 +43,16 @@ panel.Size = UDim2.fromOffset(460, 204)
 panel.BackgroundColor3 = PALETTE.Cocoa
 panel.Visible = false
 panel.Parent = gui
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 16)
-corner.Parent = panel
-local stroke = Instance.new("UIStroke")
-stroke.Color = PALETTE.Gold
-stroke.Thickness = 2
-stroke.Parent = panel
-local gradient = Instance.new("UIGradient")
-gradient.Color = ColorSequence.new(PALETTE.CocoaLight, PALETTE.Cocoa)
-gradient.Rotation = 90
-gradient.Parent = panel
+ChocolateUI.DecoratePanel(panel, 16)
+
+local headerIcon = ChocolateUI.CreateIcon(panel, "3D Chocolate Queue Emblem", UDim2.fromOffset(36, 36), "mascot")
+headerIcon.Position = UDim2.fromOffset(10, 3)
+headerIcon.BackgroundTransparency = 1
 
 local title = Instance.new("TextLabel")
 title.Name = "Title"
-title.Position = UDim2.fromOffset(16, 8)
-title.Size = UDim2.new(1, -32, 0, 30)
+title.Position = UDim2.fromOffset(54, 8)
+title.Size = UDim2.new(1, -70, 0, 30)
 title.BackgroundTransparency = 1
 title.TextColor3 = PALETTE.GoldLight
 title.Font = Enum.Font.GothamBlack
@@ -113,21 +108,28 @@ local function makeDifficultyButton(difficulty, index)
 	button.LayoutOrder = index
 	button.Size = UDim2.new(0.25, -6, 1, 0)
 	button.BackgroundColor3 = PALETTE.CocoaLight
-	button.Text = string.upper(difficulty)
+	button.Text = ""
 	button.TextColor3 = PALETTE.Cream
 	button.Font = Enum.Font.GothamBold
 	button.TextSize = 12
-	button.AutoButtonColor = false
-	button.Selectable = true
 	button.Parent = buttons
-	local buttonCorner = Instance.new("UICorner")
-	buttonCorner.CornerRadius = UDim.new(0, 9)
-	buttonCorner.Parent = button
-	local buttonStroke = Instance.new("UIStroke")
-	buttonStroke.Color = PALETTE.Gold
-	buttonStroke.Transparency = 0.35
-	buttonStroke.Thickness = 1
-	buttonStroke.Parent = button
+	ChocolateUI.DecorateButton(button, PALETTE.CocoaLight)
+
+	local iconVariant = ({Easy = "bonbon", Medium = "coin", Hard = "wafer", Insane = "golem"})[difficulty] or "bonbon"
+	local icon = ChocolateUI.CreateIcon(button, "3D " .. difficulty .. " Icon", UDim2.fromOffset(22, 22), iconVariant)
+	icon.AnchorPoint = Vector2.new(0.5, 0)
+	icon.Position = UDim2.new(0.5, 0, 0, 0)
+	icon.BackgroundTransparency = 1
+	local caption = Instance.new("TextLabel")
+	caption.Name = "DifficultyCaption"
+	caption.Position = UDim2.new(0, 1, 0, 23)
+	caption.Size = UDim2.new(1, -2, 0, 17)
+	caption.BackgroundTransparency = 1
+	caption.Text = string.upper(difficulty)
+	caption.TextColor3 = PALETTE.Cream
+	caption.Font = Enum.Font.GothamBlack
+	caption.TextSize = 10
+	caption.Parent = button
 	button.Activated:Connect(function()
 		if not currentQueued or not currentHost then return end
 		status.Text = "SETTING " .. string.upper(difficulty) .. "..."
@@ -157,9 +159,7 @@ leaveButton.Font = Enum.Font.GothamBlack
 leaveButton.TextSize = 13
 leaveButton.Selectable = true
 leaveButton.Parent = panel
-local leaveCorner = Instance.new("UICorner")
-leaveCorner.CornerRadius = UDim.new(0, 10)
-leaveCorner.Parent = leaveButton
+ChocolateUI.DecorateButton(leaveButton, PALETTE.Coral)
 leaveButton.Activated:Connect(function()
 	if currentQueued then
 		leaveButton.Text = "LEAVING..."
@@ -223,7 +223,9 @@ local function updateDifficultyButtons()
 	for _, button in pairs(difficultyButtons) do
 		button.Active = currentQueued and currentHost
 		button.AutoButtonColor = currentQueued and currentHost
-		button.TextTransparency = currentQueued and currentHost and 0 or 0.42
+		button.TextTransparency = 0
+		local caption = button:FindFirstChild("DifficultyCaption")
+		if caption then caption.TextTransparency = currentQueued and currentHost and 0 or 0.48 end
 	end
 	leaveButton.NextSelectionUp = currentHost and difficultyButtons.Insane or leaveButton
 end

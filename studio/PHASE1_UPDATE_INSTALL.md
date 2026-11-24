@@ -230,3 +230,6 @@ Do not run BuildPhase1.luau, Phase1LobbyReadyPass.luau, or Phase1LobbyChocolateB
 The 8-slice daily wheel is free once per 24 hours and awards a session-only cosmetic glow. It intentionally does not award unapproved persistent Choco Coins or permanent cosmetics. Character Shop purchases remain disabled until character prices and valid character rigs are configured.
 
 Source and Studio scripts are ready for owner-side integration, but they are not yet applied to the saved RBXL. The structural validator is read-only; Play-mode checks for proximity prompts, touch queueing, controller navigation, MemoryStore cooldown and animation are still required.
+
+
+The current HubGui provides 3D medal/coin stat cards, 3D leaderboard row badges, medical/potion/candy-tool inventory previews and a 3D settings emblem. The 100-item chocolate catalogue pages through ten 3D models at a time. Shop and character rows use compact icon / action layouts at narrow viewport widths.

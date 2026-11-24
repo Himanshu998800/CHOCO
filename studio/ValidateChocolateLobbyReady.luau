@@ -128,12 +128,35 @@ assert(clientRoot and clientRoot:FindFirstChild("ChocoChaosHubGui"),
 	"BLOCKER: unified chocolate lobby UI LocalScript has not been synced")
 assert(clientRoot:FindFirstChild("ChocoChaosQueue"),
 	"BLOCKER: queue LocalScript has not been synced")
+local chocolateUI = clientRoot:FindFirstChild("ChocoChaosChocolateUI")
+assert(chocolateUI and chocolateUI:IsA("ModuleScript"),
+	"BLOCKER: shared 3D Chocolate UI ModuleScript has not been synced")
+assert(clientRoot:FindFirstChild("ChocoChaosShop"),
+	"BLOCKER: chocolate-styled Healing/Weapon shop LocalScript has not been synced")
+assert(clientRoot:FindFirstChild("ChocoChaosHud"),
+	"BLOCKER: chocolate-styled match HUD LocalScript has not been synced")
 local serverRoot = ServerScriptService:FindFirstChild("ChocoChaosServer")
 local services = serverRoot and serverRoot:FindFirstChild("Services")
 assert(services and services:FindFirstChild("LobbyHubService"),
 	"BLOCKER: LobbyHubService has not been synced")
 assert(services:FindFirstChild("DailySpinService"), "BLOCKER: DailySpinService is missing")
 assert(services:FindFirstChild("LeaderboardBoardService"), "BLOCKER: LeaderboardBoardService is missing")
+
+-- Premium 3D chocolate-world dressing pass.
+local polish = lobby:FindFirstChild("ChocoChaos 3D Chocolate Lobby Polish")
+assert(polish and polish:IsA("Folder"), "BLOCKER: 3D Chocolate Lobby Polish pass has not been applied")
+assert(polish:FindFirstChild("Choco Town Mascot Statue"), "BLOCKER: 3D Choco Town mascot statue is missing")
+assert(polish:FindFirstChild("3D Chocolate Fountain Display"), "BLOCKER: 3D Cocoa Falls fountain is missing")
+local entryColumns = 0
+for _, item in ipairs(polish:GetChildren()) do
+	if item:IsA("Model") and item.Name:match("^Chocolate Entry Bonbon Column") then entryColumns += 1 end
+end
+assert(entryColumns == 2, "BLOCKER: expected two 3D chocolate entry columns")
+for _, item in ipairs(polish:GetDescendants()) do
+	if item:IsA("BasePart") then
+		assert(item.CanCollide == false, "BLOCKER: a decorative 3D lobby piece is collidable: " .. item:GetFullName())
+	end
+end
 
 local bootstrap = serverRoot and serverRoot:FindFirstChild("Bootstrap")
 assert(bootstrap, "BLOCKER: server Bootstrap is missing; runtime UI remotes are created there when a server starts")
@@ -143,6 +166,6 @@ assert(sharedConfig and sharedConfig:FindFirstChild("DailySpinConfig"),
 	"BLOCKER: DailySpinConfig has not been synced")
 
 print(string.format(
-	"[CHOCO LOBBY READY] %d ground tiles, %d canonical pavers, 4 queues, 8 physical wheel markers, 3 record boards. Structural checks passed; controller, touch and DataStore behavior still require Play-mode testing.",
+	"[CHOCO LOBBY READY] %d ground tiles, %d canonical pavers, 4 queues, 8 wheel markers, 3 record boards, 2 3D entry columns, mascot and shared 3D HUD/shop/queue module. Structural checks passed; controller, touch and DataStore behavior still require Play-mode testing.",
 	tiles, #pavers
 ))

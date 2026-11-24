@@ -246,7 +246,7 @@ local rewards = {
 }
 
 for index, reward in ipairs(rewards) do
-	local angle = math.rad((index - 1) * (360 / #rewards) - 90)
+	local angle = math.rad((index - 1) * (360 / #rewards) + 90)
 	local radius = 4.65
 	local localX = math.cos(angle) * radius
 	local localY = math.sin(angle) * radius
