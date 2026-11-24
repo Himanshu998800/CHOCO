@@ -16,16 +16,50 @@ local function copyArray(values)
 	for _, value in ipairs(values or {}) do table.insert(result, value) end
 	return result
 end
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function positiveWhole(value)
+	local number = tonumber(value)
+	if not finiteNumber(number) or number < 1 or number ~= math.floor(number) then return nil end
+	return number
+end
+
 local function findSession(userId)
+	userId = positiveWhole(userId)
+	if not userId then return nil, "Invalid player identity" end
+
 	local ok, matchId = pcall(function() return playerMatches:GetAsync(tostring(userId)) end)
-	if not ok or type(matchId) ~= "string" then return nil, "No recent match found" end
+	if not ok or type(matchId) ~= "string" or matchId == "" or #matchId > 128 then
+		return nil, "No recent match found"
+	end
+
 	local sessionOk, session = pcall(function() return sessions:GetAsync(matchId) end)
-	if not sessionOk or type(session) ~= "table" or session.Closed then return nil, "Match is no longer available" end
-	if not table.find(session.UserIds or {}, userId) then return nil, "Player is not registered for this match" end
-	if not session.ServerJobId or not session.LastHeartbeat or os.time() - session.LastHeartbeat > 60 then return nil, "Match server is no longer available" end
-	if session.EmptySince and os.time() - session.EmptySince > Config.Matchmaking.RejoinEmptyServerSeconds then
-		task.spawn(Service.CloseSession, matchId)
-		return nil, "Rejoin window has expired"
+	if not sessionOk or type(session) ~= "table" or session.Closed then
+		return nil, "Match is no longer available"
+	end
+	if type(session.UserIds) ~= "table" or not table.find(session.UserIds, userId) then
+		return nil, "Player is not registered for this match"
+	end
+
+	local heartbeat = tonumber(session.LastHeartbeat)
+	local placeId = positiveWhole(session.PlaceId)
+	if type(session.ServerJobId) ~= "string" or session.ServerJobId == ""
+		or not finiteNumber(heartbeat) or os.time() - heartbeat > 60
+		or not placeId or type(session.AccessCode) ~= "string" or session.AccessCode == "" then
+		return nil, "Match server is no longer available"
+	end
+
+	if session.EmptySince ~= nil then
+		local emptySince = tonumber(session.EmptySince)
+		if not finiteNumber(emptySince) or emptySince < 0 then
+			return nil, "Match session data is invalid"
+		end
+		if os.time() - emptySince > Config.Matchmaking.RejoinEmptyServerSeconds then
+			task.spawn(Service.CloseSession, matchId)
+			return nil, "Rejoin window has expired"
+		end
 	end
 	return session
 end
