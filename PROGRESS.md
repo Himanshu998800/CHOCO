@@ -883,3 +883,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Hardened `DefenseService.validModel` to verify a supplied defense reference is an actual Roblox Instance and a Model before checking its parent. Invalid client-supplied values now fail closed instead of raising an `IsA` method error in move, repair and turret-loading request paths.
 - Valid placed defenses still must belong to the active town Defenses container; ownership, placement zones, crafting costs, repair costs, turret ammunition and all gameplay values are unchanged.
 - Source commit: `55ad1dee8cb36fb87d1077c85313725444a10a48`. Static source inspection only; no Studio, Play, defense interaction, multiplayer or saved-place tests were run.
+
+
+## Character shop player argument type guard — 2026-11-24
+
+- Hardened `CharacterShopService.validPlayer` to verify `typeof(player) == "Instance"` before calling `IsA("Player")`. Malformed non-Instance values passed to the service now fail closed rather than raising a method-indexing error; the existing connected-player requirement remains in place.
+- Character catalog, ownership, purchase/selection behavior, shop distance, prices and progression are unchanged.
+- Source commit: `ce1fab793812ac0f602d0c2b1cc401d6464e6ab6`. Static source inspection only; no Roblox Studio, Play, character shop, DataStore, multiplayer or saved-place tests were performed.
