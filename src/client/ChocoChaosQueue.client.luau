@@ -297,20 +297,9 @@ local function updateDifficultyButtons()
 	leaveButton.NextSelectionUp = currentHost and difficultyButtons.Insane or leaveButton
 	startButton.Visible = currentQueued and currentHost and not currentStarted
 	cancelButton.Visible = currentQueued and currentHost and currentStarted
-	local canStart = currentQueued and currentHost and not currentStarted
-		and data.Count == data.Capacity and data.Difficulty ~= nil
-	startButton.Active = canStart
-	startButton.AutoButtonColor = canStart
-	startButton.TextTransparency = canStart and 0 or 0.42
-	startButton.Text = canStart and "START" or "WAIT"
+	startButton.Active = startButton.Visible
 	cancelButton.Active = cancelButton.Visible
 	countdownTrack.Visible = currentQueued and currentStarted
-	if countdownTrack.Visible then
-		local remaining = math.clamp((tonumber(data.Countdown) or 0) / 20, 0, 1)
-		countdownFill.Size = UDim2.fromScale(remaining, 1)
-	else
-		countdownFill.Size = UDim2.fromScale(1, 1)
-	end
 end
 
 stateRemote.OnClientEvent:Connect(function(data)
@@ -359,9 +348,22 @@ stateRemote.OnClientEvent:Connect(function(data)
 	playersLabel.Text = "PARTY: " .. (#names > 0 and table.concat(names, "  •  ") or "—")
 	leaveButton.Text = currentQueued and "LEAVE" or "CLOSE"
 	leaveButton.BackgroundColor3 = currentQueued and PALETTE.Coral or PALETTE.Gold
-	startButton.Text = currentStarted and "STARTED" or "START"
 	startButton.Visible = currentQueued and currentHost and not currentStarted
 	cancelButton.Visible = currentQueued and currentHost and currentStarted
+	local canStart = currentQueued and currentHost and not currentStarted
+		and data.Count == data.Capacity and data.Difficulty ~= nil
+	startButton.Active = canStart
+	startButton.AutoButtonColor = canStart
+	startButton.TextTransparency = canStart and 0 or 0.42
+	startButton.Text = canStart and "START" or "WAIT"
+	cancelButton.Active = cancelButton.Visible
+	countdownTrack.Visible = currentQueued and currentStarted
+	if countdownTrack.Visible then
+		local remaining = math.clamp((tonumber(data.Countdown) or 0) / 20, 0, 1)
+		countdownFill.Size = UDim2.fromScale(remaining, 1)
+	else
+		countdownFill.Size = UDim2.fromScale(1, 1)
+	end
 	updateDifficultyButtons()
 
 	focusQueuePanel()
