@@ -7,6 +7,16 @@ local BoardConfig = require(ReplicatedStorage.ChocoChaosShared.Config.Leaderboar
 local Service = {}
 local stores, nameCache, locks = {}, {}, {}
 
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function wholePositive(value)
+	local number = tonumber(value)
+	if not finiteNumber(number) or number < 1 or number ~= math.floor(number) then return nil end
+	return number
+end
+
 local function getStore(key)
 	for _, board in ipairs(BoardConfig) do
 		if board.Key == key then
@@ -20,8 +30,11 @@ local function getStore(key)
 end
 
 function Service.Record(player, key, amount, mode)
-	local store, n = getStore(key), tonumber(amount)
-	if not store or not n or n <= 0 or n ~= math.floor(n) then
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
+		return false, "Player is not connected"
+	end
+	local store, n = getStore(key), wholePositive(amount)
+	if not store or not n or (mode ~= "best" and mode ~= "total") then
 		return false, "Invalid leaderboard update"
 	end
 	local lock = player.UserId .. ":" .. key
@@ -29,8 +42,13 @@ function Service.Record(player, key, amount, mode)
 	locks[lock] = true
 	local ok, result = pcall(function()
 		return store:UpdateAsync(tostring(player.UserId), function(old)
-			old = tonumber(old) or 0
-			return mode == "best" and math.max(old, n) or old + n
+			old = tonumber(old)
+			if not finiteNumber(old) or old < 0 then old = 0 end
+			old = math.floor(old)
+			if mode == "best" then return math.max(old, n) end
+			local total = old + n
+			if not finiteNumber(total) then return old end
+			return total
 		end)
 	end)
 	locks[lock] = nil
@@ -44,8 +62,8 @@ end
 -- Read one player's own lifetime record for the lobby profile panel.
 function Service.GetValue(key, userId)
 	local store = getStore(key)
-	userId = tonumber(userId)
-	if not store or not userId or userId < 1 or userId ~= math.floor(userId) then
+	userId = wholePositive(userId)
+	if not store or not userId then
 		return nil, "Invalid leaderboard lookup"
 	end
 	local ok, result = pcall(function()
@@ -55,7 +73,9 @@ function Service.GetValue(key, userId)
 		warn("[ChocoChaos] Personal leaderboard read failed", key, result)
 		return nil, "Storage unavailable"
 	end
-	return math.max(0, math.floor(tonumber(result) or 0))
+	result = tonumber(result)
+	if not finiteNumber(result) or result < 0 then return 0 end
+	return math.floor(result)
 end
 
 local function username(userId)
@@ -76,7 +96,8 @@ end
 function Service.GetTop(key, limit)
 	local store = getStore(key)
 	if not store then return nil, "Unknown leaderboard" end
-	limit = math.clamp(math.floor(tonumber(limit) or Config.Leaderboards.PageSize), 1, 25)
+	limit = wholePositive(limit) or Config.Leaderboards.PageSize
+	limit = math.clamp(limit, 1, 25)
 	local ok, pages = pcall(function() return store:GetSortedAsync(false, limit) end)
 	if not ok then
 		warn("[ChocoChaos] Leaderboard read failed", key, pages)
@@ -84,9 +105,11 @@ function Service.GetTop(key, limit)
 	end
 	local rows = {}
 	for rank, entry in ipairs(pages:GetCurrentPage()) do
-		local userId = tonumber(entry.key)
+		local userId = wholePositive(entry.key)
+		local value = tonumber(entry.value)
 		if userId then
-			table.insert(rows, {Rank = rank, UserId = userId, Name = username(userId), Value = tonumber(entry.value) or 0})
+			if not finiteNumber(value) or value < 0 then value = 0 end
+			table.insert(rows, {Rank = rank, UserId = userId, Name = username(userId), Value = math.floor(value)})
 		end
 	end
 	return rows
