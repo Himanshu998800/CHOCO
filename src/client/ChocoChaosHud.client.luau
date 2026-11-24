@@ -13,7 +13,10 @@ if previous then previous:Destroy() end
 local cocoa = Color3.fromRGB(48, 28, 27)
 local cocoaLight = Color3.fromRGB(86, 49, 39)
 local cream = Color3.fromRGB(255, 239, 210)
-local gold = Color3.fromRGB(239, 185, 91)
+local gold = Color3.fromRGB(255, 207, 105)
+local pink = Color3.fromRGB(255, 115, 161)
+local sky = Color3.fromRGB(117, 199, 255)
+local mint = Color3.fromRGB(112, 222, 181)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ChocoChaosRuntimeHud"
@@ -51,6 +54,7 @@ cashIcon.Position = UDim2.fromOffset(4, 4)
 cashIcon.BackgroundTransparency = 1
 
 local phaseCard = makeCard("MatchPhaseCard", UDim2.new(1, -18, 0, 68), UDim2.fromOffset(196, 42), cocoa)
+local phaseOutline = phaseCard:FindFirstChildWhichIsA("UIStroke")
 local phaseText = Instance.new("TextLabel")
 phaseText.Name = "MatchPhase"
 phaseText.Position = UDim2.fromOffset(42, 0)
@@ -81,6 +85,12 @@ local function updatePhase()
 	local suffix = Lighting:GetAttribute("IsBloodMoon") and "  •  BLOOD MOON" or ""
 	if Lighting:GetAttribute("IsBossNight") then suffix ..= "  •  BOSS" end
 	phaseText.Text = string.format("DAY %d  •  %s%s", day, string.upper(phase), suffix)
+	local isBoss = Lighting:GetAttribute("IsBossNight") == true
+	local isBloodMoon = Lighting:GetAttribute("IsBloodMoon") == true
+	phaseText.TextColor3 = isBoss and pink or (isBloodMoon and pink or (string.upper(phase) == "NIGHT" and sky or gold))
+	if phaseOutline then
+		phaseOutline.Color = isBoss and pink or (isBloodMoon and pink or (string.upper(phase) == "NIGHT" and sky or mint))
+	end
 end
 
 for _, attribute in ipairs({"InChocoMatch", "MatchCash", "MatchDay", "MatchPhase"}) do
@@ -92,6 +102,21 @@ for _, attribute in ipairs({"InChocoMatch", "MatchCash", "MatchDay", "MatchPhase
 end
 for _, attribute in ipairs({"ChocoDay", "ChocoPhase", "IsBloodMoon", "IsBossNight"}) do
 	Lighting:GetAttributeChangedSignal(attribute):Connect(updatePhase)
+end
+
+local function updateHudLayout()
+	local camera = workspace.CurrentCamera
+	local compact = camera ~= nil and camera.ViewportSize.X < 520
+	cashCard.Size = UDim2.fromOffset(compact and 164 or 196, compact and 38 or 42)
+	phaseCard.Position = UDim2.new(1, -18, 0, compact and 62 or 68)
+	phaseCard.Size = UDim2.fromOffset(compact and 164 or 196, compact and 38 or 42)
+	cashText.TextSize = compact and 11 or 15
+	phaseText.TextSize = compact and 11 or 14
+end
+updateHudLayout()
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(updateHudLayout)
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateHudLayout)
 end
 
 updateVisibility()

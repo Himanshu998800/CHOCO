@@ -11,9 +11,12 @@ UI.Colors = table.freeze({
 	Cream = Color3.fromRGB(255, 239, 210),
 	Gold = Color3.fromRGB(239, 185, 91),
 	Caramel = Color3.fromRGB(190, 111, 59),
-	Pink = Color3.fromRGB(219, 111, 137),
-	Mint = Color3.fromRGB(113, 197, 164),
-	Muted = Color3.fromRGB(204, 177, 151),
+	Pink = Color3.fromRGB(255, 115, 161),
+	Mint = Color3.fromRGB(112, 222, 181),
+	Blue = Color3.fromRGB(117, 199, 255),
+	Purple = Color3.fromRGB(185, 155, 255),
+	Lemon = Color3.fromRGB(255, 229, 120),
+	Muted = Color3.fromRGB(218, 193, 181),
 })
 
 local function addCorner(parent, radius)
@@ -53,9 +56,10 @@ function UI.DecorateButton(button, baseColor, accentColor)
 	button.AutoButtonColor = false
 	button.BackgroundColor3 = base
 	button.BorderSizePixel = 0
+	button.Active = true
 	button.Selectable = true
 	addCorner(button, 10)
-	addStroke(button, accentColor or UI.Colors.Gold, 1.25, 0.18)
+	local outline = addStroke(button, accentColor or UI.Colors.Gold, 1.25, 0.18)
 
 	local gradient = Instance.new("UIGradient")
 	gradient.Color = ColorSequence.new(base:Lerp(UI.Colors.Cream, 0.11), base:Lerp(UI.Colors.Cocoa, 0.12))
@@ -86,14 +90,19 @@ function UI.DecorateButton(button, baseColor, accentColor)
 	local scale = Instance.new("UIScale")
 	scale.Parent = button
 	local hoverColor = base:Lerp(UI.Colors.Gold, 0.18)
-	button.MouseEnter:Connect(function()
-		TweenService:Create(button, TweenInfo.new(0.12), {BackgroundColor3 = hoverColor}):Play()
-		TweenService:Create(scale, TweenInfo.new(0.12), {Scale = 1.025}):Play()
-	end)
-	button.MouseLeave:Connect(function()
-		TweenService:Create(button, TweenInfo.new(0.12), {BackgroundColor3 = base}):Play()
-		TweenService:Create(scale, TweenInfo.new(0.12), {Scale = 1}):Play()
-	end)
+	local function setHighlighted(highlighted)
+		TweenService:Create(button, TweenInfo.new(0.12), {BackgroundColor3 = highlighted and hoverColor or base}):Play()
+		TweenService:Create(scale, TweenInfo.new(0.12), {Scale = highlighted and 1.035 or 1}):Play()
+		TweenService:Create(outline, TweenInfo.new(0.12), {
+			Color = highlighted and UI.Colors.Lemon or (accentColor or UI.Colors.Gold),
+			Thickness = highlighted and 2.1 or 1.25,
+			Transparency = highlighted and 0.02 or 0.18,
+		}):Play()
+	end
+	button.MouseEnter:Connect(function() setHighlighted(true) end)
+	button.MouseLeave:Connect(function() setHighlighted(false) end)
+	button.SelectionGained:Connect(function() setHighlighted(true) end)
+	button.SelectionLost:Connect(function() setHighlighted(false) end)
 	button.Activated:Connect(function()
 		TweenService:Create(scale, TweenInfo.new(0.07), {Scale = 0.97}):Play()
 		task.delay(0.08, function()

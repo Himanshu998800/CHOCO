@@ -21,8 +21,11 @@ local PALETTE = {
 	Cream = Color3.fromRGB(255, 231, 192),
 	Gold = Color3.fromRGB(231, 183, 105),
 	GoldLight = Color3.fromRGB(255, 205, 119),
-	Mint = Color3.fromRGB(130, 205, 174),
-	Coral = Color3.fromRGB(231, 132, 124),
+	Mint = Color3.fromRGB(130, 220, 174),
+	Coral = Color3.fromRGB(245, 128, 137),
+	Sky = Color3.fromRGB(112, 192, 245),
+	Purple = Color3.fromRGB(184, 145, 242),
+	Lemon = Color3.fromRGB(255, 219, 118),
 }
 
 local gui = Instance.new("ScreenGui")
@@ -102,18 +105,27 @@ layout.Parent = buttons
 local currentHost = false
 local currentQueued = false
 local difficultyButtons = {}
+local difficultyStrokes = {}
+local optionColors = {
+	Easy = Color3.fromRGB(62, 104, 79),
+	Medium = Color3.fromRGB(55, 91, 125),
+	Hard = Color3.fromRGB(132, 70, 73),
+	Insane = Color3.fromRGB(94, 65, 127),
+}
 local function makeDifficultyButton(difficulty, index)
 	local button = Instance.new("TextButton")
 	button.Name = difficulty
 	button.LayoutOrder = index
 	button.Size = UDim2.new(0.25, -6, 1, 0)
-	button.BackgroundColor3 = PALETTE.CocoaLight
+	local optionColor = optionColors[difficulty] or PALETTE.CocoaLight
+	button.BackgroundColor3 = optionColor
 	button.Text = ""
 	button.TextColor3 = PALETTE.Cream
 	button.Font = Enum.Font.GothamBold
 	button.TextSize = 12
 	button.Parent = buttons
-	ChocolateUI.DecorateButton(button, PALETTE.CocoaLight)
+	ChocolateUI.DecorateButton(button, optionColor)
+	difficultyStrokes[difficulty] = button:FindFirstChildOfClass("UIStroke")
 
 	local iconVariant = ({Easy = "bonbon", Medium = "coin", Hard = "wafer", Insane = "golem"})[difficulty] or "bonbon"
 	local icon = ChocolateUI.CreateIcon(button, "3D " .. difficulty .. " Icon", UDim2.fromOffset(22, 22), iconVariant)
@@ -249,6 +261,14 @@ stateRemote.OnClientEvent:Connect(function(data)
 
 	local mode = string.upper(data.Mode or ("QUEUE " .. tostring(data.Index or "")))
 	title.Text = string.format("%s MODE  •  %d/%d", mode, data.Count or 0, data.Capacity or 4)
+	status.TextColor3 = data.Error and PALETTE.Coral or (data.Launching and PALETTE.Lemon or PALETTE.Cream)
+	local chosenDifficulty = tostring(data.Difficulty or "")
+	for difficulty, outline in pairs(difficultyStrokes) do
+		local selected = string.lower(chosenDifficulty) == string.lower(difficulty)
+		outline.Color = selected and PALETTE.GoldLight or optionColors[difficulty]
+		outline.Thickness = selected and 2.5 or 1.25
+		outline.Transparency = selected and 0.02 or 0.18
+	end
 	local countdown = data.Countdown and (tostring(data.Countdown) .. "s") or nil
 	if data.Error then
 		status.Text = data.Error

@@ -510,3 +510,7 @@ NPC sale payout is now set to GrossPerPlayer: each player receives the displayed
 - 3D item/action rows now reserve layout space for icon, title, description and button; narrow screens use compact dimensions so buttons and text do not run over each other.
 - Main Hub GUI resets scroll to the top when switching pages. Ten chocolate models per page remain the cap for catalogue preview count.
 - Source-level block matching passed for the changed Luau scripts; Roblox Studio syntax/runtime and device testing remain outstanding.
+
+
+## Kid-friendly CHOCO CHAOS GUI update — 2026-11-24
+Use a brighter candy palette (strawberry, mint, sky, grape and lemon accents) over the cocoa base. Keep labels easy to read, controls large enough for touch, and the existing chocolate identity. Lobby navigation must show the selected page. Shared buttons should visibly react to mouse hover and controller/keyboard focus. The Chocolate Collection should support case-insensitive search and filtered paging over the original 100 catalog entries. Daily Spin must clearly show a safe unavailable/coming-soon state when its reward table is empty; never present an empty wheel as ready. Profile stats must tolerate missing values. Shop buttons must show unavailable or purchase-result feedback. Keep all remote purchases/rewards server-authoritative. The assistant has only authored and statically checked source; Roblox Studio application and runtime verification are separate required steps.

@@ -447,3 +447,14 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Fixed the 3D catalogue / character row layout to reserve the correct width for text, preview and action buttons. Compact screens use smaller 3D thumbnails and smaller action controls; the match shop does the same based on viewport width.
 - Added a Reset of the lobby panel scroll position whenever a different page opens.
 - Source-level Luau block-balance check completed on the shared UI module, queue, shop, HUD, main HubGui, 3D world-polish pass and lobby validator. This is not a Luau compiler / Roblox Studio test.
+
+
+### Kid-friendly GUI polish — 2026-11-24 (source update; Studio application pending)
+- Refreshed the lobby with brighter strawberry, mint, sky-blue, grape and lemon accents while keeping the chocolate theme and readable cocoa panels.
+- Added a live selected-tab marker and distinctive colours for lobby navigation; shared buttons now highlight and animate on mouse hover and gamepad/keyboard focus.
+- Improved the lobby's small-screen layout so the whole interface no longer shrinks to the earlier 58% minimum; the coin badge, brand and panel now adapt to narrow screens.
+- Added a live search field to the 100-item Chocolate Collection with case-insensitive name/ID filtering, accurate result counts, empty-state messaging, and paging over filtered results.
+- Made the Daily Spin page explain its actual reward behavior and show a clear “Coming Soon” state when no approved reward entries exist.
+- Made profile lifetime-stat rendering nil-safe, highlighted the selected queue difficulty, colour-coded queue states, clarified unavailable shop items, and added clearer purchase-result feedback.
+- Match HUD now uses phase colours for day/night/boss events and adjusts card sizing on smaller screens.
+- Static source checks only. Roblox Studio Play testing, remote invocation checks, mobile touch tests, and saved-place application remain pending; no guarantee of live behavior is claimed.

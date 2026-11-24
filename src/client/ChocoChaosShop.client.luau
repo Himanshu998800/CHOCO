@@ -61,6 +61,7 @@ local status = Instance.new("TextLabel")
 status.Position, status.Size = UDim2.fromOffset(16, 44), UDim2.new(1, -32, 0, 25)
 status.BackgroundTransparency, status.TextColor3 = 1, Color3.fromRGB(255, 211, 157)
 status.Font, status.TextSize, status.TextXAlignment = Enum.Font.GothamMedium, 12, Enum.TextXAlignment.Left
+status.TextWrapped = true
 status.Text = "Match Cash comes from selling finished chocolate."; status.Parent = panel
 
 local list = Instance.new("ScrollingFrame")
@@ -159,14 +160,23 @@ local function renderItems()
 		buy.AnchorPoint, buy.Position, buy.Size = Vector2.new(1, 0.5), UDim2.new(1, -8, 0.5, 0), UDim2.fromOffset(buyWidth, compact and 32 or 34)
 		buy.BackgroundColor3, buy.TextColor3 = Color3.fromRGB(185, 119, 67), Color3.fromRGB(34, 24, 25)
 		buy.Font, buy.TextSize, buy.Text = Enum.Font.GothamBlack, 11, "BUY"; buy.Parent = row
-		ChocolateUI.DecorateButton(buy, Color3.fromRGB(185, 119, 67))
-		buy.Activated:Connect(function()
+		ChocolateUI.DecorateButton(buy, activeShop == "Healing" and Color3.fromRGB(65, 119, 91) or Color3.fromRGB(76, 105, 145))
+		if item.Price == nil then
 			buy.Active = false
+			buy.Text = "SOON"
+			buy.TextTransparency = 0.35
+		end
+		buy.Activated:Connect(function()
+			if not buy.Active then return end
+			buy.Active = false
+			buy.Text = "..."
 			local remote = activeShop == "Healing" and buyHealing or buyWeapon
 			local ok, success, message = pcall(function() return remote:InvokeServer(selectedItemId) end)
-			status.Text = ok and (message or (success and "Purchase complete" or "Purchase failed")) or "Shop connection failed"
+			status.Text = ok and (message or (success and "Purchase complete!" or "Purchase failed")) or "Shop connection failed"
+			status.TextColor3 = ok and success and Color3.fromRGB(130, 225, 177) or Color3.fromRGB(255, 145, 153)
 			cash.Text = "¢ " .. tostring(player:GetAttribute("MatchCash") or 0)
-			buy.Active = true
+			buy.Text = "BUY"
+			buy.Active = item.Price ~= nil
 		end)
 	end
 end

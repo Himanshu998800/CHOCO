@@ -23,17 +23,20 @@ local old = playerGui:FindFirstChild("ChocoChaosHubGui")
 if old then old:Destroy() end
 
 local COLORS = {
-	Cocoa = Color3.fromRGB(48, 28, 27),
-	Cocoa2 = Color3.fromRGB(68, 39, 34),
-	Cocoa3 = Color3.fromRGB(91, 53, 42),
-	Cream = Color3.fromRGB(255, 239, 210),
-	Gold = Color3.fromRGB(239, 185, 91),
-	Caramel = Color3.fromRGB(190, 111, 59),
-	Pink = Color3.fromRGB(219, 111, 137),
-	Mint = Color3.fromRGB(113, 197, 164),
-	Muted = Color3.fromRGB(204, 177, 151),
-	Panel = Color3.fromRGB(58, 35, 32),
-	Panel2 = Color3.fromRGB(77, 47, 41),
+	Cocoa = Color3.fromRGB(43, 25, 29),
+	Cocoa2 = Color3.fromRGB(67, 38, 42),
+	Cocoa3 = Color3.fromRGB(91, 49, 54),
+	Cream = Color3.fromRGB(255, 245, 224),
+	Gold = Color3.fromRGB(255, 207, 105),
+	Caramel = Color3.fromRGB(202, 111, 66),
+	Pink = Color3.fromRGB(255, 115, 161),
+	Mint = Color3.fromRGB(112, 222, 181),
+	Blue = Color3.fromRGB(117, 199, 255),
+	Purple = Color3.fromRGB(185, 155, 255),
+	Lemon = Color3.fromRGB(255, 229, 120),
+	Muted = Color3.fromRGB(218, 193, 181),
+	Panel = Color3.fromRGB(54, 32, 39),
+	Panel2 = Color3.fromRGB(77, 44, 50),
 }
 
 local function corner(parent, radius)
@@ -501,6 +504,7 @@ bodyPadding.Parent = body
 local currentPage = nil
 local lastFocus = nil
 local buttonsByName = {}
+local navIndicators = {}
 local soundEnabled = true
 local originalVolume = SoundService.Volume
 local spinning = false
@@ -616,12 +620,16 @@ local function showPage(name, titleValue)
 	body.CanvasPosition = Vector2.zero
 	panelTitle.Text = titleValue or string.upper(name)
 	panel.Visible = true
+	for pageName, indicator in pairs(navIndicators) do
+		indicator.Visible = pageName == name
+	end
 	GuiService.SelectedObject = close
 end
 
 local function closePage()
 	panel.Visible = false
 	currentPage = nil
+	for _, indicator in pairs(navIndicators) do indicator.Visible = false end
 	GuiService.SelectedObject = nil
 	if UserInputService:GetLastInputType().Name:find("Gamepad") and tabs.Visible then
 		task.defer(function() GuiService.SelectedObject = tabs:FindFirstChild("HomeTab") end)
@@ -630,7 +638,9 @@ end
 close.Activated:Connect(closePage)
 
 local function updateCoinBalance()
-	coinText.Text = "●  " .. tostring(math.max(0, tonumber(player:GetAttribute("ChocoCoins")) or 0)) .. " CHOCO COINS"
+	local balance = tostring(math.max(0, tonumber(player:GetAttribute("ChocoCoins")) or 0))
+	local camera = workspace.CurrentCamera
+	coinText.Text = camera and camera.ViewportSize.X < 520 and ("COINS  " .. balance) or (balance .. " CHOCO COINS")
 end
 updateCoinBalance()
 player:GetAttributeChangedSignal("ChocoCoins"):Connect(updateCoinBalance)
@@ -667,7 +677,11 @@ local function addHeroCard()
 	corner(card, 16)
 	stroke(card, COLORS.Gold, 1.6, 0.12)
 	local gradient = Instance.new("UIGradient")
-	gradient.Color = ColorSequence.new(Color3.fromRGB(117, 66, 45), Color3.fromRGB(48, 30, 29))
+	gradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(125, 69, 91)),
+		ColorSequenceKeypoint.new(0.48, Color3.fromRGB(81, 68, 111)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(43, 25, 29)),
+	})
 	gradient.Rotation = 12
 	gradient.Parent = card
 
@@ -754,8 +768,10 @@ openPage = function(name)
 		addHeading((profile.DisplayName or profile.Username or "PLAYER") .. "  •  @" .. tostring(profile.Username or "player"))
 		addProfileStat("CHOCO COINS", tostring(profile.ChocoCoins or 0))
 		addProfileStat("BEST DAYS SURVIVED", tostring(profile.BestDaysSurvived or 0))
-		addProfileStat("LIFETIME ZOMBIES DEFEATED", profile.LifetimeZombiesKilled >= 0 and tostring(profile.LifetimeZombiesKilled) or "Not available yet")
-		addProfileStat("LIFETIME CHOCO COINS EARNED", profile.LifetimeChocoCoinsEarned >= 0 and tostring(profile.LifetimeChocoCoinsEarned) or "Not available yet")
+		local lifetimeZombies = tonumber(profile.LifetimeZombiesKilled)
+		local lifetimeCoins = tonumber(profile.LifetimeChocoCoinsEarned)
+		addProfileStat("LIFETIME ZOMBIES DEFEATED", lifetimeZombies and lifetimeZombies >= 0 and tostring(lifetimeZombies) or "Not available yet")
+		addProfileStat("LIFETIME CHOCO COINS EARNED", lifetimeCoins and lifetimeCoins >= 0 and tostring(lifetimeCoins) or "Not available yet")
 		addProfileStat("SELECTED CHARACTER", tostring(profile.SelectedCharacter or "Default Avatar"))
 		addParagraph("Your permanent profile currently saves Choco Coins and purchased characters. Match-only resources are not kept after a match.", 56)
 		return
@@ -888,7 +904,7 @@ openPage = function(name)
 	end
 	if name == "DailySpin" then
 		showPage(name, "CHOCOLATE PRIZE WHEEL")
-		addParagraph("One free spin every 24 hours. Every slice gives a temporary lobby cosmetic glow. No coins are spent and there are no paid spins.", 72)
+		addParagraph("One free spin every 24 hours. The wheel awards one of the rewards shown below. No coins are spent and there are no paid spins.", 72)
 
 		local wheelCard = Instance.new("Frame")
 		wheelCard.Size = UDim2.new(1, -4, 0, 244)
@@ -924,6 +940,13 @@ openPage = function(name)
 		local status = addParagraph("Checking your free spin…", 42)
 		local statusLabel = status:FindFirstChildWhichIsA("TextLabel")
 		local spinButton = button(body, "SPIN — FREE", 46, COLORS.Caramel)
+		if #DailySpinConfig.Rewards == 0 then
+			if statusLabel then statusLabel.Text = "THE REWARD LIST IS BEING PREPARED." end
+			spinButton.Text = "COMING SOON"
+			spinButton.Active = false
+			spinButton.TextTransparency = 0.35
+			return
+		end
 		spinButton.Activated:Connect(function()
 			if spinning then return end
 			spinning = true
@@ -949,7 +972,7 @@ openPage = function(name)
 				wheelState.Animating = false
 				local chosen
 				for _, reward in ipairs(DailySpinConfig.Rewards) do if reward.Id == rewardId then chosen = reward break end end
-				if statusLabel then statusLabel.Text = chosen and ("YOU WON: " .. chosen.Name .. " • SESSION COSMETIC") or (message or "Reward unlocked!") end
+				if statusLabel then statusLabel.Text = chosen and ("YOU WON: " .. chosen.Name .. "!") or (message or "Reward unlocked!") end
 			else
 				if statusLabel then statusLabel.Text = ok and (message or "The spin could not be completed.") or "Daily Spin could not connect." end
 			end
@@ -993,7 +1016,39 @@ openPage = function(name)
 
 		local pageSize = 10
 		local pageIndex = 1
-		local pageCount = math.max(1, math.ceil(#ChocolateCatalog.Chocolates / pageSize))
+		local filterText = ""
+
+		local searchCard = Instance.new("Frame")
+		searchCard.Name = "ChocolateCatalogueSearch"
+		searchCard.Size = UDim2.new(1, -4, 0, 44)
+		searchCard.BackgroundColor3 = COLORS.Panel2
+		searchCard.BorderSizePixel = 0
+		searchCard.Parent = body
+		corner(searchCard, 11)
+		stroke(searchCard, COLORS.Blue, 1.2, 0.28)
+		local searchIcon = text(searchCard, "⌕", 27, COLORS.Lemon, Enum.Font.GothamBlack, Enum.TextXAlignment.Center)
+		searchIcon.Position = UDim2.fromOffset(4, 0)
+		searchIcon.Size = UDim2.fromOffset(38, 44)
+		local searchBox = Instance.new("TextBox")
+		searchBox.Name = "TreatSearchBox"
+		searchBox.Position = UDim2.fromOffset(42, 5)
+		searchBox.Size = UDim2.new(1, -50, 1, -10)
+		searchBox.BackgroundColor3 = COLORS.Cocoa
+		searchBox.BorderSizePixel = 0
+		searchBox.ClearTextOnFocus = false
+		searchBox.Text = ""
+		searchBox.PlaceholderText = "Find a chocolate..."
+		searchBox.PlaceholderColor3 = COLORS.Muted
+		searchBox.TextColor3 = COLORS.Cream
+		searchBox.Font = Enum.Font.GothamMedium
+		searchBox.TextSize = 12
+		searchBox.TextXAlignment = Enum.TextXAlignment.Left
+		searchBox.TextTruncate = Enum.TextTruncate.AtEnd
+		searchBox.Active = true
+		searchBox.Selectable = true
+		searchBox.Parent = searchCard
+		corner(searchBox, 8)
+		stroke(searchBox, COLORS.Gold, 1, 0.55)
 
 		local controls = Instance.new("Frame")
 		controls.Name = "ChocolateCataloguePageControls"
@@ -1001,17 +1056,17 @@ openPage = function(name)
 		controls.BackgroundTransparency = 1
 		controls.Parent = body
 
-		local previousButton = button(controls, "‹  PREV", 38, COLORS.Cocoa3)
+		local previousButton = button(controls, "‹  PREV", 38, COLORS.Blue)
 		previousButton.Size = UDim2.fromOffset(86, 38)
 		previousButton.Position = UDim2.fromOffset(0, 3)
-		local nextButton = button(controls, "NEXT  ›", 38, COLORS.Caramel)
+		local nextButton = button(controls, "NEXT  ›", 38, COLORS.Pink)
 		nextButton.AnchorPoint = Vector2.new(1, 0)
 		nextButton.Size = UDim2.fromOffset(86, 38)
 		nextButton.Position = UDim2.new(1, 0, 0, 3)
 		local pageLabel = text(controls, "", 10, COLORS.Gold, Enum.Font.GothamBlack, Enum.TextXAlignment.Center)
 		pageLabel.Position = UDim2.new(0, 92, 0, 0)
 		pageLabel.Size = UDim2.new(1, -184, 1, 0)
-		pageLabel.TextSize = 9
+		pageLabel.TextSize = 8
 
 		local collectionList = Instance.new("Frame")
 		collectionList.Name = "3D Chocolate Catalogue Rows"
@@ -1026,34 +1081,58 @@ openPage = function(name)
 		listLayout.Parent = collectionList
 
 		local previewTypes = {"bar", "truffle", "wafer", "bonbon", "heart", "cup"}
+		local function getFilteredItems()
+			local filtered = {}
+			for sourceIndex, item in ipairs(ChocolateCatalog.Chocolates) do
+				local searchable = string.lower(tostring(item.Name or "") .. " " .. tostring(item.Id or ""))
+				if filterText == "" or string.find(searchable, filterText, 1, true) then
+					table.insert(filtered, {Item = item, SourceIndex = sourceIndex})
+				end
+			end
+			return filtered
+		end
+
 		local function renderCollectionPage()
 			for _, child in ipairs(collectionList:GetChildren()) do
 				if child ~= listLayout then child:Destroy() end
 			end
 
+			local filteredItems = getFilteredItems()
+			local pageCount = math.max(1, math.ceil(#filteredItems / pageSize))
+			pageIndex = math.clamp(pageIndex, 1, pageCount)
 			local firstIndex = (pageIndex - 1) * pageSize + 1
-			local lastIndex = math.min(#ChocolateCatalog.Chocolates, firstIndex + pageSize - 1)
-			for index = firstIndex, lastIndex do
-				local item = ChocolateCatalog.Chocolates[index]
-				local variant = previewTypes[(index - 1) % #previewTypes + 1]
+			local lastIndex = math.min(#filteredItems, firstIndex + pageSize - 1)
+			for matchIndex = firstIndex, lastIndex do
+				local entry = filteredItems[matchIndex]
+				local item = entry.Item
+				local variant = previewTypes[(entry.SourceIndex - 1) % #previewTypes + 1]
 				local row = addRow(
-					string.format("%03d  •  %s", index, item.Name),
+					string.format("%03d  •  %s", entry.SourceIndex, item.Name),
 					"3D model preview  •  " .. item.Id,
 					nil,
 					nil,
 					variant,
 					collectionList
 				)
-				row.LayoutOrder = index
+				row.LayoutOrder = matchIndex
 			end
 
-			pageLabel.Text = string.format("%d / %d", pageIndex, pageCount)
+			if #filteredItems == 0 then
+				local empty = text(collectionList, "No treats found. Try another name!", 12, COLORS.Muted, Enum.Font.GothamBold)
+				empty.Size = UDim2.new(1, -8, 0, 50)
+			end
+			pageLabel.Text = string.format("%d/%d  •  %d TREATS", pageIndex, pageCount, #filteredItems)
 			previousButton.Active = pageIndex > 1
 			previousButton.TextTransparency = pageIndex > 1 and 0 or 0.48
 			nextButton.Active = pageIndex < pageCount
 			nextButton.TextTransparency = pageIndex < pageCount and 0 or 0.48
 		end
 
+		searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+			filterText = string.lower(string.gsub(searchBox.Text, "^%s*(.-)%s*$", "%1"))
+			pageIndex = 1
+			renderCollectionPage()
+		end)
 		previousButton.Activated:Connect(function()
 			if pageIndex > 1 then
 				pageIndex -= 1
@@ -1061,6 +1140,7 @@ openPage = function(name)
 			end
 		end)
 		nextButton.Activated:Connect(function()
+			local pageCount = math.max(1, math.ceil(#getFilteredItems() / pageSize))
 			if pageIndex < pageCount then
 				pageIndex += 1
 				renderCollectionPage()
@@ -1141,8 +1221,18 @@ local navItems = {
 	{"INVENTORY", "Inventory"},
 	{"SETTINGS", "Settings"},
 }
+local navAccentColors = {
+	Home = Color3.fromRGB(126, 73, 88),
+	Records = Color3.fromRGB(72, 88, 129),
+	Leaderboard = Color3.fromRGB(61, 105, 91),
+	Characters = Color3.fromRGB(135, 82, 62),
+	DailySpin = Color3.fromRGB(108, 72, 130),
+	Collection = Color3.fromRGB(139, 78, 97),
+	Inventory = Color3.fromRGB(61, 100, 119),
+	Settings = Color3.fromRGB(91, 76, 104),
+}
 for index, item in ipairs(navItems) do
-	local navButton = button(tabs, "", 46, COLORS.Cocoa3)
+	local navButton = button(tabs, "", 46, navAccentColors[item[2]] or COLORS.Cocoa3)
 	navButton.Name = item[2] .. "Tab"
 	navButton.LayoutOrder = index
 	navButton.Size = UDim2.fromOffset(112, 46)
@@ -1163,6 +1253,18 @@ for index, item in ipairs(navItems) do
 	label.Position = UDim2.new(0, 2, 0, 26)
 	label.Size = UDim2.new(1, -4, 0, 16)
 	label.ZIndex = navButton.ZIndex + 1
+	local selectedLine = Instance.new("Frame")
+	selectedLine.Name = "SelectedCandyTabLine"
+	selectedLine.AnchorPoint = Vector2.new(0.5, 1)
+	selectedLine.Position = UDim2.new(0.5, 0, 1, -2)
+	selectedLine.Size = UDim2.new(0.46, 0, 0, 3)
+	selectedLine.BackgroundColor3 = ({COLORS.Lemon, COLORS.Blue, COLORS.Mint, COLORS.Pink, COLORS.Purple, COLORS.Gold, COLORS.Blue, COLORS.Mint})[index]
+	selectedLine.BorderSizePixel = 0
+	selectedLine.Visible = false
+	selectedLine.ZIndex = navButton.ZIndex + 1
+	selectedLine.Parent = navButton
+	corner(selectedLine, 2)
+	navIndicators[item[2]] = selectedLine
 	navButton.Activated:Connect(function() openPage(item[2]) end)
 	buttonsByName[item[2]] = navButton
 end
@@ -1178,7 +1280,25 @@ local function updateScale()
 	local camera = workspace.CurrentCamera
 	if not camera then return end
 	local viewport = camera.ViewportSize
-	scale.Scale = math.clamp(math.min(viewport.X / 1040, viewport.Y / 760), 0.58, 1)
+	local compact = viewport.X < 520
+	-- The layout is percentage-based, so keep mobile controls close to full size
+	-- instead of shrinking the entire interface to an unusable 58 percent.
+	scale.Scale = math.clamp(math.min(viewport.X / 760, viewport.Y / 700), 0.86, 1)
+	top.Size = UDim2.new(1, compact and -18 or -32, 0, 56)
+	tabs.Position = UDim2.new(0, compact and 9 or 16, 0, 84)
+	tabs.Size = UDim2.new(1, compact and -18 or -32, 0, 50)
+	coinPill.Size = UDim2.fromOffset(compact and 120 or 178, 38)
+	coinText.TextSize = compact and 10 or 12
+	coinText.TextWrapped = false
+	brand.TextSize = compact and 13 or 19
+	brand.TextWrapped = false
+	brand.TextTruncate = Enum.TextTruncate.AtEnd
+	brand.Size = UDim2.new(1, -(coinPill.Size.X.Offset + (compact and 82 or 240)), 1, 0)
+	tagline.Size = brand.Size
+	tagline.Visible = not compact
+	panel.Size = compact and UDim2.new(0.94, 0, 0.74, 0) or UDim2.new(0.88, 0, 0.68, 0)
+	sizeConstraint.MinSize = compact and Vector2.new(270, 260) or Vector2.new(290, 270)
+	updateCoinBalance()
 end
 updateScale()
 if workspace.CurrentCamera then
@@ -1193,7 +1313,7 @@ local function focusFirst()
 	end
 	local focusable = {}
 	for _, item in ipairs(body:GetDescendants()) do
-		if item:IsA("TextButton") and item.Active and item.Visible then table.insert(focusable, item) end
+		if (item:IsA("TextButton") or item:IsA("TextBox")) and item.Active and item.Visible then table.insert(focusable, item) end
 	end
 	local first = focusable[1] or close
 	close.NextSelectionDown = first
