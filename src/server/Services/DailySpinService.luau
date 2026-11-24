@@ -2,6 +2,7 @@ local MemoryStoreService = game:GetService("MemoryStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
 
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.DailySpinConfig)
 local Data = require(script.Parent.PlayerDataService)
@@ -19,13 +20,45 @@ end
 
 local wheelBusy = false
 local wheelAngleDegrees = 0
+
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function positiveWhole(value)
+	return finiteNumber(value) and value >= 1 and value == math.floor(value)
+end
+
+local function validPlayer(player)
+	return typeof(player) == "Instance"
+		and player:IsA("Player")
+		and player.Parent == Players
+		and positiveWhole(player.UserId)
+end
+
+local function validCooldown()
+	return positiveWhole(Config.CooldownSeconds)
+end
+
 local function nearPavilion(player)
+	if not validPlayer(player) then return false end
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local lobby = root and root:FindFirstChild("Lobby")
 	local pavilion = lobby and lobby:FindFirstChild("Daily Spin Pavilion")
 	local character = player.Character
 	local humanoidRoot = character and character:FindFirstChild("HumanoidRootPart")
-	return pavilion and humanoidRoot and (humanoidRoot.Position - pavilion:GetPivot().Position).Magnitude <= 40
+	if not (pavilion and pavilion:IsA("Model") and humanoidRoot and humanoidRoot:IsA("BasePart")) then
+		return false
+	end
+	local playerPosition = humanoidRoot.Position
+	local pavilionPosition = pavilion:GetPivot().Position
+	local function finiteVector(position)
+		return typeof(position) == "Vector3"
+			and finiteNumber(position.X) and finiteNumber(position.Y) and finiteNumber(position.Z)
+	end
+	if not finiteVector(playerPosition) or not finiteVector(pavilionPosition) then return false end
+	local distance = (playerPosition - pavilionPosition).Magnitude
+	return finiteNumber(distance) and distance <= 40
 end
 
 local function grantReward(player, reward)
@@ -34,7 +67,7 @@ local function grantReward(player, reward)
 	end
 
 	local amount = tonumber(reward.Amount)
-	if not amount or amount < 1 or amount ~= math.floor(amount) then
+	if not positiveWhole(amount) then
 		return false, "This coin reward has an invalid amount"
 	end
 
@@ -52,33 +85,48 @@ local function status(userId)
 	end)
 	if not ok then return nil, "Daily Spin is temporarily unavailable" end
 	local lastAt = type(value) == "table" and tonumber(value.At) or nil
-	local remaining = lastAt and math.max(0, Config.CooldownSeconds - (os.time() - lastAt)) or 0
+	if not positiveWhole(lastAt) or not validCooldown() then lastAt = nil end
+	local now = os.time()
+	local remaining = lastAt and math.clamp(Config.CooldownSeconds - (now - lastAt), 0, Config.CooldownSeconds) or 0
 	return {
 		Ready = remaining <= 0,
 		RemainingSeconds = remaining,
-		RewardsConfigured = #Config.Rewards > 0,
-		CooldownSeconds = Config.CooldownSeconds,
+		RewardsConfigured = type(Config.Rewards) == "table" and #Config.Rewards > 0,
+		CooldownSeconds = validCooldown() and Config.CooldownSeconds or 0,
 	}
 end
 
 local function chooseReward()
+	if type(Config.Rewards) ~= "table" then return nil end
+	local eligible = {}
 	local total = 0
-	for _, reward in ipairs(Config.Rewards) do
-		if type(reward) == "table" and type(reward.Weight) == "number" and reward.Weight > 0 then
-			total += reward.Weight
+	for index, reward in ipairs(Config.Rewards) do
+		local amount = type(reward) == "table" and tonumber(reward.Amount) or nil
+		local weight = type(reward) == "table" and reward.Weight or nil
+		local validId = type(reward) == "table"
+			and type(reward.Id) == "string"
+			and #reward.Id > 0
+			and #reward.Id <= 64
+		if validId and reward.Type == "Coins" and positiveWhole(amount)
+			and finiteNumber(weight) and weight > 0 then
+			local nextTotal = total + weight
+			if finiteNumber(nextTotal) then
+				total = nextTotal
+				table.insert(eligible, {Reward = reward, Index = index, Weight = weight})
+			else
+				warn("[ChocoChaos] Daily Spin reward weights overflowed; skipping entry:", index)
+			end
 		end
 	end
-	if total <= 0 then return nil end
+	if total <= 0 or #eligible == 0 then return nil end
 
 	local roll = math.random() * total
-	for index, reward in ipairs(Config.Rewards) do
-		if type(reward) == "table" and type(reward.Weight) == "number" and reward.Weight > 0 then
-			roll -= reward.Weight
-			if roll <= 0 then return reward, index end
-		end
+	for _, entry in ipairs(eligible) do
+		roll -= entry.Weight
+		if roll <= 0 then return entry.Reward, entry.Index end
 	end
-	local lastIndex = #Config.Rewards
-	return Config.Rewards[lastIndex], lastIndex
+	local last = eligible[#eligible]
+	return last.Reward, last.Index
 end
 
 local function animateWorldWheel(rewardIndex)
@@ -118,10 +166,13 @@ local function animateWorldWheel(rewardIndex)
 end
 
 function Service.GetStatus(player)
+	if not validPlayer(player) then return nil, "Player is not available" end
 	return status(player.UserId)
 end
 
 function Service.Spin(player)
+	if not validPlayer(player) then return false, "Player is not available" end
+	if not validCooldown() then return false, "Daily Spin cooldown is not configured correctly" end
 	if wheelBusy then return false, "The chocolate wheel is already spinning. Try again in a moment." end
 	if not nearPavilion(player) then return false, "Walk up to the Daily Spin Pavilion to spin." end
 	local reward, rewardIndex = chooseReward()
@@ -135,7 +186,7 @@ function Service.Spin(player)
 	local ok, result = pcall(function()
 		return cooldowns:UpdateAsync(key, function(old)
 			local lastAt = type(old) == "table" and tonumber(old.At) or nil
-			if lastAt and now - lastAt < Config.CooldownSeconds then return old end
+			if positiveWhole(lastAt) and now - lastAt < Config.CooldownSeconds then return old end
 			return {At = now, Nonce = nonce}
 		end, Config.CooldownSeconds)
 	end)
