@@ -557,3 +557,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - The boss bar collapses and cleans up when the boss is defeated. Normal zombies do not get the additional boss UI.
 - Updated: `src/client/ChocoChaosPresentation.client.luau`.
 - Source-authored only. Boss config/rig/spawn setup is still incomplete; no Studio sync, visual inspection or Play test has been performed.
+
+
+## Creature readiness audit — 2026-11-24
+
+- Added `studio/AuditCreatureReadiness.luau` as a read-only Studio Edit-mode diagnostic.
+- It checks generated zombie/boss templates for required rig parts and positive combat attributes, validates wave template names and difficulty keys, and checks boss schedule references.
+- Current source still intentionally leaves wave schedules, boss schedules, and combat balance unconfigured. The audit reports those gaps; it does not fill them with invented values.
+- Source-authored only. Script has not been executed in Studio; no visual or Play testing performed.
