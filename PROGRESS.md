@@ -775,3 +775,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Character template and cloned rig validation now requires a Humanoid and a real BasePart HumanoidRootPart. Clone, pivot, parenting and Character assignment are protected so a failed swap destroys the incomplete clone, leaves the existing character intact, clears the in-progress guard and returns a controlled failure.
 - Existing owned-character selection, template names, appearance flow and character catalog are unchanged. No prices, unlocks or progression values were changed.
 - Source commit: `8693bf59b34b862dc149ea1775c4adecf335ed9c`. Static source inspection only; no Studio, Play, respawn, multiplayer or saved-place tests were performed.
+
+
+## Character shop outcome and input hardening — 2026-11-24
+
+- Hardened `src/server/Services/CharacterShopService.luau` to validate connected players, bounded character IDs, finite positive whole-number prices and actual character Model/Humanoid/BasePart-root templates before purchase or selection.
+- Fixed purchase handling that previously ignored a failed appearance swap: a successfully paid and recorded purchase remains successful, with a clear retry-on-character-ready message and the selected character retained for the existing CharacterAdded retry path.
+- Character selection now restores the previous SelectedCharacter attribute if applying the newly selected appearance fails, preventing the saved selection state from drifting away from the character currently in use.
+- Corrected catalog availability to use an explicit true template-readiness result. Existing catalog entries, ownership, unlocks, prices and progression remain unchanged.
+- Source commits: `ac7febb200d5fcf03b0ec473ae9b993ae0ee4157` and `1ea072a88a81f09cfadbe5c3d454eb3dccefef2a`. Static source inspection only; no Studio, Play, respawn, multiplayer, DataStore or saved-place tests were performed.
