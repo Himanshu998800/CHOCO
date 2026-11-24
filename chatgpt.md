@@ -736,3 +736,12 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - The spawn loop now exits if the wave token changes or the match ends, preventing remaining configured entries from spawning after cancellation.
 - This is a safety/robustness limit based on the existing 100-spawn ceiling in the prior code. It does not create zombie schedules, assign creature combat stats, or change damage/balance values.
 - Source checks confirm the aggregate cap, finite/integer validation, cancellation guard and warning paths. No Studio execution, live wave run, Play test or saved-place integration has been performed. ZombieWaveConfig and BossConfig remain intentionally unconfigured pending approved schedules and rig stats.
+
+
+## Server weapon validation hardening — 2026-11-24
+
+- Hardened `src/server/Services/CombatService.luau` to reject non-finite damage, range and fire-rate attributes, including NaN and infinity, before they reach raycast/damage logic.
+- Added finite-component checks for client aim vectors before magnitude checks and ray direction use.
+- Changed the authoritative fire cooldown from a separate timestamp per player/tool name to one timestamp per player. Rapidly switching between Tools can no longer bypass the server cadence by alternating independent cooldown buckets.
+- Player cooldown state is removed on PlayerRemoving. Weapon damage, range, fire-rate balance values and client visual effects were not changed.
+- Static source checks confirm finite stat/vector validation, the per-player cooldown key and cleanup. No Studio execution, exploit simulation, Play test or saved-place integration has been performed.
