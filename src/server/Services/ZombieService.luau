@@ -11,6 +11,17 @@ local CarryConfig = require(ReplicatedStorage.ChocoChaosShared.Config.CarryConfi
 local Service = {}
 local active, waveToken, zombieFolder = {}, 0, nil
 
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function finiteVector3(value)
+	return typeof(value) == "Vector3"
+		and finiteNumber(value.X)
+		and finiteNumber(value.Y)
+		and finiteNumber(value.Z)
+end
+
 local function positionOf(target)
 	if target:IsA("Player") then
 		local character = target.Character
@@ -110,7 +121,7 @@ local function runAI(zombie, token, town)
 	local damage = tonumber(zombie:GetAttribute("AttackDamage"))
 	local range = tonumber(zombie:GetAttribute("AttackRange"))
 	local cooldown = tonumber(zombie:GetAttribute("AttackCooldown"))
-	if not humanoid or not root or not damage or damage <= 0 or not range or range <= 0 or not cooldown or cooldown <= 0 then
+	if not humanoid or not root or not finiteNumber(damage) or damage <= 0 or not finiteNumber(range) or range <= 0 or not finiteNumber(cooldown) or cooldown <= 0 then
 		warn("[ChocoChaos] Combat template requires Humanoid, root, AttackDamage, AttackRange, AttackCooldown:", zombie.Name)
 		zombie:Destroy()
 		active[zombie] = nil
@@ -128,7 +139,7 @@ local function runAI(zombie, token, town)
 		local now = os.clock()
 		if position then
 			local distance = (position - root.Position).Magnitude
-			if distance <= range then
+			if finiteNumber(distance) and distance <= range then
 				humanoid:MoveTo(root.Position)
 				if now >= nextAttack and not attackBusy then
 					nextAttack = now + cooldown
@@ -180,6 +191,10 @@ local function runAI(zombie, token, town)
 	active[zombie] = nil
 end
 local function spawnOne(name, spawnPosition, token, templateFolderName)
+	if type(name) ~= "string" or not finiteVector3(spawnPosition) then
+		warn("[ChocoChaos] Rejected invalid creature spawn request.")
+		return nil
+	end
 	local templates = ServerStorage:FindFirstChild(templateFolderName or "ChocoChaosZombieTemplates")
 	local template = templates and templates:FindFirstChild(name)
 	if not template or not template:IsA("Model") then warn("[ChocoChaos] Missing combat-ready zombie template:", name); return end
@@ -199,8 +214,8 @@ local function spawnOne(name, spawnPosition, token, templateFolderName)
 	local damage = tonumber(clone:GetAttribute("AttackDamage"))
 	local range = tonumber(clone:GetAttribute("AttackRange"))
 	local cooldown = tonumber(clone:GetAttribute("AttackCooldown"))
-	if not root or not humanoid or not maxHealth or maxHealth <= 0 or not speed or speed <= 0
-		or not damage or damage <= 0 or not range or range <= 0 or not cooldown or cooldown <= 0 then
+	if not root or not humanoid or not finiteNumber(maxHealth) or maxHealth <= 0 or not finiteNumber(speed) or speed <= 0
+		or not finiteNumber(damage) or damage <= 0 or not finiteNumber(range) or range <= 0 or not finiteNumber(cooldown) or cooldown <= 0 then
 		warn("[ChocoChaos] Template requires HumanoidRootPart, Humanoid, MaxHealth, MoveSpeed, AttackDamage, AttackRange and AttackCooldown:", name)
 		clone:Destroy(); return
 	end
@@ -313,7 +328,7 @@ function Service.CaptureZombie(model)
 end
 
 function Service.SpawnCapturedZombie(templateName, spawnPosition)
-	if type(templateName) ~= "string" or typeof(spawnPosition) ~= "Vector3" then
+	if type(templateName) ~= "string" or not finiteVector3(spawnPosition) then
 		return nil, "Invalid captured zombie release request"
 	end
 	if not MatchState.GetState().Active then return nil, "The match is not active" end
