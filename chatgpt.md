@@ -796,3 +796,12 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Existing consumable effects, inventory stack limit, and balance values were not changed.
 - Commit: `c84d84e6db6260b86af92fe16044be98c7b2db9e`.
 - Validation performed: static source checks only. No Roblox Studio, Play, multiplayer, or saved-place testing was performed.
+
+
+## Match shop transaction and eligibility hardening — 2026-11-24
+
+- Updated `src/server/Services/ShopService.luau` to require a living match participant before either shop purchase.
+- Shop proximity now validates the shop instance type and finite player/shop coordinates before measuring distance; malformed or missing shop geometry fails closed.
+- Shop item IDs and prices are validated, and weapon damage/range/fire-rate values must be finite positive numbers.
+- Weapon Tools are cloned and configured before match cash is charged. If inventory delivery fails after charging, the Tool is destroyed and the match cash is refunded; failures are logged for diagnosis.
+- Existing shop prices, weapon stats, item effects and shop range are unchanged. This is source-only hardening; no Studio, Play, multiplayer or saved-place testing was performed.
