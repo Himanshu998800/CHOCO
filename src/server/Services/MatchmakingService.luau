@@ -126,57 +126,6 @@ local function moveToSlot(queue, player)
 	character:PivotTo(CFrame.lookAt(position, position + facing))
 end
 
-local function makeBillboard(floor, mode)
-	local existing = floor:FindFirstChild("Queue Pad Floating Display")
-	if existing then existing:Destroy() end
-
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "Queue Pad Floating Display"
-	gui.Adornee = floor
-	gui.Size = UDim2.fromOffset(300, 92)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 9, 0)
-	gui.AlwaysOnTop = true
-	gui.MaxDistance = 190
-	gui.Parent = floor
-
-	local card = Instance.new("Frame")
-	card.Size = UDim2.fromScale(1, 1)
-	card.BackgroundColor3 = Color3.fromRGB(53, 31, 29)
-	card.BackgroundTransparency = 0.06
-	card.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 14)
-	corner.Parent = card
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.fromRGB(231, 183, 105)
-	stroke.Thickness = 2
-	stroke.Parent = card
-
-	local title = Instance.new("TextLabel")
-	title.Name = "Title"
-	title.Position = UDim2.fromOffset(8, 5)
-	title.Size = UDim2.new(1, -16, 0, 32)
-	title.BackgroundTransparency = 1
-	title.TextColor3 = Color3.fromRGB(255, 205, 119)
-	title.Font = Enum.Font.GothamBold
-	title.TextSize = 22
-	title.Text = string.upper(mode.Name) .. " MODE"
-	title.Parent = card
-
-	local status = Instance.new("TextLabel")
-	status.Name = "Status"
-	status.Position = UDim2.fromOffset(8, 42)
-	status.Size = UDim2.new(1, -16, 0, 42)
-	status.BackgroundTransparency = 1
-	status.TextColor3 = Color3.fromRGB(255, 235, 198)
-	status.Font = Enum.Font.GothamBold
-	status.TextSize = 15
-	status.TextWrapped = true
-	status.Text = "TOUCH TO JOIN • " .. string.upper(mode.Name) .. " • " .. mode.Capacity .. " MAX"
-	status.Parent = card
-	return title, status
-end
-
 local function launch(queue)
 	if queue.launching or #queue.players == 0 or not queue.difficulty or not queue.started then return end
 	if not Config.Matchmaking or type(Config.Matchmaking.MatchPlaceId) ~= "number" or Config.Matchmaking.MatchPlaceId <= 0 then
