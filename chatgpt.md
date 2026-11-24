@@ -657,3 +657,13 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - [ ] Preserve the current map and all working features. Never use the blank-place generator on the active place.
 - [ ] Prefer focused, idempotent Studio passes and a small number of cohesive commits.
 - [ ] The owner explicitly said testing will happen later; continue implementation and static validation without starting gameplay tests.
+
+
+### GUI-only queue controls — 2026-11-24 (source authored; Studio application pending)
+- Reworked the source matchmaking flow so queue status is sent through the player's screen GUI instead of a floating BillboardGui or physical queue status sign.
+- Retired legacy queue status signs, BillboardGuis, SurfaceGuis and Leave Queue ProximityPrompts when the server registers the four pads. Touch-to-join remains, and the join prompt remains as an accessible admission option.
+- Added a server-validated `ControlQueue` action remote. Only the current host can Start or Cancel; Start requires a selected difficulty and a full party for the selected Solo/Duo/Trio/Squad capacity.
+- The 20-second countdown begins only after host Start. Cancel invalidates the active countdown token. If a member leaves before the countdown completes, the countdown is cancelled and the host must start again.
+- The queue panel now exposes host-only Start/Cancel controls, plus Leave for every queued player, and displays the countdown and party state.
+- Queue mode/capacity, host checks, difficulty validation and reserved-server launch behavior remain server-authoritative. Match launch is still blocked until the real MatchPlaceId is configured.
+- Static source inspection only. No Roblox Studio sync, saved-place update, Play test, multiplayer test, or teleport test has been performed. The current RBXL checkpoint is unchanged.
