@@ -679,3 +679,10 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Added a boss-only overhead nameplate and health bar to the client creature presentation layer. It displays the boss display name and current/max health, animates the fill when health changes, and shifts its fill color at low-health thresholds.
 - The bar is removed with a short collapse when the boss is defeated. It is attached only when the replicated model has `IsBoss = true`; ordinary zombies do not receive the extra UI.
 - This does not configure boss stats, schedules, rig templates, or spawning. Those remain separate blockers documented above. No Studio sync or runtime tests were performed.
+
+
+### Creature readiness audit tool — 2026-11-24 (source authored; Studio execution pending)
+- Added `studio/AuditCreatureReadiness.luau`, a read-only Roblox Studio Edit-mode audit for the generated zombie and boss rig folders.
+- Checks each roster rig for a Humanoid, root part, positive `MaxHealth`, `MoveSpeed`, `AttackDamage`, `AttackRange`, and `AttackCooldown` attributes required by `ZombieService`.
+- Checks configured wave entries against supported difficulties and the zombie roster, and checks boss schedule references against the boss config and boss roster. Reports missing schedules and final-boss configuration as warnings.
+- The audit intentionally does not invent combat balance, populate wave schedules, edit templates, or mutate the saved place. Run it in Studio Edit mode after syncing the current source tree. No Studio execution or Play test has been performed.
