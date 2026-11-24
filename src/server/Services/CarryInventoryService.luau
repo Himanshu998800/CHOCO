@@ -185,8 +185,8 @@ end
 
 function Service.DropItem(player, index, amount)
 	if not active(player) then return false, "Not in an active match" end
-	index, amount = tonumber(index), tonumber(amount)
-	if not index or index ~= math.floor(index) or index < 1 or index > Config.SlotCount or not amount or amount < 1 or amount ~= math.floor(amount) then
+	index, amount = tonumber(index), validAmount(amount)
+	if not finiteNumber(index) or index ~= math.floor(index) or index < 1 or index > Config.SlotCount or not amount or amount > Config.StackLimit then
 		return false, "Invalid drop request"
 	end
 	local slot = inventory(player)[index]
@@ -312,7 +312,7 @@ function Service.StoreSelectedToSack(player, handSlotIndex)
 	if not active(player) then return false, "You are not in an active match" end
 	if not ownsNamedTool(player, Config.StarterSackName) then return false, "Starter Sack is unavailable" end
 	handSlotIndex = tonumber(handSlotIndex)
-	if not handSlotIndex or handSlotIndex ~= math.floor(handSlotIndex)
+	if not finiteNumber(handSlotIndex) or handSlotIndex ~= math.floor(handSlotIndex)
 		or handSlotIndex < 1 or handSlotIndex > Config.SlotCount then
 		return false, "Select a valid hand slot"
 	end
@@ -357,7 +357,7 @@ function Service.WithdrawFromSack(player, sackSlotIndex)
 	if not active(player) then return false, "You are not in an active match" end
 	if not ownsNamedTool(player, Config.StarterSackName) then return false, "Starter Sack is unavailable" end
 	sackSlotIndex = tonumber(sackSlotIndex)
-	if not sackSlotIndex or sackSlotIndex ~= math.floor(sackSlotIndex)
+	if not finiteNumber(sackSlotIndex) or sackSlotIndex ~= math.floor(sackSlotIndex)
 		or sackSlotIndex < 1 or sackSlotIndex > Config.SackSlotCount then
 		return false, "Select a valid sack slot"
 	end
