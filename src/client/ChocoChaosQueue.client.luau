@@ -181,6 +181,27 @@ local startButton = makeActionButton("StartQueue", "START", 14, PALETTE.Mint)
 local cancelButton = makeActionButton("CancelCountdown", "CANCEL", 154, PALETTE.Lemon)
 local leaveButton = makeActionButton("LeaveOrClose", "LEAVE QUEUE", 294, PALETTE.Coral)
 cancelButton.Visible = false
+
+local countdownTrack = Instance.new("Frame")
+countdownTrack.Name = "CountdownTrack"
+countdownTrack.Position = UDim2.fromOffset(16, 143)
+countdownTrack.Size = UDim2.new(1, -32, 0, 4)
+countdownTrack.BackgroundColor3 = PALETTE.CocoaLight
+countdownTrack.BorderSizePixel = 0
+countdownTrack.Visible = false
+countdownTrack.Parent = panel
+local trackCorner = Instance.new("UICorner")
+trackCorner.CornerRadius = UDim.new(1, 0)
+trackCorner.Parent = countdownTrack
+local countdownFill = Instance.new("Frame")
+countdownFill.Name = "CountdownFill"
+countdownFill.Size = UDim2.fromScale(1, 1)
+countdownFill.BackgroundColor3 = PALETTE.GoldLight
+countdownFill.BorderSizePixel = 0
+countdownFill.Parent = countdownTrack
+local fillCorner = Instance.new("UICorner")
+fillCorner.CornerRadius = UDim.new(1, 0)
+fillCorner.Parent = countdownFill
 leaveButton.BackgroundColor3 = PALETTE.Coral
 leaveButton.Text = "LEAVE QUEUE"
 leaveButton.TextColor3 = PALETTE.Cocoa
@@ -276,8 +297,20 @@ local function updateDifficultyButtons()
 	leaveButton.NextSelectionUp = currentHost and difficultyButtons.Insane or leaveButton
 	startButton.Visible = currentQueued and currentHost and not currentStarted
 	cancelButton.Visible = currentQueued and currentHost and currentStarted
-	startButton.Active = startButton.Visible
+	local canStart = currentQueued and currentHost and not currentStarted
+		and data.Count == data.Capacity and data.Difficulty ~= nil
+	startButton.Active = canStart
+	startButton.AutoButtonColor = canStart
+	startButton.TextTransparency = canStart and 0 or 0.42
+	startButton.Text = canStart and "START" or "WAIT"
 	cancelButton.Active = cancelButton.Visible
+	countdownTrack.Visible = currentQueued and currentStarted
+	if countdownTrack.Visible then
+		local remaining = math.clamp((tonumber(data.Countdown) or 0) / 20, 0, 1)
+		countdownFill.Size = UDim2.fromScale(remaining, 1)
+	else
+		countdownFill.Size = UDim2.fromScale(1, 1)
+	end
 end
 
 stateRemote.OnClientEvent:Connect(function(data)
