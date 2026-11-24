@@ -4,6 +4,15 @@ local MatchState = require(script.Parent.MatchStateService)
 local Service = {}
 local lastShot = {}
 
+local function isFinitePositive(value)
+	return type(value) == "number" and value == value and value > 0 and value < math.huge
+end
+
+local function isFiniteVector(vector)
+	return vector.X == vector.X and vector.Y == vector.Y and vector.Z == vector.Z
+		and math.abs(vector.X) < math.huge and math.abs(vector.Y) < math.huge and math.abs(vector.Z) < math.huge
+end
+
 local function getEquippedTool(player, name)
 	local character = player.Character
 	if not character then return nil end
@@ -28,7 +37,9 @@ local function fire(player, toolName, aimDirection)
 	if type(toolName) ~= "string" or typeof(aimDirection) ~= "Vector3" then return end
 	local match = MatchState.GetState()
 	if not match.Active or not table.find(MatchState.GetParticipants(), player) then return end
-	if aimDirection.Magnitude < 0.9 or aimDirection.Magnitude > 1.1 then return end
+	if not isFiniteVector(aimDirection) then return end
+	local aimMagnitude = aimDirection.Magnitude
+	if aimMagnitude ~= aimMagnitude or aimMagnitude < 0.9 or aimMagnitude > 1.1 or aimMagnitude == math.huge then return end
 	local stateRoot = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = stateRoot and stateRoot:FindFirstChild("Town")
 	local zombies = town and town:FindFirstChild("Active Zombies")
@@ -38,13 +49,14 @@ local function fire(player, toolName, aimDirection)
 	local damage = tonumber(tool:GetAttribute("Damage"))
 	local range = tonumber(tool:GetAttribute("Range"))
 	local fireRate = tonumber(tool:GetAttribute("FireRate"))
-	if not damage or damage <= 0 or not range or range <= 0 or not fireRate or fireRate <= 0 then return end
+	if not isFinitePositive(damage) or not isFinitePositive(range) or not isFinitePositive(fireRate) then return end
 
-	local key = tostring(player.UserId) .. ":" .. toolName
+	-- One server-side cadence per player prevents swapping between Tools to bypass
+	-- each Tool name's independent cooldown bucket.
 	local now = os.clock()
 	local interval = 1 / fireRate
-	if lastShot[key] and now - lastShot[key] < interval then return end
-	lastShot[key] = now
+	if lastShot[player.UserId] and now - lastShot[player.UserId] < interval then return end
+	lastShot[player.UserId] = now
 
 	local character = player.Character
 	local head = character and (character:FindFirstChild("Head") or character:FindFirstChild("HumanoidRootPart"))
@@ -104,8 +116,7 @@ function Service.Init()
 	hitFeedbackRemote.Name, hitFeedbackRemote.Parent = "WeaponHitConfirmed", remotes
 	remote.OnServerEvent:Connect(fire)
 	Players.PlayerRemoving:Connect(function(player)
-		local prefix = tostring(player.UserId) .. ":"
-		for key in pairs(lastShot) do if string.sub(key, 1, #prefix) == prefix then lastShot[key] = nil end end
+		lastShot[player.UserId] = nil
 	end)
 end
 return Service
