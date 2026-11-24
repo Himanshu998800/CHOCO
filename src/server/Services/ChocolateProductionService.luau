@@ -162,6 +162,7 @@ end
 
 function Service.GetProductionState(player)
 	local state = MatchState.GetProductionState(player)
+	if not state then return nil, "Production data is only available to active match participants" end
 	local allowed = getMixableMaterialIds()
 	local materials = {}
 	for materialId in pairs(allowed) do
