@@ -17,9 +17,30 @@ local resultRemote
 local changedRemote
 local zombieFolder
 
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function finiteVector3(value)
+	return typeof(value) == "Vector3"
+		and finiteNumber(value.X) and finiteNumber(value.Y) and finiteNumber(value.Z)
+end
+
 local function active(player)
+	if not player or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
 	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+end
+
+local function livingRoot(player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not character or not humanoid or humanoid.Health <= 0 or not root or not root:IsA("BasePart") then
+		return nil, nil
+	end
+	if not finiteVector3(root.Position) then return nil, nil end
+	return character, root
 end
 
 local function listFor(player)
@@ -61,10 +82,14 @@ local function sendResult(player, success, message)
 end
 
 local function rootOf(model)
-	return model and (model.PrimaryPart or model:FindFirstChild("HumanoidRootPart") or model:FindFirstChildWhichIsA("BasePart"))
+	local root = model and (model.PrimaryPart or model:FindFirstChild("HumanoidRootPart") or model:FindFirstChildWhichIsA("BasePart"))
+	return root and root:IsA("BasePart") and finiteVector3(root.Position) and root or nil
 end
 
 local function hasLineOfSight(character, origin, targetModel, targetPosition)
+	if not finiteVector3(origin) or not finiteVector3(targetPosition) then return false end
+	local direction = targetPosition - origin
+	if not finiteVector3(direction) then return false end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = {character}
@@ -74,10 +99,10 @@ local function hasLineOfSight(character, origin, targetModel, targetPosition)
 end
 
 local function findNearestCaptureTarget(player)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local character, root = livingRoot(player)
 	local head = character and (character:FindFirstChild("Head") or root)
-	if not character or not root or not head or not zombieFolder then return nil end
+	if not character or not root or not head or not head:IsA("BasePart") or not finiteVector3(head.Position) or not zombieFolder then return nil end
+	if not finiteNumber(Config.VacuumRange) or Config.VacuumRange <= 0 then return nil end
 	local best, bestDistance
 	for _, zombie in ipairs(zombieFolder:GetChildren()) do
 		if ZombieService.CanVacuumCapture(zombie) then
@@ -85,7 +110,7 @@ local function findNearestCaptureTarget(player)
 			if targetRoot then
 				local offset = targetRoot.Position - root.Position
 				local distance = offset.Magnitude
-				if distance <= Config.VacuumRange and (not bestDistance or distance < bestDistance)
+				if finiteVector3(offset) and finiteNumber(distance) and distance <= Config.VacuumRange and (not bestDistance or distance < bestDistance)
 					and hasLineOfSight(character, head.Position, zombie, targetRoot.Position) then
 					best, bestDistance = zombie, distance
 				end
@@ -125,10 +150,15 @@ function Service.CaptureNearest(player)
 end
 
 local function safeReleasePosition(player)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not character or not root then return nil, "Your character is unavailable" end
-	local desired = root.Position + root.CFrame.LookVector * Config.VacuumReleaseDistance
+	local character, root = livingRoot(player)
+	if not character or not root then return nil, "Your living character is unavailable" end
+	if not finiteNumber(Config.VacuumReleaseDistance) or Config.VacuumReleaseDistance <= 0 then
+		return nil, "Vacuum release distance is unavailable"
+	end
+	local lookVector = root.CFrame.LookVector
+	if not finiteVector3(lookVector) then return nil, "Your character position is unavailable" end
+	local desired = root.Position + lookVector * Config.VacuumReleaseDistance
+	if not finiteVector3(desired) then return nil, "Release position is unavailable" end
 	local zombies = zombieFolder
 	local rayParams = RaycastParams.new()
 	rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -137,7 +167,9 @@ local function safeReleasePosition(player)
 	local hit = Workspace:Raycast(desired + Vector3.new(0, 12, 0), Vector3.new(0, -48, 0), rayParams)
 	if not hit or hit.Normal.Y < 0.55 then return nil, "There is no clear ground ahead to release it" end
 
+	if not finiteVector3(hit.Position) then return nil, "Ground position is unavailable" end
 	local spawnPosition = hit.Position + Vector3.new(0, 3, 0)
+	if not finiteVector3(spawnPosition) then return nil, "Release position is unavailable" end
 	local world = Workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = world and world:FindFirstChild("Town")
 	local ground = town and town:FindFirstChild("Town Ground")
