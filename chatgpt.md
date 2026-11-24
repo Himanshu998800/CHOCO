@@ -960,3 +960,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Hardened `src/server/Services/RejoinService.luau` before a player can inspect or use a saved rejoin session. Player IDs and match IDs are bounded/validated; session membership must be a real table containing the requesting user; heartbeat, destination PlaceId, server identifier and access code must be valid before a rejoin is offered.
 - Optional empty-server timestamps are validated before expiry arithmetic, preventing malformed MemoryStore session fields from throwing through the rejoin remote. Existing session TTL, 60-second heartbeat freshness rule, empty-server grace period, access-code routing and rejoin eligibility remain unchanged.
 - Source commit: `5f9ed46a2b61303999774d9f900928e552d29d93`. Static source inspection only; no MemoryStore, teleport, Studio, Play, multiplayer or saved-place tests were performed.
+
+
+## Rejoin session creation and presence validation — 2026-11-24
+
+- Hardened `RejoinService.CreateSession` to reject malformed match/access/server identifiers, invalid destination PlaceIds, empty/oversized mode or difficulty values, party arrays outside the existing 1–4 player capacity, disconnected/non-Player entries and duplicate user IDs before writing MemoryStore records.
+- `MarkPlayerJoined` and `MarkPlayerLeft` now validate match IDs and user IDs before attempting presence updates; the leave path also requires a valid remaining-player array. This prevents malformed internal calls from indexing or iterating invalid data.
+- Existing party capacity, match routing, session TTL, heartbeat cadence, rejoin eligibility and gameplay rules are unchanged.
+- Source commit: `aad2608fbc5f7926a2247e9497f7fac77f809346`. Static source inspection only; no MemoryStore, teleport, Studio, Play, multiplayer or saved-place tests were performed.
