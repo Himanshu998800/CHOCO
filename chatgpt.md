@@ -727,3 +727,12 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Burst count and spread vary by abstract weapon class: heavier bursts for HeavyEnergy, brighter multi-bead bursts for Magic/Energy, and smaller bursts for standard blasters. Melee keeps its existing slash effect without the muzzle burst.
 - Spark parts are cosmetic, anchored, non-collidable, non-touchable, non-queryable, shadow-free and automatically cleaned with Debris. They do not affect raycasts, damage or server hit confirmation.
 - Source-level checks confirm the burst helper, muzzle origin, class profiles and cleanup call. Roblox Studio visual inspection, generator execution, saved-place integration and Play testing remain pending.
+
+
+## Zombie wave spawn safety — 2026-11-24
+
+- Hardened `src/server/Services/ZombieService.luau` so a full night wave has one aggregate ceiling of 100 spawn attempts, rather than allowing every individual config entry to request up to 100 independently.
+- Wave counts now reject NaN, infinity, non-positive values and fractional counts; malformed entries are skipped with a warning. Requests that exceed the aggregate budget are capped and logged.
+- The spawn loop now exits if the wave token changes or the match ends, preventing remaining configured entries from spawning after cancellation.
+- This is a safety/robustness limit based on the existing 100-spawn ceiling in the prior code. It does not create zombie schedules, assign creature combat stats, or change damage/balance values.
+- Source checks confirm the aggregate cap, finite/integer validation, cancellation guard and warning paths. No Studio execution, live wave run, Play test or saved-place integration has been performed. ZombieWaveConfig and BossConfig remain intentionally unconfigured pending approved schedules and rig stats.
