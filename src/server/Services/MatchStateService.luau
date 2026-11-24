@@ -38,7 +38,7 @@ local function safeTotal(current, amount)
 	return total
 end
 local function validPlayer(player)
-	return player ~= nil and player:IsA("Player") and player.Parent == Players
+	return typeof(player) == "Instance" and player:IsA("Player") and player.Parent == Players
 end
 local function snapshot()
 	local members = {}
