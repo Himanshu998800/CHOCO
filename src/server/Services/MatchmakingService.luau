@@ -104,7 +104,9 @@ local function publish(queue)
 end
 
 local function setWalls(queue, active)
-	for _, wall in ipairs(queue.walls:GetChildren()) do
+	local walls = queue and queue.walls
+	if not walls or not walls.Parent then return end
+	for _, wall in ipairs(walls:GetChildren()) do
 		if wall:IsA("BasePart") then
 			wall.CanCollide = active
 		end
@@ -115,15 +117,29 @@ local function updateHost(queue)
 	queue.host = queue.players[1]
 end
 
+local function moveCharacterSafely(character, targetCFrame)
+	if not character or not character:IsA("Model") or not character.Parent then return false end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then return false end
+	local ok = pcall(function() character:PivotTo(targetCFrame) end)
+	return ok
+end
+
 local function moveToSlot(queue, player)
 	local index = table.find(queue.players, player)
 	local offset = index and SLOT_OFFSETS[index]
 	local character = player.Character
-	if not offset or not character then return end
+	local floor = queue.floor
+	if not offset or not character or not floor or not floor:IsA("BasePart") or not floor.Parent then return false end
 
-	local position = queue.floor.CFrame:PointToWorldSpace(offset + Vector3.new(0, 3.5, 0))
-	local facing = queue.floor.CFrame.LookVector
-	character:PivotTo(CFrame.lookAt(position, position + facing))
+	local ok, target = pcall(function()
+		local position = floor.CFrame:PointToWorldSpace(offset + Vector3.new(0, 3.5, 0))
+		local facing = floor.CFrame.LookVector
+		return CFrame.lookAt(position, position + facing)
+	end)
+	if not ok then return false end
+	return moveCharacterSafely(character, target)
 end
 
 local function launch(queue)
@@ -313,10 +329,14 @@ local function removePlayer(player, moveOut, force)
 	end
 	publish(queue)
 
-	if moveOut and player.Character and queue.join then
-		local exitPosition = queue.join.CFrame:PointToWorldSpace(Vector3.new(0, 3.5, 9))
-		local facing = queue.floor.CFrame.LookVector
-		player.Character:PivotTo(CFrame.lookAt(exitPosition, exitPosition + facing))
+	if moveOut and player.Character and queue.join and queue.join:IsA("BasePart")
+		and queue.join.Parent and queue.floor and queue.floor:IsA("BasePart") and queue.floor.Parent then
+		local ok, target = pcall(function()
+			local exitPosition = queue.join.CFrame:PointToWorldSpace(Vector3.new(0, 3.5, 9))
+			local facing = queue.floor.CFrame.LookVector
+			return CFrame.lookAt(exitPosition, exitPosition + facing)
+		end)
+		if ok then moveCharacterSafely(player.Character, target) end
 	end
 	send(player, {Queued = false, Left = true})
 end
@@ -355,7 +375,11 @@ function Service.Init()
 				local walls = model:FindFirstChild("Invisible Queue Walls")
 				local floor = model:FindFirstChild("Square Pad Floor")
 				local sign = model:FindFirstChild("Queue Status Sign")
-				assert(join and join:IsA("BasePart") and walls and floor and floor:IsA("BasePart"), "Queue pad missing required parts: " .. model.Name)
+				local validWalls = walls and (walls:IsA("Folder") or walls:IsA("Model"))
+				if not join or not join:IsA("BasePart") or not validWalls or not floor or not floor:IsA("BasePart") then
+					warn("[ChocoChaos] Skipping malformed queue pad; expected a BasePart join plate/floor and a Folder or Model for walls:", model:GetFullName())
+					continue
+				end
 				-- Retire old physical status signage/prompts. Queue controls live in the player's GUI.
 				if sign then sign:Destroy() end
 				for _, descendant in ipairs(model:GetDescendants()) do
