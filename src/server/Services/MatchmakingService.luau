@@ -254,6 +254,7 @@ local function launch(queue)
 	queue.players = {}
 	queue.host = nil
 	queue.deadline = nil
+	queue.started = false
 	queue.difficulty = nil
 	queue.launching = false
 	queue.token += 1
