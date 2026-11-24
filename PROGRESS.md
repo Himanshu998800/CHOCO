@@ -625,3 +625,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Changed the authoritative fire cooldown from a separate timestamp per player/tool name to one timestamp per player. Rapidly switching between Tools can no longer bypass the server cadence by alternating independent cooldown buckets.
 - Player cooldown state is removed on PlayerRemoving. Weapon damage, range, fire-rate balance values and client visual effects were not changed.
 - Static source checks confirm finite stat/vector validation, the per-player cooldown key and cleanup. No Studio execution, exploit simulation, Play test or saved-place integration has been performed.
+
+
+## Defense interaction eligibility — 2026-11-24
+
+- Hardened the shared `nearPosition` gate in `src/server/Services/DefenseService.luau`.
+- Crafting-table use, placement, moving, repair and turret ammo loading now require the interacting participant to have a living Humanoid as well as a character root within the allowed distance.
+- The helper also validates the supplied position type and positive distance before calculating proximity.
+- This closes an interaction gap where an eliminated participant could still invoke defense actions if their character root remained available during the respawn window. It does not change defense recipes, prices, health, resource costs or placement zones.
+- Static source checks confirm the alive-character gate and that all proximity-gated defense actions continue to use the shared helper. No Studio execution, Play test or saved-place integration has been performed.
