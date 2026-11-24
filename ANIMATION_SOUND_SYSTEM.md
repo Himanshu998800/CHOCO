@@ -143,3 +143,14 @@ The ambient prop controller additionally supports `Sway` for foliage. All ambien
 7. Verify Sway/Float/Pulse/Spin props remain at their authored positions on all clients and do not alter server physics.
 
 These are procedural fallbacks and presentation tweens. They do not populate blank asset IDs in `PresentationConfig.luau`; owner-authored, published clips and approved audio remain a separate art task.
+
+## 13. Zombie spawn, locomotion and attack presentation — 2026-11-24
+
+The existing profile presentation client was extended with a readable spawn reveal (spawn pulse, brief local transparency reveal and fading Highlight), profile-specific procedural locomotion, a staged attack wind-up/strike/recovery, hit flash/recoil, and a procedural death slump when no published death clip is assigned. The attack animation is signalled by the server; damage is delayed until the strike frame and is applied only if the target remains valid and in range at the hit check.
+
+Animation clip IDs remain blank in `PresentationConfig.luau`, so these are procedural fallbacks, not uploaded animation clips. Do not claim authored Roblox Animation assets exist until the owner publishes them and assigns their IDs.
+
+The server spawning service now expects all five explicit combat attributes on a template: `MaxHealth`, `MoveSpeed`, `AttackDamage`, `AttackRange` and `AttackCooldown`. No values or zombie-wave schedules were invented. `ZombieWaveConfig.Waves` is still empty, so actual night spawning remains blocked until the owner approves the day/difficulty schedule and configures each selected template.
+
+Run `studio/ConfigureCreaturePresentationProfiles.luau` after `studio/GenerateCreatureRigTemplates.luau` to assign animation profiles and default Vacuum eligibility. Run `studio/ValidateZombieAndBagSystems.luau` to inspect templates, bag tools, profile attributes, wave entries and source mappings.
+

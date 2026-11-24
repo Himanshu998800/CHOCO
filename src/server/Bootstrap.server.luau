@@ -36,6 +36,7 @@ local LobbyHub = require(services.LobbyHubService)
 local MatchResult = require(services.MatchResultService)
 local PlayerOverhead = require(services.PlayerOverheadService)
 local CarryInventory = require(services.CarryInventoryService)
+local VacuumBag = require(services.VacuumBagService)
 local Salvage = require(services.SalvageService)
 
 PlayerData.Init()
@@ -65,6 +66,7 @@ if town then
 	Spikes.Init()
 	Loot.Init()
 	Salvage.Init()
+	VacuumBag.Init()
 	NPCShoppers.Init(DayNight)
 	Citizens.Init(DayNight)
 end

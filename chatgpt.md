@@ -551,3 +551,13 @@ The final asset pass clears its own prior detail folder before measuring model b
 - New detail folders are owned by `ChocoChaosTownExpansionOwner` and safely refreshed on reruns. The pass is source-only; Studio execution, visual/walk clearance inspection, Play testing and saved place updates remain outstanding.
 - Keep the separate lobby boundary and saved RBXL checkpoint unchanged; do not rerun `BuildPhase1.luau` on the existing place.
 
+## Zombie animation, Starter Sack and Vacuum Bag — 2026-11-24
+- Added procedural zombie spawn reveal, profile-specific locomotion, staged attack wind-up/strike/recovery, hit flash/recoil and fallback death slump in `src/client/ChocoChaosPresentation.client.luau`. Blank published animation IDs still use procedural fallbacks.
+- Changed `ZombieService` to revalidate the target and apply damage at the strike timing rather than at action start; path refresh is throttled.
+- Added separate server-owned Starter Sack storage (6 slots; 12 items per matching stack) with Store/Withdraw controls, respawn preservation and match-end cleanup.
+- Added `VacuumBagService`: 15 captures maximum, server-selected living eligible zombie, equipped bag requirement, range/line-of-sight/cooldown checks, roster-ID storage, and safe release checks. Bosses, Exploders and CaptureImmune creatures are excluded by default.
+- Added `src/client/ChocoChaosCarryEquipment.client.luau`, the VacuumBagService bootstrap hook, a LootService Equipment grant branch and `studio/ValidateZombieAndBagSystems.luau`.
+- Vacuum Bag model already comes from `studio/GenerateCarryAndSalvageModels.luau`; configure profile eligibility with `studio/ConfigureCreaturePresentationProfiles.luau`.
+- Do not claim night waves are ready: ZombieWaveConfig.Waves remains empty. Each spawnable rig still requires approved MaxHealth, MoveSpeed, AttackDamage, AttackRange and AttackCooldown. No default Vacuum Bag reward weight/shop price or combat values were invented.
+- Static source-only work; Studio and multiplayer Play testing have not been run. The saved `CHOCO_CHAOS.rbxl` checkpoint was preserved.
+

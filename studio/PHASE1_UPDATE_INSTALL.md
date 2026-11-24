@@ -266,3 +266,18 @@ The new pass expands to 40 homes, widens the existing Main Road to 54 studs, add
 
 Do not rerun BuildPhase1.luau or the old lobby border scripts on the current saved place. Keep the continuous chocolate lobby wall and its existing separate lobby map intact.
 
+## Zombie presentation and carry equipment system — 2026-11-24
+
+Sync the updated `src` tree through `default.project.json`. In Studio Edit mode:
+
+1. Run `studio/GenerateCreatureRigTemplates.luau` if the current zombie/boss rig templates are missing or out of date.
+2. Run `studio/ConfigureCreaturePresentationProfiles.luau` to assign Walker / Runner / Heavy / Crawler / Exploder / Boss presentation profiles and default Vacuum eligibility.
+3. Run `studio/GenerateCarryAndSalvageModels.luau` if ServerStorage does not already contain the `Starter Sack` and `Vacuum Bag` Tools with Handles.
+4. Run `studio/ValidateZombieAndBagSystems.luau` in Edit mode.
+
+The source implementation adds separate 6-slot Starter Sack storage (12-unit stack cap), a 15-capture Vacuum Bag, a bag-management HUD, server-side capture/release validation, zombie spawn reveals, procedural movement/action fallback animation and an attack wind-up before the server hit check. The existing six hand slots remain separate from the Starter Sack.
+
+Do not invent combat balance or wave schedules. Each template selected for live spawning must have approved `MaxHealth`, `MoveSpeed`, `AttackDamage`, `AttackRange` and `AttackCooldown` values. `ZombieWaveConfig.Waves` remains empty until day/difficulty entries are approved. The Vacuum Bag is a separate equipment item; an acquisition source must explicitly grant `{Type="Equipment", Id="VacuumBag"}` through an owner-approved loot table or future approved shop price. No default loot chance or price was added.
+
+Animation IDs in PresentationConfig remain blank, so the new zombie presentation uses procedural fallbacks. Studio Edit-mode checks and multiplayer Play-mode testing are still required. This source-only change does not edit `CHOCO_CHAOS.rbxl`.
+

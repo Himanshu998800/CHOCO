@@ -34,8 +34,8 @@ local function spawnForNight(day, _, isBossNight)
 	end
 	local town = workspace:FindFirstChild("ChocoChaos_Phase1") and workspace.ChocoChaos_Phase1:FindFirstChild("Town")
 	local gate = town and town:FindFirstChild("Open Gate Arch")
-	local position = gate and gate.Position or Vector3.new(0, 3, 215)
-	local boss = ZombieService.SpawnBoss(entry.Template, position + Vector3.new(0, 0, -14))
+	local position = gate and Vector3.new(gate.Position.X, 3, gate.Position.Z) or Vector3.new(0, 3, 399)
+	local boss = ZombieService.SpawnBoss(entry.Template, position + Vector3.new(0, 0, 8))
 	if boss then
 		boss:SetAttribute("BossId", bossId)
 		boss:SetAttribute("IsBoss", true)

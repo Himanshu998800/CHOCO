@@ -34,6 +34,11 @@ local function configure(folderName, isBoss)
 			model:SetAttribute("ChocoAnimationProfile", profile)
 			model:SetAttribute("ChocoSpawnEffect", profile == "Exploder" and "CocoaBurst" or (profile == "Boss" and "Portal" or "Standard"))
 			model:SetAttribute("ChocoSoundProfile", profile)
+			-- Only ordinary rig profiles are eligible. Bosses, Exploders and
+			-- anything explicitly marked CaptureImmune remain excluded.
+			local captureProfile = profile == "Walker" or profile == "Runner" or profile == "Heavy" or profile == "Crawler"
+			model:SetAttribute("VacuumCaptureAllowed", not isBoss and captureProfile and model:GetAttribute("CaptureImmune") ~= true)
+			model:SetAttribute("CaptureTemplateName", model.Name)
 			count += 1
 		end
 	end

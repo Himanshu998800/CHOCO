@@ -102,7 +102,7 @@ if lobby then pass("Lobby map", "Found") else block("Lobby map", "Missing") end
 local sourceRoot = ServerScriptService:FindFirstChild("ChocoChaosServer")
 local services = sourceRoot and sourceRoot:FindFirstChild("Services")
 if services then
-	for _, name in ipairs({"MatchStateService", "MatchmakingService", "DayNightService", "ZombieService", "BossService", "TownHeartService", "MatchResultService", "ChocolateProductionService", "NPCShopperService", "CombatService", "DefenseService", "TurretService", "LootService", "ShopService", "PlayerDataService", "LeaderboardService", "LeaderboardBoardService", "RejoinService", "DailySpinService", "CharacterShopService", "CharacterAppearanceService", "CarryInventoryService", "SalvageService"}) do
+	for _, name in ipairs({"MatchStateService", "MatchmakingService", "DayNightService", "ZombieService", "BossService", "TownHeartService", "MatchResultService", "ChocolateProductionService", "NPCShopperService", "CombatService", "DefenseService", "TurretService", "LootService", "ShopService", "PlayerDataService", "LeaderboardService", "LeaderboardBoardService", "RejoinService", "DailySpinService", "CharacterShopService", "CharacterAppearanceService", "CarryInventoryService", "SalvageService", "VacuumBagService"}) do
 		if services:FindFirstChild(name) then pass("Server service " .. name, "Present") else block("Server service " .. name, "Missing from source-mapped Services folder") end
 	end
 else
@@ -111,7 +111,7 @@ end
 local clientRoot = StarterPlayer:FindFirstChild("StarterPlayerScripts")
 local clientFolder = clientRoot and clientRoot:FindFirstChild("ChocoChaosClient")
 if clientFolder then
-	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult", "ChocoChaosCarryHUD", "ChocoChaosSalvageFeedback", "ChocoChaosAmbientAnimation", "ChocoChaosUIRefinement", "ChocoChaosGameplayUIRefinement", "ChocoChaosPresentation", "ChocoChaosCustomerPresentation", "ChocoChaosWeaponController", "ChocoChaosZombieHealth"}) do
+	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult", "ChocoChaosCarryHUD", "ChocoChaosSalvageFeedback", "ChocoChaosAmbientAnimation", "ChocoChaosUIRefinement", "ChocoChaosGameplayUIRefinement", "ChocoChaosPresentation", "ChocoChaosCustomerPresentation", "ChocoChaosWeaponController", "ChocoChaosZombieHealth", "ChocoChaosCarryEquipment"}) do
 		local found = false
 		for _, child in ipairs(clientFolder:GetChildren()) do
 			if child.Name == name or child.Name:find(name, 1, true) then found = true break end

@@ -6,6 +6,7 @@ local WaveConfig = require(ReplicatedStorage.ChocoChaosShared.Config.ZombieWaveC
 local Stats = require(script.Parent.PlayerStatsService)
 local MatchState = require(script.Parent.MatchStateService)
 local TownHeart = require(script.Parent.TownHeartService)
+local CarryConfig = require(ReplicatedStorage.ChocoChaosShared.Config.CarryConfig)
 
 local Service = {}
 local active, waveToken, zombieFolder = {}, 0, nil
@@ -56,10 +57,34 @@ local function chooseTarget(zombie, town)
 	return best
 end
 
-local function triggerPresentationAction(zombie, action)
+local function triggerPresentationAction(zombie, action, duration)
 	local sequence = tonumber(zombie:GetAttribute("ChocoActionId")) or 0
 	zombie:SetAttribute("ChocoAction", action)
+	zombie:SetAttribute("ChocoActionDuration", duration or 0.5)
 	zombie:SetAttribute("ChocoActionId", sequence + 1)
+end
+
+local function targetStillValid(target)
+	if not target then return false end
+	if target:IsA("Player") then
+		if target.Parent ~= Players or not table.find(MatchState.GetParticipants(), target) then return false end
+		local character = target.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		return humanoid ~= nil and humanoid.Health > 0
+	elseif target.Name == "Town Heart" then
+		return target.Parent ~= nil and (TownHeart.GetHealth() or 0) > 0
+	elseif target:IsA("Model") then
+		return target.Parent ~= nil and (tonumber(target:GetAttribute("Health")) or 0) > 0
+	end
+	return false
+end
+
+local function activeCount()
+	local count = 0
+	for model in pairs(active) do
+		if model.Parent and model:FindFirstChildOfClass("Humanoid") then count += 1 end
+	end
+	return count
 end
 
 local function damageTarget(target, damage, zombie)
@@ -87,58 +112,105 @@ local function runAI(zombie, token, town)
 	local cooldown = tonumber(zombie:GetAttribute("AttackCooldown"))
 	if not humanoid or not root or not damage or damage <= 0 or not range or range <= 0 or not cooldown or cooldown <= 0 then
 		warn("[ChocoChaos] Combat template requires Humanoid, root, AttackDamage, AttackRange, AttackCooldown:", zombie.Name)
-		zombie:Destroy(); active[zombie] = nil; return
+		zombie:Destroy()
+		active[zombie] = nil
+		return
 	end
+
 	local nextAttack = 0
-	local attackCount = 0
-	while zombie.Parent and humanoid.Health > 0 and token == waveToken and MatchState.GetState().Active do
+	local attackBusy = false
+	local nextPathAt = 0
+	local lastPathTarget
+	while zombie.Parent and active[zombie] == true and humanoid.Health > 0
+		and token == waveToken and MatchState.GetState().Active do
 		local target = chooseTarget(zombie, town)
 		local position = target and positionOf(target)
+		local now = os.clock()
 		if position then
-			if (position - root.Position).Magnitude <= range then
+			local distance = (position - root.Position).Magnitude
+			if distance <= range then
 				humanoid:MoveTo(root.Position)
-				if os.clock() >= nextAttack then
-					nextAttack = os.clock() + cooldown
-					triggerPresentationAction(zombie, "Attack")
-					damageTarget(target, damage, zombie)
+				if now >= nextAttack and not attackBusy then
+					nextAttack = now + cooldown
+					attackBusy = true
+					triggerPresentationAction(zombie, "Attack", 0.68)
+					-- The visible strike has a short wind-up. Damage is only applied
+					-- if the target is still alive and in range when the swing connects.
+					task.delay(0.29, function()
+						if zombie.Parent and active[zombie] == true and humanoid.Health > 0
+							and token == waveToken and MatchState.GetState().Active
+							and targetStillValid(target) then
+							local currentPosition = positionOf(target)
+							if currentPosition and (currentPosition - root.Position).Magnitude <= range + 1.25 then
+								damageTarget(target, damage, zombie)
+							end
+						end
+						attackBusy = false
+					end)
 				end
 			else
-				local path = PathfindingService:CreatePath()
-				local ok = pcall(function() path:ComputeAsync(root.Position, position) end)
-				if ok and path.Status == Enum.PathStatus.Success then
-					local waypoints = path:GetWaypoints()
-					local waypoint = waypoints[math.min(2, #waypoints)]
-					if waypoint then
-						if waypoint.Action == Enum.PathWaypointAction.Jump then humanoid.Jump = true end
-						humanoid:MoveTo(waypoint.Position)
-					else humanoid:MoveTo(position) end
-				else humanoid:MoveTo(position) end
+				local targetMoved = not lastPathTarget or (position - lastPathTarget).Magnitude >= 7
+				if now >= nextPathAt or targetMoved then
+					nextPathAt = now + 0.85
+					lastPathTarget = position
+					local path = PathfindingService:CreatePath({
+						AgentRadius = 2,
+						AgentHeight = 5,
+						AgentCanJump = true,
+						WaypointSpacing = 6,
+					})
+					local ok = pcall(function() path:ComputeAsync(root.Position, position) end)
+					if ok and path.Status == Enum.PathStatus.Success then
+						local waypoints = path:GetWaypoints()
+						local waypoint = waypoints[math.min(2, #waypoints)]
+						if waypoint then
+							if waypoint.Action == Enum.PathWaypointAction.Jump then humanoid.Jump = true end
+							humanoid:MoveTo(waypoint.Position)
+						else
+							humanoid:MoveTo(position)
+						end
+					else
+						humanoid:MoveTo(position)
+					end
+				end
 			end
 		end
-		task.wait(1.1)
+		task.wait(0.28)
 	end
 	active[zombie] = nil
 end
-
 local function spawnOne(name, spawnPosition, token, templateFolderName)
 	local templates = ServerStorage:FindFirstChild(templateFolderName or "ChocoChaosZombieTemplates")
 	local template = templates and templates:FindFirstChild(name)
 	if not template or not template:IsA("Model") then warn("[ChocoChaos] Missing combat-ready zombie template:", name); return end
 	local clone = template:Clone()
-	clone.Name, clone.Parent = name, zombieFolder
+	clone.Name = name
+	local isBoss = templateFolderName == "ChocoChaosBossTemplates"
+	clone:SetAttribute("IsBoss", isBoss)
+	clone:SetAttribute("VacuumCaptureAllowed", not isBoss and template:GetAttribute("VacuumCaptureAllowed") == true)
+	clone:SetAttribute("CaptureTemplateName", template.Name)
 	clone:SetAttribute("ChocoAction", "Spawn")
+	clone:SetAttribute("ChocoActionDuration", 0.72)
 	clone:SetAttribute("ChocoActionId", 1)
 	local root = clone.PrimaryPart or clone:FindFirstChild("HumanoidRootPart")
 	local humanoid = clone:FindFirstChildOfClass("Humanoid")
 	local maxHealth = tonumber(clone:GetAttribute("MaxHealth"))
 	local speed = tonumber(clone:GetAttribute("MoveSpeed"))
-	if not root or not humanoid or not maxHealth or maxHealth <= 0 or not speed or speed <= 0 then
-		warn("[ChocoChaos] Template requires HumanoidRootPart, Humanoid, MaxHealth and MoveSpeed:", name)
+	local damage = tonumber(clone:GetAttribute("AttackDamage"))
+	local range = tonumber(clone:GetAttribute("AttackRange"))
+	local cooldown = tonumber(clone:GetAttribute("AttackCooldown"))
+	if not root or not humanoid or not maxHealth or maxHealth <= 0 or not speed or speed <= 0
+		or not damage or damage <= 0 or not range or range <= 0 or not cooldown or cooldown <= 0 then
+		warn("[ChocoChaos] Template requires HumanoidRootPart, Humanoid, MaxHealth, MoveSpeed, AttackDamage, AttackRange and AttackCooldown:", name)
 		clone:Destroy(); return
 	end
 	local rigScale = tonumber(clone:GetAttribute("ChocoChaosRigScale")) or 1
 	local groundOffset = 3 * math.max(0, rigScale - 1)
 	clone:PivotTo(CFrame.new(spawnPosition + Vector3.new(0, groundOffset, 0)))
+	clone.Parent = zombieFolder
+	humanoid.AutoRotate = true
+	humanoid.BreakJointsOnDeath = false
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	for _, descendant in ipairs(clone:GetDescendants()) do
 		if descendant:IsA("BasePart") then descendant.Anchored = false end
 	end
@@ -186,22 +258,64 @@ local function spawnNight(day, isBloodMoon, isBossNight)
 	end
 	local town = workspace.ChocoChaos_Phase1:WaitForChild("Town")
 	local gate = town:FindFirstChild("Open Gate Arch")
-	local gatePosition = gate and gate.Position or Vector3.new(0, 40, 229)
+	local gatePosition = gate and gate.Position or Vector3.new(0, 40, 399)
 	local token = waveToken
 	for _, entry in ipairs(entries) do
 		if type(entry) == "table" and type(entry.Template) == "string" and type(entry.Count) == "number" and entry.Count > 0 and entry.Count == math.floor(entry.Count) then
 			for index = 1, math.min(entry.Count, 100) do
 				if token ~= waveToken then return end
-				local offset = ((index - 1) % 7 - 3) * 5
-				spawnOne(entry.Template, Vector3.new(gatePosition.X + offset, 3, gatePosition.Z - 14), token)
-				task.wait(0.15)
+				local offset = ((index - 1) % 9 - 4) * 6
+				-- Spawn just outside the expanded south gate, still on Town Ground.
+				spawnOne(entry.Template, Vector3.new(gatePosition.X + offset, 3, gatePosition.Z + 8), token)
+				task.wait(0.32)
 			end
 		end
 	end
 end
 
+function Service.CanVacuumCapture(model)
+	if not zombieFolder or not model or not model:IsA("Model") or model.Parent ~= zombieFolder then return false end
+	if active[model] ~= true or model:GetAttribute("VacuumCaptureAllowed") ~= true
+		or model:GetAttribute("CaptureImmune") == true or model:GetAttribute("IsBoss") == true then return false end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
+	return humanoid ~= nil and humanoid.Health > 0 and root ~= nil
+end
+
+function Service.CaptureZombie(model)
+	if not Service.CanVacuumCapture(model) then return false, "This zombie cannot be captured" end
+	local templateName = tostring(model:GetAttribute("CaptureTemplateName") or model.Name)
+	local displayName = tostring(model:GetAttribute("DisplayName") or model.Name)
+	local rosterId = tostring(model:GetAttribute("RosterId") or templateName)
+	active[model] = nil
+	model:SetAttribute("CapturedByVacuum", true)
+	model:Destroy()
+	return true, templateName, displayName, rosterId
+end
+
+function Service.SpawnCapturedZombie(templateName, spawnPosition)
+	if type(templateName) ~= "string" or typeof(spawnPosition) ~= "Vector3" then
+		return nil, "Invalid captured zombie release request"
+	end
+	if not MatchState.GetState().Active then return nil, "The match is not active" end
+	if activeCount() >= CarryConfig.VacuumMaximumActiveZombies then
+		return nil, "Too many zombies are active to release another one"
+	end
+	local templates = ServerStorage:FindFirstChild("ChocoChaosZombieTemplates")
+	local template = templates and templates:FindFirstChild(templateName)
+	if not template or not template:IsA("Model") or template:GetAttribute("VacuumCaptureAllowed") ~= true
+		or template:GetAttribute("CaptureImmune") == true then
+		return nil, "That captured zombie template is no longer available"
+	end
+	return spawnOne(templateName, spawnPosition, waveToken, "ChocoChaosZombieTemplates")
+end
+
 function Service.SpawnBoss(templateName, position)
 	return spawnOne(templateName, position, waveToken, "ChocoChaosBossTemplates")
+end
+
+function Service.GetActiveCount()
+	return activeCount()
 end
 
 function Service.Init(dayNight)

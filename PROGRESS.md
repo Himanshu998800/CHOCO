@@ -511,3 +511,14 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added studio/ValidateChocoChaosTownExpansion.luau to check 40 homes, road width, perimeter alignment, gate opening, Town Heart plaza and decorative interaction flags.
 - Source-only: Roblox Studio execution, visual inspection, walking clearance checks, Play testing and saved RBXL changes have not been performed. The tracked place checkpoint is preserved.
 
+### Zombie animation, sack storage and Vacuum Bag integration — 2026-11-24
+
+- Extended the client zombie presentation with spawn pulse/reveal, procedural idle and locomotion, staged attack wind-up/strike/recovery, hit flash/recoil and fallback death slump. Published clip IDs remain blank; procedural fallbacks are used.
+- Reworked server ZombieService to validate active targets and apply melee damage at a delayed strike check rather than immediately when the attack action begins. Path calculations are throttled, and night spawns are directed to the outside of the expanded south gate.
+- Added server-authoritative Starter Sack storage separate from the six hand slots: six independent storage slots, 12 per matching stack, store/withdraw UI actions, persists across character respawn and clears at match end.
+- Added VacuumBagService with equipped-tool/range/line-of-sight/living-target/cooldown/capacity checks, a 15-creature roster-ID capture inventory, and safe-release checks for town ground bounds, teammate spacing and obstruction. Bosses / Exploders / CaptureImmune templates are excluded by default.
+- Added the Carry Equipment HUD, source-mapped VacuumBagService initialization, a LootService Equipment reward branch for an explicitly configured Vacuum Bag grant, and studio/ValidateZombieAndBagSystems.luau.
+- Updated ConfigureCreaturePresentationProfiles to assign default Vacuum eligibility to ordinary Walker / Runner / Heavy / Crawler profiles only.
+- No default Vacuum Bag shop price/loot chance, zombie combat stats or wave schedules were invented. ZombieWaveConfig.Waves is still empty and templates still need owner-approved MaxHealth / MoveSpeed / AttackDamage / AttackRange / AttackCooldown attributes.
+- Source-only status: scripts have not been executed in Roblox Studio; Play-mode animation, spawn, hit timing, capture, release, respawn and multiplayer tests remain outstanding. The tracked CHOCO_CHAOS.rbxl checkpoint is preserved and unchanged.
+

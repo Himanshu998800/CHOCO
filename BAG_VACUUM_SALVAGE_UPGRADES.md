@@ -101,3 +101,20 @@ Status: approved feature specification; runtime implementation and Studio asset 
 - Added a 3D asset generation guide and expanded static readiness checks.
 - Not yet implemented: Sack's independent 6-slot contents and upgrades; Vacuum Bag's server-authoritative zombie capture, 15-capacity contents and Throw; Vacuum shop purchase; gun ammo/reload; Town Heart tier upgrades; shop equipment upgrades; final mobile Attack/Fire/Reload/Vacuum/Drop integration.
 - Not yet executed in Studio: asset generation, visual placement review, static readiness audit and multiplayer tests. Source presence is not proof of runtime readiness.
+
+## Implementation status update — 2026-11-24
+
+The source now includes a first integrated Sack/Vacuum implementation layer:
+
+- Starter Sack: a separate, server-owned, match-scoped 6-slot store with a 12-unit same-item stack cap. Store selected hand stack and withdraw a stored stack through the carry equipment UI. Sack contents survive character respawn and clear at match end.
+- Vacuum Bag: a separate 3D Tool and server-authoritative capture inventory capped at 15. Captures store template/roster IDs and display metadata, not live zombie Instances. Capture requires an active participant, the Vacuum Bag equipped, an eligible living target, range, clear line-of-sight, available capacity and cooldown.
+- Vacuum target eligibility is configured by `ConfigureCreaturePresentationProfiles.luau`: ordinary Walker / Runner / Heavy / Crawler profiles may be eligible; bosses and Exploders are excluded by default. Templates with `CaptureImmune=true` remain excluded.
+- Release checks active-match state, stored slot, bag ownership, cooldown, clear ground, town footprint, nearby teammate spacing, obstruction and the active-zombie cap. The capture is only removed after ZombieService confirms that a valid rig was recreated.
+- LootService understands an explicit `{Type="Equipment", Id="VacuumBag"}` reward. No default reward weight or shop price was inserted; the owner must choose and approve an acquisition source before it appears in normal gameplay.
+
+Remaining blockers / owner-side configuration:
+- `ZombieWaveConfig.Waves` is still empty. The new AI/presentation code does not invent day/difficulty wave schedules.
+- Generated creature rigs are visual templates only. Each must receive approved `MaxHealth`, `MoveSpeed`, `AttackDamage`, `AttackRange` and `AttackCooldown` attributes before the server will spawn it.
+- Published animation clip IDs in `PresentationConfig.luau` are still blank. Procedural fallback animation covers idle, locomotion, spawn, attack wind-up/strike, hit reaction and a death slump; owner-authored clips can replace these later.
+- Roblox Studio Edit-mode validation, Play-mode multi-player testing, visual inspection and saved-place changes have not been run.
+

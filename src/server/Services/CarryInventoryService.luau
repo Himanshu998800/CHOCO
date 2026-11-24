@@ -8,6 +8,48 @@ local Service = {}
 local inventories = {}
 local selected = {}
 local watchedPlayers = {}
+local sackInventories = {}
+local vacuumOwned = {}
+
+local function sackInventory(player)
+	local slots = sackInventories[player.UserId]
+	if not slots then
+		slots = table.create(Config.SackSlotCount)
+		sackInventories[player.UserId] = slots
+	end
+	return slots
+end
+
+local function sackSnapshot(player)
+	local slots, copy = sackInventory(player), {}
+	local count = 0
+	for index = 1, Config.SackSlotCount do
+		local slot = slots[index]
+		copy[index] = slot and {Id = slot.Id, Name = slot.Name, Category = slot.Category, Amount = slot.Amount} or false
+		if slot then count += 1 end
+	end
+	return {
+		Slots = copy,
+		SlotCount = Config.SackSlotCount,
+		OccupiedSlots = count,
+		StackLimit = Config.SackStackLimit,
+	}
+end
+
+local function ownsNamedTool(player, name)
+	local character = player.Character
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	return (character ~= nil and character:FindFirstChild(name) ~= nil)
+		or (backpack ~= nil and backpack:FindFirstChild(name) ~= nil)
+end
+
+local function publishSack(player)
+	local state = sackSnapshot(player)
+	player:SetAttribute("ChocoSackOccupiedSlots", state.OccupiedSlots)
+	local remotes = ReplicatedStorage:FindFirstChild("ChocoChaosRemotes")
+	local changed = remotes and remotes:FindFirstChild("SackStorageChanged")
+	if changed then changed:FireClient(player, state) end
+end
 
 local function active(player)
 	local state = MatchState.GetState()
@@ -181,6 +223,126 @@ local function giveStarterSack(player)
 	tool.Parent = backpack
 end
 
+local function giveVacuumBag(player)
+	if not vacuumOwned[player.UserId] then return false, "Vacuum Bag is not owned" end
+	local backpack = player:FindFirstChildOfClass("Backpack") or player:WaitForChild("Backpack", 5)
+	if not backpack then return false, "Player backpack is unavailable" end
+	if ownsNamedTool(player, Config.VacuumBagName) then return true, "Vacuum Bag already available" end
+	local carryTools = ServerStorage:FindFirstChild("ChocoChaosCarryTools")
+	local template = carryTools and carryTools:FindFirstChild(Config.VacuumBagName)
+	if not template or not template:IsA("Tool") or not template:FindFirstChild("Handle") then
+		return false, "Vacuum Bag model is missing; run GenerateCarryAndSalvageModels.luau"
+	end
+	local tool = template:Clone()
+	tool.Name = Config.VacuumBagName
+	tool.CanBeDropped = false
+	tool.ToolTip = "Vacuum Bag • captures up to 15 eligible zombies"
+	tool:SetAttribute("EquipmentType", "VacuumBag")
+	tool:SetAttribute("VacuumCapacity", Config.VacuumBagCapacity)
+	tool.Parent = backpack
+	return true, "Vacuum Bag equipped in inventory"
+end
+
+function Service.HasVacuumBag(player, equippedOnly)
+	if not player then return false end
+	if equippedOnly then
+		local character = player.Character
+		local tool = character and character:FindFirstChild(Config.VacuumBagName)
+		return tool ~= nil and tool:IsA("Tool") and tool:GetAttribute("EquipmentType") == "VacuumBag"
+	end
+	return ownsNamedTool(player, Config.VacuumBagName)
+end
+
+local function notifyVacuumGranted(player, message)
+	local remotes = ReplicatedStorage:FindFirstChild("ChocoChaosRemotes")
+	local result = remotes and remotes:FindFirstChild("CarryEquipmentResult")
+	if result then result:FireClient(player, "Vacuum", true, message) end
+end
+
+function Service.GrantVacuumBag(player)
+	if not active(player) then return false, "You are not in an active match" end
+	if Service.HasVacuumBag(player, false) then
+		vacuumOwned[player.UserId] = true
+		local message = "You already have a Vacuum Bag"
+		notifyVacuumGranted(player, message)
+		return true, message
+	end
+	vacuumOwned[player.UserId] = true
+	local ok, message = giveVacuumBag(player)
+	if not ok then vacuumOwned[player.UserId] = nil; return false, message end
+	notifyVacuumGranted(player, message)
+	return true, message
+end
+
+function Service.GetSackStorage(player)
+	if not active(player) then return nil, "Not in an active match" end
+	if not ownsNamedTool(player, Config.StarterSackName) then return nil, "Starter Sack is unavailable" end
+	return sackSnapshot(player)
+end
+
+function Service.StoreSelectedToSack(player, handSlotIndex)
+	if not active(player) then return false, "You are not in an active match" end
+	if not ownsNamedTool(player, Config.StarterSackName) then return false, "Starter Sack is unavailable" end
+	handSlotIndex = tonumber(handSlotIndex)
+	if not handSlotIndex or handSlotIndex ~= math.floor(handSlotIndex)
+		or handSlotIndex < 1 or handSlotIndex > Config.SlotCount then
+		return false, "Select a valid hand slot"
+	end
+	local handSlots = inventory(player)
+	local item = handSlots[handSlotIndex]
+	if not item then return false, "The selected hand slot is empty" end
+	if not Config.StackableCategories[item.Category] then return false, "This item cannot be stored in the Starter Sack" end
+
+	local bagSlots = sackInventory(player)
+	local destination, emptyIndex
+	for index = 1, Config.SackSlotCount do
+		local stored = bagSlots[index]
+		if stored and stored.Id == item.Id and stored.Category == item.Category then
+			destination = stored
+			break
+		elseif not stored and not emptyIndex then
+			emptyIndex = index
+		end
+	end
+	if destination then
+		if destination.Amount + item.Amount > Config.SackStackLimit then
+			return false, "That Starter Sack stack is full"
+		end
+	elseif emptyIndex then
+		bagSlots[emptyIndex] = {
+			Id = item.Id,
+			Name = item.Name,
+			Category = item.Category,
+			Amount = item.Amount,
+		}
+	else
+		return false, "Starter Sack is full: six different item slots maximum"
+	end
+	if destination then destination.Amount += item.Amount end
+	handSlots[handSlotIndex] = nil
+	publish(player)
+	publishSack(player)
+	return true, string.format("Stored %s x%d in Starter Sack", item.Name, item.Amount)
+end
+
+function Service.WithdrawFromSack(player, sackSlotIndex)
+	if not active(player) then return false, "You are not in an active match" end
+	if not ownsNamedTool(player, Config.StarterSackName) then return false, "Starter Sack is unavailable" end
+	sackSlotIndex = tonumber(sackSlotIndex)
+	if not sackSlotIndex or sackSlotIndex ~= math.floor(sackSlotIndex)
+		or sackSlotIndex < 1 or sackSlotIndex > Config.SackSlotCount then
+		return false, "Select a valid sack slot"
+	end
+	local bagSlots = sackInventory(player)
+	local item = bagSlots[sackSlotIndex]
+	if not item then return false, "That sack slot is empty" end
+	local ok, result = Service.AddItem(player, item.Id, item.Name, item.Category, item.Amount)
+	if not ok then return false, result end
+	bagSlots[sackSlotIndex] = nil
+	publishSack(player)
+	return true, string.format("Moved %s x%d to hand slots", item.Name, item.Amount)
+end
+
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
@@ -192,14 +354,35 @@ function Service.Init()
 	bind("GetInventory", Service.GetInventory)
 	bind("SelectInventorySlot", Service.SelectSlot)
 	bind("DropInventoryItem", Service.DropItem)
+	bind("GetSackStorage", Service.GetSackStorage)
+	bind("StoreSelectedToSack", Service.StoreSelectedToSack)
+	bind("WithdrawFromSack", Service.WithdrawFromSack)
+	local sackChanged = remotes:FindFirstChild("SackStorageChanged") or Instance.new("RemoteEvent")
+	sackChanged.Name, sackChanged.Parent = "SackStorageChanged", remotes
 	local function setupPlayer(player)
 		if not watchedPlayers[player.UserId] then
 			watchedPlayers[player.UserId] = true
 			player.CharacterAdded:Connect(function()
-				task.defer(function() if active(player) then inventory(player); giveStarterSack(player); publish(player) end end)
+				task.defer(function()
+					if active(player) then
+						inventory(player)
+						sackInventory(player)
+						giveStarterSack(player)
+						if vacuumOwned[player.UserId] then giveVacuumBag(player) end
+						publish(player)
+						publishSack(player)
+					end
+				end)
 			end)
 		end
-		if active(player) then inventory(player); giveStarterSack(player); publish(player) end
+		if active(player) then
+			inventory(player)
+			sackInventory(player)
+			giveStarterSack(player)
+			if vacuumOwned[player.UserId] then giveVacuumBag(player) end
+			publish(player)
+			publishSack(player)
+		end
 	end
 	MatchState.MatchStarted:Connect(function()
 		for _, player in ipairs(MatchState.GetParticipants()) do setupPlayer(player) end
@@ -207,11 +390,26 @@ function Service.Init()
 	for _, player in ipairs(Players:GetPlayers()) do setupPlayer(player) end
 	Players.PlayerAdded:Connect(setupPlayer)
 	MatchState.MatchEnded:Connect(function()
-		for _, player in ipairs(Players:GetPlayers()) do inventories[player.UserId], selected[player.UserId] = nil, nil; player:SetAttribute("ChocoInventorySlotCount", 0) end
+		for _, player in ipairs(Players:GetPlayers()) do
+			inventories[player.UserId], selected[player.UserId], sackInventories[player.UserId], vacuumOwned[player.UserId] = nil, nil, nil, nil
+			player:SetAttribute("ChocoInventorySlotCount", 0)
+			player:SetAttribute("ChocoSackOccupiedSlots", 0)
+			for _, container in pairs({player.Character, player:FindFirstChildOfClass("Backpack"), player:FindFirstChild("StarterGear")}) do
+				if container then
+					for _, name in ipairs({Config.StarterSackName, Config.VacuumBagName}) do
+						local tool = container:FindFirstChild(name)
+						if tool then tool:Destroy() end
+					end
+				end
+			end
+		end
 		local folder = workspace:FindFirstChild("ChocoChaosCarryPickups")
 		if folder then folder:ClearAllChildren() end
 	end)
-	Players.PlayerRemoving:Connect(function(player) inventories[player.UserId], selected[player.UserId], watchedPlayers[player.UserId] = nil, nil, nil end)
+	Players.PlayerRemoving:Connect(function(player)
+		inventories[player.UserId], selected[player.UserId], sackInventories[player.UserId] = nil, nil, nil
+		vacuumOwned[player.UserId], watchedPlayers[player.UserId] = nil, nil
+	end)
 end
 
 return Service

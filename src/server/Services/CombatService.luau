@@ -82,6 +82,7 @@ local function fire(player, toolName, aimDirection)
 	zombie:SetAttribute("LastDamagerUserId", player.UserId)
 	local actionSequence = tonumber(zombie:GetAttribute("ChocoActionId")) or 0
 	zombie:SetAttribute("ChocoAction", "HitReact")
+	zombie:SetAttribute("ChocoActionDuration", 0.5)
 	zombie:SetAttribute("ChocoActionId", actionSequence + 1)
 	local boostUntil = tonumber(player:GetAttribute("ChocoDamageBoostUntil")) or 0
 	local boostMultiplier = tonumber(player:GetAttribute("ChocoDamageBoostMultiplier")) or 1
