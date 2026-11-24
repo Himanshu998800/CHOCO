@@ -667,3 +667,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added consumable definition/effect validation, safe healing amount checks, and finite teammate-revival position checks.
 - Source update commit: `c84d84e6db6260b86af92fe16044be98c7b2db9e`.
 - Static source checks only; Studio and Play testing remain deferred.
+
+
+### Match shop transaction and eligibility hardening — 2026-11-24
+- Hardened shop purchases to require a living active participant and finite, valid shop geometry.
+- Validated item IDs, prices and weapon combat stats; prepared weapon Tools before charging and added a refund path if delivery fails.
+- No balance values changed. Static source review only; Studio/Play testing remains deferred.
