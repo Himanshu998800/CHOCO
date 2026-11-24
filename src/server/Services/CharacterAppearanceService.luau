@@ -6,11 +6,11 @@ local applying = {}
 
 local function queueApply(player, retries)
 	task.defer(function()
-		if not player or player.Parent ~= Players
-			or not player:GetAttribute("ProfileLoaded")
-			or player:GetAttribute("ChocoChaosCustomCharacter") then
+		if not player or player.Parent ~= Players or not player:GetAttribute("ProfileLoaded") then
 			return
 		end
+		local currentCharacter = player.Character
+		if currentCharacter and currentCharacter:GetAttribute("ChocoChaosCustomCharacter") then return end
 		local selected = player:GetAttribute("SelectedCharacter")
 		if type(selected) ~= "string" or selected == "" or not Data.OwnsCharacter(player, selected) then
 			return
