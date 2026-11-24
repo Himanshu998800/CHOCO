@@ -98,6 +98,11 @@ local function buildRoomShell(model: Model, volume: BasePart, detail: Folder, ki
     volume.CanTouch = false
     volume.CanQuery = false
     volume:SetAttribute("ChocoChaosInteriorVolumeHidden", true)
+    if door and door:IsA("BasePart") then
+        door.CanCollide = false
+        door.CanTouch = false
+        door.CanQuery = false
+    end
 
     part(detail, "Interior Floor - Warm Oak Planks",
         Vector3.new(width - 1.2, 0.24, depth - 1.2),
