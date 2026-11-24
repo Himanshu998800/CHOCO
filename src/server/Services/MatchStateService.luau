@@ -23,6 +23,23 @@ end
 local function validId(value)
 	return type(value) == "string" and #value > 0 and #value <= 64
 end
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+local function wholeAmount(value, allowZero)
+	local amount = tonumber(value)
+	if not finiteNumber(amount) or amount < (allowZero and 0 or 1) or amount ~= math.floor(amount) then return nil end
+	return amount
+end
+local function safeTotal(current, amount)
+	if not finiteNumber(current) or current < 0 then current = 0 end
+	local total = current + amount
+	if not finiteNumber(total) then return nil end
+	return total
+end
+local function validPlayer(player)
+	return player ~= nil and player:IsA("Player") and player.Parent == Players
+end
 local function snapshot()
 	local members = {}
 	for id, player in pairs(state.Participants) do members[tostring(id)] = player.Name end
@@ -43,12 +60,17 @@ function Service.GetParticipants()
 	for _, player in pairs(state.Participants) do if player.Parent == Players then table.insert(result, player) end end
 	return result
 end
-function Service.GetMatchCash(player) return state.MatchCash[player.UserId] or 0 end
+function Service.GetMatchCash(player)
+	if not validPlayer(player) then return 0 end
+	local balance = state.MatchCash[player.UserId]
+	return finiteNumber(balance) and balance >= 0 and balance or 0
+end
 function Service.TrySpendMatchCash(player, amount)
 	if not isParticipant(player) then return false, "Not in an active match" end
-	amount = tonumber(amount)
-	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid purchase price" end
-	local balance = state.MatchCash[player.UserId] or 0
+	amount = wholeAmount(amount, false)
+	if not amount then return false, "Invalid purchase price" end
+	local balance = state.MatchCash[player.UserId]
+	if not finiteNumber(balance) or balance < 0 then return false, "Match cash is unavailable" end
 	if balance < amount then return false, "Not enough shop cash. Sell more chocolate." end
 	state.MatchCash[player.UserId] = balance - amount
 	player:SetAttribute("MatchCash", state.MatchCash[player.UserId])
@@ -57,16 +79,18 @@ function Service.TrySpendMatchCash(player, amount)
 end
 function Service.AddMatchCash(player, amount)
 	if not isParticipant(player) then return false, "Not in an active match" end
-	amount = tonumber(amount)
-	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid sale payout" end
-	state.MatchCash[player.UserId] = (state.MatchCash[player.UserId] or 0) + amount
+	amount = wholeAmount(amount, false)
+	if not amount then return false, "Invalid sale payout" end
+	local total = safeTotal(state.MatchCash[player.UserId] or 0, amount)
+	if not total then return false, "Match cash limit reached" end
+	state.MatchCash[player.UserId] = total
 	player:SetAttribute("MatchCash", state.MatchCash[player.UserId])
 	return true, state.MatchCash[player.UserId]
 end
 function Service.RecordDaySurvived(player, day)
 	if not isParticipant(player) then return false, "Not in an active match" end
-	day = tonumber(day)
-	if not day or day < 1 or day ~= math.floor(day) then return false, "Invalid survival day" end
+	day = wholeAmount(day, false)
+	if not day then return false, "Invalid survival day" end
 	local completed = state.CompletedDays[player.UserId] or {}
 	state.CompletedDays[player.UserId] = completed
 	if completed[day] then return false, "Day already recorded" end
@@ -77,6 +101,7 @@ function Service.RecordDaySurvived(player, day)
 	return true, total
 end
 function Service.GetDaysSurvived(player)
+	if not validPlayer(player) then return 0 end
 	local completed = state.CompletedDays[player.UserId] or {}
 	local total = 0
 	for _ in pairs(completed) do total += 1 end
@@ -85,16 +110,19 @@ end
 
 function Service.AddTeamResource(resource, amount)
 	if not state.Active or not validId(resource) then return false, "Inactive match or invalid resource" end
-	amount = tonumber(amount)
-	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid resource amount" end
-	state.TeamResources[resource] = (state.TeamResources[resource] or 0) + amount
+	amount = wholeAmount(amount, false)
+	if not amount then return false, "Invalid resource amount" end
+	local total = safeTotal(state.TeamResources[resource] or 0, amount)
+	if not total then return false, "Resource limit reached" end
+	state.TeamResources[resource] = total
 	return true, state.TeamResources[resource]
 end
 function Service.TryConsumeTeamResources(costs)
 	if not state.Active or type(costs) ~= "table" then return false, "Inactive match or invalid costs" end
 	for resource, amount in pairs(costs) do
-		if not validId(resource) or type(amount) ~= "number" or amount < 0 or amount ~= math.floor(amount) then return false, "Invalid resource cost" end
-		if (state.TeamResources[resource] or 0) < amount then return false, "Insufficient " .. resource end
+		if not validId(resource) or not wholeAmount(amount, true) then return false, "Invalid resource cost" end
+		local balance = state.TeamResources[resource] or 0
+		if not finiteNumber(balance) or balance < amount then return false, "Insufficient " .. resource end
 	end
 	for resource, amount in pairs(costs) do state.TeamResources[resource] = (state.TeamResources[resource] or 0) - amount end
 	return true
@@ -103,54 +131,63 @@ function Service.GetTeamResources() return copyMap(state.TeamResources) end
 
 function Service.AddCreatureDrop(creatureId, amount)
 	if not state.Active or not validId(creatureId) then return false, "Inactive match or invalid creature drop" end
-	amount = tonumber(amount)
-	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid drop count" end
-	state.CreatureDrops[creatureId] = (state.CreatureDrops[creatureId] or 0) + amount
-	return true, state.CreatureDrops[creatureId]
+	amount = wholeAmount(amount, false)
+	if not amount then return false, "Invalid drop count" end
+	local total = safeTotal(state.CreatureDrops[creatureId] or 0, amount)
+	if not total then return false, "Creature drop limit reached" end
+	state.CreatureDrops[creatureId] = total
+	return true, total
 end
 function Service.GetCreatureDrops() return copyMap(state.CreatureDrops) end
 function Service.ConsumeCreatureDrop(creatureId, amount)
-	amount = tonumber(amount)
+	amount = wholeAmount(amount, false)
 	local count = state.CreatureDrops[creatureId] or 0
-	if not state.Active or not validId(creatureId) or not amount or amount <= 0 or amount ~= math.floor(amount) or count < amount then return false, "Creature drops unavailable" end
+	if not state.Active or not validId(creatureId) or not amount or not finiteNumber(count) or count < amount then return false, "Creature drops unavailable" end
 	state.CreatureDrops[creatureId] = count - amount
 	return true
 end
 function Service.AddPlayerChocolate(player, itemId, amount)
 	if not isParticipant(player) or not validId(itemId) then return false, "Invalid player or item" end
-	amount = tonumber(amount)
-	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid item amount" end
+	amount = wholeAmount(amount, false)
+	if not amount then return false, "Invalid item amount" end
 	local inventory = state.PlayerChocolate[player.UserId] or {}
 	state.PlayerChocolate[player.UserId] = inventory
-	inventory[itemId] = (inventory[itemId] or 0) + amount
-	return true, inventory[itemId]
+	local total = safeTotal(inventory[itemId] or 0, amount)
+	if not total then return false, "Inventory limit reached" end
+	inventory[itemId] = total
+	return true, total
 end
 function Service.GetPlayerChocolate(player)
+	if not validPlayer(player) then return {} end
 	return copyMap(state.PlayerChocolate[player.UserId] or {})
 end
 function Service.ConsumePlayerChocolate(player, itemId, amount)
 	if not isParticipant(player) or not validId(itemId) then return false, "Invalid player or item" end
-	amount = tonumber(amount)
+	amount = wholeAmount(amount, false)
 	local inventory = state.PlayerChocolate[player.UserId] or {}
 	local count = inventory[itemId] or 0
-	if not amount or amount <= 0 or amount ~= math.floor(amount) or count < amount then return false, "Not enough finished chocolate" end
+	if not amount or not finiteNumber(count) or count < amount then return false, "Not enough finished chocolate" end
 	inventory[itemId] = count - amount
 	return true
 end
 function Service.AddChocolateStock(itemId, amount)
 	if not state.Active or not validId(itemId) then return false, "Inactive match or invalid item" end
-	amount = tonumber(amount)
-	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid stock amount" end
-	state.ChocolateStock[itemId] = (state.ChocolateStock[itemId] or 0) + amount
-	return true, state.ChocolateStock[itemId]
+	amount = wholeAmount(amount, false)
+	if not amount then return false, "Invalid stock amount" end
+	local total = safeTotal(state.ChocolateStock[itemId] or 0, amount)
+	if not total then return false, "Stock limit reached" end
+	state.ChocolateStock[itemId] = total
+	return true, total
 end
 function Service.GetChocolateStock() return copyMap(state.ChocolateStock) end
 function Service.AddCraftedDefense(defenseId, amount)
 	if not state.Active or not validId(defenseId) then return false, "Invalid defense or inactive match" end
-	amount = tonumber(amount)
-	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid defense count" end
-	state.CraftedDefenses[defenseId] = (state.CraftedDefenses[defenseId] or 0) + amount
-	return true, state.CraftedDefenses[defenseId]
+	amount = wholeAmount(amount, false)
+	if not amount then return false, "Invalid defense count" end
+	local total = safeTotal(state.CraftedDefenses[defenseId] or 0, amount)
+	if not total then return false, "Defense inventory limit reached" end
+	state.CraftedDefenses[defenseId] = total
+	return true, total
 end
 function Service.GetCraftedDefenses() return copyMap(state.CraftedDefenses) end
 function Service.HasLootedLocation(locationId)
@@ -165,22 +202,25 @@ function Service.UnmarkLootedLocation(locationId)
 	state.LootedLocations[locationId] = nil
 end
 function Service.ConsumeCraftedDefense(defenseId, amount)
-	amount = tonumber(amount)
+	amount = wholeAmount(amount, false)
 	local count = state.CraftedDefenses[defenseId] or 0
-	if not state.Active or not validId(defenseId) or not amount or amount <= 0 or amount ~= math.floor(amount) or count < amount then
+	if not state.Active or not validId(defenseId) or not amount or not finiteNumber(count) or count < amount then
 		return false, "Defense is not in the team inventory"
 	end
 	state.CraftedDefenses[defenseId] = count - amount
 	return true
 end
 function Service.ConsumeChocolateStock(itemId, amount)
-	amount = tonumber(amount)
+	amount = wholeAmount(amount, false)
 	local count = state.ChocolateStock[itemId] or 0
-	if not state.Active or not validId(itemId) or not amount or amount <= 0 or amount ~= math.floor(amount) or count < amount then return false, "Stock unavailable" end
+	if not state.Active or not validId(itemId) or not amount or not finiteNumber(count) or count < amount then return false, "Stock unavailable" end
 	state.ChocolateStock[itemId] = count - amount
 	return true
 end
 function Service.GetProductionState(player)
+	if not validPlayer(player) then
+		return {TeamResources = copyMap(state.TeamResources), CreatureDrops = copyMap(state.CreatureDrops), PlayerChocolate = {}, ChocolateStock = copyMap(state.ChocolateStock)}
+	end
 	return {
 		TeamResources = copyMap(state.TeamResources),
 		CreatureDrops = copyMap(state.CreatureDrops),
