@@ -805,3 +805,12 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Shop item IDs and prices are validated, and weapon damage/range/fire-rate values must be finite positive numbers.
 - Weapon Tools are cloned and configured before match cash is charged. If inventory delivery fails after charging, the Tool is destroyed and the match cash is refunded; failures are logged for diagnosis.
 - Existing shop prices, weapon stats, item effects and shop range are unchanged. This is source-only hardening; no Studio, Play, multiplayer or saved-place testing was performed.
+
+
+## Match state economy and inventory validation — 2026-11-24
+
+- Hardened `src/server/Services/MatchStateService.luau` with shared finite-number and whole-number validation for match cash, survival days, team resources, creature drops, player chocolate, chocolate stock and crafted defenses.
+- Counter increments now reject non-finite overflow instead of storing invalid totals. Resource spending validates every cost and available balance before subtracting any resources.
+- Player-facing getters safely return empty/default snapshots for invalid or departed Player references.
+- Existing economy rules, resource names, reward amounts, recipes and gameplay balance were not changed. Source commits: `3fe55fef` and follow-up `20f647d2`.
+- Source-level inspection only. No Roblox Studio execution, Play/multiplayer tests or saved-place integration were performed; testing remains deferred until requested.
