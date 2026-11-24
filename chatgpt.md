@@ -984,3 +984,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Updated `ChocolateProductionService.GetProductionState` to return a controlled unavailable response when the match-state service denies access, rather than dereferencing a missing snapshot.
 - This closes a remote-query information leak affecting shared team resources, creature drops and chocolate stock. It does not change inventory, crafting, sales, prices, match eligibility or economy rules.
 - Source commits: `71f46dd0eb000ae32886d4fe2fb858f3ded0061f` and `19c51364b541a597d655c0a1e3fbade071fee924`. Static source inspection only; no Studio, Play, multiplayer or saved-place tests were performed.
+
+
+## Matchmaking queue movement and pad validation — 2026-11-24
+
+- Hardened `src/server/Services/MatchmakingService.luau` so queue pads with malformed join plates, floors or wall containers are skipped with a warning instead of triggering an assertion that can stop the matchmaking service from initializing.
+- Queue wall updates now tolerate a missing/removed wall container. Queue-slot and queue-exit character movement validate the live character, Humanoid and HumanoidRootPart, protect pivot/CFrame operations, and fail safely if the pad geometry or character changes during the operation.
+- Existing queue modes, party capacities, countdowns, host/difficulty rules, teleport behavior, movement offsets and match balance remain unchanged.
+- Source commit: `ef8b68d9c5f2b9ed08f057cbb217ef0e4680c74f`. Static source inspection only; no Roblox Studio, Play, teleport, multiplayer or saved-place tests were run.
