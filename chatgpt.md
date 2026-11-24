@@ -561,3 +561,14 @@ The final asset pass clears its own prior detail folder before measuring model b
 - Do not claim night waves are ready: ZombieWaveConfig.Waves remains empty. Each spawnable rig still requires approved MaxHealth, MoveSpeed, AttackDamage, AttackRange and AttackCooldown. No default Vacuum Bag reward weight/shop price or combat values were invented.
 - Static source-only work; Studio and multiplayer Play testing have not been run. The saved `CHOCO_CHAOS.rbxl` checkpoint was preserved.
 
+
+
+## Town interiors and shop craftsmanship — 2026-11-24
+
+- Added `studio/Phase1TownInteriorsAndShopCraftsmanshipPass.luau` as a repeatable, visual-only Edit-mode pass for the match town.
+- It reveals the existing NPC home volumes as walk-in cutaway interiors and builds interior wall shells, front window glazing, oak floors, ceiling beams, warm lighting, living-room seating, rugs, bedrooms, beds, bedside furniture, kitchen cabinetry/sinks, dining nooks, bookcases and wall art. Homes receive four coordinated interior palettes.
+- It upgrades the Gun and Weapons Shop and Healing Shop with walk-in wall shells, service counters, registers, layered side-wall display cabinets, product plinths, category plaques and ceiling lights. It adds trim/pendant details to the existing Chocolate Shop interior without replacing its production stations or shop interaction setup.
+- It adds a small road-drain detail layer without widening or relocating the road. All new decorative pieces are non-collidable/non-touchable/non-queryable; shell walls and floors retain collision for room boundaries.
+- The pass hides the existing solid `House Volume` / shop `Main Volume` parts but keeps them as named references, then creates replacement shell walls inside its own owned folders. Reruns refresh only those owned folders. Existing gameplay prompts, loot, services, house positions and shop systems are preserved.
+- Run after `Phase1TownExpansionAndGrandGatePass.luau`, `Phase1ChocolateShopInteractionPass.luau`, and `Phase1TownLobbyRealismPass.luau`. Source-only: no Studio execution, visual inspection, saved RBXL update, or Play test has been performed.
+- Describe the result as high-detail stylized 3D geometry. It does not use imported photoreal meshes or custom PBR textures.

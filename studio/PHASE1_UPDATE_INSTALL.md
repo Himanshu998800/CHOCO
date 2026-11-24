@@ -23,11 +23,13 @@ After the source tree has been merged so its shared config modules are available
 1. studio/Phase1TownHeartHomesRoadPass.luau
 2. studio/Phase1ChocolateShopInteractionPass.luau
 3. studio/Phase1TownLobbyRealismPass.luau
-4. studio/GenerateCreatureRigTemplates.luau
-5. studio/GenerateChocolateCatalogModels.luau
-6. studio/PolishChocoChaos3DAssetModels.luau
-7. studio/GenerateWeaponDefenseTemplates.luau
-8. studio/PolishWeaponDefenseVisuals.luau
+4. studio/Phase1TownExpansionAndGrandGatePass.luau
+5. studio/Phase1TownInteriorsAndShopCraftsmanshipPass.luau
+6. studio/GenerateCreatureRigTemplates.luau
+7. studio/GenerateChocolateCatalogModels.luau
+8. studio/PolishChocoChaos3DAssetModels.luau
+9. studio/GenerateWeaponDefenseTemplates.luau
+10. studio/PolishWeaponDefenseVisuals.luau
 
 The creature-rig pass creates generated R6 template models for the 45 zombie roster entries, 33 boss roster entries, Chocoman, Chocogolem, and one Chocolate Customer. It preserves custom templates already present. These are visual/rig foundations only: it deliberately does not assign combat stats, drops, wave schedules, boss schedules, shop prices, or rewards.
 
@@ -281,3 +283,10 @@ Do not invent combat balance or wave schedules. Each template selected for live 
 
 Animation IDs in PresentationConfig remain blank, so the new zombie presentation uses procedural fallbacks. Studio Edit-mode checks and multiplayer Play-mode testing are still required. This source-only change does not edit `CHOCO_CHAOS.rbxl`.
 
+
+
+## Town interior and shop craftsmanship pass
+
+After the existing town/home and shop interaction passes, run `studio/Phase1TownInteriorsAndShopCraftsmanshipPass.luau` in Edit mode. It builds detailed cutaway interiors for the NPC homes and the Gun and Weapons / Healing shops, while adding trim-only details to the existing Chocolate Shop production fixtures. It hides the original solid `House Volume` and shop `Main Volume` blocks but keeps them as references, replacing their visible mass with walk-in room shell parts under an owned, rerunnable detail folder. It does not delete or replace gameplay prompts, loot locations, service stations, shop systems or map placements.
+
+Inspect every house/shop from outside and inside after applying the pass. Confirm that the new walls/floors do not block doors, loot prompts, customer/production interactions or player routes. The script is source-only until executed in Roblox Studio; do not claim the saved place has changed until it is saved from Studio. Do not enter Play mode or replace the saved RBXL as part of this visual-only pass.

@@ -522,3 +522,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - No default Vacuum Bag shop price/loot chance, zombie combat stats or wave schedules were invented. ZombieWaveConfig.Waves is still empty and templates still need owner-approved MaxHealth / MoveSpeed / AttackDamage / AttackRange / AttackCooldown attributes.
 - Source-only status: scripts have not been executed in Roblox Studio; Play-mode animation, spawn, hit timing, capture, release, respawn and multiplayer tests remain outstanding. The tracked CHOCO_CHAOS.rbxl checkpoint is preserved and unchanged.
 
+
+
+## Town interiors and shop craftsmanship — 2026-11-24
+- Added `studio/Phase1TownInteriorsAndShopCraftsmanshipPass.luau` for detailed, walk-in cutaway interiors across the NPC homes and all three town shops.
+- Each NPC home receives a coordinated interior layout with layered timber flooring, room-shell walls, front window glazing, ceiling beams, warm lighting, a living room, sofa and coffee table, bedroom with bed/mattress/quilt/pillows, bedside cabinet and lamp, kitchenette with cabinets/sink/tap/backsplash, dining nook, bookcase and framed wall art.
+- Gun and Weapons Shop and Healing Shop receive open walk-in interior shells, counters/registers, display cabinets, glass shelves, product plinths, category plaques and ceiling lights. Chocolate Shop production fixtures and the existing interaction shell are preserved and receive decorative finishing only.
+- A small drain-grate detail layer is added to the existing main road without changing its width or alignment.
+- Pass is additive/repeatable and refreshes only folders marked with its ownership attribute. Existing gameplay objects, prompts, loot, shop services and map placements are preserved. It must be run after the town expansion, shop interaction and town/lobby realism passes.
+- Source-only status: the script has been committed but has not been run in Roblox Studio. House/shop interior visibility, collision clearance, lighting and performance still require Edit-mode visual inspection. No Play test or RBXL replacement was performed.

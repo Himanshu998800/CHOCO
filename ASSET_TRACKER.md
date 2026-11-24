@@ -163,3 +163,12 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - Added a new additive Studio pass to move the existing four queue pads away from the outer walls using actual tile bounds, then add decorative mode lettering, a medallion, corner candy lights and a beacon.
 - Fixed the matchmaking source so first joiner becomes host; join touch/prompt works before PlaceId setup; hosts can choose difficulty; players can see party status and leave through the GUI or prompt.
 - Source-only. Apply `Phase1QueuePadUpgrade.luau`, sync the updated matchmaking service/client, and run multi-client Studio tests. Teleport requires a configured real MatchPlaceId.
+
+
+## Town interiors and shop craftsmanship — 2026-11-24
+- Added `studio/Phase1TownInteriorsAndShopCraftsmanshipPass.luau` for a coordinated high-detail 3D interior layer across existing NPC homes and the three town shops.
+- NPC homes: walk-in cutaway shell, window glazing, timber floors, wall/ceiling finish, warm lighting, living room furniture, bedroom set, kitchenette, dining nook, bookcase and framed decor; four interior palette variants.
+- Gun and Weapons Shop / Healing Shop: walk-in room shells, service counters/registers, glass display cabinetry, product plinths, category plaques and ceiling lights.
+- Chocolate Shop: detail-only trim and pendant lighting around existing production stations and fixtures.
+- Map: decorative drain grates along the existing road; road footprint and alignment unchanged.
+- Status: source authored and committed; Studio application, visual review, collision clearance and performance inspection remain pending. No Play tests or RBXL edits were performed.
