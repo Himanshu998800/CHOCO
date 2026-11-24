@@ -549,3 +549,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Creature presentation now includes a non-graphic cocoa/gold sprinkle burst, a warm highlight, and a delayed local dissolve after the death pose. Temporary VFX objects are cleaned up.
 - Updated source files: `src/client/ChocoChaosQueue.client.luau`, `src/client/ChocoChaosPresentation.client.luau`.
 - Source-authored only; Studio sync, visual inspection, Play tests and saved RBXL integration remain pending.
+
+
+## Boss health presentation — 2026-11-24
+
+- Added a boss-only overhead nameplate and live health bar showing display name and current/max health. Health changes animate smoothly; the bar changes color at low-health thresholds.
+- The boss bar collapses and cleans up when the boss is defeated. Normal zombies do not get the additional boss UI.
+- Updated: `src/client/ChocoChaosPresentation.client.luau`.
+- Source-authored only. Boss config/rig/spawn setup is still incomplete; no Studio sync, visual inspection or Play test has been performed.
