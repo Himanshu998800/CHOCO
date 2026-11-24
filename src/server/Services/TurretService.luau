@@ -4,6 +4,10 @@ local Service = {}
 local lastShot = {}
 local scanAccumulator = 0
 
+local function isFinitePositive(value)
+	return type(value) == "number" and value == value and value > 0 and value < math.huge
+end
+
 local function findTarget(turret, zombies, range)
 	local pivot = turret.PrimaryPart or turret:FindFirstChildWhichIsA("BasePart")
 	if not pivot then return nil end
@@ -46,15 +50,17 @@ local function tick(deltaTime)
 			local damage = tonumber(turret:GetAttribute("Damage"))
 			local range = tonumber(turret:GetAttribute("Range"))
 			local fireRate = tonumber(turret:GetAttribute("FireRate"))
-			if ammo > 0 and damage and damage > 0 and range and range > 0 and fireRate and fireRate > 0 then
+			if ammo == math.floor(ammo) and ammo > 0
+				and isFinitePositive(damage) and isFinitePositive(range) and isFinitePositive(fireRate) then
 				local last = lastShot[turret] or 0
 				if now - last >= 1 / fireRate then
 					local target = findTarget(turret, zombies, range)
 					local humanoid = target and target:FindFirstChildOfClass("Humanoid")
 					lastShot[turret] = now -- throttle scans even when no target is visible
-					if humanoid and humanoid.Health > 0 then
+					if humanoid and humanoid.Health > 0 and target.Parent == zombies
+						and turret.Parent == defenses and MatchState.GetState().Active then
 						humanoid:TakeDamage(damage)
-						turret:SetAttribute("AmmoBoxes", ammo - 1)
+						turret:SetAttribute("AmmoBoxes", math.max(0, ammo - 1))
 					end
 				end
 			end
