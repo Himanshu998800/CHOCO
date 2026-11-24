@@ -572,3 +572,88 @@ The final asset pass clears its own prior detail folder before measuring model b
 - The pass hides the existing solid `House Volume` / shop `Main Volume` parts but keeps them as named references, then creates replacement shell walls inside its own owned folders. Reruns refresh only those owned folders. Existing gameplay prompts, loot, services, house positions and shop systems are preserved.
 - Run after `Phase1TownExpansionAndGrandGatePass.luau`, `Phase1ChocolateShopInteractionPass.luau`, and `Phase1TownLobbyRealismPass.luau`. Source-only: no Studio execution, visual inspection, saved RBXL update, or Play test has been performed.
 - Describe the result as high-detail stylized 3D geometry. It does not use imported photoreal meshes or custom PBR textures.
+
+
+## Owner release directive — full professional game readiness backlog — 2026-11-24
+
+The owner explicitly wants implementation work to continue now, while all gameplay/Play testing is deferred until they request it. Do not stop at a plan or a visual mockup. Work through the backlog in dependency order, preserve existing systems and map, and keep this checklist current in this file and PROGRESS.md. Never mark a task complete merely because a script was authored; distinguish authored, integrated into the saved place, and Studio-tested states.
+
+### A. Lobby, matchmaking and complete UI
+- [ ] Replace every old queue sign, billboard status display and physical leave prompt with a clean in-world pad plus a client GUI; preserve the four physical queue footprints and their Solo/Duo/Trio/Squad capacities.
+- [ ] Queue GUI: clear mode/capacity, party roster, host indicator, player count, 20-second countdown, START (host only), CANCEL (host only), and LEAVE (any queued player); support mouse, touch and gamepad navigation.
+- [ ] Define queue lifecycle precisely: joining, waiting-for-host, countdown, cancelled/reset, queue-full, launch-pending, teleport-failed/retry; server owns membership and all transitions.
+- [ ] Keep host departure/handoff, rejoin, player respawn, disconnect and simultaneous touch cases safe; never strand players inside queue walls.
+- [ ] Configure and validate LobbyPlaceId/MatchPlaceId deployment contract before claiming match launch is ready.
+- [ ] Complete all lobby pages: home, character selection, character shop, chocolate collection, inventory, player record, global rankings, settings, daily spin, queue panel and match result.
+- [ ] Apply one polished kid-friendly chocolate visual system across every lobby and gameplay GUI: cocoa/ganache base, cream surfaces, strawberry/caramel/mint/blueberry accents, strong contrast, large readable type, responsive sizing, consistent iconography and clear empty/loading/error/success states.
+- [ ] Add real button states, hover/press/focus feedback, page transitions, panel motion, sound toggles, safe-area handling and controller focus; no dead buttons, fake inventory or placeholder purchase success.
+- [ ] Audit all GUI screens at desktop, tablet, phone and controller aspect ratios before release.
+
+### B. Daily spin and economy
+- [ ] Finish the six-prize Choco Coin wheel UI (1, 5, 10, 25, 50, 100) with accurate weighted result presentation, pointer/segment alignment, easing, result card, cooldown timer and unavailable/error states.
+- [ ] Keep the server authoritative for reward selection, one-spin-per-24-hours cooldown, persistence, duplicate requests and reward grant; client animation must resolve to the server's actual prize.
+- [ ] Keep the approved currency rules: permanent Choco Coins only from completed match days; Match Shop Cash only from NPC chocolate sales; no zombie-kill cash, loot cash, daily-spin currency, passive income or conversion between wallets.
+- [ ] Complete and audit every price, reward, sale payout, healing cost and upgrade cost against the approved economy; leave unapproved values disabled rather than inventing balance.
+
+### C. 3D lobby/town/maps and environment
+- [ ] Apply the authored town expansion, gate, Town Heart, road, house exterior/interior, shop interior, premium visual, cinematic detail and final craftsmanship Studio passes in documented order.
+- [ ] Build/verify complete lobby map dressing, bakery, character shop, Daily Spin pavilion, queue pads, paths, landscaping, lighting, signage and spawn clearances; remove obsolete physical queue signage.
+- [ ] Finish the match town map, all accessible house interiors, Chocolate Shop production area, Healing Shop, Gun/Weapons Shop, Crafting Table, Town Scrapper, salvage locations, loot points and defense placement zones.
+- [ ] Check every door, route, staircase, walkway, shop counter, station and spawn point for player clearance and functional interaction reach.
+- [ ] Keep visual detail optimized: anchored decorative parts, collision/query/touch disabled where appropriate, streaming-aware grouping and no excessive per-frame effects.
+
+### D. Characters, zombies, bosses and AI
+- [ ] Generate, integrate and visually inspect all approved player characters, 45 zombie types, 33 boss types and customer/citizen rigs; preserve distinct silhouettes, materials, facial details and role identity.
+- [ ] Ensure all required rigs have valid Humanoid, root/rig joints, collision setup, scale, hitbox and animation controller; no display-only model may be presented as a functional character.
+- [ ] Complete spawn profiles and approved per-type health, speed, damage, range, cooldown, resistances, abilities, drops and spawn schedule; do not leave production waves empty or silently invent balance.
+- [ ] Finish server-authoritative AI: spawn selection, pathfinding, target selection, attack telegraph/strike/recovery, obstacle handling, stuck recovery, despawn, day/night behavior, Blood Moon and boss-night cadence.
+- [ ] Add readable boss health bars with name/phase, damage feedback, boss entrance cue, phase transitions, defeat sequence, rewards and cleanup; keep health/damage server authoritative.
+- [ ] Add clear zombie/boss hit, stagger, knockback, death/disintegration/fade effects that remain age-appropriate and non-graphic; ensure effects do not obscure play.
+- [ ] Ensure bosses and special zombies have differentiated abilities and behavior rather than only renamed copies; verify Vacuum Bag immunity/eligibility rules.
+
+### E. Animation and movement
+- [ ] Author or configure valid published animation assets for player idle, walk, run, jump, fall, land, interact, carry, equip, fire, reload, hurt and defeat.
+- [ ] Author/configure zombie-specific idle, patrol, walk/run, chase, attack wind-up, strike, stagger, hit reaction, spawn reveal and death animations.
+- [ ] Author/configure distinct boss idle, movement, attack, ability, phase transition, stagger and defeat animations.
+- [ ] Author/configure customer/citizen idle, look-around, browse, buy, carry/eat and happy reactions.
+- [ ] Add animation priorities, transitions, movement blending, replication expectations and safe procedural fallbacks when a published asset is unavailable.
+- [ ] Do not label procedural movement as authored animation; keep asset IDs and ownership status tracked in PresentationConfig and ASSET_TRACKER.
+
+### F. Combat, weapons, tools and defenses
+- [ ] Finish all approved fantasy/candy weapon Tool models, grips, muzzle/effect attachments, equip/unequip behavior, firing/reload/impact effects and sound hooks.
+- [ ] Complete the Vacuum Gun firing/capture/release flow with clear beam/suction particles, target feedback, capture capacity, cooldown, line-of-sight, eligibility and server validation.
+- [ ] Complete Starter Sack and Vacuum Bag models, equip animations, carry/slot GUI, store/withdraw/capture/release feedback, capacity display and match-end cleanup.
+- [ ] Finish all defense models and interactions: placement preview, valid-zone checks, crafting, moving, repairing, ammo loading, firing, damage and destruction feedback.
+- [ ] Ensure combat is server validated, rate limited and restricted to the intended match targets; all weapon stats and shop prices require approved balance.
+- [ ] Add responsive ammo/weapon state, hit confirmation and interaction feedback without duplicate client firing or duplicate remote requests.
+
+### G. Chocolate production, healing, inventory and shops
+- [ ] Complete creature-drop processing, mixer recipes/any-combination mixing, crafting table, stock management, scrapper/salvage and NPC checkout sale loop.
+- [ ] Give every production station a clear state machine, prompt, progress/feedback animation, sound, output and error handling.
+- [ ] Finish all healing and supply items (bandages, first-aid kit, revival kit, healing potion, speed/jump/damage boosts, ammo box) with real server-owned effects, cooldowns and clear UI.
+- [ ] Complete shop catalog data, item icons/3D previews, prices, purchase confirmation, insufficient-funds feedback, ownership and inventory updates.
+- [ ] Ensure inventory, collection and carry displays reflect actual server data; no fake stock, fake ownership or cosmetic-only action presented as functional.
+
+### H. Audio, visual effects and presentation
+- [ ] Create/configure an original, cohesive sound library: UI click/hover/confirm/cancel, spin, reward, queue join/leave/countdown/start, footsteps, character actions, zombie/boss cues, weapon firing/reload/impact, vacuum suction/capture/release, crafting/mixing, shop checkout, healing, day/night and match results.
+- [ ] Configure background lobby music and match ambience with master/music/SFX volume controls, mute persistence and no overlapping sound spam.
+- [ ] Add optimized particles and effects for chocolate splashes, candy sparkle, machine steam, healing, weapon firing, zombie spawn/hit/defeat, boss abilities and reward reveal.
+- [ ] Track all animation/audio asset IDs, permissions, ownership, licensing/source and fallback behavior; do not use invented asset IDs or assume unpublished assets exist.
+- [ ] Ensure audio/FX have distance rolloff, cooldowns, accessibility settings and mobile performance budgets.
+
+### I. Engineering, data and release readiness (testing deferred by owner)
+- [ ] Audit every RemoteEvent/RemoteFunction for server validation, ownership, distance, rate limits, malformed payloads and replay/duplicate protection.
+- [ ] Audit persistence, session locks, retries, shutdown saves, MemoryStore expiry, teleport failure handling, rejoin and data schema migration.
+- [ ] Audit Bootstrap ordering and all required dependencies; remove duplicate/retired scripts without breaking mapped source.
+- [ ] Ensure configuration is complete: place IDs, wave schedules, rig templates, animation/audio IDs, catalog entries, prices, balance, spawn points and defense zones.
+- [ ] Add/update static validators for map coverage, rig validity, animation/audio configuration, economy completeness, UI presence, queue setup, asset collision flags and missing references.
+- [ ] Keep testing deferred: do not start Play tests or claim runtime verification until the owner asks. Static inspection and source validation may continue.
+- [ ] Before release, owner-authorized Studio QA must cover single-player, full party, all queue modes, host cancel/leave/handoff, countdown, teleport/rejoin, daily spin/cooldown, every shop/station, sack/vacuum, all zombie classes, boss phases, death/respawn, save/rejoin and mobile/controller UI.
+- [ ] Final release gate: no critical errors, no dead controls, no placeholder assets presented as complete, no missing required config, no unconfigured place IDs, no unresolved data-loss or exploit risks, and saved .rbxl checkpoint synchronized with source.
+
+### Work reporting rules
+- [ ] Update this checklist and PROGRESS.md after each meaningful implementation batch.
+- [ ] Mark items as Source Authored, Integrated into Saved Place, or Studio Tested; never collapse these statuses.
+- [ ] Preserve the current map and all working features. Never use the blank-place generator on the active place.
+- [ ] Prefer focused, idempotent Studio passes and a small number of cohesive commits.
+- [ ] The owner explicitly said testing will happen later; continue implementation and static validation without starting gameplay tests.
