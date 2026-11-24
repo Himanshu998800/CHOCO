@@ -946,3 +946,10 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Personal lookups and page sizes now reject malformed, non-finite or fractional IDs/limits safely; returned row IDs and values are normalized before formatting names and display data.
 - Existing leaderboard keys, sort order, page-size defaults, score meanings and progression rules are unchanged.
 - Source commits: `f231875e0ffdfe7f9784eb72e7da68cd48445aab` and `93f7e8df3a80421a36eaa6407fcd4f7bc637cf27`. Static source inspection only; no Studio, Play, DataStore, leaderboard, multiplayer or saved-place tests were performed.
+
+
+## Character shop proximity validation — 2026-11-24
+
+- Hardened `src/server/Services/CharacterShopService.luau` so purchase and selection proximity checks fail closed unless the shop is a Model/BasePart, the player has a living Humanoid and a valid HumanoidRootPart, and both world positions contain finite coordinates.
+- Shop pivot retrieval is protected so a malformed or transiently unavailable shop cannot throw through a character purchase/selection remote. The existing 40-stud interaction radius, character prices, ownership, catalog availability and selection behavior are unchanged.
+- Source commit: `8f6707e2b8702cf2d4093289767d6211b176bf4b`. Static source inspection only; no Studio, Play, character shop, DataStore, multiplayer or saved-place tests were performed.
