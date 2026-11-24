@@ -733,3 +733,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Profile loading now normalizes malformed/non-finite stored currency and best-days values safely; duplicate approved character IDs are removed.
 - Invalid session-lock expiry metadata no longer blocks acquisition indefinitely. Profile progression and wallet mutation APIs reject NaN/infinite values, and coin awards check the resulting balance before mutation.
 - No valid balance, economy rule or progression value changed. Commit: `ed49a510014314c3ee0a07e110a2b59b3e4ebf60`. Static source inspection only; no Studio/Play/multiplayer/DataStore live tests or saved-place integration were performed.
+
+
+## Daily Spin reward validation hardening — 2026-11-24
+
+- Hardened `src/server/Services/DailySpinService.luau` to require a connected Player before status or spin operations and to fail closed when the configured cooldown is not a positive finite whole number.
+- Pavilion proximity now validates the pavilion/model, character root, finite world positions and finite distance before allowing a spin.
+- Reward selection now filters malformed entries, requires a bounded non-empty reward ID, the supported Coins reward type, a positive finite whole-number amount and a positive finite weight. Weight accumulation is checked for overflow; the fallback selects the last eligible reward rather than an arbitrary final config row.
+- Persisted cooldown timestamps are normalized before use, and remaining time is clamped to the configured cooldown window. Existing valid reward amounts, weights, 24-hour cooldown, wallet behavior and wheel presentation were not changed.
+- Source commit: `e5c53542c19de6ed856600eec474c36ba9d6b05d`. Static source inspection only. No Studio, Play, multiplayer, MemoryStore live tests or saved-place integration were performed.
