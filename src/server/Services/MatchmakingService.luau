@@ -345,18 +345,18 @@ local function removePlayer(player, moveOut, force)
 		queue.error = nil
 		queue.launching = false
 		setWalls(queue, false)
-\telseif wasHost then
-\t\tqueue.token += 1
-\t\tqueue.deadline = nil
+	elseif wasHost then
+		queue.token += 1
+		queue.deadline = nil
 		queue.started = false
-\t\tqueue.difficulty = nil
-\t\tqueue.error = nil
-\telseif queue.started and #queue.players < queue.mode.Capacity then
-\t\tqueue.token += 1
-\t\tqueue.deadline = nil
+		queue.difficulty = nil
+		queue.error = nil
+	elseif queue.started and #queue.players < queue.mode.Capacity then
+		queue.token += 1
+		queue.deadline = nil
 		queue.started = false
-\t\tqueue.error = "PARTY CHANGED • HOST MUST START AGAIN"
-\tend
+		queue.error = "PARTY CHANGED • HOST MUST START AGAIN"
+	end
 
 	for _, member in ipairs(queue.players) do
 		moveToSlot(queue, member)
