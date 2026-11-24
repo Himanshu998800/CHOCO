@@ -54,6 +54,21 @@ local function load(player)
 			end)
 		end)
 		if ok and acquired and result then
+			-- PlayerRemoving can run while the yielding DataStore request is in flight.
+			-- Do not attach a profile to a departed Player or strand its session lock.
+			if player.Parent ~= Players then
+				local released, releaseError = pcall(function()
+					store:UpdateAsync(key, function(old)
+						if type(old) ~= "table" or not ownsSession(old.Meta) then return nil end
+						old.Meta = {SessionJobId = nil, SessionExpiresAt = 0}
+						return old
+					end)
+				end)
+				if not released then
+					warn("[ChocoChaos] Could not release departed player's profile lock", player.UserId, releaseError)
+				end
+				return false
+			end
 			profiles[player] = normalize(result)
 			player:SetAttribute("ChocoCoins", profiles[player].ChocoCoins)
 			player:SetAttribute("BestDaysSurvived", profiles[player].BestDaysSurvived)
