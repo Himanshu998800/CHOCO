@@ -861,3 +861,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added per-player server-side throttling to the `GetLeaderboard` RemoteFunction in `src/server/Services/LeaderboardService.luau`. Repeated requests within two seconds now receive a controlled retry message instead of repeatedly triggering OrderedDataStore reads and username lookups.
 - The handler validates that the caller is still a connected Player, and the throttle entry is cleared when that player leaves. Existing leaderboard keys, page size, ranking order, score values and UI data shape are unchanged.
 - Source commit: `fdebbec0ce3dc099b44ff9af5deeb49424ba07bd`. Static source inspection only; no live DataStore, Studio, Play, multiplayer or saved-place tests were run.
+
+
+## Matchmaking teleport callback departure guard — 2026-11-24
+
+- Hardened `MatchmakingService.addPlayer` to require a live, connected Player before any queue membership, attributes, wall state or slot movement can be changed.
+- This closes a lifecycle edge case where a delayed `TeleportInitFailed` callback could arrive after `PlayerRemoving` and attempt to restore a departed player into the lobby queue, potentially leaving a stale party entry or consuming a queue slot.
+- Existing queue capacity, host selection, countdown, teleport handling and match rules are unchanged.
+- Source commit: `5e3efcdc3f2536ef421f1f9a13ebabf6941df4d6`. Static source inspection only; no Studio, Play, teleport, multiplayer or saved-place tests were run.
