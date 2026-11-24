@@ -6,6 +6,17 @@ local MatchState = require(script.Parent.MatchStateService)
 
 local Service = {}
 local actionResultRemote
+
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function finiteVector3(value)
+	return typeof(value) == "Vector3"
+		and finiteNumber(value.X)
+		and finiteNumber(value.Y)
+		and finiteNumber(value.Z)
+end
 local function active(player)
 	local state = MatchState.GetState()
 	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
@@ -21,7 +32,7 @@ end
 local function inPlacementZone(position)
 	local town = getWorld()
 	local zones = town and town:FindFirstChild("DefensePlacementZones")
-	if not zones or typeof(position) ~= "Vector3" then return false end
+	if not zones or not finiteVector3(position) then return false end
 	for _, zone in ipairs(zones:GetChildren()) do
 		if zone:IsA("BasePart") then
 			local localPoint = zone.CFrame:PointToObjectSpace(position)
@@ -38,7 +49,7 @@ local function validModel(model)
 	return town ~= nil and model ~= nil and model:IsA("Model") and model.Parent == defenses
 end
 local function nearPosition(player, position, distance)
-	if typeof(position) ~= "Vector3" or type(distance) ~= "number" or distance <= 0 then return false end
+	if not finiteVector3(position) or not finiteNumber(distance) or distance <= 0 then return false end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -73,7 +84,7 @@ end
 local function validCosts(costs)
 	if type(costs) ~= "table" or next(costs) == nil then return false end
 	for key, amount in pairs(costs) do
-		if type(key) ~= "string" or type(amount) ~= "number" or amount < 0 or amount ~= math.floor(amount) then return false end
+		if type(key) ~= "string" or not finiteNumber(amount) or amount < 0 or amount ~= math.floor(amount) then return false end
 	end
 	return true
 end
@@ -196,7 +207,7 @@ local function attachDefensePrompts(model, recipe)
 			if actionResultRemote then actionResultRemote:FireClient(user, ok, message) end
 		end)
 	end
-	if validCosts(recipe.RepairCosts) and type(recipe.RepairCoins) == "number" and recipe.RepairCoins > 0 then
+	if validCosts(recipe.RepairCosts) and finiteNumber(recipe.RepairCoins) and recipe.RepairCoins > 0 then
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "RepairDefensePrompt"
 		prompt.ActionText = "Repair Defense"
@@ -214,10 +225,10 @@ end
 
 function Service.Place(player, defenseId, position)
 	if not active(player) then return false, "You are not in an active match" end
-	if typeof(position) ~= "Vector3" or not inPlacementZone(position) then return false, "Choose a marked defense placement zone" end
+	if not finiteVector3(position) or not inPlacementZone(position) then return false, "Choose a marked defense placement zone" end
 	if not nearPosition(player, position, 35) then return false, "Move closer to the placement area" end
 	local recipe = Config.Recipes[defenseId]
-	if type(recipe) ~= "table" or type(recipe.Template) ~= "string" or type(recipe.MaxHealth) ~= "number" or recipe.MaxHealth <= 0 then return false, "Defense placement data is not configured" end
+	if type(recipe) ~= "table" or type(recipe.Template) ~= "string" or not finiteNumber(recipe.MaxHealth) or recipe.MaxHealth <= 0 then return false, "Defense placement data is not configured" end
 	local templates = ServerStorage:FindFirstChild("ChocoChaosDefenseTemplates")
 	local template = templates and templates:FindFirstChild(recipe.Template)
 	if not template or not template:IsA("Model") then return false, "Defense template is unavailable" end
@@ -262,11 +273,11 @@ function Service.Repair(player, model)
 	if not active(player) then return false, "You are not in an active match" end
 	if not validModel(model) or not nearPosition(player, model:GetPivot().Position, 20) then return false, "Move closer to a placed defense" end
 	local recipe = Config.Recipes[model:GetAttribute("DefenseId")]
-	if type(recipe) ~= "table" or not validCosts(recipe.RepairCosts) or type(recipe.RepairCoins) ~= "number" or recipe.RepairCoins <= 0 then
+	if type(recipe) ~= "table" or not validCosts(recipe.RepairCosts) or not finiteNumber(recipe.RepairCoins) or recipe.RepairCoins <= 0 then
 		return false, "Repair costs are not configured"
 	end
 	local health, maximum = tonumber(model:GetAttribute("Health")), tonumber(model:GetAttribute("MaxHealth"))
-	if not health or not maximum or health >= maximum then return false, "Defense does not need repair" end
+	if not finiteNumber(health) or not finiteNumber(maximum) or maximum <= 0 or health <= 0 or health >= maximum then return false, "Defense does not need repair" end
 	local consumed, message = MatchState.TryConsumeTeamResources(recipe.RepairCosts)
 	if not consumed then return false, message end
 	local paid, paymentMessage = MatchState.TrySpendMatchCash(player, recipe.RepairCoins)
@@ -284,7 +295,7 @@ function Service.LoadTurret(player, model)
 	local recipe = Config.Recipes[model:GetAttribute("DefenseId")]
 	if type(recipe) ~= "table" or recipe.IsTurret ~= true then return false, "Selected defense is not a turret" end
 	local required = Config.TurretAmmoBoxesRequired
-	if type(required) ~= "number" or required ~= 200 then return false, "Turret ammo rule is not configured correctly" end
+	if not finiteNumber(required) or required ~= 200 then return false, "Turret ammo rule is not configured correctly" end
 	local consumed, message = MatchState.TryConsumeTeamResources({AmmoBoxes = required})
 	if not consumed then return false, message end
 	model:SetAttribute("AmmoBoxes", (tonumber(model:GetAttribute("AmmoBoxes")) or 0) + required)
