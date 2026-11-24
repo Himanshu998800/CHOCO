@@ -45,8 +45,9 @@ local function inPlacementZone(position)
 	return false
 end
 local function validModel(model)
+	if typeof(model) ~= "Instance" or not model:IsA("Model") then return false end
 	local town, defenses = getWorld()
-	return town ~= nil and model ~= nil and model:IsA("Model") and model.Parent == defenses
+	return town ~= nil and model.Parent == defenses
 end
 local function nearPosition(player, position, distance)
 	if not finiteVector3(position) or not finiteNumber(distance) or distance <= 0 then return false end
