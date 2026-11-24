@@ -968,3 +968,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - `MarkPlayerJoined` and `MarkPlayerLeft` now validate match IDs and user IDs before attempting presence updates; the leave path also requires a valid remaining-player array. This prevents malformed internal calls from indexing or iterating invalid data.
 - Existing party capacity, match routing, session TTL, heartbeat cadence, rejoin eligibility and gameplay rules are unchanged.
 - Source commit: `aad2608fbc5f7926a2247e9497f7fac77f809346`. Static source inspection only; no MemoryStore, teleport, Studio, Play, multiplayer or saved-place tests were performed.
+
+
+## Rejoin presence record hardening — 2026-11-24
+
+- `RejoinService.MarkPlayerJoined` now rejects malformed stored `UserIds` and non-table `ActiveUserIds` before membership checks or insertion.
+- `MarkPlayerLeft` now verifies that the leaving user belongs to the session, rejects malformed active-user collections (including invalid or duplicate IDs), and derives `EmptySince` from the authoritative filtered `ActiveUserIds` list rather than trusting the caller-supplied remaining-player count.
+- Existing session capacity, TTL, heartbeat, grace period, rejoin routing and gameplay behavior are unchanged. Static source inspection only; no MemoryStore, teleport, Studio, Play, multiplayer or saved-place tests were performed.
+- Source commit: `9bc691d60ff86d5b5f7776b98eae8f13958f70ea`.
