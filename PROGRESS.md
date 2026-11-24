@@ -643,3 +643,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Immediately before applying damage, the service rechecks that the target is still inside the active-zombie folder, the turret is still inside the town defense folder, and the match remains active.
 - Existing target selection, line-of-sight raycast, turret recipes, ammo-box cost, damage values and firing cadence are unchanged.
 - Static source checks confirm finite-stat validation, whole-number ammo checks, target/turret membership rechecks and non-negative ammo decrement. No Studio execution, Play test or saved-place integration has been performed.
+
+
+### Latest code hardening
+- Hardened `DefenseService` against NaN/infinite positions, distances, resource costs, health, and repair values; no balance values changed.
+- Source update commit: `3de636bc13fb72a323c14d6f7e3dc9518031a2ae`.
+- Static source review only. Studio and Play testing remain deferred until requested.
