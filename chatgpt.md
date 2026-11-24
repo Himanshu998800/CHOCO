@@ -667,3 +667,9 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - The queue panel now exposes host-only Start/Cancel controls, plus Leave for every queued player, and displays the countdown and party state.
 - Queue mode/capacity, host checks, difficulty validation and reserved-server launch behavior remain server-authoritative. Match launch is still blocked until the real MatchPlaceId is configured.
 - Static source inspection only. No Roblox Studio sync, saved-place update, Play test, multiplayer test, or teleport test has been performed. The current RBXL checkpoint is unchanged.
+
+
+### Queue feedback and creature defeat presentation — 2026-11-24 (source authored; Studio application pending)
+- Refined the chocolate queue GUI with a countdown progress strip and a Start control that remains disabled until the host has selected a difficulty and the party has reached the mode's exact capacity. Cancel is shown only while the host-started countdown is active.
+- Added a non-graphic chocolate-themed creature defeat effect: a short cocoa/gold sprinkle burst, warm highlight flash, and delayed local dissolve after the death pose. Temporary effect instances are cleaned up automatically.
+- These are client source changes only. No Roblox Studio sync, visual inspection, Play test, mobile/controller test, or saved-place update has been performed.
