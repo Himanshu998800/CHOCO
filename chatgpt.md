@@ -999,3 +999,10 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Fixed a profile-loading race in `src/server/Services/PlayerDataService.luau`: if a player disconnects while the yielding DataStore lock/acquisition request is in flight, the service now avoids attaching a profile to the departed Player and attempts to release the session lock it just acquired.
 - The lock release is conditional on the stored session still belonging to this server, so it does not clear a newer server's lock. Existing profile fields, currency, progression, retry behavior and session-lock duration are unchanged.
 - Source commit: `1840fd906e82a7b5a1644909c1e2814e1e5c77b5`. Static source inspection only; no DataStore live tests, Studio, Play, multiplayer or saved-place tests were run.
+
+
+## Leaderboard remote read throttling — 2026-11-24
+
+- Added per-player server-side throttling to the `GetLeaderboard` RemoteFunction in `src/server/Services/LeaderboardService.luau`. Repeated requests within two seconds now receive a controlled retry message instead of repeatedly triggering OrderedDataStore reads and username lookups.
+- The handler validates that the caller is still a connected Player, and the throttle entry is cleared when that player leaves. Existing leaderboard keys, page size, ranking order, score values and UI data shape are unchanged.
+- Source commit: `fdebbec0ce3dc099b44ff9af5deeb49424ba07bd`. Static source inspection only; no live DataStore, Studio, Play, multiplayer or saved-place tests were run.
