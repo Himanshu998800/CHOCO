@@ -531,3 +531,13 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - A small drain-grate detail layer is added to the existing main road without changing its width or alignment.
 - Pass is additive/repeatable and refreshes only folders marked with its ownership attribute. Existing gameplay objects, prompts, loot, shop services and map placements are preserved. It must be run after the town expansion, shop interaction and town/lobby realism passes.
 - Source-only status: the script has been committed but has not been run in Roblox Studio. House/shop interior visibility, collision clearance, lighting and performance still require Edit-mode visual inspection. No Play test or RBXL replacement was performed.
+
+
+## GUI-only matchmaking controls — 2026-11-24
+
+- Updated `src/server/Services/MatchmakingService.luau` and `src/client/ChocoChaosQueue.client.luau`.
+- Queue status is screen-GUI based; legacy physical status signs and Leave Queue prompts are removed at service initialization. Touch-to-join and the accessible Join Queue prompt remain.
+- Added host-only Start and Cancel controls. Start validates the chosen difficulty and full party capacity, then begins the configured 20-second countdown. Cancel stops the countdown; a party-size change also cancels it.
+- Every queued player retains a Leave button. The server owns host identity, party membership, countdown timing and launch validation.
+- MatchPlaceId remains 0, so teleporting is intentionally unavailable until the match place is configured.
+- Source-authored only. Studio application and all Play/multiplayer tests are deferred per owner instruction.
