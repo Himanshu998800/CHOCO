@@ -348,13 +348,13 @@ local function removePlayer(player, moveOut, force)
 \telseif wasHost then
 \t\tqueue.token += 1
 \t\tqueue.deadline = nil
-\t\tqueue.started = false
+		queue.started = false
 \t\tqueue.difficulty = nil
 \t\tqueue.error = nil
 \telseif queue.started and #queue.players < queue.mode.Capacity then
 \t\tqueue.token += 1
 \t\tqueue.deadline = nil
-\t\tqueue.started = false
+		queue.started = false
 \t\tqueue.error = "PARTY CHANGED • HOST MUST START AGAIN"
 \tend
 
