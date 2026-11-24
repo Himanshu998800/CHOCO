@@ -565,3 +565,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - It checks generated zombie/boss templates for required rig parts and positive combat attributes, validates wave template names and difficulty keys, and checks boss schedule references.
 - Current source still intentionally leaves wave schedules, boss schedules, and combat balance unconfigured. The audit reports those gaps; it does not fill them with invented values.
 - Source-authored only. Script has not been executed in Studio; no visual or Play testing performed.
+
+
+## Match shop asset audit — 2026-11-24
+
+- Added `studio/AuditShopAssets.luau` as a read-only diagnostic for healing/weapon shop catalog integrity.
+- Checks price validity, consumable definition links, weapon roster/stat links, and the actual Tool templates expected by `ShopService` in `ServerStorage.ChocoChaosWeaponTools`.
+- Reports unlisted consumables and missing assets without changing project data. Draft shop prices remain subject to owner balance review.
+- Source-authored only; not executed in Studio and no Play tests performed.
