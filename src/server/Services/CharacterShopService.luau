@@ -46,7 +46,7 @@ function Service.GetCatalog(player)
 		table.insert(result, {
 			Id = id, Name = item.Name or id, Price = item.Price,
 			Owned = Data.OwnsCharacter(player, id),
-			Available = GameConfig.ApprovedCharacters[id] == true and templateReady(item) ~= nil,
+			Available = GameConfig.ApprovedCharacters[id] == true and templateReady(item) == true,
 		})
 	end
 	table.sort(result, function(a,b) return a.Name < b.Name end)
