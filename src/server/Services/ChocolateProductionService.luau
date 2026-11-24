@@ -7,8 +7,16 @@ local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
 local function validCount(value)
-	return type(value) == "number" and value > 0 and value == math.floor(value)
+	return finiteNumber(value) and value > 0 and value == math.floor(value)
+end
+local function finitePosition(part)
+	if not part or not part:IsA("BasePart") then return false end
+	local position = part.Position
+	return finiteNumber(position.X) and finiteNumber(position.Y) and finiteNumber(position.Z)
 end
 local function validMaterials(materials)
 	if type(materials) ~= "table" then return false end
@@ -20,8 +28,12 @@ local function validMaterials(materials)
 	return count > 0
 end
 local function inMatch(player)
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
-	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+	if not state.Active or table.find(MatchState.GetParticipants(), player) == nil then return false end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
 end
 local function nearFacility(player, partName)
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
@@ -32,7 +44,12 @@ local function nearFacility(player, partName)
 	local station = facilities and facilities:FindFirstChild(partName)
 	local character = player.Character
 	local humanoidRoot = character and character:FindFirstChild("HumanoidRootPart")
-	return station and humanoidRoot and (humanoidRoot.Position - station.Position).Magnitude <= 18
+	if not station or not station:IsA("BasePart") or not finitePosition(station)
+		or not humanoidRoot or not finitePosition(humanoidRoot) then
+		return false
+	end
+	local distance = (humanoidRoot.Position - station.Position).Magnitude
+	return finiteNumber(distance) and distance <= 18
 end
 local function getMixableMaterialIds()
 	local allowed = {}
