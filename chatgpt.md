@@ -686,3 +686,10 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Checks each roster rig for a Humanoid, root part, positive `MaxHealth`, `MoveSpeed`, `AttackDamage`, `AttackRange`, and `AttackCooldown` attributes required by `ZombieService`.
 - Checks configured wave entries against supported difficulties and the zombie roster, and checks boss schedule references against the boss config and boss roster. Reports missing schedules and final-boss configuration as warnings.
 - The audit intentionally does not invent combat balance, populate wave schedules, edit templates, or mutate the saved place. Run it in Studio Edit mode after syncing the current source tree. No Studio execution or Play test has been performed.
+
+
+### Match shop asset audit — 2026-11-24 (source authored; Studio execution pending)
+- Added `studio/AuditShopAssets.luau`, a read-only Studio Edit-mode audit of the healing and weapon shop catalogs.
+- Validates integer prices, healing shop references to existing consumable definitions, weapon catalog references to `WeaponRosterConfig`, positive damage/range/fire-rate values, and presence of each configured Tool under `ServerStorage.ChocoChaosWeaponTools`.
+- Reports configured consumables not currently listed in the healing shop. It does not create missing assets or change balance values.
+- No Studio execution, saved-place integration, or Play testing has been performed.
