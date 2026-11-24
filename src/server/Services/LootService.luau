@@ -12,9 +12,23 @@ for _, entry in ipairs(WeaponRoster.Weapons) do weaponStats[entry.Id] = entry en
 local Service = {}
 local resultRemote
 
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+local function validAmount(value)
+	return finiteNumber(value) and value > 0 and value == math.floor(value)
+end
+local function finitePosition(part)
+	if not part or not part:IsA("BasePart") then return false end
+	local p = part.Position
+	return finiteNumber(p.X) and finiteNumber(p.Y) and finiteNumber(p.Z)
+end
 local function inMatch(player)
+	if not player or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
-	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+	if not state.Active or table.find(MatchState.GetParticipants(), player) == nil then return false end
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
 end
 local function findHost(model)
 	return model:FindFirstChild("Foundation", true) or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
@@ -23,12 +37,16 @@ local function chooseEntry(tableConfig)
 	if type(tableConfig) ~= "table" or type(tableConfig.Entries) ~= "table" then return nil end
 	local total = 0
 	for _, entry in ipairs(tableConfig.Entries) do
-		if type(entry) == "table" and type(entry.Weight) == "number" and entry.Weight > 0 then total += entry.Weight end
+		if type(entry) == "table" and finiteNumber(entry.Weight) and entry.Weight > 0 then
+			local nextTotal = total + entry.Weight
+			if not finiteNumber(nextTotal) then return nil end
+			total = nextTotal
+		end
 	end
 	if total <= 0 then return nil end
 	local roll = math.random() * total
 	for _, entry in ipairs(tableConfig.Entries) do
-		if type(entry) == "table" and type(entry.Weight) == "number" and entry.Weight > 0 then
+		if type(entry) == "table" and finiteNumber(entry.Weight) and entry.Weight > 0 then
 			roll -= entry.Weight
 			if roll <= 0 then return entry end
 		end
@@ -40,24 +58,24 @@ local function grant(player, reward)
 	if type(reward) ~= "table" then return false, "Loot reward is invalid" end
 	local rewardType = reward.Type
 	if rewardType == "Resource" then
-		if type(reward.Id) ~= "string" or type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Resource reward is not configured" end
+		if type(reward.Id) ~= "string" or #reward.Id == 0 or #reward.Id > 64 or not validAmount(reward.Amount) then return false, "Resource reward is not configured" end
 		local ok, value = MatchState.AddTeamResource(reward.Id, reward.Amount)
 		return ok, ok and (reward.Id .. " +" .. reward.Amount) or value
 	elseif rewardType == "Chocolate" then
-		if type(reward.Id) ~= "string" or type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Chocolate reward is not configured" end
+		if type(reward.Id) ~= "string" or #reward.Id == 0 or #reward.Id > 64 or not validAmount(reward.Amount) then return false, "Chocolate reward is not configured" end
 		local catalog = ServerStorage:FindFirstChild("ChocoChaosChocolateCatalog")
 		local chocolate = catalog and catalog:FindFirstChild(reward.Id)
 		if not chocolate or not chocolate:IsA("Model") then return false, "Chocolate reward asset is unavailable" end
 		local ok, value = MatchState.AddPlayerChocolate(player, reward.Id, reward.Amount)
 		return ok, ok and (reward.Id .. " +" .. reward.Amount) or value
 	elseif rewardType == "Healing" then
-		if type(reward.HealAmount) ~= "number" or reward.HealAmount <= 0 then return false, "Healing reward is not configured" end
+		if not finiteNumber(reward.HealAmount) or reward.HealAmount <= 0 then return false, "Healing reward is not configured" end
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		if not humanoid or humanoid.Health <= 0 or humanoid.Health >= humanoid.MaxHealth then return false, "Healing is not needed right now" end
 		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + reward.HealAmount)
 		return true, "Healing chocolate used"
 	elseif rewardType == "Consumable" then
-		if type(reward.Id) ~= "string" or type(reward.Amount) ~= "number" or reward.Amount <= 0 or reward.Amount ~= math.floor(reward.Amount) then return false, "Consumable reward is not configured" end
+		if type(reward.Id) ~= "string" or #reward.Id == 0 or #reward.Id > 64 or not validAmount(reward.Amount) then return false, "Consumable reward is not configured" end
 		local ok, value = Consumables.Grant(player, reward.Id, reward.Amount)
 		return ok, ok and (reward.Id .. " +" .. reward.Amount) or value
 	elseif rewardType == "Equipment" then
@@ -72,18 +90,32 @@ local function grant(player, reward)
 		local backpack = player:FindFirstChildOfClass("Backpack")
 		if not template or not template:IsA("Tool") or not backpack then return false, "Weapon reward asset is unavailable" end
 		if backpack:FindFirstChild(template.Name) or (player.Character and player.Character:FindFirstChild(template.Name)) then return false, "You already have this weapon" end
-		local stats = weaponStats[reward.ToolTemplate]
-		if not stats or type(stats.Damage) ~= "number" or type(stats.Range) ~= "number" or type(stats.FireRate) ~= "number" then
+		if not stats or not finiteNumber(stats.Damage) or stats.Damage <= 0
+			or not finiteNumber(stats.Range) or stats.Range <= 0
+			or not finiteNumber(stats.FireRate) or stats.FireRate <= 0 then
 			return false, "Weapon combat stats are unavailable"
 		end
-		local tool = template:Clone()
-		tool:SetAttribute("UnlimitedAmmo", true)
-		tool:SetAttribute("Damage", stats.Damage)
-		tool:SetAttribute("Range", stats.Range)
-		tool:SetAttribute("FireRate", stats.FireRate)
-		tool:SetAttribute("WeaponClass", stats.Class or "Blaster")
-		tool:SetAttribute("WeaponId", reward.ToolTemplate)
-		tool.Parent = backpack
+		local ok, toolOrError = pcall(function()
+			local tool = template:Clone()
+			tool:SetAttribute("UnlimitedAmmo", true)
+			tool:SetAttribute("Damage", stats.Damage)
+			tool:SetAttribute("Range", stats.Range)
+			tool:SetAttribute("FireRate", stats.FireRate)
+			tool:SetAttribute("WeaponClass", type(stats.Class) == "string" and stats.Class or "Blaster")
+			tool:SetAttribute("WeaponId", reward.ToolTemplate)
+			return tool
+		end)
+		if not ok or not toolOrError then
+			warn("[ChocoChaos] Could not prepare loot weapon:", reward.ToolTemplate, toolOrError)
+			return false, "Weapon reward could not be prepared"
+		end
+		local tool = toolOrError
+		local delivered, deliveryError = pcall(function() tool.Parent = backpack end)
+		if not delivered then
+			tool:Destroy()
+			warn("[ChocoChaos] Could not deliver loot weapon:", reward.ToolTemplate, deliveryError)
+			return false, "Weapon reward could not be added to inventory"
+		end
 		return true, "Weapon found: " .. template.Name
 	end
 	return false, "Unknown loot reward type"
@@ -94,13 +126,24 @@ function Service.Search(player, model, tableConfig)
 	if not model or not model:IsA("Model") then return false, "Loot location unavailable" end
 	local host = findHost(model)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if not host or not root or (root.Position - host.Position).Magnitude > 14 then return false, "Move closer to search" end
-	local locationId = tostring(model:GetAttribute("LootLocationId") or ((model.Parent and model.Parent.Name or "Loot") .. ":" .. model.Name))
+	if not host or not root or not finitePosition(root) or not finitePosition(host) then return false, "Loot location unavailable" end
+	local distance = (root.Position - host.Position).Magnitude
+	if not finiteNumber(distance) or distance > 14 then return false, "Move closer to search" end
+	if not model:IsDescendantOf(workspace) then return false, "Loot location unavailable" end
+	local configuredId = model:GetAttribute("LootLocationId")
+	local locationId = configuredId
+	if configuredId == nil then locationId = (model.Parent and model.Parent.Name or "Loot") .. ":" .. model.Name end
+	if type(locationId) ~= "string" or #locationId == 0 or #locationId > 128 then return false, "Loot location is not configured" end
 	if MatchState.HasLootedLocation(locationId) then return false, "This location has already been searched" end
 	local entry = chooseEntry(tableConfig)
 	if not entry then return false, "No loot table configured for this location" end
 	if not MatchState.MarkLootedLocation(locationId) then return false, "This location has already been searched" end
-	local ok, message = grant(player, entry.Reward)
+	local callOk, ok, message = pcall(grant, player, entry.Reward)
+	if not callOk then
+		MatchState.UnmarkLootedLocation(locationId)
+		warn("[ChocoChaos] Loot reward grant failed:", model:GetFullName(), ok)
+		return false, "Loot reward could not be granted"
+	end
 	if not ok then MatchState.UnmarkLootedLocation(locationId); return false, message end
 	return true, message
 end
