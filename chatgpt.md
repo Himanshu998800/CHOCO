@@ -852,3 +852,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Pickup collection rechecks active-match eligibility. Existing slot counts, stack limits, categories, sack behavior and item balance are unchanged.
 - Static source inspection only; no Studio execution, Play/multiplayer tests or saved-place integration performed. Roblox Studio testing remains deferred.
 - Source commits: `f955c57ba372347f18a4e68a573b1127fd783850` and `3a3b39181b8d52c79b4c4eb0e9703f3e81527e01`.
+
+
+## Loot weapon roster lookup fix — 2026-11-24
+
+- Fixed a source bug in `LootService`: weapon rewards now resolve their combat attributes from the existing `WeaponRosterConfig` lookup using the reward's ToolTemplate ID. The previous code referenced an undefined `stats` variable, so valid weapon rewards could never pass the stat check.
+- ToolTemplate IDs are now checked for a non-empty bounded string, and missing roster entries fail closed before any Tool is cloned or delivered.
+- No weapon stats, reward tables, drop weights, prices or balance values were changed.
+- Source commit: `4cc44fc27a893d1e4f41cad17a547b05dd79f583`. Static source inspection only; no Roblox Studio, Play, multiplayer or saved-place tests were run.
