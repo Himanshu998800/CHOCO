@@ -869,3 +869,10 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - This closes a lifecycle edge case where a delayed `TeleportInitFailed` callback could arrive after `PlayerRemoving` and attempt to restore a departed player into the lobby queue, potentially leaving a stale party entry or consuming a queue slot.
 - Existing queue capacity, host selection, countdown, teleport handling and match rules are unchanged.
 - Source commit: `5e3efcdc3f2536ef421f1f9a13ebabf6941df4d6`. Static source inspection only; no Studio, Play, teleport, multiplayer or saved-place tests were run.
+
+
+## Match-state player type guard — 2026-11-24
+
+- Hardened the shared `MatchStateService.validPlayer` predicate to verify `typeof(player) == "Instance"` before calling `IsA("Player")`. Invalid values supplied to player-facing state helpers now fail closed instead of raising an indexing/method error.
+- This protects participant checks and read helpers that share the predicate; connected-player requirements and all match, inventory, currency and progression rules remain unchanged.
+- Source commit: `b7b69b1a514b95b64697e81ec46c42874593af13`. Static source inspection only; no Studio, Play, multiplayer or saved-place tests were run.
