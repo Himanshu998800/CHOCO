@@ -245,6 +245,11 @@ startCountdown = function(queue)
 end
 
 local function addPlayer(queue, player)
+	-- TeleportInitFailed can arrive after PlayerRemoving; never restore a departed
+	-- Player into a lobby queue or consume a party slot with a stale reference.
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
+		return
+	end
 	local existingQueue = queueByPlayer[player]
 	if existingQueue then
 		if existingQueue == queue then
