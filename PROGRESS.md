@@ -767,3 +767,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Restock quantities now use the service's existing positive finite whole-number validator, rejecting NaN, infinity, fractional and non-positive values while preserving numeric-string compatibility through the existing `tonumber` conversion.
 - Existing restock interaction distance, inventory consumption, stock transfer and rollback behavior are unchanged. No recipes, stock limits, prices or economy values were changed.
 - Source commit: `0e3b836e3174727fb3d0b318e513a5e33edb29b4`. Static source inspection only; no Studio, Play, multiplayer, economy or saved-place tests were performed.
+
+
+## Character appearance swap failure safety — 2026-11-24
+
+- Hardened `src/server/Services/CharacterAppearanceService.luau` to reject disconnected players and selected characters that are not owned in the loaded profile.
+- Character template and cloned rig validation now requires a Humanoid and a real BasePart HumanoidRootPart. Clone, pivot, parenting and Character assignment are protected so a failed swap destroys the incomplete clone, leaves the existing character intact, clears the in-progress guard and returns a controlled failure.
+- Existing owned-character selection, template names, appearance flow and character catalog are unchanged. No prices, unlocks or progression values were changed.
+- Source commit: `8693bf59b34b862dc149ea1775c4adecf335ed9c`. Static source inspection only; no Studio, Play, respawn, multiplayer or saved-place tests were performed.
