@@ -120,7 +120,7 @@ end
 function Service.TryConsumeTeamResources(costs)
 	if not state.Active or type(costs) ~= "table" then return false, "Inactive match or invalid costs" end
 	for resource, amount in pairs(costs) do
-		if not validId(resource) or not wholeAmount(amount, true) then return false, "Invalid resource cost" end
+		if not validId(resource) or type(amount) ~= "number" or not wholeAmount(amount, true) then return false, "Invalid resource cost" end
 		local balance = state.TeamResources[resource] or 0
 		if not finiteNumber(balance) or balance < amount then return false, "Insufficient " .. resource end
 	end
