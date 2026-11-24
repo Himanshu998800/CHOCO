@@ -16,15 +16,34 @@ local function validPlayer(player)
 	return player ~= nil and player:IsA("Player") and player.Parent == Players
 end
 
+local function finiteVector3(value)
+	return typeof(value) == "Vector3"
+		and finiteNumber(value.X) and finiteNumber(value.Y) and finiteNumber(value.Z)
+end
+
 local function nearShop(player)
 	if not validPlayer(player) then return false end
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = root and root:FindFirstChild("Town")
 	local lobby = root and root:FindFirstChild("Lobby")
 	local shop = (town and town:FindFirstChild("Character Shop")) or (lobby and lobby:FindFirstChild("Character Shop"))
+	if not shop or not (shop:IsA("Model") or shop:IsA("BasePart")) then return false end
+
 	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local humanoidRoot = character and character:FindFirstChild("HumanoidRootPart")
-	return shop and humanoidRoot and (humanoidRoot.Position - shop:GetPivot().Position).Magnitude <= 40
+	if not humanoid or humanoid.Health <= 0 or not humanoidRoot or not humanoidRoot:IsA("BasePart") then
+		return false
+	end
+
+	local shopPosition
+	local ok = pcall(function()
+		shopPosition = shop:GetPivot().Position
+	end)
+	if not ok or not finiteVector3(shopPosition) or not finiteVector3(humanoidRoot.Position) then
+		return false
+	end
+	return (humanoidRoot.Position - shopPosition).Magnitude <= 40
 end
 local function templateReady(item)
 	if type(item) ~= "table" or type(item.Template) ~= "string"
