@@ -673,3 +673,9 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Hardened shop purchases to require a living active participant and finite, valid shop geometry.
 - Validated item IDs, prices and weapon combat stats; prepared weapon Tools before charging and added a refund path if delivery fails.
 - No balance values changed. Static source review only; Studio/Play testing remains deferred.
+
+
+### Match state economy and inventory validation — 2026-11-24
+- Added finite whole-number checks and overflow-safe counter updates across match cash, team resources, drops, chocolate inventory/stock and crafted defenses.
+- Team resource costs are fully validated before any deduction; player getters safely handle invalid/departed references.
+- No reward, recipe, resource or balance values changed. Source review only; Studio/Play testing remains deferred.
