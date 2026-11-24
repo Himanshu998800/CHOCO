@@ -94,6 +94,29 @@ local function makeWeapon(folder, entry, index)
 	local handleSize = isBlade and Vector3.new(0.55, 0.55, 1.25) or Vector3.new(0.9, 0.9, 1.2)
 	local handle = newPart(tool, "Handle", handleSize, CFrame.new(), DARK, Enum.Material.WoodPlanks, Enum.PartType.Block, false)
 	handle.Massless = false
+
+	-- A consistent attachment gives client presentation a real model-specific origin.
+	-- Offsets follow the generator's local forward axis (-Z); custom Tools keep fallback behavior.
+	local muzzleOffset = -3.8
+	if entry.Class == "Melee" then
+		muzzleOffset = -1.0
+	elseif entry.Id == "GumdropBow" or entry.Id == "CandyBow" then
+		muzzleOffset = -3.5
+	elseif entry.Id == "CocoaScepter" or entry.Id == "FrostWand" then
+		muzzleOffset = -4.2
+	elseif entry.Class == "HeavyEnergy" then
+		muzzleOffset = -5.8
+	elseif entry.Id == "PumpShotgun" or entry.Id == "BarrelShotgun" or entry.Id == "sk12" then
+		muzzleOffset = -4.8
+	elseif entry.Id == "DesertEagle" or entry.Id == "Revolver" or entry.Id == "SemiAutomaticPistol" then
+		muzzleOffset = -2.9
+	elseif entry.Id == "p90" or entry.Id == "ump" or entry.Id == "m416" or entry.Id == "akm" or entry.Id == "minimum" then
+		muzzleOffset = -4.2
+	end
+	local muzzle = Instance.new("Attachment")
+	muzzle.Name = "ChocoMuzzle"
+	muzzle.Position = Vector3.new(0, 0.2, muzzleOffset)
+	muzzle.Parent = handle
 	if entry.Id == "LollipopHammer" then
 		toolPart(tool, handle, "Candy Hammer Shaft", Vector3.new(0.55, 0.55, 3.4), Vector3.new(0, 0, -1.6), GOLD, Enum.Material.Metal)
 		toolPart(tool, handle, "Lollipop Hammer Head", Vector3.new(2.8, 2.8, 2.8), Vector3.new(0, 0, -3.5), accent, Enum.Material.Neon, Enum.PartType.Ball)
