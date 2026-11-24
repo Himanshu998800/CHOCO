@@ -8,6 +8,28 @@ local useLocks = {}
 local boostTokens = {}
 local activeBoosts = {}
 
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function validItemDefinition(definition)
+	if type(definition) ~= "table" then return false end
+	if definition.Kind == "Heal" then
+		return finiteNumber(definition.HealAmount) and definition.HealAmount > 0
+	elseif definition.Kind == "HealOverTime" then
+		return finiteNumber(definition.HealAmount) and definition.HealAmount > 0
+			and finiteNumber(definition.Ticks) and definition.Ticks >= 1
+			and definition.Ticks == math.floor(definition.Ticks)
+			and finiteNumber(definition.Duration) and definition.Duration > 0
+	elseif definition.Kind == "Speed" or definition.Kind == "Jump" or definition.Kind == "Damage" then
+		return finiteNumber(definition.Multiplier) and definition.Multiplier > 1
+			and finiteNumber(definition.Duration) and definition.Duration > 0
+	elseif definition.Kind == "Revive" then
+		return true
+	end
+	return false
+end
+
 local function isActive(player)
 	local state = MatchState.GetState()
 	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
@@ -28,8 +50,9 @@ end
 function Service.Grant(player, itemId, amount)
 	if not isActive(player) then return false, "Player is not in an active match" end
 	if type(itemId) ~= "string" or not Config.Items[itemId] then return false, "Unknown consumable" end
+	if not validItemDefinition(Config.Items[itemId]) then return false, "Consumable effect is not configured" end
 	amount = tonumber(amount)
-	if not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid item amount" end
+	if not finiteNumber(amount) or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid item amount" end
 	local before = countOf(player, itemId)
 	local after = math.min(Config.MaxStack, before + amount)
 	if after == before then return false, "Inventory stack is full" end
@@ -55,8 +78,8 @@ local function restore(player, itemId)
 end
 
 local function applyHeal(player, humanoid, amount)
-	if humanoid.Parent == nil or humanoid.Health <= 0 then return false end
-	if humanoid.Health >= humanoid.MaxHealth then return false end
+	if humanoid.Parent == nil or humanoid.Health <= 0 or not finiteNumber(amount) or amount <= 0 then return false end
+	if not finiteNumber(humanoid.MaxHealth) or humanoid.Health >= humanoid.MaxHealth then return false end
 	humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + amount)
 	return true
 end
@@ -134,7 +157,9 @@ local function reviveNearby(player, targetUserId)
 	local targetRoot = targetCharacter and targetCharacter:FindFirstChild("HumanoidRootPart")
 	if not sourceRoot or not sourceHumanoid or sourceHumanoid.Health <= 0 then return false, "You must be alive to revive a teammate" end
 	if not targetHumanoid or targetHumanoid.Health > 0 or not targetRoot then return false, "That teammate is not eliminated" end
-	if (sourceRoot.Position - targetRoot.Position).Magnitude > 16 then return false, "Move closer to your teammate" end
+	if not finiteNumber(sourceRoot.Position.X) or not finiteNumber(sourceRoot.Position.Y) or not finiteNumber(sourceRoot.Position.Z)
+		or not finiteNumber(targetRoot.Position.X) or not finiteNumber(targetRoot.Position.Y) or not finiteNumber(targetRoot.Position.Z)
+		or (sourceRoot.Position - targetRoot.Position).Magnitude > 16 then return false, "Move closer to your teammate" end
 	local ok, err = pcall(function() target:LoadCharacterAsync() end)
 	if not ok then warn("[CHOCO] Revival failed to load character:", err); return false, "Revival could not complete" end
 	local deadline = os.clock() + 8
@@ -157,6 +182,7 @@ function Service.Use(player, itemId, targetUserId)
 	if type(itemId) ~= "string" or not Config.Items[itemId] then return false, "Unknown consumable" end
 	if useLocks[player] then return false, "Wait a moment before using another item" end
 	local definition = Config.Items[itemId]
+	if not validItemDefinition(definition) then return false, "Consumable effect is not configured" end
 	if countOf(player, itemId) <= 0 then return false, "You do not have this item" end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
