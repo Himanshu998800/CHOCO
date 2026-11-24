@@ -711,3 +711,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Updated `src/client/ChocoChaosWeaponController.client.luau` with a compact four-piece center hit marker and short HIT / DOWN! label. The effect is token-guarded so overlapping hits do not let an older cleanup hide newer feedback.
 - This is presentation-only; server raycasts, match participation checks, tool validation, cooldowns and damage authority remain on the server. No damage values, prices or weapon balance were changed.
 - Source authored and statically inspected; not synced into Roblox Studio, visually inspected or Play-tested. The saved `.rbxl` remains unchanged.
+
+
+## Weapon muzzle presentation — 2026-11-24
+
+- Updated `studio/GenerateWeaponDefenseTemplates.luau` to add a `ChocoMuzzle` Attachment to generated weapon Handles, with offsets selected by the existing candy-weapon archetype (melee, bows, wands, heavy fantasy launchers, shotguns, pistols and compact blasters).
+- Updated `src/client/ChocoChaosWeaponController.client.luau` so the local firing flash and candy trail begin at that attachment rather than a generic point on the Handle. Custom Tools without the attachment retain the previous fallback origin; melee slash presentation is unchanged.
+- This improves alignment between each generated model's visible emitter and its cosmetic shot effects. It does not change server raycasts, damage, weapon stats, prices or hit authority.
+- Source authored and statically checked for attachment creation, client consumption and fallback. The Studio generator has not been run, models have not been visually inspected, and no Play tests or saved-place changes have been made.
