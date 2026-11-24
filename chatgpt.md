@@ -895,3 +895,12 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Updated `ChocolateProductionService.TryCustomerPurchase` to use the batch payout instead of crediting players one at a time. If validation fails, the consumed chocolate stock is restored and no participant receives a partial payout.
 - Existing sale prices, party payout percentages, match-cash rules and stock quantities are unchanged. This does not award permanent Choco Coins.
 - Source commits: `afafa72952c32ed56bb90082cd6215d2de454f05` and `de0c3bc3475154d03a1e9205a68fa2ea23307051`. Static source inspection only; no Studio, Play, multiplayer or live-service tests and no saved-place integration were performed.
+
+
+## NPC shopper path and rig input hardening — 2026-11-24
+
+- Hardened `src/server/Services/NPCShopperService.luau` to validate finite spawn/checkout positions and require actual BasePart waypoints before pathfinding or spawning a customer.
+- Path creation, path computation and MoveTo calls now fail closed when Roblox rejects the operation. Waypoint positions and the customer's root position are checked for finite Vector3 components before movement.
+- Customer rig setup now verifies the HumanoidRootPart type and normalizes invalid/non-positive/extreme rig-scale attributes to the existing neutral scale. Customer interval, maximum active count and template name are validated before the spawn loop starts.
+- Existing customer pacing, path timeout, sale flow, payout rules, spawn interval and active-customer limit are unchanged. No customer template or gameplay balance values were invented.
+- Source commit: `9becce6e825ab8eec44c23de74e772de0f1d45a6`. Static source inspection only; no Studio, Play, multiplayer, pathfinding or saved-place tests were performed.
