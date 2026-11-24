@@ -824,3 +824,12 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Weapon rewards validate finite positive combat stats and protect Tool preparation/delivery with failure handling. Reward-grant exceptions release the location's looted marker and log the error rather than leaving the chest permanently consumed.
 - Existing loot tables, weights, reward values and balance were not changed. Source commit: `52bb0f08`.
 - Source-level inspection only. Roblox Studio, Play/multiplayer tests and saved-place integration remain deferred until requested.
+
+
+### Match lifecycle input validation — 2026-11-24
+
+- Hardened `src/server/Services/MatchStateService.luau` so participant-only operations require a real Player still parented to Players.
+- Match phase updates now require an active match, the supported Day/Night phases, and a finite whole-number day within the configured maximum. Blood Moon and Boss Night flags are only accepted during Night.
+- Teleport initialization now rejects invalid/departed Player references and malformed supplied MatchId values rather than coercing arbitrary data into a session identifier.
+- Existing match schedules, difficulty/mode choices, economy and balance values were not changed. Static source inspection only; no Studio/Play/multiplayer tests or saved-place integration were performed.
+- Source commit: `b4db6d2cdf9cb2ff7e8fa065e151755a2388f9d0`.
