@@ -763,3 +763,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Immediately before applying damage, the service rechecks that the target is still inside the active-zombie folder, the turret is still inside the town defense folder, and the match remains active.
 - Existing target selection, line-of-sight raycast, turret recipes, ammo-box cost, damage values and firing cadence are unchanged.
 - Static source checks confirm finite-stat validation, whole-number ammo checks, target/turret membership rechecks and non-negative ammo decrement. No Studio execution, Play test or saved-place integration has been performed.
+
+
+## Latest source update — DefenseService input hardening
+- `DefenseService.luau` now validates finite numeric values and finite Vector3 components before placement-zone and proximity calculations, rejecting NaN/infinite coordinates or distances.
+- Resource cost entries must be finite nonnegative whole numbers. Placement MaxHealth and repair costs/health values must be finite and valid; invalid or nonpositive defense health cannot be repaired.
+- Turret ammo rule validation also rejects non-finite values. Existing configured balance values and gameplay costs were not changed.
+- Commit: `3de636bc13fb72a323c14d6f7e3dc9518031a2ae`.
+- Validation performed: source-level review only. No Roblox Studio execution, Play tests, multiplayer tests, or saved-place integration were performed, per owner instruction.
