@@ -55,6 +55,65 @@ local function revealZombie(model)
 	Debris:AddItem(highlight, 0.75)
 end
 
+local function makeChocolateDeathBurst(model)
+	local root = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local palette = {
+		Color3.fromRGB(78, 42, 34),
+		Color3.fromRGB(142, 83, 55),
+		Color3.fromRGB(221, 157, 91),
+		Color3.fromRGB(255, 222, 164),
+	}
+	for index = 1, 10 do
+		local angle = (math.pi * 2 * index) / 10
+		local direction = Vector3.new(math.cos(angle), 0.45 + (index % 3) * 0.12, math.sin(angle)).Unit
+		local crumb = Instance.new("Part")
+		crumb.Name = "ChocoDeathSprinkle"
+		crumb.Shape = index % 3 == 0 and Enum.PartType.Ball or Enum.PartType.Block
+		crumb.Size = Vector3.new(0.22, 0.22, 0.22) * (index % 2 == 0 and 1.35 or 1)
+		crumb.Material = Enum.Material.SmoothPlastic
+		crumb.Color = palette[((index - 1) % #palette) + 1]
+		crumb.Anchored = true
+		crumb.CanCollide = false
+		crumb.CanTouch = false
+		crumb.CanQuery = false
+		crumb.CFrame = CFrame.new(root.Position + Vector3.new(0, 1.1, 0))
+		crumb.Parent = workspace
+		local distance = 2.2 + (index % 3) * 0.65
+		local target = crumb.Position + direction * distance + Vector3.new(0, 0.7, 0)
+		TweenService:Create(crumb, TweenInfo.new(0.58, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = target,
+			Size = Vector3.new(0.04, 0.04, 0.04),
+			Transparency = 1,
+		}):Play()
+		Debris:AddItem(crumb, 0.7)
+	end
+	local flash = Instance.new("Highlight")
+	flash.Name = "ChocoDeathHighlight"
+	flash.Adornee = model
+	flash.FillColor = Color3.fromRGB(255, 214, 147)
+	flash.OutlineColor = Color3.fromRGB(116, 65, 46)
+	flash.FillTransparency = 0.35
+	flash.OutlineTransparency = 0.18
+	flash.DepthMode = Enum.HighlightDepthMode.Occluded
+	flash.Parent = model
+	TweenService:Create(flash, TweenInfo.new(0.62, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		FillTransparency = 1,
+		OutlineTransparency = 1,
+	}):Play()
+	Debris:AddItem(flash, 0.7)
+	task.delay(0.72, function()
+		if not model.Parent then return end
+		for _, item in ipairs(model:GetDescendants()) do
+			if item:IsA("BasePart") then
+				TweenService:Create(item, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					LocalTransparencyModifier = 1,
+				}):Play()
+			end
+		end
+	end)
+end
+
 local function makeHitFlash(model)
 	local flash = Instance.new("Highlight")
 	flash.Name = "ChocoZombieHitFlash"
@@ -192,6 +251,7 @@ local function attachZombie(model)
 		state.DeathStarted = os.clock()
 		state.ActionUntil = 0
 		stopLocomotion(state)
+		makeChocolateDeathBurst(model)
 		local death = state.Tracks.Death
 		if death then
 			death:Play(Config.Playback.FadeTime)
