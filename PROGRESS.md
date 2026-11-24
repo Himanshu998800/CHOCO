@@ -599,3 +599,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Updated `src/client/ChocoChaosWeaponController.client.luau` so the local firing flash and candy trail begin at that attachment rather than a generic point on the Handle. Custom Tools without the attachment retain the previous fallback origin; melee slash presentation is unchanged.
 - This improves alignment between each generated model's visible emitter and its cosmetic shot effects. It does not change server raycasts, damage, weapon stats, prices or hit authority.
 - Source authored and statically checked for attachment creation, client consumption and fallback. The Studio generator has not been run, models have not been visually inspected, and no Play tests or saved-place changes have been made.
+
+
+## Weapon muzzle burst polish — 2026-11-24
+
+- Extended `src/client/ChocoChaosWeaponController.client.luau` with a short-lived candy-spark burst at the generated `ChocoMuzzle` attachment after the existing muzzle flash.
+- Burst count and spread vary by abstract weapon class: heavier bursts for HeavyEnergy, brighter multi-bead bursts for Magic/Energy, and smaller bursts for standard blasters. Melee keeps its existing slash effect without the muzzle burst.
+- Spark parts are cosmetic, anchored, non-collidable, non-touchable, non-queryable, shadow-free and automatically cleaned with Debris. They do not affect raycasts, damage or server hit confirmation.
+- Source-level checks confirm the burst helper, muzzle origin, class profiles and cleanup call. Roblox Studio visual inspection, generator execution, saved-place integration and Play testing remain pending.
