@@ -8,14 +8,30 @@ local store = DataStoreService:GetDataStore(Config.Data.ProfileStoreName)
 local profiles, saving = {}, {}
 local closing = false
 
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function nonNegativeWhole(value)
+	value = tonumber(value)
+	if not finiteNumber(value) or value < 0 then return 0 end
+	return math.floor(value)
+end
+
 local function normalize(raw)
 	raw = type(raw) == "table" and raw or {}
 	local data = type(raw.Data) == "table" and raw.Data or raw
 	local characters = {}
 	for _, id in ipairs(type(data.PurchasedCharacters) == "table" and data.PurchasedCharacters or {}) do
-		if type(id) == "string" and Config.ApprovedCharacters[id] then table.insert(characters, id) end
+		if type(id) == "string" and Config.ApprovedCharacters[id] and not table.find(characters, id) then
+			table.insert(characters, id)
+		end
 	end
-	return {ChocoCoins = math.max(0, math.floor(tonumber(data.ChocoCoins) or 0)), BestDaysSurvived = math.max(0, math.floor(tonumber(data.BestDaysSurvived) or 0)), PurchasedCharacters = characters}
+	return {
+		ChocoCoins = nonNegativeWhole(data.ChocoCoins),
+		BestDaysSurvived = nonNegativeWhole(data.BestDaysSurvived),
+		PurchasedCharacters = characters,
+	}
 end
 
 local function ownsSession(meta)
@@ -30,7 +46,8 @@ local function load(player)
 			return store:UpdateAsync(key, function(old)
 				old = type(old) == "table" and old or {}
 				local meta = type(old.Meta) == "table" and old.Meta or {}
-				local expired = (tonumber(meta.SessionExpiresAt) or 0) <= now
+				local expiresAt = tonumber(meta.SessionExpiresAt)
+				local expired = not finiteNumber(expiresAt) or expiresAt <= now
 				if meta.SessionJobId and meta.SessionJobId ~= game.JobId and not expired then return nil end
 				acquired = true
 				return {SchemaVersion = Config.Data.ProfileSchemaVersion, Data = normalize(old), Meta = {SessionJobId = game.JobId, SessionExpiresAt = now + Config.Data.SessionLockSeconds}}
@@ -74,7 +91,7 @@ function Service.GetProfile(player) return profiles[player] end
 function Service.RecordDaysSurvived(player, day)
 	local profile = profiles[player]
 	day = tonumber(day)
-	if not profile or not day or day < 1 or day ~= math.floor(day) then return false, "Profile unavailable or invalid day" end
+	if not profile or not finiteNumber(day) or day < 1 or day ~= math.floor(day) then return false, "Profile unavailable or invalid day" end
 	if day > profile.BestDaysSurvived then
 		profile.BestDaysSurvived = day
 		player:SetAttribute("BestDaysSurvived", day)
@@ -85,15 +102,17 @@ end
 function Service.GetChocoCoins(player) local p = profiles[player]; return p and p.ChocoCoins end
 function Service.AddChocoCoins(player, amount, recordEarned)
 	local p = profiles[player]; amount = tonumber(amount)
-	if not p or not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid award or profile not loaded" end
-	p.ChocoCoins += amount
+	if not p or not finiteNumber(amount) or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid award or profile not loaded" end
+	local newBalance = p.ChocoCoins + amount
+	if not finiteNumber(newBalance) or newBalance ~= math.floor(newBalance) then return false, "Choco Coin balance limit reached" end
+	p.ChocoCoins = newBalance
 	player:SetAttribute("ChocoCoins", p.ChocoCoins)
 	if recordEarned ~= false then task.spawn(Stats.RecordChocoCoinsEarned, player, amount) end
 	return true, p.ChocoCoins
 end
 function Service.TrySpendChocoCoins(player, amount)
 	local p = profiles[player]; amount = tonumber(amount)
-	if not p or not amount or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid amount or profile not loaded" end
+	if not p or not finiteNumber(amount) or amount <= 0 or amount ~= math.floor(amount) then return false, "Invalid amount or profile not loaded" end
 	if p.ChocoCoins < amount then return false, "Not enough Choco Coins" end
 	p.ChocoCoins -= amount
 	player:SetAttribute("ChocoCoins", p.ChocoCoins)
