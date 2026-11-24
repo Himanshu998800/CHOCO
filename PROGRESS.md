@@ -458,3 +458,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Made profile lifetime-stat rendering nil-safe, highlighted the selected queue difficulty, colour-coded queue states, clarified unavailable shop items, and added clearer purchase-result feedback.
 - Match HUD now uses phase colours for day/night/boss events and adjusts card sizing on smaller screens.
 - Static source checks only. Roblox Studio Play testing, remote invocation checks, mobile touch tests, and saved-place application remain pending; no guarantee of live behavior is claimed.
+
+
+### Daily Choco Coin wheel — 2026-11-24 (source update; Studio application pending)
+- Replaced temporary cosmetic rewards with six persistent Choco Coin rewards: 1, 5, 10, 25, 50 and 100.
+- Integer weights total 10,000: 1 coin 70%, 5 coins 27%, 10 coins 2.5%, 25 coins 0.4%, 50 coins 0.09%, 100 coins 0.01%.
+- Rewards above 5 coins have a 3% combined chance; 100 coins is a 1-in-10,000 outcome per free spin.
+- DailySpinService now grants coins through PlayerDataService.AddChocoCoins, updating the loaded profile and wallet attribute for normal autosave/persist-on-leave behavior.
+- The lobby wheel displays the six amounts and publishes the odds. It remains one free spin per 24 hours; there are no paid spins.
+- Source checks only; no Roblox Studio runtime, MemoryStore, DataStore or saved-place test has been performed.

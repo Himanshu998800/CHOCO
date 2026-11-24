@@ -904,7 +904,7 @@ openPage = function(name)
 	end
 	if name == "DailySpin" then
 		showPage(name, "CHOCOLATE PRIZE WHEEL")
-		addParagraph("One free spin every 24 hours. The wheel awards one of the rewards shown below. No coins are spent and there are no paid spins.", 72)
+		addParagraph("One free spin every 24 hours. Odds: 1 coin 70%, 5 coins 27%, 10 coins 2.5%, 25 coins 0.4%, 50 coins 0.09%, and 100 coins 0.01%. Rewards above 5 coins have only a 3% combined chance. Spins are free.", 88)
 
 		local wheelCard = Instance.new("Frame")
 		wheelCard.Size = UDim2.new(1, -4, 0, 244)
@@ -930,9 +930,11 @@ openPage = function(name)
 		wheel.BackgroundTransparency = 1
 		wheel.ZIndex = 3
 
-		local rewardNames = {}
-		for _, reward in ipairs(DailySpinConfig.Rewards) do table.insert(rewardNames, reward.Name) end
-		local rewardSummary = text(wheelCard, table.concat(rewardNames, "  •  "), 9, COLORS.Muted, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
+		local rewardAmounts = {}
+		for _, reward in ipairs(DailySpinConfig.Rewards) do
+			table.insert(rewardAmounts, tostring(reward.Amount))
+		end
+		local rewardSummary = text(wheelCard, table.concat(rewardAmounts, "  •  ") .. " CHOCO COINS", 9, COLORS.Muted, Enum.Font.GothamBlack, Enum.TextXAlignment.Center)
 		rewardSummary.AnchorPoint = Vector2.new(0.5, 1)
 		rewardSummary.Position = UDim2.new(0.5, 0, 1, -5)
 		rewardSummary.Size = UDim2.new(1, -16, 0, 24)

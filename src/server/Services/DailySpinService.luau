@@ -1,10 +1,10 @@
 local MemoryStoreService = game:GetService("MemoryStoreService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
 
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.DailySpinConfig)
+local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 local cooldowns
@@ -17,7 +17,6 @@ else
 	warn("[ChocoChaos] Daily Spin cooldown storage could not be opened:", memoryStoreResult)
 end
 
-local activeRewards = {}
 local wheelBusy = false
 local wheelAngleDegrees = 0
 local function nearPavilion(player)
@@ -29,32 +28,21 @@ local function nearPavilion(player)
 	return pavilion and humanoidRoot and (humanoidRoot.Position - pavilion:GetPivot().Position).Magnitude <= 40
 end
 
-local function applyHighlight(character, reward)
-	if not character or not character.Parent or not reward then return end
-	local old = character:FindFirstChild("ChocoDailyRewardGlow")
-	if old then old:Destroy() end
-
-	local highlight = Instance.new("Highlight")
-	highlight.Name = "ChocoDailyRewardGlow"
-	highlight.Adornee = character
-	highlight.FillColor = reward.Color
-	highlight.FillTransparency = 0.94
-	highlight.OutlineColor = reward.Color
-	highlight.OutlineTransparency = 0.12
-	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
-	highlight.Parent = character
-end
-
-local function setReward(player, reward)
-	if type(reward) ~= "table" or reward.Type ~= "Cosmetic" or typeof(reward.Color) ~= "Color3" then
+local function grantReward(player, reward)
+	if type(reward) ~= "table" or reward.Type ~= "Coins" then
 		return false, "This daily reward is not configured"
 	end
-	activeRewards[player] = reward
-	player:SetAttribute("DailyCosmeticId", reward.Id)
-	player:SetAttribute("DailyCosmeticName", reward.Name)
-	player:SetAttribute("DailyCosmeticColor", reward.Color)
-	applyHighlight(player.Character, reward)
-	return true, "You won " .. reward.Name .. "! The lobby cosmetic lasts for this server session."
+
+	local amount = tonumber(reward.Amount)
+	if not amount or amount < 1 or amount ~= math.floor(amount) then
+		return false, "This coin reward has an invalid amount"
+	end
+
+	-- AddChocoCoins updates the loaded profile and wallet attribute. The normal
+	-- PlayerDataService autosave/leave-save persists the awarded balance.
+	local added, balanceOrMessage = Data.AddChocoCoins(player, amount)
+	if not added then return false, balanceOrMessage end
+	return true, string.format("You won %d Choco Coins! Your balance is %d.", amount, balanceOrMessage)
 end
 
 local function status(userId)
@@ -161,7 +149,7 @@ function Service.Spin(player)
 		return false, current and ("Next free spin in " .. tostring(current.RemainingSeconds) .. " seconds.") or "Daily Spin unavailable"
 	end
 
-	local granted, message = setReward(player, reward)
+	local granted, message = grantReward(player, reward)
 	if not granted then
 		pcall(function()
 			cooldowns:UpdateAsync(key, function(old)
@@ -191,18 +179,6 @@ function Service.Init()
 	end
 	bind("GetDailySpinStatus", Service.GetStatus)
 	bind("SpinDailyReward", Service.Spin)
-
-	local function watch(player)
-		player.CharacterAdded:Connect(function(character)
-			local reward = activeRewards[player]
-			if reward then task.defer(applyHighlight, character, reward) end
-		end)
-	end
-	Players.PlayerAdded:Connect(watch)
-	for _, player in ipairs(Players:GetPlayers()) do watch(player) end
-	Players.PlayerRemoving:Connect(function(player)
-		activeRewards[player] = nil
-	end)
 end
 
 return Service
