@@ -582,3 +582,12 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Cosmetic raycasts exclude the local character/tool and do not apply damage, change targets, or replace the server-authoritative `FireWeapon` raycast. Server combat validation remains unchanged.
 - Effects are anchored, non-collidable, non-touchable, non-queryable, shadow-free and cleaned up with Debris. Range is clamped for visual work only.
 - Source authored and statically inspected; not synced into Studio, visually inspected, or Play-tested. The saved `.rbxl` remains unchanged.
+
+
+### Server-confirmed weapon hit feedback — 2026-11-24
+
+- Updated `src/server/Services/CombatService.luau` to create/use the `WeaponHitConfirmed` RemoteEvent and notify only the player whose server-validated hit damaged a living zombie.
+- Feedback includes a defeated flag derived after server damage is applied; clients cannot award themselves hit/defeat confirmations.
+- Updated `src/client/ChocoChaosWeaponController.client.luau` with a compact four-piece center hit marker and short HIT / DOWN! label. The effect is token-guarded so overlapping hits do not let an older cleanup hide newer feedback.
+- This is presentation-only; server raycasts, match participation checks, tool validation, cooldowns and damage authority remain on the server. No damage values, prices or weapon balance were changed.
+- Source authored and statically inspected; not synced into Roblox Studio, visually inspected or Play-tested. The saved `.rbxl` remains unchanged.
