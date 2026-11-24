@@ -51,7 +51,23 @@ local function publishSack(player)
 	if changed then changed:FireClient(player, state) end
 end
 
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function finiteVector3(value)
+	return typeof(value) == "Vector3"
+		and finiteNumber(value.X) and finiteNumber(value.Y) and finiteNumber(value.Z)
+end
+
+local function validAmount(value)
+	local amount = tonumber(value)
+	if not finiteNumber(amount) or amount < 1 or amount ~= math.floor(amount) then return nil end
+	return amount
+end
+
 local function active(player)
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
 	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
 end
@@ -95,8 +111,8 @@ function Service.AddItem(player, id, name, category, amount)
 	if type(id) ~= "string" or #id < 1 or #id > 48 or type(category) ~= "string" or not Config.StackableCategories[category] then
 		return false, "Only zombie, wood and metal items fit these slots"
 	end
-	amount = tonumber(amount)
-	if not amount or amount < 1 or amount ~= math.floor(amount) then return false, "Invalid amount" end
+	amount = validAmount(amount)
+	if not amount or amount > Config.SlotCount * Config.StackLimit then return false, "Invalid amount" end
 	local slots = inventory(player)
 	local capacity = 0
 	for i = 1, Config.SlotCount do
@@ -134,8 +150,8 @@ end
 function Service.RemoveItem(player, id, amount)
 	if not active(player) then return false, "Not in an active match" end
 	if type(id) ~= "string" then return false, "Invalid item id" end
-	amount = tonumber(amount)
-	if not amount or amount < 1 or amount ~= math.floor(amount) then return false, "Invalid amount" end
+	amount = validAmount(amount)
+	if not amount or amount > Config.SlotCount * Config.StackLimit then return false, "Invalid amount" end
 	local slots = inventory(player)
 	local available = 0
 	for i = 1, Config.SlotCount do
@@ -161,7 +177,7 @@ end
 function Service.SelectSlot(player, index)
 	if not active(player) then return false, "Not in an active match" end
 	index = tonumber(index)
-	if not index or index ~= math.floor(index) or index < 1 or index > Config.SlotCount then return false, "Invalid slot" end
+	if not finiteNumber(index) or index ~= math.floor(index) or index < 1 or index > Config.SlotCount then return false, "Invalid slot" end
 	selected[player.UserId] = index
 	publish(player)
 	return true, snapshot(player)
@@ -174,11 +190,22 @@ function Service.DropItem(player, index, amount)
 		return false, "Invalid drop request"
 	end
 	local slot = inventory(player)[index]
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if not slot or not root or amount > slot.Amount then return false, "Selected slot does not contain that amount" end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not slot or not humanoid or humanoid.Health <= 0 or not root or not root:IsA("BasePart") or amount > slot.Amount then
+		return false, "Selected slot does not contain that amount or your character is unavailable"
+	end
+	if not finiteVector3(root.Position) or not finiteVector3(root.CFrame.LookVector)
+		or not finiteNumber(Config.DropDistance) or Config.DropDistance <= 0 then
+		return false, "Drop position is unavailable"
+	end
+	local dropPosition = root.Position + root.CFrame.LookVector * Config.DropDistance + Vector3.new(0, 2, 0)
+	if not finiteVector3(dropPosition) then return false, "Drop position is unavailable" end
 	local pickup = Instance.new("Part")
 	pickup.Name, pickup.Shape, pickup.Size = "ChocoCarryPickup", Enum.PartType.Ball, Vector3.new(1.4, 1.4, 1.4)
-	pickup.Anchored, pickup.Position = false, root.Position + root.CFrame.LookVector * Config.DropDistance + Vector3.new(0, 2, 0)
+	pickup.CanCollide, pickup.CanTouch, pickup.CanQuery = true, true, true
+	pickup.Anchored, pickup.Position = false, dropPosition
 	pickup.Color = slot.Category == "Wood" and Color3.fromRGB(156, 105, 65) or slot.Category == "Metal" and Color3.fromRGB(164, 177, 184) or Color3.fromRGB(105, 173, 93)
 	pickup:SetAttribute("CarryItemId", slot.Id)
 	pickup:SetAttribute("CarryItemName", slot.Name)
@@ -191,6 +218,7 @@ function Service.DropItem(player, index, amount)
 	local claimed = false
 	prompt.Triggered:Connect(function(other)
 		if claimed then return end
+		if not active(other) then return end
 		local ok = Service.AddItem(other, slot.Id, slot.Name, slot.Category, amount)
 		if ok then claimed = true; pickup:Destroy() end
 	end)
