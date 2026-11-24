@@ -87,6 +87,35 @@ function Service.AddMatchCash(player, amount)
 	player:SetAttribute("MatchCash", state.MatchCash[player.UserId])
 	return true, state.MatchCash[player.UserId]
 end
+function Service.AddMatchCashToParticipants(players, amount)
+	if not state.Active or type(players) ~= "table" or #players == 0 then
+		return false, "No active match participants"
+	end
+	amount = wholeAmount(amount, false)
+	if not amount then return false, "Invalid sale payout" end
+
+	local updates = {}
+	local seen = {}
+	for _, player in ipairs(players) do
+		if not isParticipant(player) or seen[player.UserId] then
+			return false, "A sale participant is no longer active"
+		end
+		seen[player.UserId] = true
+		local total = safeTotal(state.MatchCash[player.UserId] or 0, amount)
+		if not total then return false, "Match cash limit reached" end
+		table.insert(updates, {Player = player, Balance = total})
+	end
+
+	-- Validate every recipient before changing any wallet, so one malformed or
+	-- overflowing balance cannot leave a party with a partially paid sale.
+	for _, update in ipairs(updates) do
+		local player = update.Player
+		state.MatchCash[player.UserId] = update.Balance
+		player:SetAttribute("MatchCash", update.Balance)
+	end
+	return true
+end
+
 function Service.RecordDaySurvived(player, day)
 	if not isParticipant(player) then return false, "Not in an active match" end
 	day = wholeAmount(day, false)
