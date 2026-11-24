@@ -1021,3 +1021,10 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Hardened the shared `MatchStateService.validPlayer` predicate to verify `typeof(player) == "Instance"` before calling `IsA("Player")`. Invalid values supplied to player-facing state helpers now fail closed instead of raising an indexing/method error.
 - This protects participant checks and read helpers that share the predicate; connected-player requirements and all match, inventory, currency and progression rules remain unchanged.
 - Source commit: `b7b69b1a514b95b64697e81ec46c42874593af13`. Static source inspection only; no Studio, Play, multiplayer or saved-place tests were run.
+
+
+## Defense remote model argument guard — 2026-11-24
+
+- Hardened `DefenseService.validModel` to verify a supplied defense reference is an actual Roblox Instance and a Model before checking its parent. Invalid client-supplied values now fail closed instead of raising an `IsA` method error in move, repair and turret-loading request paths.
+- Valid placed defenses still must belong to the active town Defenses container; ownership, placement zones, crafting costs, repair costs, turret ammunition and all gameplay values are unchanged.
+- Source commit: `55ad1dee8cb36fb87d1077c85313725444a10a48`. Static source inspection only; no Studio, Play, defense interaction, multiplayer or saved-place tests were run.
