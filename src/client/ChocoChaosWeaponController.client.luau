@@ -128,6 +128,9 @@ end
 local function showWeaponEffect(tool, state)
 	local handle = tool:FindFirstChild("Handle")
 	if not handle or not handle:IsA("BasePart") then return end
+	local muzzle = handle:FindFirstChild("ChocoMuzzle")
+	local muzzleFrame = muzzle and muzzle:IsA("Attachment") and muzzle.WorldCFrame
+		or handle.CFrame * CFrame.new(0, 0.12, -3.4)
 	local effect = Instance.new("Part")
 	effect.Name = state.Class == "Melee" and "ChocoCandySlash" or "ChocoWeaponFlash"
 	effect.Anchored = true
@@ -148,7 +151,7 @@ local function showWeaponEffect(tool, state)
 	else
 		effect.Shape = Enum.PartType.Ball
 		effect.Size = Vector3.new(0.42, 0.42, 0.42)
-		effect.CFrame = handle.CFrame * CFrame.new(0, 0.12, -3.4)
+		effect.CFrame = muzzleFrame
 	end
 	effect.Parent = workspace
 	local light = Instance.new("PointLight")
@@ -169,7 +172,9 @@ local function showCandyTrail(tool, direction, state)
 	local handle = tool:FindFirstChild("Handle")
 	if not handle or not handle:IsA("BasePart") then return end
 
-	local origin = handle.Position + handle.CFrame.LookVector * math.max(0.7, handle.Size.Z * 0.5)
+	local muzzle = handle:FindFirstChild("ChocoMuzzle")
+	local origin = muzzle and muzzle:IsA("Attachment") and muzzle.WorldPosition
+		or (handle.Position + handle.CFrame.LookVector * math.max(0.7, handle.Size.Z * 0.5))
 	local range = math.clamp(tonumber(tool:GetAttribute("Range")) or 120, 8, 500)
 	local character = player.Character
 	local params = RaycastParams.new()
