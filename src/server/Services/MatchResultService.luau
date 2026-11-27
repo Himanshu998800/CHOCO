@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
 local MatchState = require(script.Parent.MatchStateService)
@@ -66,10 +67,13 @@ function Service.ReturnToLobby(player)
 		return false, "Please wait before trying again"
 	end
 	requestTimes[userId] = now
-	local pending = {PlaceId = placeId}
+	local requestId = HttpService:GenerateGUID(false)
+	local options = Instance.new("TeleportOptions")
+	options:SetTeleportData({Schema = "CHOCO_RETURN_V1", RequestId = requestId})
+	local pending = {PlaceId = placeId, RequestId = requestId}
 	returningPlayers[player] = pending
 	local ok, err = pcall(function()
-		TeleportService:TeleportAsync(placeId, {player})
+		TeleportService:TeleportAsync(placeId, {player}, options)
 	end)
 	if not ok then
 		returningPlayers[player] = nil
@@ -106,9 +110,15 @@ function Service.Init()
 	if not returnFailedRemote then returnFailedRemote = Instance.new("RemoteEvent") end
 	returnFailedRemote.Name, returnFailedRemote.Parent = "ReturnToLobbyFailed", remotes
 
-	TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId)
+	TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId, teleportOptions)
 		local pending = returningPlayers[player]
-		if not pending or pending.PlaceId ~= placeId then return end
+		if not pending or pending.PlaceId ~= placeId or not teleportOptions then return end
+		local dataOk, teleportData = pcall(function() return teleportOptions:GetTeleportData() end)
+		if not dataOk or type(teleportData) ~= "table" or teleportData.RequestId ~= pending.RequestId then
+			-- A late failure from an earlier return request must not reset the
+			-- retry state for a newer request to the same lobby PlaceId.
+			return
+		end
 		returningPlayers[player] = nil
 		requestTimes[player.UserId] = nil
 		warn("[ChocoChaos] Return-to-lobby teleport initialization failed:", player.UserId, result, message)
