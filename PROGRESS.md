@@ -1388,3 +1388,9 @@ The requirements above are now recorded as the project's completion and security
 
 - Updated the `PlayerDataService.load` wrapper so an unexpected exception from profile acquisition sets `ProfileLoadFailed=true` while the player is still connected. Previously this exceptional path logged and returned without publishing a terminal status, leaving match-result settlement to poll for its full 45-second timeout.
 - Normal retry exhaustion and successful profile loading behavior are unchanged. Static source review only; DataStore failure and match-settlement behavior still need runtime verification.
+
+## Loot weapon rejoin ownership consistency — 2026-11-27
+
+- Found that a weapon granted from a loot reward was placed in the Backpack but was not registered in `MatchStateService`. The same-server rejoin/respawn restoration path therefore restored shop-purchased weapons but silently omitted loot-granted weapons.
+- Loot weapon grants now reject duplicate match ownership, register the weapon ID before delivery, and roll back that registration if Backpack delivery fails. This aligns loot rewards with the existing match-only weapon restoration contract.
+- Loot balance approval and empty reward tables remain unchanged. Static source inspection only; no loot, inventory, respawn, rejoin, Studio, or multiplayer test was run.
