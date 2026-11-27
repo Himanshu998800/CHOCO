@@ -304,10 +304,9 @@ function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlaye
 		or departedPlayer.UserId ~= userId then
 		return false
 	end
-	-- The local deadline was already stamped synchronously by PlayerRemoving.
-	-- Do not recompute it here: this persistence task may run after a newer
-	-- same-user reconnect/disconnect cycle has already updated local state.
-	local emptyAt = locallyEmptySince[matchId]
+	-- The local deadline is stamped synchronously by PlayerRemoving. Read
+	-- the latest value inside the atomic callback: concurrent disconnect tasks
+	-- may reach MemoryStore in a different order from the actual departures.
 	local lastError
 	for attempt = 1, 3 do
 		local ok, updateResult = pcall(function()
@@ -330,7 +329,12 @@ function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlaye
 					if id ~= userId then table.insert(active, id) end
 				end
 				old.ActiveUserIds = active
-				if #active == 0 then old.EmptySince = emptyAt or os.time() else old.EmptySince = nil end
+				if #active == 0 then
+					local currentEmptyAt = locallyEmptySince[matchId]
+					old.EmptySince = finiteNumber(currentEmptyAt) and currentEmptyAt or os.time()
+				else
+					old.EmptySince = nil
+				end
 				old.LastSeen = os.time()
 				return old
 			end, SESSION_TTL)
