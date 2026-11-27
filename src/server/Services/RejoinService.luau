@@ -243,12 +243,18 @@ function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlaye
 	if not ok then warn("[ChocoChaos] Could not update empty match timer:", err) end
 end
 
+function Service.MarkSessionClosedLocally(matchId)
+	if type(matchId) ~= "string" or matchId == "" or #matchId > 128 then return false end
+	locallyClosedSessions[matchId] = true
+	return true
+end
+
+function Service.IsSessionLocallyClosed(matchId)
+	return type(matchId) == "string" and locallyClosedSessions[matchId] == true
+end
+
 function Service.CloseSession(matchId)
-	if type(matchId) == "string" and matchId ~= "" and #matchId <= 128 then
-		-- Stop local heartbeat/rejoin handling immediately, even when the
-		-- MemoryStore close request is temporarily unavailable.
-		locallyClosedSessions[matchId] = true
-	end
+	Service.MarkSessionClosedLocally(matchId)
 	local ok, session = pcall(function()
 		return sessions:UpdateAsync(matchId, function(old)
 			if type(old) ~= "table" then return nil end
