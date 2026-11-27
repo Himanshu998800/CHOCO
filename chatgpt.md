@@ -1664,3 +1664,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Added a 20-second fallback to the match-result return-to-lobby flow. If Roblox neither completes teleport nor emits `TeleportInitFailed`, the pending state and throttle are cleared and the result UI receives its existing retry event.
 - The lobby rejoin failure handler now reopens the rejoin panel as it restores the Retry Rejoin button, including when the player had dismissed the panel while the teleport was pending.
 - Session-lock duration, autosave interval, PlaceId gates, and all progression/reward values are unchanged. Static source inspection only; no DataStore, teleport timeout, Studio, Play, or multiplayer test was run.
+
+## Reserved party-size / queue-mode consistency — 2026-11-27
+
+- Added `capacityForMode` validation to `RejoinService`. Session creation now rejects a party whose size does not exactly match its selected Solo/Duo/Trio/Squad capacity, and reserved-server join registration checks the stored `UserIds` count against the same capacity before accepting a player.
+- This keeps queue mode, full-party admission, and reserved-session membership consistent. No party sizes or queue rules were changed. Static source inspection only; no queue, teleport, Studio, Play, or multiplayer test was run.
