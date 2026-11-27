@@ -89,7 +89,7 @@ local function findSession(userId)
 end
 
 function Service.CreateSession(matchId, accessCode, privateServerId, placeId, difficulty, mode, players)
-	locallyClosedSessions[matchId] = nil
+	if type(matchId) == "string" then locallyClosedSessions[matchId] = nil end
 	placeId = positiveWhole(placeId)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128
 		or type(accessCode) ~= "string" or accessCode == ""
