@@ -8,6 +8,8 @@ local Data = require(script.Parent.PlayerDataService)
 local Service = {}
 local settledPlayers = {}
 local requestTimes = {}
+local returningPlayers = {}
+local returnFailedRemote
 
 local function resultPayload(finalState, reason)
 	local won = reason == "Day333Victory"
@@ -46,14 +48,18 @@ function Service.ReturnToLobby(player)
 		return false, "Lobby PlaceId has not been configured yet"
 	end
 	local now = os.clock()
+	if returningPlayers[player] then return false, "Return teleport is already in progress" end
 	if requestTimes[userId] and now - requestTimes[userId] < 5 then
 		return false, "Please wait before trying again"
 	end
 	requestTimes[userId] = now
+	returningPlayers[player] = {PlaceId = placeId}
 	local ok, err = pcall(function()
 		TeleportService:TeleportAsync(placeId, {player})
 	end)
 	if not ok then
+		returningPlayers[player] = nil
+		requestTimes[userId] = nil
 		warn("[ChocoChaos] Return-to-lobby teleport failed:", player.UserId, err)
 		return false, "Could not return to the lobby. Please try again."
 	end
@@ -71,9 +77,25 @@ function Service.Init()
 	if not returnRemote then returnRemote = Instance.new("RemoteFunction") end
 	returnRemote.Name, returnRemote.Parent = "ReturnToLobby", remotes
 	returnRemote.OnServerInvoke = Service.ReturnToLobby
+	returnFailedRemote = remotes:FindFirstChild("ReturnToLobbyFailed")
+	if returnFailedRemote and not returnFailedRemote:IsA("RemoteEvent") then returnFailedRemote:Destroy(); returnFailedRemote = nil end
+	if not returnFailedRemote then returnFailedRemote = Instance.new("RemoteEvent") end
+	returnFailedRemote.Name, returnFailedRemote.Parent = "ReturnToLobbyFailed", remotes
+
+	TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId)
+		local pending = returningPlayers[player]
+		if not pending or pending.PlaceId ~= placeId then return end
+		returningPlayers[player] = nil
+		requestTimes[player.UserId] = nil
+		warn("[ChocoChaos] Return-to-lobby teleport initialization failed:", player.UserId, result, message)
+		if player.Parent == Players and returnFailedRemote then
+			returnFailedRemote:FireClient(player, "Could not return to the lobby. Please retry.")
+		end
+	end)
 
 	MatchState.MatchStarted:Connect(function()
 		table.clear(settledPlayers)
+		table.clear(returningPlayers)
 	end)
 	MatchState.MatchEnded:Connect(function(finalState, reason)
 		for _, player in ipairs(MatchState.GetParticipants()) do
@@ -110,6 +132,7 @@ function Service.Init()
 	Players.PlayerRemoving:Connect(function(player)
 		settledPlayers[player.UserId] = nil
 		requestTimes[player.UserId] = nil
+		returningPlayers[player] = nil
 	end)
 end
 
