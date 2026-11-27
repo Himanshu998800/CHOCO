@@ -1609,3 +1609,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Updated match-result settlement to call `PlayerDataService.RecordDaysSurvived` with the final completed-day count after the profile has loaded and before permanent Choco Coin settlement. This recovers the lifetime best-day profile/leaderboard value when earlier day-end callbacks ran before the profile finished loading.
 - The call is protected so a leaderboard storage failure does not block the existing match coin settlement. Reward amount remains exactly one permanent Choco Coin per full completed day survived. Static source inspection only; no DataStore, settlement, Studio, Play, or multiplayer test was run.
+
+## Reserved match teleport metadata validation — 2026-11-27
+
+- Hardened `RejoinService.MarkPlayerJoined` to require the incoming teleport payload's difficulty and mode to match the original reserved-session record, and to require the stored PlaceId to equal the actual server PlaceId. `MatchStateService` now passes those payload fields into the validator.
+- User membership, session closure, server ownership, and local shutdown guards remain required. This prevents a valid session member from registering the same reserved session with mismatched match settings. Static source inspection only; no teleport, PlaceId, Studio, Play, or multiplayer test was run.
