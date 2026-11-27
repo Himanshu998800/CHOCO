@@ -33,18 +33,23 @@ local function resultPayload(finalState, reason)
 end
 
 function Service.ReturnToLobby(player)
-	if not player or player.Parent ~= Players or not endedPlayers[player.UserId] or player:GetAttribute("MatchEnded") ~= true then
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
+		return false, "Invalid player"
+	end
+	local userId = player.UserId
+	if not endedPlayers[userId] or player:GetAttribute("MatchEnded") ~= true then
 		return false, "You do not have an ended match to leave"
 	end
-	local placeId = tonumber(Config.Matchmaking.LobbyPlaceId) or 0
+	local matchmakingConfig = type(Config.Matchmaking) == "table" and Config.Matchmaking or nil
+	local placeId = matchmakingConfig and tonumber(matchmakingConfig.LobbyPlaceId) or 0
 	if placeId <= 0 then
 		return false, "Lobby PlaceId has not been configured yet"
 	end
 	local now = os.clock()
-	if requestTimes[player.UserId] and now - requestTimes[player.UserId] < 5 then
+	if requestTimes[userId] and now - requestTimes[userId] < 5 then
 		return false, "Please wait before trying again"
 	end
-	requestTimes[player.UserId] = now
+	requestTimes[userId] = now
 	local ok, err = pcall(function()
 		TeleportService:TeleportAsync(placeId, {player})
 	end)
