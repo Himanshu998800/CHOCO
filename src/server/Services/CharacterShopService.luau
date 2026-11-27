@@ -5,6 +5,7 @@ local Catalog = require(ReplicatedStorage.ChocoChaosShared.Config.CharacterCatal
 local GameConfig = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
 local Data = require(script.Parent.PlayerDataService)
 local Appearance = require(script.Parent.CharacterAppearanceService)
+local MatchState = require(script.Parent.MatchStateService)
 
 local Service = {}
 local purchaseBusy = {}
@@ -24,10 +25,16 @@ end
 
 local function nearShop(player)
 	if not validPlayer(player) then return false end
+	local match = MatchState.GetState()
+	if type(match) == "table" and match.Active == true
+		and table.find(MatchState.GetParticipants(), player) ~= nil then
+		return false
+	end
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
-	local town = root and root:FindFirstChild("Town")
 	local lobby = root and root:FindFirstChild("Lobby")
-	local shop = (town and town:FindFirstChild("Character Shop")) or (lobby and lobby:FindFirstChild("Character Shop"))
+	-- Character purchases and selection are lobby-only; never fall back to a
+	-- similarly named town object or allow an active match participant through.
+	local shop = lobby and lobby:FindFirstChild("Character Shop")
 	if not shop or not (shop:IsA("Model") or shop:IsA("BasePart")) then return false end
 
 	local character = player.Character
