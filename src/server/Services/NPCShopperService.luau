@@ -98,41 +98,54 @@ local function spawnCustomer(itemId, token)
 		customerFolder.Name = "Active Customers"
 		customerFolder.Parent = town
 	end
-	local customer = template:Clone()
-	local humanoid = customer:FindFirstChildOfClass("Humanoid")
-	local root = customer:FindFirstChild("HumanoidRootPart")
-	if not humanoid or not root or not root:IsA("BasePart") then customer:Destroy(); return false end
-	customer.PrimaryPart = root
-	customer.Name = "Chocolate Shop Customer"
-	customer:SetAttribute("ChocoCustomerAction", "Walk")
-	customer.Parent = customerFolder
-	activeCustomers[customer] = true
-	local rigScale = tonumber(customer:GetAttribute("ChocoChaosRigScale"))
-	if not finiteNumber(rigScale) or rigScale <= 0 or rigScale > 10 then rigScale = 1 end
-	customer:PivotTo(spawnPoint.CFrame * CFrame.new(0, 2 * rigScale, 0))
 
-	local reached = walkTo(customer, humanoid, root, checkoutPoint.Position, token)
-	if reached and token == phaseToken and phase == "Day" and matchIsActive() then
-		customer:SetAttribute("ChocoCustomerAction", "Browse")
-		task.wait(1.2)
-		if token == phaseToken and customer.Parent then
-			local sold, reason = Production.TryCustomerPurchase(itemId)
-			if sold then
-				customer:SetAttribute("ChocoCustomerAction", "Eat")
-				task.wait(1.7)
-				if token == phaseToken and customer.Parent then
-					customer:SetAttribute("ChocoCustomerAction", "Happy")
-					task.wait(0.8)
-					walkTo(customer, humanoid, root, spawnPoint.Position, token)
+	local customer = template:Clone()
+	-- Register the clone before any further model operations so every failure
+	-- path can remove it from the active set.
+	activeCustomers[customer] = true
+	local ok, reachedOrError = pcall(function()
+		local humanoid = customer:FindFirstChildOfClass("Humanoid")
+		local root = customer:FindFirstChild("HumanoidRootPart")
+		if not humanoid or not root or not root:IsA("BasePart") then
+			return false
+		end
+		customer.PrimaryPart = root
+		customer.Name = "Chocolate Shop Customer"
+		customer:SetAttribute("ChocoCustomerAction", "Walk")
+		customer.Parent = customerFolder
+		local rigScale = tonumber(customer:GetAttribute("ChocoChaosRigScale"))
+		if not finiteNumber(rigScale) or rigScale <= 0 or rigScale > 10 then rigScale = 1 end
+		customer:PivotTo(spawnPoint.CFrame * CFrame.new(0, 2 * rigScale, 0))
+
+		local reached = walkTo(customer, humanoid, root, checkoutPoint.Position, token)
+		if reached and token == phaseToken and phase == "Day" and matchIsActive() then
+			customer:SetAttribute("ChocoCustomerAction", "Browse")
+			task.wait(1.2)
+			if token == phaseToken and customer.Parent then
+				local sold, reason = Production.TryCustomerPurchase(itemId)
+				if sold then
+					customer:SetAttribute("ChocoCustomerAction", "Eat")
+					task.wait(1.7)
+					if token == phaseToken and customer.Parent then
+						customer:SetAttribute("ChocoCustomerAction", "Happy")
+						task.wait(0.8)
+						walkTo(customer, humanoid, root, spawnPoint.Position, token)
+					end
+				elseif reason then
+					warn("[ChocoChaos] Customer could not purchase stock:", reason)
 				end
-			elseif reason then
-				warn("[ChocoChaos] Customer could not purchase stock:", reason)
 			end
 		end
-	end
+		return reached
+	end)
+
 	if customer.Parent then customer:Destroy() end
 	activeCustomers[customer] = nil
-	return reached
+	if not ok then
+		warn("[ChocoChaos] Customer lifecycle failed; clone was cleaned up:", reachedOrError)
+		return false
+	end
+	return reachedOrError == true
 end
 
 local function clearCustomers()

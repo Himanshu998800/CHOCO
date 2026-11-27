@@ -83,6 +83,7 @@ local RecipeConfig = requireConfig(configFolder, "ChocolateRecipeConfig")
 local CustomerConfig = requireConfig(configFolder, "CustomerConfig")
 local LootConfig = requireConfig(configFolder, "LootConfig")
 local ShopCatalog = requireConfig(configFolder, "ShopCatalog")
+local ConsumableConfig = requireConfig(configFolder, "ConsumableConfig")
 local DefenseConfig = requireConfig(configFolder, "DefenseConfig")
 local DailySpinConfig = requireConfig(configFolder, "DailySpinConfig")
 local CharacterCatalog = requireConfig(configFolder, "CharacterCatalog")
@@ -102,7 +103,7 @@ if lobby then pass("Lobby map", "Found") else block("Lobby map", "Missing") end
 local sourceRoot = ServerScriptService:FindFirstChild("ChocoChaosServer")
 local services = sourceRoot and sourceRoot:FindFirstChild("Services")
 if services then
-	for _, name in ipairs({"MatchStateService", "MatchmakingService", "DayNightService", "ZombieService", "BossService", "TownHeartService", "MatchResultService", "ChocolateProductionService", "NPCShopperService", "CombatService", "DefenseService", "TurretService", "LootService", "ShopService", "PlayerDataService", "LeaderboardService", "LeaderboardBoardService", "RejoinService", "DailySpinService", "CharacterShopService", "CharacterAppearanceService", "CarryInventoryService", "SalvageService", "VacuumBagService"}) do
+	for _, name in ipairs({"MatchStateService", "MatchmakingService", "DayNightService", "ZombieService", "BossService", "TownHeartService", "MatchResultService", "ChocolateProductionService", "NPCShopperService", "CombatService", "DefenseService", "TurretService", "SpikeService", "LootService", "ShopService", "PlayerDataService", "PlayerStatsService", "PlayerOverheadService", "LeaderboardService", "LeaderboardBoardService", "RejoinService", "DailySpinService", "CharacterShopService", "CharacterAppearanceService", "CarryInventoryService", "SalvageService", "VacuumBagService", "CitizenService"}) do
 		if services:FindFirstChild(name) then pass("Server service " .. name, "Present") else block("Server service " .. name, "Missing from source-mapped Services folder") end
 	end
 else
@@ -111,7 +112,7 @@ end
 local clientRoot = StarterPlayer:FindFirstChild("StarterPlayerScripts")
 local clientFolder = clientRoot and clientRoot:FindFirstChild("ChocoChaosClient")
 if clientFolder then
-	for _, name in ipairs({"ChocoChaosHud", "ChocoChaosQueue", "ChocoChaosProduction", "ChocoChaosCrafting", "ChocoChaosShop", "ChocoChaosMatchResult", "ChocoChaosCarryHUD", "ChocoChaosSalvageFeedback", "ChocoChaosAmbientAnimation", "ChocoChaosUIRefinement", "ChocoChaosGameplayUIRefinement", "ChocoChaosPresentation", "ChocoChaosCustomerPresentation", "ChocoChaosWeaponController", "ChocoChaosZombieHealth", "ChocoChaosCarryEquipment"}) do
+	for _, name in ipairs({"ChocoChaosAmbientAnimation", "ChocoChaosBossHealth", "ChocoChaosCarryEquipment", "ChocoChaosCarryHUD", "ChocoChaosCharacterShop", "ChocoChaosChocolateUI", "ChocoChaosCitizenPresentation", "ChocoChaosConsumables", "ChocoChaosCrafting", "ChocoChaosCustomerPresentation", "ChocoChaosDailySpin", "ChocoChaosDefenseFeedback", "ChocoChaosDefenseHUD", "ChocoChaosGameplayUIRefinement", "ChocoChaosHubGui", "ChocoChaosHud", "ChocoChaosLoot", "ChocoChaosMatchResult", "ChocoChaosPresentation", "ChocoChaosProduction", "ChocoChaosQueue", "ChocoChaosRejoin", "ChocoChaosSalvageFeedback", "ChocoChaosShop", "ChocoChaosShopHUD", "ChocoChaosSurvivalHUD", "ChocoChaosUIRefinement", "ChocoChaosWeaponController", "ChocoChaosWeaponInput", "ChocoChaosZombieHealth"}) do
 		local found = false
 		for _, child in ipairs(clientFolder:GetChildren()) do
 			if child.Name == name or child.Name:find(name, 1, true) then found = true break end
@@ -315,6 +316,14 @@ else
 	block("Survival timing", "GameConfig does not match the approved survival cadence")
 end
 
+-- Keep the profile schema aligned with the owner-approved permanent progression fields.
+local approvedPersistence = {}
+for _, field in ipairs(GameConfig.ApprovedPersistence or {}) do approvedPersistence[field] = true end
+for _, field in ipairs({"ChocoCoins", "PurchasedCharacters", "BestDaysSurvived"}) do
+	if approvedPersistence[field] then pass("Profile persistence " .. field, "Approved and included in the profile schema")
+	else block("Profile persistence " .. field, "Missing from GameConfig.ApprovedPersistence; permanent progression may be lost or inconsistently documented") end
+end
+
 local zombieTemplates = ServerStorage:FindFirstChild("ChocoChaosZombieTemplates")
 local bossTemplates = ServerStorage:FindFirstChild("ChocoChaosBossTemplates")
 local characterTemplates = ServerStorage:FindFirstChild("ChocoChaosCharacterTemplates")
@@ -401,6 +410,9 @@ if missingTools == 0 then pass("Weapon Tool templates", "All 20 present") else b
 if missingWeaponStats == 0 then pass("Weapon combat attributes", "All 20 configured") else block("Weapon combat attributes", tostring(missingWeaponStats) .. " tools need Damage/Range/FireRate") end
 if type(ShopCatalog.Weapons) == "table" and next(ShopCatalog.Weapons) ~= nil then pass("Weapon shop catalog", "Configured") else block("Weapon shop catalog", "ShopCatalog.Weapons is empty") end
 if type(ShopCatalog.HealingItems) == "table" and next(ShopCatalog.HealingItems) ~= nil then pass("Healing shop catalog", "Configured") else block("Healing shop catalog", "ShopCatalog.HealingItems is empty") end
+if ShopCatalog.BalanceApproved == true then pass("Shop price approval", "Owner-approved shop catalog") else block("Shop price approval", "Draft weapon/healing prices are fail-closed until owner approval") end
+if WeaponRoster.BalanceApproved == true then pass("Weapon balance approval", "Owner-approved weapon stats") else block("Weapon balance approval", "Draft weapon damage/range/fire-rate values remain disabled") end
+if ConsumableConfig.BalanceApproved == true then pass("Consumable effect approval", "Owner-approved consumable effects") else block("Consumable effect approval", "Draft healing/boost/revive effects remain disabled") end
 
 local defenseNames = {"Wooden Fence", "Metal Fence", "Spikes", "Turret", "Advanced Turret"}
 local missingDefenseTemplates = 0
@@ -410,6 +422,7 @@ for _, name in ipairs(defenseNames) do
 end
 if missingDefenseTemplates == 0 then pass("Defense templates", "All five planned models present") else block("Defense templates", tostring(missingDefenseTemplates) .. " of 5 missing") end
 if type(DefenseConfig.Recipes) == "table" and next(DefenseConfig.Recipes) ~= nil then pass("Defense recipes", "Configured") else block("Defense recipes", "DefenseConfig.Recipes is empty") end
+if DefenseConfig.BalanceApproved == true then pass("Defense balance approval", "Owner-approved crafting/repair/turret values") else block("Defense balance approval", "Draft defense costs, health, repair and turret values remain disabled") end
 if type(LootConfig.Homes) == "table" and next(LootConfig.Homes) ~= nil then pass("Home loot tables", "Configured") else block("Home loot tables", "LootConfig.Homes is empty") end
 if type(DailySpinConfig.Rewards) == "table" and #DailySpinConfig.Rewards > 0 then pass("Daily Spin rewards", "Configured") else block("Daily Spin rewards", "DailySpinConfig.Rewards is empty") end
 

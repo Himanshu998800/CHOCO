@@ -2,6 +2,7 @@
 -- Effects are server-authoritative and intentionally
 -- independent from shop prices; items enter inventory through configured loot rewards.
 return table.freeze({
+	BalanceApproved = false, -- Draft values remain unavailable until the owner approves the balance.
 	MaxStack = 9,
 	Items = table.freeze({
 		Bandage = table.freeze({Name = "Bandage", Description = "Gradually restores 24 health.", Kind = "HealOverTime", HealAmount = 24, Ticks = 4, Duration = 4, Icon = "＋"}),

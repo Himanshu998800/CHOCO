@@ -1,5 +1,7 @@
 local RunService = game:GetService("RunService")
 local MatchState = require(script.Parent.MatchStateService)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DefenseConfig = require(ReplicatedStorage.ChocoChaosShared.Config.DefenseConfig)
 local Service = {}
 local lastShot = {}
 local scanAccumulator = 0
@@ -37,7 +39,7 @@ local function tick(deltaTime)
 	if scanAccumulator < 0.1 then return end
 	scanAccumulator = 0
 	local state = MatchState.GetState()
-	if not state.Active then return end
+	if not state.Active or DefenseConfig.BalanceApproved ~= true then return end
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = root and root:FindFirstChild("Town")
 	local defenses = town and town:FindFirstChild("Defenses")

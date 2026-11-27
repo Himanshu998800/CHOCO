@@ -5,7 +5,7 @@ local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
 local BoardConfig = require(ReplicatedStorage.ChocoChaosShared.Config.LeaderboardConfig)
 
 local Service = {}
-local stores, nameCache, locks, requestTimes = {}, {}, {}, {}
+local stores, nameCache, locks, pendingUpdates, requestTimes = {}, {}, {}, {}, {}
 
 local function finiteNumber(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
@@ -38,21 +38,43 @@ function Service.Record(player, key, amount, mode)
 		return false, "Invalid leaderboard update"
 	end
 	local lock = player.UserId .. ":" .. key
-	if locks[lock] then return false, "Update already running" end
+	if locks[lock] then
+		-- Zombie deaths and other events can arrive together. Queue same-key
+		-- updates instead of dropping every event that overlaps a DataStore call.
+		local pending = pendingUpdates[lock] or 0
+		if mode == "best" then
+			pendingUpdates[lock] = math.max(pending, n)
+		else
+			local total = pending + n
+			if not finiteNumber(total) then return false, "Leaderboard update limit reached" end
+			pendingUpdates[lock] = total
+		end
+		return true, "Queued"
+	end
+
 	locks[lock] = true
-	local ok, result = pcall(function()
-		return store:UpdateAsync(tostring(player.UserId), function(old)
-			old = tonumber(old)
-			if not finiteNumber(old) or old < 0 then old = 0 end
-			old = math.floor(old)
-			if mode == "best" then return math.max(old, n) end
-			local total = old + n
-			if not finiteNumber(total) then error("Leaderboard total limit reached") end
-			return total
+	local amountToWrite = n
+	local ok, result
+	repeat
+		local writeAmount = amountToWrite
+		ok, result = pcall(function()
+			return store:UpdateAsync(tostring(player.UserId), function(old)
+				old = tonumber(old)
+				if not finiteNumber(old) or old < 0 then old = 0 end
+				old = math.floor(old)
+				if mode == "best" then return math.max(old, writeAmount) end
+				local total = old + writeAmount
+				if not finiteNumber(total) then error("Leaderboard total limit reached") end
+				return total
+			end)
 		end)
-	end)
+		if not ok then break end
+		amountToWrite = pendingUpdates[lock]
+		pendingUpdates[lock] = nil
+	until amountToWrite == nil
 	locks[lock] = nil
 	if not ok then
+		pendingUpdates[lock] = nil
 		warn("[ChocoChaos] Leaderboard write failed", key, result)
 		return false, "Storage unavailable"
 	end

@@ -1,6 +1,7 @@
 -- Original candy-fantasy weapons with draft abstract match-only game stats.
 -- Owner balance review is still required before release; these are not real-world weapon specifications.
 return table.freeze({
+	BalanceApproved = false, -- Draft values remain unavailable until the owner approves the balance.
 	Weapons = {
 		{Id = "Knife", Name = "Knife", Damage = 25, Range = 14, FireRate = 1.1, Class = "Melee"},
 		{Id = "LollipopHammer", Name = "Lollipop Hammer", Class = "Melee", Damage = 36, Range = 18, FireRate = 0.85},

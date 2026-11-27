@@ -1,6 +1,7 @@
 -- DRAFT match-only defense crafting and turret values; owner balance review is still required before release.
 -- These are abstract game balance values for the original candy-fantasy props.
 return table.freeze({
+	BalanceApproved = false, -- Draft values remain unavailable until the owner approves the balance.
 	Recipes = table.freeze({
 		WoodenFence = table.freeze({Name = "Wooden Fence", Template = "Wooden Fence", Costs = {Wood = 24}, MaxHealth = 220, RepairCosts = {Wood = 8}, RepairCoins = 8}),
 		MetalFence = table.freeze({Name = "Metal Fence", Template = "Metal Fence", Costs = {Wood = 12, Metal = 36}, MaxHealth = 420, RepairCosts = {Metal = 12}, RepairCoins = 12}),

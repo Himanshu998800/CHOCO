@@ -119,6 +119,7 @@ end
 
 function Service.GetCatalog()
 	local result = {}
+	if Config.BalanceApproved ~= true then return {Recipes = result, TurretAmmoBoxesRequired = nil, BalanceApproved = false} end
 	for id, recipe in pairs(Config.Recipes) do
 		if type(recipe) == "table" then table.insert(result, {Id = id, Name = recipe.Name or id, Costs = recipe.Costs}) end
 	end
@@ -127,6 +128,7 @@ function Service.GetCatalog()
 end
 
 function Service.Craft(player, defenseId)
+	if Config.BalanceApproved ~= true then return false, "Defense balance is awaiting owner approval" end
 	if not active(player) then return false, "You are not in an active match" end
 	if not nearCraftingTable(player) then return false, "Go to the Crafting Table" end
 	local recipe = Config.Recipes[defenseId]
@@ -252,6 +254,7 @@ local function attachDefensePrompts(model, recipe)
 end
 
 function Service.Place(player, defenseId, position)
+	if Config.BalanceApproved ~= true then return false, "Defense balance is awaiting owner approval" end
 	if not active(player) then return false, "You are not in an active match" end
 	if not finiteVector3(position) or not inPlacementZone(position) then return false, "Choose a marked defense placement zone" end
 	if not nearPosition(player, position, 35) then return false, "Move closer to the placement area" end
@@ -287,6 +290,7 @@ function Service.Place(player, defenseId, position)
 end
 
 function Service.Move(player, model, position)
+	if Config.BalanceApproved ~= true then return false, "Defense balance is awaiting owner approval" end
 	if not active(player) then return false, "You are not in an active match" end
 	if not validModel(model) or model:GetAttribute("OwnerUserId") ~= player.UserId or typeof(position) ~= "Vector3" or not inPlacementZone(position) or not nearPosition(player, model:GetPivot().Position, 20) or not nearPosition(player, position, 35) then return false, "Invalid defense, range or placement zone" end
 	if overlapsExistingDefense(model:GetExtentsSize(), position, model) then return false, "That placement overlaps another defense" end
@@ -298,6 +302,7 @@ function Service.Move(player, model, position)
 end
 
 function Service.Repair(player, model)
+	if Config.BalanceApproved ~= true then return false, "Defense balance is awaiting owner approval" end
 	if not active(player) then return false, "You are not in an active match" end
 	if not validModel(model) or not nearPosition(player, model:GetPivot().Position, 20) then return false, "Move closer to a placed defense" end
 	local recipe = Config.Recipes[model:GetAttribute("DefenseId")]
@@ -318,6 +323,7 @@ function Service.Repair(player, model)
 end
 
 function Service.LoadTurret(player, model)
+	if Config.BalanceApproved ~= true then return false, "Defense balance is awaiting owner approval" end
 	if not active(player) then return false, "You are not in an active match" end
 	if not validModel(model) or not nearPosition(player, model:GetPivot().Position, 20) then return false, "Move closer to a placed turret" end
 	local recipe = Config.Recipes[model:GetAttribute("DefenseId")]

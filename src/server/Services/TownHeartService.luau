@@ -208,8 +208,19 @@ function Service.Init()
 		end
 	end)
 	updateDisplay()
+
+	local function enforceMatchStartHealth()
+		-- A zero-health Heart loaded from a saved place must immediately end
+		-- the match; otherwise defeatHandled would suppress the normal damage path.
+		defeatHandled = false
+		if (Service.GetHealth() or 0) <= 0 then
+			Service.ApplyDamage(1, "Town Heart")
+		end
+	end
+	MatchState.MatchStarted:Connect(enforceMatchStartHealth)
+	if MatchState.GetState().Active then enforceMatchStartHealth() end
 	if health <= 0 then
-		warn("[ChocoChaos] Town Heart is already at zero health; match defeat will occur when a match starts and damage is applied.")
+		warn("[ChocoChaos] Town Heart is at zero health; any active/new match will immediately end.")
 	end
 end
 

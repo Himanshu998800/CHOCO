@@ -63,6 +63,7 @@ local function setCount(player, itemId, amount)
 end
 
 function Service.Grant(player, itemId, amount)
+	if Config.BalanceApproved ~= true then return false, "Consumable effects are awaiting owner approval" end
 	if not isActive(player) then return false, "Player is not in an active match" end
 	if type(itemId) ~= "string" or not Config.Items[itemId] then return false, "Unknown consumable" end
 	if not validItemDefinition(Config.Items[itemId]) then return false, "Consumable effect is not configured" end
@@ -198,6 +199,7 @@ local function reviveNearby(player, targetUserId)
 end
 
 function Service.Use(player, itemId, targetUserId)
+	if Config.BalanceApproved ~= true then return false, "Consumable effects are awaiting owner approval" end
 	if not isActive(player) then return false, "You are not in an active match" end
 	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 or not Config.Items[itemId] then return false, "Unknown consumable" end
 	if useLocks[player] then return false, "Wait a moment before using another item" end

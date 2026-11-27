@@ -2,6 +2,7 @@
 -- Prices are paid with temporary Match Cash earned from NPC chocolate sales.
 -- Tool and consumable effects are server validated; permanent Choco Coins are not used here.
 return table.freeze({
+	BalanceApproved = false, -- Set true only after the owner approves every listed shop price.
 	HealingItems = table.freeze({
 		Bandage = table.freeze({Name = "Bandage", Price = 10, ConsumableId = "Bandage"}),
 		FirstAidKit = table.freeze({Name = "First Aid Kit", Price = 28, ConsumableId = "FirstAidKit"}),

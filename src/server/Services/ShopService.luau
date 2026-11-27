@@ -67,6 +67,8 @@ end
 
 function Service.GetCatalog()
 	local result = {HealingItems = {}, Weapons = {}}
+	if Catalog.BalanceApproved ~= true then return result end
+	if ConsumableConfig.BalanceApproved == true then
 	for id, item in pairs(Catalog.HealingItems) do
 		if type(item) == "table" then
 			local definition = ConsumableConfig.Items[item.ConsumableId]
@@ -77,6 +79,8 @@ function Service.GetCatalog()
 			})
 		end
 	end
+	end
+	if WeaponRoster.BalanceApproved == true then
 	for id, item in pairs(Catalog.Weapons) do
 		local stats = weaponStats[id]
 		if type(item) == "table" and stats and validWeaponStats(stats) then
@@ -87,12 +91,14 @@ function Service.GetCatalog()
 			})
 		end
 	end
+	end
 	table.sort(result.HealingItems, function(a,b) return a.Name < b.Name end)
 	table.sort(result.Weapons, function(a,b) return a.Name < b.Name end)
 	return result
 end
 
 function Service.PurchaseHealing(player, itemId)
+	if Catalog.BalanceApproved ~= true or ConsumableConfig.BalanceApproved ~= true then return false, "Healing shop balance is awaiting owner approval" end
 	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 then return false, "Invalid shop item" end
 	if not active(player) then return false, "You must be alive in an active match" end
 	if not nearShop(player, "Healing Shop") then return false, "Go to the Healing Shop" end
@@ -108,6 +114,7 @@ function Service.PurchaseHealing(player, itemId)
 end
 
 function Service.PurchaseWeapon(player, itemId)
+	if Catalog.BalanceApproved ~= true or WeaponRoster.BalanceApproved ~= true then return false, "Weapon shop balance is awaiting owner approval" end
 	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 then return false, "Invalid shop item" end
 	if not active(player) then return false, "You must be alive in an active match" end
 	if not nearShop(player, "Gun and Weapons Shop") then return false, "Go to the Gun and Weapons Shop" end

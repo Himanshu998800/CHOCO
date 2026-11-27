@@ -1249,3 +1249,45 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - DefenseService proximity checks now require a living participant with a valid BasePart root and finite coordinates/distance before craft/place/move/repair/reload range checks.
 - No sale prices, crafting yields/costs, defense costs, or combat balance values were changed.
 - Static source inspection only; no Studio, Play, production, defense, or multiplayer tests were run.
+
+
+## Profile persistence allowlist aligned with approved progression — 2026-11-27
+
+- Static review found `PlayerDataService` already normalizes and saves `BestDaysSurvived`, and the owner-approved progression rules require the best lifetime completed days survived to persist. `GameConfig.ApprovedPersistence` incorrectly listed only Choco Coins and purchased characters.
+- Added `BestDaysSurvived` to the approved persistence allowlist and extended the read-only Studio readiness validator to require all three approved profile fields. Also added the already-required `PlayerStatsService` to the validator's server-service presence checks.
+- No existing profile data, currency rules, or balance values were changed. Static source review only; no DataStore, Studio, Play, or saved-place tests were run.
+
+
+## Draft economy and combat values now fail closed — 2026-11-27
+
+- Review found several configs explicitly labelled DRAFT but their services would still execute the values if templates and match PlaceIds were later added. This affected weapon/healing shop prices, weapon damage/range/fire rate, consumable effects, and defense crafting/repair/turret balance.
+- Added explicit `BalanceApproved = false` gates to ShopCatalog, WeaponRosterConfig, ConsumableConfig, and DefenseConfig. Shop purchases/catalog exposure, consumable grants/uses, defense crafting/placement/movement/repair/turret loading, and turret firing now remain disabled until the corresponding config is deliberately approved. Existing draft values are preserved for review and are not silently deleted or rebalanced.
+- Extended the read-only readiness validator to report each missing owner approval as a release blocker and to load/check ConsumableConfig.
+- This is a fail-closed source safeguard, not a claim that the economy or combat is balanced. Static source review only; no Studio, Play, combat, or saved-place tests were run.
+
+
+## Readiness validator source-coverage follow-up — 2026-11-27
+
+- Expanded the read-only Studio validator's server-service presence list to include all initialized runtime services from Bootstrap, including PlayerOverheadService, SpikeService, and CitizenService.
+- Expanded client source checks to cover every current `src/client` Luau script (30 scripts), including Hub GUI, character/daily-spin panels, customer/citizen presentation, boss health, weapon input, and defense feedback/HUD modules. This reduces the chance that an unreferenced client script is silently omitted from the saved place.
+- Static source/tree comparison only. The validator has not been executed in Studio and does not prove runtime behavior.
+
+
+## Concurrent leaderboard update preservation — 2026-11-27
+
+- Static review found `LeaderboardService.Record` rejected a second same-player/same-stat update while the first DataStore `UpdateAsync` was yielding. Concurrent zombie kills could therefore be omitted from the lifetime kill total.
+- Added a per-player/stat pending accumulator: total counters are summed and best-score updates keep the maximum, then the queued aggregate is written after the in-flight update. This uses the existing atomic `UpdateAsync` path and preserves the best-vs-total semantics.
+- A DataStore failure still reports storage unavailable; this change does not claim durable offline buffering or runtime-tested persistence. Static source review only; no DataStore/Studio/Play tests were run.
+
+
+## NPC customer lifecycle cleanup — 2026-11-27
+
+- Wrapped each spawned customer clone's movement/purchase lifecycle in a protected block and registered the clone before model setup. Whether setup, pathfinding, presentation, or purchase handling succeeds or errors, the clone is destroyed and removed from `activeCustomers` before the spawn task finishes.
+- This prevents an unexpected runtime error from leaving an orphaned customer in the town or stale active-customer bookkeeping that can interfere with the configured concurrency cap.
+- Customer pacing, purchase flow, stock prices, and rewards are unchanged. Static source inspection only; no NPC pathfinding, Studio, Play, or saved-place tests were run.
+
+
+## Town Heart zero-health match-start guard — 2026-11-27
+
+- Fixed an edge case where a Town Heart already at zero health when the match starts had `defeatHandled` initialized true, preventing the normal damage path from ending the match. The service now resets the guard at match start and immediately triggers the defeat result if the loaded Heart health is zero; it also checks the already-active-match case after initialization.
+- The 100 starting HP / 1,000 maximum HP rule and unapproved upgrade cost/amount remain unchanged. Static source inspection only; no Studio, Play, or saved-place test was run.
