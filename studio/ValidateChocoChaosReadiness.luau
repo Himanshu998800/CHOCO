@@ -315,7 +315,7 @@ if lobby then
 	end
 
 	if #queueIssues == 0 then
-		pass("Four fully wired queue pads", "Solo 1, Duo 2, Trio 3 and Squad 4; touch + prompt joining, leave prompts, four queue walls, visual finish and wall clearance")
+		pass("Four fully wired queue pads", "Solo 1, Duo 2, Trio 3 and Squad 4; touch/prompt joining, screen-GUI Start/Cancel/Leave controls, four queue walls, visual finish and wall clearance")
 	else
 		block("Four fully wired queue pads", table.concat(queueIssues, "; "))
 	end
