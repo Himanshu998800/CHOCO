@@ -1634,3 +1634,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - `MatchStateService.End` now marks the reserved session locally closed synchronously before scheduling the yielding MemoryStore close update. `StartFromTeleport`checks that local closure state again after its MemoryStore join registration returns, before it can initialize or re-add a participant.
 - This closes the gap where a teleport registration already waiting on MemoryStore could resume after match shutdown and recreate ended match state. The remote session-close write, retry/heartbeat handling, and five-minute empty-server policy remain in place. Static source inspection only; no concurrent teleport, MemoryStore, Studio, Play, or multiplayer test was run.
+
+## Immediate match-end startup guard — 2026-11-27
+
+- Added a post-`MatchStarted` validation in `MatchStateService.StartFromTeleport`. A `MatchStarted` listener such as TownHeartService can synchronously end a match immediately (for example, a saved Town Heart at zero HP); the teleport handler now returns without setting `InChocoMatch` or firing `PlayerJoined` after that end has already occurred.
+- This prevents carry, consumable, weapon, and other match services from initializing a player into an already-ended match. No health values or defeat rules changed. Static source inspection only; no zero-health startup, Studio, Play, or multiplayer test was run.
