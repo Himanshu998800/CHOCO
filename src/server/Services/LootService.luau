@@ -101,6 +101,11 @@ local function grant(player, reward)
 		local template = folder and folder:FindFirstChild(reward.ToolTemplate)
 		local backpack = player:FindFirstChildOfClass("Backpack")
 		if not template or not template:IsA("Tool") or not backpack then return false, "Weapon reward asset is unavailable" end
+		-- Keep loot-granted weapons in the same match-only ownership registry
+		-- as shop purchases so same-reserved-server rejoin/respawn restores them.
+		if table.find(MatchState.GetPlayerWeapons(player), reward.ToolTemplate) then
+			return false, "You already own this match weapon"
+		end
 		if backpack:FindFirstChild(template.Name) or (player.Character and player.Character:FindFirstChild(template.Name)) then return false, "You already have this weapon" end
 		if not stats or not finiteNumber(stats.Damage) or stats.Damage <= 0
 			or not finiteNumber(stats.Range) or stats.Range <= 0
@@ -122,8 +127,14 @@ local function grant(player, reward)
 			return false, "Weapon reward could not be prepared"
 		end
 		local tool = toolOrError
+		local registered, registerError = MatchState.AddPlayerWeapon(player, reward.ToolTemplate)
+		if not registered then
+			tool:Destroy()
+			return false, registerError or "Weapon ownership could not be recorded"
+		end
 		local delivered, deliveryError = pcall(function() tool.Parent = backpack end)
 		if not delivered then
+			MatchState.RemovePlayerWeapon(player, reward.ToolTemplate)
 			tool:Destroy()
 			warn("[ChocoChaos] Could not deliver loot weapon:", reward.ToolTemplate, deliveryError)
 			return false, "Weapon reward could not be added to inventory"
