@@ -1674,3 +1674,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Split `RejoinService.MarkPlayerLeftLocally` (synchronous local deadline stamp) from `MarkPlayerLeft` (yielding MemoryStore persistence). The async persistence task now reads the already-stamped local value without recomputing it.
 - This prevents an older delayed PlayerRemoving task from resetting the local five-minute timer after the same user has already rejoined and disconnected again. The current PlayerRemoving path stamps local state before spawning persistence. Static source inspection only; no rapid reconnect or MemoryStore concurrency test was run.
+
+## Readiness validator reserved-session API coverage — 2026-11-27
+
+- Extended `ValidateChocoChaosReadiness.luau` so it now verifies `MatchStateService.StartFromTeleport` and the current `RejoinService` join/disconnect-deadline/local-shutdown API methods, rather than only checking the older match-weapon restoration signals.
+- An older saved-place RejoinService or MatchStateService now produces an explicit blocker before live match setup. The validator remains read-only and is not a substitute for teleport/MemoryStore testing. It has not been run in Studio in this session.
