@@ -244,7 +244,12 @@ function Service.HasLootedLocation(locationId)
 	return state.LootedLocations[locationId] == true
 end
 function Service.MarkLootedLocation(locationId)
-	if not state.Active or not validId(locationId) or state.LootedLocations[locationId] then return false end
+	-- LootService permits stable model-derived IDs up to 128 characters;
+	-- keep the match-state guard aligned with that public contract.
+	if not state.Active or type(locationId) ~= "string" or #locationId < 1 or #locationId > 128
+		or state.LootedLocations[locationId] then
+		return false
+	end
 	state.LootedLocations[locationId] = true
 	return true
 end
