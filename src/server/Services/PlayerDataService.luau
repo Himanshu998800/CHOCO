@@ -95,6 +95,11 @@ local function load(player)
 	loading[player] = nil
 	if not ok then
 		warn("[ChocoChaos] Unexpected profile load error", player.UserId, result)
+		if player.Parent == Players then
+			-- Match-result settlement waits on this explicit terminal state;
+			-- otherwise an unexpected exception leaves it polling for 45 seconds.
+			player:SetAttribute("ProfileLoadFailed", true)
+		end
 		return false
 	end
 	return result
