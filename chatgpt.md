@@ -1685,3 +1685,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Updated `TECHNICAL_ARCHITECTURE.md` with the current reserved-session lifecycle contract: mode/capacity/PlaceId checks, bounded MemoryStore retries, synchronous local empty-server deadlines, local shutdown guards, teleport retry fallbacks, two-PlaceId gating, profile lease callback timing, and current validator coverage.
 - Corrected the historical queue follow-up note in `ASSET_TRACKER.md` so it no longer implies a physical Leave Queue prompt; it now identifies the screen-GUI-only design and distinct Match/Lobby PlaceId requirement.
 - These are documentation consistency changes; no Studio integration or runtime validation was performed.
+
+## Distinct PlaceId enforcement — 2026-11-27
+
+- Matchmaking now rejects launch if MatchPlaceId and LobbyPlaceId are the same value, even when both are otherwise valid positive integers. The match-result return helper likewise refuses to treat the current Match Place as a valid Lobby destination.
+- This aligns runtime server gates with the existing read-only validator's separate-Place requirement. PlaceIds remain zero/unconfigured. Static source inspection only; no teleport or Studio test was run.
