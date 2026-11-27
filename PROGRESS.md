@@ -945,3 +945,11 @@ The requirements above are now recorded as the project's completion and security
 - Protected model-bound retrieval with `pcall`. If an existing defense has malformed, unavailable, non-finite, or zero-sized bounds, placement now fails closed rather than allowing an exception or treating the occupied area as empty.
 - Existing overlap padding, placement zones, defense sizes, ownership, costs, and gameplay balance are unchanged.
 - Source commit: `ed3871bcc4c32b6b45e826d4c1c95161c2a91821`. Static source inspection only; no Roblox Studio, Play, defense interaction, multiplayer, or saved-place tests were performed.
+
+
+## Match return handler validation — 2026-11-27
+
+- Hardened `MatchResultService.ReturnToLobby` to reject non-Player, invalid, or disconnected caller references before reading player properties or attributes.
+- The handler now safely reads the matchmaking configuration and fails closed when the configuration table is unavailable. The existing ended-match authorization, five-second per-player throttle, configured PlaceId requirement, and protected teleport call remain in place.
+- No PlaceIds, rewards, or gameplay values were changed.
+- Source commit: `92d63b7d36769bd4fab733c0b5d5435c4bf87780`. Static source inspection only; no Roblox Studio, teleport, Play, multiplayer, or saved-place tests were performed.
