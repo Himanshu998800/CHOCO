@@ -161,8 +161,8 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 
 ### Queue pad source follow-up — 2026-11-22
 - Added a new additive Studio pass to move the existing four queue pads away from the outer walls using actual tile bounds, then add decorative mode lettering, a medallion, corner candy lights and a beacon.
-- Fixed the matchmaking source so first joiner becomes host; join touch/prompt works before PlaceId setup; hosts can choose difficulty; players can see party status and leave through the GUI or prompt.
-- Source-only. Apply `Phase1QueuePadUpgrade.luau`, sync the updated matchmaking service/client, and run multi-client Studio tests. Teleport requires a configured real MatchPlaceId.
+- Fixed the matchmaking source so first joiner becomes host; join touch/prompt works before PlaceId setup; hosts can choose difficulty; players can see party status and leave through the screen GUI only. This historical note is superseded by the current four-pad row above: no physical Leave Queue prompt is used.
+- Source-only. Apply `Phase1QueuePadUpgrade.luau`, sync the updated matchmaking service/client, and run owner-authorized multi-client Studio tests. Cross-place launch requires distinct configured MatchPlaceId and LobbyPlaceId values.
 
 
 ## Town interiors and shop craftsmanship — 2026-11-24
