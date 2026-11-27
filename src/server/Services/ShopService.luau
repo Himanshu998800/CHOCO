@@ -9,6 +9,7 @@ local ConsumableConfig = require(ReplicatedStorage.ChocoChaosShared.Config.Consu
 
 local Service = {}
 local weaponRestoreBound = {}
+local purchaseBusy = {}
 local weaponStats = {}
 for _, entry in ipairs(WeaponRoster.Weapons) do
 	if type(entry.Id) == "string" then weaponStats[entry.Id] = entry end
@@ -167,7 +168,7 @@ function Service.GetCatalog()
 	return result
 end
 
-function Service.PurchaseHealing(player, itemId)
+local function purchaseHealing(player, itemId)
 	if Catalog.BalanceApproved ~= true or ConsumableConfig.BalanceApproved ~= true then return false, "Healing shop balance is awaiting owner approval" end
 	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 then return false, "Invalid shop item" end
 	if not active(player) then return false, "You must be alive in an active match" end
@@ -178,12 +179,19 @@ function Service.PurchaseHealing(player, itemId)
 	end
 	local paid, message = MatchState.TrySpendMatchCash(player, item.Price)
 	if not paid then return false, message end
-	local granted, result = Consumables.Grant(player, item.ConsumableId, 1)
-	if not granted then MatchState.AddMatchCash(player, item.Price); return false, result end
-	return true, item.Name .. " added to inventory"
+	local callOk, granted, result = pcall(Consumables.Grant, player, item.ConsumableId, 1)
+	if not callOk or not granted then
+		MatchState.AddMatchCash(player, item.Price)
+		if not callOk then
+			warn("[ChocoChaos] Healing purchase grant failed unexpectedly:", player.UserId, itemId, granted)
+			return false, "Healing item could not be added to inventory"
+		end
+		return false, result
+	end
+	return true, (item.Name or itemId) .. " added to inventory"
 end
 
-function Service.PurchaseWeapon(player, itemId)
+local function purchaseWeapon(player, itemId)
 	if Catalog.BalanceApproved ~= true or WeaponRoster.BalanceApproved ~= true then return false, "Weapon shop balance is awaiting owner approval" end
 	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 then return false, "Invalid shop item" end
 	if not active(player) then return false, "You must be alive in an active match" end
@@ -194,7 +202,9 @@ function Service.PurchaseWeapon(player, itemId)
 	end
 	local backpack = player:FindFirstChildOfClass("Backpack")
 	if not backpack then return false, "Player inventory is not ready" end
-	if hasWeaponTool(player, item.ToolTemplate) then return false, "You already own this weapon in the current match" end
+	if table.find(MatchState.GetPlayerWeapons(player), itemId) or hasWeaponTool(player, item.ToolTemplate) then
+		return false, "You already own this weapon in the current match"
+	end
 	local tool = createWeaponTool(itemId)
 	if not tool then return false, "Weapon tool or combat stats are unavailable" end
 	local paid, message = MatchState.TrySpendMatchCash(player, item.Price)
@@ -206,13 +216,40 @@ function Service.PurchaseWeapon(player, itemId)
 		warn("[ChocoChaos] Could not deliver purchased weapon:", itemId, parentError)
 		return false, "Weapon could not be added to inventory"
 	end
-	local recorded, recordMessage = MatchState.AddPlayerWeapon(player, itemId)
-	if not recorded then
+	local recordCallOk, recorded, recordMessage = pcall(MatchState.AddPlayerWeapon, player, itemId)
+	if not recordCallOk or not recorded then
 		tool:Destroy()
 		MatchState.AddMatchCash(player, item.Price)
+		if not recordCallOk then
+			warn("[ChocoChaos] Weapon ownership registration failed unexpectedly:", player.UserId, itemId, recorded)
+			return false, "Weapon could not be registered for rejoin"
+		end
 		return false, recordMessage or "Weapon could not be registered for rejoin"
 	end
 	return true, "Weapon purchased"
+end
+
+local function withPurchaseLock(player, callback)
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
+		return false, "Player is not connected"
+	end
+	if purchaseBusy[player] then return false, "A shop purchase is already processing" end
+	purchaseBusy[player] = true
+	local ok, success, message = pcall(callback)
+	purchaseBusy[player] = nil
+	if not ok then
+		warn("[ChocoChaos] Match shop purchase failed unexpectedly:", player.UserId, success)
+		return false, "Purchase could not be completed. Please try again."
+	end
+	return success, message
+end
+
+function Service.PurchaseHealing(player, itemId)
+	return withPurchaseLock(player, function() return purchaseHealing(player, itemId) end)
+end
+
+function Service.PurchaseWeapon(player, itemId)
+	return withPurchaseLock(player, function() return purchaseWeapon(player, itemId) end)
 end
 
 function Service.Init()
@@ -243,6 +280,9 @@ function Service.Init()
 		end
 	end)
 	for _, player in ipairs(Players:GetPlayers()) do if isInMatch(player) then bindWeaponRestore(player) end end
-	Players.PlayerRemoving:Connect(function(player) weaponRestoreBound[player] = nil end)
+	Players.PlayerRemoving:Connect(function(player)
+		weaponRestoreBound[player] = nil
+		purchaseBusy[player] = nil
+	end)
 end
 return Service
