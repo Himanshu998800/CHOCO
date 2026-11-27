@@ -35,8 +35,11 @@ local hitFeedbackRemote
 
 local function fire(player, toolName, aimDirection)
 	if type(toolName) ~= "string" or typeof(aimDirection) ~= "Vector3" then return end
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return end
 	local match = MatchState.GetState()
-	if not match.Active or not table.find(MatchState.GetParticipants(), player) then return end
+	if type(match) ~= "table" or match.Active ~= true then return end
+	local participants = MatchState.GetParticipants()
+	if type(participants) ~= "table" or table.find(participants, player) == nil then return end
 	if not isFiniteVector(aimDirection) then return end
 	local aimMagnitude = aimDirection.Magnitude
 	if aimMagnitude ~= aimMagnitude or aimMagnitude < 0.9 or aimMagnitude > 1.1 or aimMagnitude == math.huge then return end
