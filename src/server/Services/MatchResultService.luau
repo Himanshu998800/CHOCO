@@ -62,7 +62,8 @@ function Service.ReturnToLobby(player)
 		return false, "Please wait before trying again"
 	end
 	requestTimes[userId] = now
-	returningPlayers[player] = {PlaceId = placeId}
+	local pending = {PlaceId = placeId}
+	returningPlayers[player] = pending
 	local ok, err = pcall(function()
 		TeleportService:TeleportAsync(placeId, {player})
 	end)
@@ -72,6 +73,16 @@ function Service.ReturnToLobby(player)
 		warn("[ChocoChaos] Return-to-lobby teleport failed:", player.UserId, err)
 		return false, "Could not return to the lobby. Please try again."
 	end
+	-- Restore the result-screen retry path if teleport initialization neither
+	-- succeeds nor reports a TeleportInitFailed event.
+	task.delay(20, function()
+		if returningPlayers[player] ~= pending then return end
+		returningPlayers[player] = nil
+		requestTimes[userId] = nil
+		if player.Parent == Players and returnFailedRemote then
+			returnFailedRemote:FireClient(player, "Return teleport timed out. Please retry.")
+		end
+	end)
 	return true, "Returning to lobby"
 end
 
