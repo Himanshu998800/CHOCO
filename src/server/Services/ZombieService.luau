@@ -247,7 +247,16 @@ local function spawnOne(name, spawnPosition, token, templateFolderName)
 		active[clone] = nil
 		task.delay(3, function() if clone.Parent then clone:Destroy() end end)
 	end)
-	task.spawn(runAI, clone, token, zombieFolder.Parent)
+	task.spawn(function()
+		local ok, err = pcall(runAI, clone, token, zombieFolder.Parent)
+		if not ok then
+			-- A pathfinding/movement exception must not leave an inert enemy
+			-- model occupying the world or consuming the active-zombie budget.
+			active[clone] = nil
+			warn("[ChocoChaos] Zombie AI stopped unexpectedly; cleaning up rig:", name, err)
+			if clone.Parent then clone:Destroy() end
+		end
+	end)
 	return clone
 end
 
