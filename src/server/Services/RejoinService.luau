@@ -1,6 +1,7 @@
 local MemoryStoreService = game:GetService("MemoryStoreService")
 local TeleportService = game:GetService("TeleportService")
 local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
 
@@ -433,9 +434,11 @@ function Service.Init()
 		local pending = pendingRejoins[player]
 		if not pending or pending.PlaceId ~= placeId or not teleportOptions then return end
 		local dataOk, teleportData = pcall(function() return teleportOptions:GetTeleportData() end)
-		if not dataOk or type(teleportData) ~= "table" or teleportData.MatchId ~= pending.MatchId then
+		if not dataOk or type(teleportData) ~= "table"
+			or teleportData.MatchId ~= pending.MatchId
+			or teleportData.RequestId ~= pending.RequestId then
 			-- Ignore a delayed failure from an older rejoin attempt to the same
-			-- PlaceId; the current attempt will resolve from its own event/timeout.
+			-- MatchId/PlaceId; only the unique current request may unlock retry state.
 			return
 		end
 		pendingRejoins[player] = nil
@@ -477,10 +480,18 @@ function Service.Init()
 		requestTimes[player.UserId] = now
 		local session, message = findSession(player.UserId)
 		if not session then requestTimes[player.UserId] = nil; return false, message end
+		local requestId = HttpService:GenerateGUID(false)
 		local options = Instance.new("TeleportOptions")
 		options.ReservedServerId = session.PrivateServerId
-		options:SetTeleportData({Schema = "CHOCO_MATCH_V1", MatchId = session.MatchId, Difficulty = session.Difficulty, Mode = session.Mode, IsRejoin = true})
-		local pending = {PlaceId = session.PlaceId, MatchId = session.MatchId}
+		options:SetTeleportData({
+			Schema = "CHOCO_MATCH_V1",
+			MatchId = session.MatchId,
+			RequestId = requestId,
+			Difficulty = session.Difficulty,
+			Mode = session.Mode,
+			IsRejoin = true,
+		})
+		local pending = {PlaceId = session.PlaceId, MatchId = session.MatchId, RequestId = requestId}
 		pendingRejoins[player] = pending
 		local ok, err = pcall(function() TeleportService:TeleportAsync(session.PlaceId, {player}, options) end)
 		if not ok then
