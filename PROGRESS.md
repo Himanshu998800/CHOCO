@@ -1355,3 +1355,10 @@ The requirements above are now recorded as the project's completion and security
 - Added a per-Player loading guard around `PlayerDataService` profile acquisition. The startup `GetPlayers()` sweep and `PlayerAdded` event can both observe the same joining player; concurrent DataStore session-lock acquisitions could otherwise race to attach/overwrite the in-memory profile.
 - Profile loading is now serialized per Player and skips duplicate loads once a profile is attached. The existing DataStore session-lock policy, retry schedule, persistent schema, and save behavior are unchanged.
 - Static source review only; no DataStore, Studio, shutdown, or multiplayer test was run.
+
+
+## Matchmaking countdown hardening — 2026-11-27
+
+- Closed a server-side queue-control gap: repeated `Start` requests can no longer reset an active countdown, and difficulty changes are rejected until the host cancels that countdown.
+- Updated the queue GUI to disable difficulty selection while a countdown is active, matching the server rule. Server validation remains authoritative if a modified client still sends the requests.
+- Static source review only; no Studio Play test or multiplayer test was run.
