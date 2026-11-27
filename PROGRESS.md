@@ -1574,3 +1574,9 @@ The requirements above are now recorded as the project's completion and security
 
 - Added a per-Player attachment guard to `PlayerOverheadService` so the startup `GetPlayers()` sweep and `PlayerAdded` event cannot attach duplicate `BestDaysSurvived` attribute listeners for the same Player instance. The guard is cleared on PlayerRemoving.
 - Badge display content, thresholds and respawn recreation are unchanged. Static source inspection only; no overhead GUI, respawn, Studio, Play, or multiplayer test was run.
+
+## Reserved-session close and mapping cleanup retries — 2026-11-27
+
+- Hardened `RejoinService.CloseSession` with up to three bounded attempts for the MemoryStore session-close update and each player-to-match mapping cleanup. Local closure still happens synchronously before any yield, so failed storage retries never reopen the session in the running reserved server.
+- Mapping cleanup checks the stored MatchId before removal, preserving a newer match mapping if one has replaced the old value. Failed cleanup is logged and naturally expires with the existing MemoryStore TTL.
+- Static source inspection only; no MemoryStore outage, teleport, Studio, Play, or multiplayer test was run.
