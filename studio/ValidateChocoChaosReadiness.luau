@@ -207,7 +207,6 @@ if lobby then
 				local floor = model:FindFirstChild("Square Pad Floor")
 				local join = model:FindFirstChild("Touch to Join " .. index)
 				local walls = model:FindFirstChild("Invisible Queue Walls")
-				local sign = model:FindFirstChild("Queue Status Sign")
 				local visuals = model:FindFirstChild("ChocoChaos Queue Pad Visuals")
 
 				if model:GetAttribute("QueueMode") ~= modeName
@@ -220,12 +219,12 @@ if lobby then
 				end
 				if not join or not join:IsA("BasePart") or join.CanTouch ~= true or join.CanCollide ~= true then
 					table.insert(queueIssues, modeName .. " join plate is missing or not touch-enabled")
-				elseif not join:FindFirstChild("JoinQueuePrompt") then
-					table.insert(queueIssues, modeName .. " join plate needs its ProximityPrompt")
+				elseif not join:FindFirstChild("JoinQueuePrompt")
+					or not join.JoinQueuePrompt:IsA("ProximityPrompt") then
+					table.insert(queueIssues, modeName .. " join plate needs a valid JoinQueuePrompt")
 				end
-				if not sign or not sign:FindFirstChild("LeaveQueuePrompt") then
-					table.insert(queueIssues, modeName .. " sign needs its Leave Queue ProximityPrompt")
-				end
+				-- Queue status, Start, Cancel, and Leave controls are screen-GUI only.
+				-- A physical status sign/leave prompt is intentionally not required.
 				if not walls or countChildren(walls) ~= 4 then
 					table.insert(queueIssues, modeName .. " needs four invisible queue boundary walls")
 				else
