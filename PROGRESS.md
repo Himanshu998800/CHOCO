@@ -1382,3 +1382,9 @@ The requirements above are now recorded as the project's completion and security
 - Added a per-target revive lock in `ConsumableService`. Two different living teammates could previously pass their own per-player item-use locks and concurrently call `LoadCharacterAsync()` for the same eliminated teammate.
 - The target lock now serializes that operation and is released after successful revival, validation rejection, or an unexpected error. The existing per-user item-use lock and item refund-on-failure behavior remain in place.
 - Static source review only; no Studio or multiplayer revive test was run.
+
+
+## Explicit profile-load terminal failure state — 2026-11-27
+
+- Updated the `PlayerDataService.load` wrapper so an unexpected exception from profile acquisition sets `ProfileLoadFailed=true` while the player is still connected. Previously this exceptional path logged and returned without publishing a terminal status, leaving match-result settlement to poll for its full 45-second timeout.
+- Normal retry exhaustion and successful profile loading behavior are unchanged. Static source review only; DataStore failure and match-settlement behavior still need runtime verification.
