@@ -1639,3 +1639,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Added a post-`MatchStarted` validation in `MatchStateService.StartFromTeleport`. A `MatchStarted` listener such as TownHeartService can synchronously end a match immediately (for example, a saved Town Heart at zero HP); the teleport handler now returns without setting `InChocoMatch` or firing `PlayerJoined` after that end has already occurred.
 - This prevents carry, consumable, weapon, and other match services from initializing a player into an already-ended match. No health values or defeat rules changed. Static source inspection only; no zero-health startup, Studio, Play, or multiplayer test was run.
+
+## Local empty-server rejoin deadline and presence retry — 2026-11-27
+
+- `RejoinService` now records the empty-server start time in memory before attempting the MemoryStore presence update. `MarkPlayerJoined` checks that local deadline both before and after the yielding update, rejecting joins at/after the five-minute boundary even when the remote `EmptySince` write was throttled.
+- Empty-server presence writes retry up to three times with bounded backoff. The persistent `EmptySince` timestamp uses the same locally captured start time, and a rejoin from a new Player instance clears the local empty timer so stale disconnect updates cannot restart it. The expiry boundary is consistent at `>= RejoinEmptyServerSeconds`.
+- This is static source review only; no MemoryStore outage, time-boundary, reconnect, teleport, Studio, Play, or multiplayer test was run.
