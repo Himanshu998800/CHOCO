@@ -1362,3 +1362,10 @@ The requirements above are now recorded as the project's completion and security
 - Closed a server-side queue-control gap: repeated `Start` requests can no longer reset an active countdown, and difficulty changes are rejected until the host cancels that countdown.
 - Updated the queue GUI to disable difficulty selection while a countdown is active, matching the server rule. Server validation remains authoritative if a modified client still sends the requests.
 - Static source review only; no Studio Play test or multiplayer test was run.
+
+
+## Character purchase concurrency hardening — 2026-11-27
+
+- Serialized character purchases per player so overlapping/retried RemoteFunction calls cannot both pass the ownership check and charge for the same character.
+- Purchase lock is released on both normal and unexpected error paths and cleared when the player leaves. Existing price approval, proximity, ownership, rig-availability, and rollback checks remain intact.
+- Static source review only; purchase behavior still needs owner-authorized Studio testing with configured catalog values and character rigs.
