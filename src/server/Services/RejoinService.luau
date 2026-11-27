@@ -226,7 +226,7 @@ function Service.MarkPlayerJoined(matchId, userId, difficulty, mode)
 	return true
 end
 
-function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlayer)
+function Service.MarkPlayerLeftLocally(matchId, userId, remainingUserIds, departedPlayer)
 	userId = positiveWhole(userId)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128
 		or not userId or not validIdArray(remainingUserIds, nil, 0, 4)
@@ -234,9 +234,8 @@ function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlaye
 		or departedPlayer.UserId ~= userId then
 		return false
 	end
-	-- Keep the empty-server deadline locally even if the MemoryStore update
-	-- below is throttled or unavailable. A newly connected Player instance
-	-- wins over this delayed PlayerRemoving event.
+	-- Called synchronously from PlayerRemoving so the five-minute deadline
+	-- starts at disconnect time, independent of task scheduling or MemoryStore.
 	local currentPlayer = Players:GetPlayerByUserId(userId)
 	if currentPlayer and currentPlayer ~= departedPlayer then
 		locallyEmptySince[matchId] = nil
@@ -245,6 +244,12 @@ function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlaye
 	else
 		locallyEmptySince[matchId] = nil
 	end
+	return true
+end
+
+function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlayer)
+	if not Service.MarkPlayerLeftLocally(matchId, userId, remainingUserIds, departedPlayer) then return false end
+	userId = positiveWhole(userId)
 	local emptyAt = locallyEmptySince[matchId]
 	local lastError
 	for attempt = 1, 3 do
