@@ -1569,3 +1569,8 @@ The requirements above are now recorded as the project's completion and security
 - Fixed `CarryInventoryService.StoreSelectedToSack`: when a matching sack stack was full but an empty sack slot remained, the item is now placed into that empty slot as a second stack rather than incorrectly rejecting the store operation.
 - Existing six-slot capacity, 12-item stack limit, item category rules, and server-owned inventory accounting are unchanged. Static source inspection only; no inventory, respawn, Studio, Play, or multiplayer test was run.
 - Extended the Sack placement correction to calculate total capacity across every matching stack and empty slot before mutating inventory, then fill existing stacks before creating overflow stacks. This prevents a full first matching stack from hiding free capacity in another matching stack. Hand inventory is unchanged on capacity rejection.
+
+## Player overhead listener lifecycle guard — 2026-11-27
+
+- Added a per-Player attachment guard to `PlayerOverheadService` so the startup `GetPlayers()` sweep and `PlayerAdded` event cannot attach duplicate `BestDaysSurvived` attribute listeners for the same Player instance. The guard is cleared on PlayerRemoving.
+- Badge display content, thresholds and respawn recreation are unchanged. Static source inspection only; no overhead GUI, respawn, Studio, Play, or multiplayer test was run.
