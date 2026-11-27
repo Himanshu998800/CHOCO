@@ -1679,3 +1679,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Extended `ValidateChocoChaosReadiness.luau` so it now verifies `MatchStateService.StartFromTeleport` and the current `RejoinService` join/disconnect-deadline/local-shutdown API methods, rather than only checking the older match-weapon restoration signals.
 - An older saved-place RejoinService or MatchStateService now produces an explicit blocker before live match setup. The validator remains read-only and is not a substitute for teleport/MemoryStore testing. It has not been run in Studio in this session.
+
+## Architecture and asset tracker synchronization — 2026-11-27
+
+- Updated `TECHNICAL_ARCHITECTURE.md` with the current reserved-session lifecycle contract: mode/capacity/PlaceId checks, bounded MemoryStore retries, synchronous local empty-server deadlines, local shutdown guards, teleport retry fallbacks, two-PlaceId gating, profile lease callback timing, and current validator coverage.
+- Corrected the historical queue follow-up note in `ASSET_TRACKER.md` so it no longer implies a physical Leave Queue prompt; it now identifies the screen-GUI-only design and distinct Match/Lobby PlaceId requirement.
+- These are documentation consistency changes; no Studio integration or runtime validation was performed.
