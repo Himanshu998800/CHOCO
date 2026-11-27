@@ -13,6 +13,11 @@ local queues, queueByPlayer, launchingQueue = {}, {}, {}
 local boundPlayers = {}
 local remoteRequestTimes = {}
 
+local function validPlaceId(value)
+	return type(value) == "number" and value == value and value > 0
+		and value < math.huge and value == math.floor(value)
+end
+
 local function allowRemoteRequest(player, action, interval)
 	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local perPlayer = remoteRequestTimes[player]
@@ -156,8 +161,10 @@ end
 
 local function launch(queue)
 	if queue.launching or #queue.players == 0 or not queue.difficulty or not queue.started then return end
-	if not Config.Matchmaking or type(Config.Matchmaking.MatchPlaceId) ~= "number" or Config.Matchmaking.MatchPlaceId <= 0 then
-		queue.error = "MATCH PLACE ID NOT SET • QUEUE IS READY"
+	if type(Config.Matchmaking) ~= "table"
+		or not validPlaceId(Config.Matchmaking.MatchPlaceId)
+		or not validPlaceId(Config.Matchmaking.LobbyPlaceId) then
+		queue.error = "MATCH AND LOBBY PLACE IDs REQUIRED • QUEUE IS READY"
 		publish(queue)
 		return
 	end
