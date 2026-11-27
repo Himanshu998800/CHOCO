@@ -41,6 +41,7 @@ local function hostOf(model)
 end
 
 function Service.Salvage(player, model)
+	if Config.BalanceApproved ~= true then return false, "Salvage yields are awaiting owner approval" end
 	if not active(player) then return false, "You are not in an active match" end
 	if typeof(model) ~= "Instance" or not model:IsA("Model") or not town or not model:IsDescendantOf(town) or model:GetAttribute("Salvageable") ~= true then
 		return false, "This object cannot be salvaged"
@@ -139,9 +140,11 @@ function Service.Deposit(player, scrapper)
 end
 
 local function attachSalvagePrompt(model)
+	if Config.BalanceApproved ~= true then return end
 	local host = hostOf(model)
 	if not host then return end
 	local prompt = host:FindFirstChild("SalvagePrompt")
+	if prompt and not prompt:IsA("ProximityPrompt") then prompt:Destroy(); prompt = nil end
 	if not prompt then
 		prompt = Instance.new("ProximityPrompt")
 		prompt.Name, prompt.ActionText = "SalvagePrompt", "Salvage"
@@ -161,6 +164,7 @@ local function attachScrapperPrompt(model)
 	local host = hostOf(model)
 	if not host then return end
 	local prompt = host:FindFirstChild("ScrapInventoryPrompt")
+	if prompt and not prompt:IsA("ProximityPrompt") then prompt:Destroy(); prompt = nil end
 	if not prompt then
 		prompt = Instance.new("ProximityPrompt")
 		prompt.Name, prompt.ActionText, prompt.ObjectText = "ScrapInventoryPrompt", "Scrap Carried Materials", "Town Scrapper"
@@ -183,7 +187,9 @@ function Service.Init()
 		return
 	end
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
-	local resultRemote = remotes:FindFirstChild("SalvageResult") or Instance.new("RemoteEvent")
+	local resultRemote = remotes:FindFirstChild("SalvageResult")
+	if resultRemote and not resultRemote:IsA("RemoteEvent") then resultRemote:Destroy(); resultRemote = nil end
+	if not resultRemote then resultRemote = Instance.new("RemoteEvent") end
 	resultRemote.Name, resultRemote.Parent = "SalvageResult", remotes
 	for _, descendant in ipairs(town:GetDescendants()) do
 		if descendant:IsA("Model") and descendant:GetAttribute("Salvageable") == true then

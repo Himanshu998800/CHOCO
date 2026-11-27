@@ -81,7 +81,7 @@ local function status(userId)
 	return {
 		Ready = remaining <= 0,
 		RemainingSeconds = remaining,
-		RewardsConfigured = type(Config.Rewards) == "table" and #Config.Rewards > 0,
+		RewardsConfigured = Config.BalanceApproved == true and Config.GrantImplementationReady == true and type(Config.Rewards) == "table" and #Config.Rewards > 0,
 		CooldownSeconds = validCooldown() and Config.CooldownSeconds or 0,
 	}
 end
@@ -157,6 +157,7 @@ end
 
 function Service.GetStatus(player)
 	if not validPlayer(player) then return nil, "Player is not available" end
+	if Config.BalanceApproved ~= true or Config.GrantImplementationReady ~= true then return {Ready = false, RemainingSeconds = 0, RewardsConfigured = false, Disabled = true}, "Daily Spin reward implementation and owner approval are pending" end
 	local now = os.clock()
 	local cached = statusCache[player.UserId]
 	if cached and now - cached.At < 2 then return table.clone(cached.Value) end
@@ -171,6 +172,7 @@ end
 
 function Service.Spin(player)
 	if not validPlayer(player) then return false, "Player is not available" end
+	if Config.BalanceApproved ~= true or Config.GrantImplementationReady ~= true then return false, "Daily Spin reward implementation and owner approval are pending" end
 	if not validCooldown() then return false, "Daily Spin cooldown is not configured correctly" end
 	if wheelBusy then return false, "The chocolate wheel is already spinning. Try again in a moment." end
 	if not nearPavilion(player) then return false, "Walk up to the Daily Spin Pavilion to spin." end
@@ -227,7 +229,9 @@ function Service.Init()
 	end)
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
-		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")
+		local remote = remotes:FindFirstChild(name)
+		if remote and not remote:IsA("RemoteFunction") then remote:Destroy(); remote = nil end
+		if not remote then remote = Instance.new("RemoteFunction") end
 		remote.Name = name
 		remote.Parent = remotes
 		remote.OnServerInvoke = callback

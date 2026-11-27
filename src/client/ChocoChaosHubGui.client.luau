@@ -773,7 +773,7 @@ openPage = function(name)
 		addProfileStat("LIFETIME ZOMBIES DEFEATED", lifetimeZombies and lifetimeZombies >= 0 and tostring(lifetimeZombies) or "Not available yet")
 		addProfileStat("LIFETIME CHOCO COINS EARNED", lifetimeCoins and lifetimeCoins >= 0 and tostring(lifetimeCoins) or "Not available yet")
 		addProfileStat("SELECTED CHARACTER", tostring(profile.SelectedCharacter or "Default Avatar"))
-		addParagraph("Your permanent profile currently saves Choco Coins and purchased characters. Match-only resources are not kept after a match.", 56)
+		addParagraph("Your permanent profile saves Choco Coins, purchased characters, and best days survived. Match-only cash, resources, and inventory reset after a match.", 56)
 		return
 	end
 	if name == "Leaderboard" then

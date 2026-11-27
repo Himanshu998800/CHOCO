@@ -97,5 +97,9 @@ function Service.Init(matchService)
 	matchState = matchService
 	matchState.MatchStarted:Connect(Service.Start)
 	matchState.MatchEnded:Connect(Service.Stop)
+	-- Existing players can finish teleport-data validation while Bootstrap is
+	-- still wiring services. Do not miss MatchStarted if that happens early.
+	local state = matchState.GetState()
+	if type(state) == "table" and state.Active == true then Service.Start() end
 end
 return Service

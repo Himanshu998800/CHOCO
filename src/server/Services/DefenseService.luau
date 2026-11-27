@@ -237,7 +237,7 @@ local function attachDefensePrompts(model, recipe)
 			if actionResultRemote then actionResultRemote:FireClient(user, ok, message) end
 		end)
 	end
-	if validCosts(recipe.RepairCosts) and finiteNumber(recipe.RepairCoins) and recipe.RepairCoins > 0 then
+	if validCosts(recipe.RepairCosts) and finiteNumber(recipe.RepairMatchCash) and recipe.RepairMatchCash > 0 then
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "RepairDefensePrompt"
 		prompt.ActionText = "Repair Defense"
@@ -306,14 +306,14 @@ function Service.Repair(player, model)
 	if not active(player) then return false, "You are not in an active match" end
 	if not validModel(model) or not nearPosition(player, model:GetPivot().Position, 20) then return false, "Move closer to a placed defense" end
 	local recipe = Config.Recipes[model:GetAttribute("DefenseId")]
-	if type(recipe) ~= "table" or not validCosts(recipe.RepairCosts) or not finiteNumber(recipe.RepairCoins) or recipe.RepairCoins <= 0 then
+	if type(recipe) ~= "table" or not validCosts(recipe.RepairCosts) or not finiteNumber(recipe.RepairMatchCash) or recipe.RepairMatchCash <= 0 then
 		return false, "Repair costs are not configured"
 	end
 	local health, maximum = tonumber(model:GetAttribute("Health")), tonumber(model:GetAttribute("MaxHealth"))
 	if not finiteNumber(health) or not finiteNumber(maximum) or maximum <= 0 or health <= 0 or health >= maximum then return false, "Defense does not need repair" end
 	local consumed, message = MatchState.TryConsumeTeamResources(recipe.RepairCosts)
 	if not consumed then return false, message end
-	local paid, paymentMessage = MatchState.TrySpendMatchCash(player, recipe.RepairCoins)
+	local paid, paymentMessage = MatchState.TrySpendMatchCash(player, recipe.RepairMatchCash)
 	if not paid then
 		for resource, amount in pairs(recipe.RepairCosts) do MatchState.AddTeamResource(resource, amount) end
 		return false, paymentMessage
@@ -352,7 +352,9 @@ end
 
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
-	actionResultRemote = remotes:FindFirstChild("DefenseActionResult") or Instance.new("RemoteEvent")
+	actionResultRemote = remotes:FindFirstChild("DefenseActionResult")
+	if actionResultRemote and not actionResultRemote:IsA("RemoteEvent") then actionResultRemote:Destroy(); actionResultRemote = nil end
+	if not actionResultRemote then actionResultRemote = Instance.new("RemoteEvent") end
 	actionResultRemote.Name, actionResultRemote.Parent = "DefenseActionResult", remotes
 	local town = getWorld()
 	local craftingTable = town and town:FindFirstChild("Crafting Table")
@@ -370,7 +372,9 @@ function Service.Init()
 	end
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
-		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")
+		local remote = remotes:FindFirstChild(name)
+		if remote and not remote:IsA("RemoteFunction") then remote:Destroy(); remote = nil end
+		if not remote then remote = Instance.new("RemoteFunction") end
 		remote.Name, remote.Parent, remote.OnServerInvoke = name, remotes, callback
 	end
 	bind("GetCraftingCatalog", function() return Service.GetCatalog() end)

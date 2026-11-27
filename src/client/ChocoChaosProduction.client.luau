@@ -176,8 +176,8 @@ refresh = function()
 	section("CHOCOLATE CATALOG  •  CHOOSE WHAT TO MIX")
 	local chocolates = state.AvailableChocolates or {}
 	for _, itemId in ipairs(chocolates) do
-		local price = state.SaleCoins and state.SaleCoins[itemId]
-		local priceText = price and (tostring(price) .. " CHOCO COINS") or "SALE PRICE NOT SET"
+		local price = state.SaleMatchCash and state.SaleMatchCash[itemId]
+		local priceText = price and (tostring(price) .. " MATCH CASH") or "SALE PRICE NOT SET"
 		makeRow(itemId .. "  •  " .. priceText, "MIX", function()
 			if next(selectedIngredients) == nil then status.Text = "Select at least one creature material first"; return end
 			local ingredientCopy = table.clone(selectedIngredients)
@@ -208,8 +208,8 @@ refresh = function()
 	for itemId, count in pairs(state.ChocolateStock or {}) do
 		if count > 0 then
 			stockCount += 1
-			local price = state.SaleCoins and state.SaleCoins[itemId]
-			makeRow(itemId .. "  •  Stock: " .. count .. "  •  " .. (price and (tostring(price) .. " COINS") or "PRICE NOT SET"), nil)
+			local price = state.SaleMatchCash and state.SaleMatchCash[itemId]
+			makeRow(itemId .. "  •  Stock: " .. count .. "  •  " .. (price and (tostring(price) .. " MATCH CASH") or "PRICE NOT SET"), nil)
 		end
 	end
 	if stockCount == 0 then makeRow("No chocolate stocked for customers", nil) end

@@ -63,3 +63,15 @@
 - Town Heart starts at 100 HP.
 - It can be upgraded with money to a maximum of 1,000 HP.
 - Upgrade increment and price were not specified; keep both unset rather than inventing them.
+
+
+## Current authoritative owner decisions — 2026-11-27 (supersedes conflicting historical bullets)
+
+- Lobby matchmaking modes are Solo, Duo, Trio, and Squad with capacities 1/2/3/4. Queue GUI has Start, Cancel, and Leave controls; the countdown is 20 seconds after the host starts a full party. No floating queue signboards.
+- Weapon roster/catalog contains 20 identities: the 16 original master-prompt entries plus Lollipop Hammer, Cocoa Scepter, Gumdrop Bow, and Marshmallow Blaster.
+- NPC customer pacing is 22 seconds with at most 3 active customers.
+- Currency: NPC chocolate sales award temporary Match Shop Cash only. Permanent Choco Coins are awarded at match end at exactly 1 per full completed in-game day survived, on either defeat or Day 333 victory. Character Shop spends persistent Choco Coins. Match Healing/Weapon shops, Town Heart upgrades, and defense repairs spend Match Shop Cash. Zombie kills, loot, and Daily Spin never award currency.
+- Persistent profile allowlist: ChocoCoins, PurchasedCharacters, BestDaysSurvived. Match cash/resources/inventory and purchased match weapons are temporary.
+- Rejoin is limited to the original reserved server during its five-minute empty-server window. Same-server in-memory inventory restoration is implemented in source; full recovery after server restart is not.
+- All draft shop/combat/consumable/defense balance remains unapproved and fail-closed. Do not invent prices, rewards, effects, recipes, or combat values.
+- Source-first workflow remains active. CHOCO_CHAOS.rbxl is a historical 2026-11-22 checkpoint, not the current source build. Preserve it until source is synced and Studio inspection is completed. No Play tests, publishing, or RBXL replacement without explicit owner authorization.

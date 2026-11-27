@@ -26,7 +26,7 @@ The game is PvE. Match progress is temporary. The currently approved permanent p
 ### Gameplay and economy
 
 - Let the team run the Chocolate Shop by processing creature materials, manually mixing chocolates, and keeping the Stock Tables supplied. NPC customers automatically buy available stock.
-- Reward players with points for chocolate sales and the other approved match sources. The master prompt calls the main currency **Choco Coins**, while the latest request calls it **points**. For planning, treat points as Choco Coins unless the owner asks for a separate score currency; do not create a second wallet without confirmation.
+- NPC chocolate sales earn temporary **Match Shop Cash** only. Permanent **Choco Coins** are awarded at match end at exactly 1 per full completed in-game day survived, on either defeat or Day 333 victory. Zombie kills, loot, and Daily Spin never grant currency.
 - When injured, players can go to the Healing Shop and buy a healing item. Players can also buy weapons from the town Gun and Weapons Shop.
 - Shop costs, healing strength, gun prices, and exact item behavior have not been approved. Leave these values open for design review; never invent them in code.
 - Preserve the cooperative rules, party sale payout table, 10-minute day, zombie targeting, Blood Moon cadence, boss cadence, and Day 333 ending goal from the master prompt.
@@ -69,11 +69,11 @@ The game is PvE. Match progress is temporary. The currently approved permanent p
 3. **Survive the day/night cycle:** The team prepares during the five-minute day and defends during the five-minute night. Zombies enter through the open gate and target players, defensive structures in their way, and the Town Heart.
 4. **Collect and process:** Players defeat creatures and take their drops to the Creature/Zombie Scrapper. Processing a new creature automatically unlocks its associated recipe.
 5. **Run the Chocolate Shop:** Players manually combine materials in the Chocolate Mixer, then place finished stock on the Chocolate Stock Tables. NPC customers automatically purchase available stock. Shop operation means the team makes and restocks product; no manual cashier system is specified.
-6. **Earn points/Choco Coins:** Credit NPC chocolate-sale rewards using the approved party payout percentages. Match earnings also come from approved kills, chests, houses, bosses, and progression. Wallets are individual; crafting resources are team-shared where specified.
+6. **Earn Match Shop Cash:** NPC chocolate sales credit temporary cash using the approved party payout percentages. Do not mint currency from kills, loot, or other unapproved sources. Crafting resources remain team-shared where specified.
 7. **Recover and arm:** Injured players can visit the Healing Shop and buy healing. Players can visit the Gun and Weapons Shop to buy a weapon. Exact prices and item effects await owner approval. Player weapon ammunition is unlimited under the master prompt.
 8. **Build defenses:** Processed wood and metal feed the Crafting Table. The team builds, moves, repairs, and uses defenses around town while protecting the Town Heart.
 9. **Advance or lose:** Repeat through escalating days, rare creature unlocks, Blood Moons every five days, and a different boss every ten days. Losing the Town Heart ends the match; surviving through Day 333 wins.
-10. **Settle the match:** Apply the approved win/loss/leave reward rules. Only purchased characters and lobby Choco Coins persist. Match inventory, resources, and progression reset.
+10. **Settle the match:** Award exactly 1 permanent Choco Coin per full completed in-game day survived, on defeat or Day 333 victory. Match Shop Cash, inventory, resources, and match progression reset; only approved profile fields persist.
 
 ## 5. Economy and shop rules
 
@@ -92,7 +92,7 @@ The game is PvE. Match progress is temporary. The currently approved permanent p
 
 - Apply this table exactly. Confirm the payout base if implementation requires interpreting whether the percentages apply to gross sale value or a per-player share; do not silently reinterpret them.
 - Match coin sources include zombie kills, chests, NPC houses, chocolate sales, bosses, and progression.
-- Permanent lobby Choco Coins are saved. Losing yields only a very small part of match-earned currency; the exact percentage is open. Leaving without rejoining yields zero match reward. A returning player may retain match rewards. Day 333 victory gives a moderate Choco Coin reward.
+- Permanent Choco Coins are saved. The approved settlement is exactly 1 Choco Coin per full completed day survived on both defeat and victory. Do not add separate win/loss multipliers or unapproved leave rewards.
 
 ### Chocolate Shop
 
@@ -164,7 +164,7 @@ Complete the lobby and town environment, four lobby pads, bakery, Character Shop
 - Let players review their collected chocolate types through the Chocolate Collection UI. No recipe list or recipe unlock state is maintained.
 - Keep the Chocolate Mixer manual initially. Validate material combinations; do not silently change owner-approved recipes.
 - Place finished chocolate on the Chocolate Stock Tables. NPC customers automatically purchase available stock.
-- Award player points/Choco Coins for sales using the exact approved 1/2/3/4 player payout table.
+- Award temporary Match Shop Cash for NPC sales using the exact approved 1/2/3/4 player payout table.
 - Add protections against selling unavailable, duplicate, or already-purchased stock.
 - The team is responsible for production and restocking; do not add cashier interactions unless the owner asks.
 - Conveyor and automatic mixer are Crafting Table upgrades from Phase 6.
@@ -227,7 +227,7 @@ Gameplay testing is intentionally deferred until the owner says to begin.
 
 ## 7. Open decisions — do not invent
 
-- Whether “points” is simply the existing Choco Coin currency or a separate score.
+- Whether any additional score display is desired beyond the approved temporary Match Shop Cash wallet; do not create a third currency without approval.
 - Whether sale percentages apply to gross sale value or another base; preserve the stated percentages until clarified.
 - Chocolate prices, healing items and restore amounts, gun prices, shop stock/restock, and whether healing is instant or a consumable.
 - Exact recipe outcomes, machine upgrade tiers/speeds, defense prices/HP, and defeat coin retention percentage.
@@ -273,7 +273,7 @@ The repository now contains a configurable zombie AI engine and Town Heart damag
 - Match state retains temporary player coins, creature drops, player chocolate inventory, team materials, and stocked chocolate while the same reserved server remains alive. If that server restarts, rejoin is rejected because a complete match snapshot restore has not yet been implemented.
 - Added server-side chocolate production APIs for creature-drop processing, any-combination manual mixing with no recipe unlocks, and restocking finished chocolate. Client production UI reads server state and calls validated remotes.
 - Added server-authoritative Healing Shop and Gun and Weapons Shop purchase handlers. They validate match membership, shop proximity, configured price/effect/tool template, wallet balance, and duplicate weapon ownership. Weapons are marked unlimited-ammo.
-- ChocolateRecipeConfig contains empty CreatureProcessing and SaleCoins maps; ShopCatalog remains empty. MixOutputCount is one chocolate per mixer action, and PayoutBaseMode is GrossPerPlayer with approved 100/75/60/50 party percentages. Customer spawn settings, chocolate sale prices, healing values, weapon catalog/prices, and creature material yields remain unconfigured.
+- ChocolateRecipeConfig contains empty CreatureProcessing and SaleMatchCash maps; ShopCatalog remains empty. MixOutputCount is one chocolate per mixer action, and PayoutBaseMode is GrossPerPlayer with approved 100/75/60/50 party percentages. Customer spawn settings, chocolate sale prices, healing values, weapon catalog/prices, and creature material yields remain unconfigured.
 - These are source implementations only; no runtime test has been run.
 
 
@@ -358,8 +358,8 @@ The owner now wants the complete game source and systems implemented in the repo
 
 ### NPC sale payout rule resolved
 
-- Set PayoutBaseMode to GrossPerPlayer. The displayed chocolate SaleCoins value is the basis for each player's payout, multiplied by the party percentage: 1 player 100%, 2 players 75% each, 3 players 60% each, 4 players 50% each. This is not a shared party pool.
-- Chocolate SaleCoins and NPC spawn interval remain unconfigured; the formula itself is no longer blocked.
+- Set PayoutBaseMode to GrossPerPlayer. The displayed chocolate SaleMatchCash value is the basis for each player's payout, multiplied by the party percentage: 1 player 100%, 2 players 75% each, 3 players 60% each, 4 players 50% each. This is not a shared party pool.
+- Chocolate SaleMatchCash and NPC spawn interval remain unconfigured; the formula itself is no longer blocked.
 
 
 ## Repository-first source continuation — 2026-11-22
@@ -410,7 +410,7 @@ These changes are source-authored and have not been executed in Studio or runtim
 
 ### Draft balance values and remaining economy blocker
 
-The current source includes draft match-only values in `ShopCatalog`, `ConsumableConfig`, `DefenseConfig`, and `WeaponRosterConfig`. Treat these as iteration defaults, not final owner-approved balance. `ChocolateRecipeConfig.SaleCoins` is still empty, so NPC chocolate sales currently cannot mint Match Cash; therefore shop purchases cannot be exercised through the intended economy yet. Do not invent sale prices or silently treat the draft shop/defense values as approved. Zombie wave schedules, boss schedules, Daily Spin rewards, revive costs, and separate PlaceIds also remain unconfigured.
+The current source includes draft match-only values in `ShopCatalog`, `ConsumableConfig`, `DefenseConfig`, and `WeaponRosterConfig`. Treat these as iteration defaults, not final owner-approved balance. `ChocolateRecipeConfig.SaleMatchCash` is still empty, so NPC chocolate sales currently cannot mint Match Cash; therefore shop purchases cannot be exercised through the intended economy yet. Do not invent sale prices or silently treat the draft shop/defense values as approved. Zombie wave schedules, boss schedules, Daily Spin rewards, revive costs, and separate PlaceIds also remain unconfigured.
 
 
 ## Owner requirement — complete systems, anti-cheat and asset protection — 2026-11-27
@@ -434,3 +434,8 @@ The completion target covers the entire playable game, not only 3D models. Every
 ### Completion gate addition
 
 The ten phase exit gates are not sufficient for release unless the security and anti-cheat requirements above are also satisfied. Perform a full remote/service/data-flow audit and asset replication review before release. Anti-reverse-engineering claims must remain realistic: protect server logic and secrets, but do not claim replicated client assets can be made extraction-proof.
+
+
+## Currency decision clarification — 2026-11-27
+
+This section supersedes older planning text in this document that described chocolate sales, loot, kills, Daily Spin, or match shop purchases as persistent Choco Coin activity. NPC chocolate sales pay temporary Match Shop Cash only; the only permanent Choco Coin award is 1 per full completed in-game day survived at match end, on defeat or Day 333 victory. Character Shop spends persistent Choco Coins. Match Healing/Weapon shops, Town Heart upgrades, and defense repairs spend temporary Match Shop Cash. Zombie kills, loot, and Daily Spin never grant currency.

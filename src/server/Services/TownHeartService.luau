@@ -35,7 +35,8 @@ local function isParticipant(player)
 end
 
 local function validUpgradeConfig()
-	return finiteNumber(Config.UpgradeCost) and Config.UpgradeCost > 0
+	return Config.UpgradeBalanceApproved == true
+		and finiteNumber(Config.UpgradeCost) and Config.UpgradeCost > 0
 		and Config.UpgradeCost == math.floor(Config.UpgradeCost)
 		and finiteNumber(Config.UpgradeAmount) and Config.UpgradeAmount > 0
 		and Config.UpgradeAmount == math.floor(Config.UpgradeAmount)
@@ -56,7 +57,7 @@ local function updateDisplay()
 		upgradePrompt.Enabled = validUpgradeConfig() and health < maximum
 		upgradePrompt.ObjectText = string.format("Town Heart  •  %d / %d HP", math.floor(health), math.floor(maximum))
 		if validUpgradeConfig() then
-			upgradePrompt.ActionText = string.format("Upgrade +%d HP  •  %d Coins", Config.UpgradeAmount, Config.UpgradeCost)
+			upgradePrompt.ActionText = string.format("Upgrade +%d HP  •  %d Match Cash", Config.UpgradeAmount, Config.UpgradeCost)
 		else
 			upgradePrompt.ActionText = "Upgrade unavailable"
 		end
@@ -154,7 +155,7 @@ function Service.Upgrade(player)
 	if not heartRoot then return false, "Town Heart is unavailable" end
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not root or not finiteNumber(Config.PromptDistance) or Config.PromptDistance <= 0
+	if not root or not root:IsA("BasePart") or not finiteNumber(Config.PromptDistance) or Config.PromptDistance <= 0
 		or not finiteVector3(root.Position) or not finiteVector3(heartRoot.Position)
 		or (root.Position - heartRoot.Position).Magnitude > Config.PromptDistance then
 		return false, "Move closer to the Town Heart"
@@ -174,7 +175,7 @@ end
 function Service.Init()
 	local root = workspace:WaitForChild("ChocoChaos_Phase1")
 	heartModel = root:WaitForChild("Town"):WaitForChild("Town Heart")
-	heartRoot = heartModel:IsA("Model") and (heartModel.PrimaryPart or heartModel:FindFirstChildWhichIsA("BasePart", true)) or heartModel
+	heartRoot = heartModel:IsA("BasePart") and heartModel or heartModel:FindFirstChildWhichIsA("BasePart", true)
 	if not heartRoot or not heartRoot:IsA("BasePart") then
 		warn("[ChocoChaos] Town Heart has no BasePart; health service is disabled.")
 		return
@@ -193,6 +194,7 @@ function Service.Init()
 	createHealthDisplay()
 
 	upgradePrompt = heartRoot:FindFirstChild("Town Heart Upgrade Prompt")
+	if upgradePrompt and not upgradePrompt:IsA("ProximityPrompt") then upgradePrompt:Destroy(); upgradePrompt = nil end
 	if not upgradePrompt then
 		upgradePrompt = Instance.new("ProximityPrompt")
 		upgradePrompt.Name = "Town Heart Upgrade Prompt"

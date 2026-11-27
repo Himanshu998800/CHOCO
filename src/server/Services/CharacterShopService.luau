@@ -65,7 +65,7 @@ function Service.GetCatalog(player)
 		table.insert(result, {
 			Id = id, Name = item.Name or id, Price = item.Price,
 			Owned = Data.OwnsCharacter(player, id),
-			Available = GameConfig.ApprovedCharacters[id] == true and templateReady(item) == true,
+			Available = Catalog.BalanceApproved == true and GameConfig.ApprovedCharacters[id] == true and templateReady(item) == true,
 		})
 	end
 	table.sort(result, function(a,b) return a.Name < b.Name end)
@@ -73,6 +73,7 @@ function Service.GetCatalog(player)
 end
 
 function Service.Purchase(player, id)
+	if Catalog.BalanceApproved ~= true then return false, "Character prices are awaiting owner approval" end
 	if not validPlayer(player) then return false, "Player is not connected" end
 	if type(id) ~= "string" or #id == 0 or #id > 64 then return false, "Invalid character selection" end
 	if not nearShop(player) then return false, "Go to the Character Shop" end
@@ -115,7 +116,12 @@ end
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
-		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")
+		local remote = remotes:FindFirstChild(name)
+		if remote and not remote:IsA("RemoteFunction") then
+			remote:Destroy()
+			remote = nil
+		end
+		if not remote then remote = Instance.new("RemoteFunction") end
 		remote.Name, remote.Parent, remote.OnServerInvoke = name, remotes, callback
 	end
 	bind("GetCharacterCatalog", Service.GetCatalog)

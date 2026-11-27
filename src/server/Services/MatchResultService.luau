@@ -6,7 +6,7 @@ local MatchState = require(script.Parent.MatchStateService)
 local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
-local endedPlayers = {}
+local settledPlayers = {}
 local requestTimes = {}
 
 local function resultPayload(finalState, reason)
@@ -37,7 +37,7 @@ function Service.ReturnToLobby(player)
 		return false, "Invalid player"
 	end
 	local userId = player.UserId
-	if not endedPlayers[userId] or player:GetAttribute("MatchEnded") ~= true then
+	if not settledPlayers[userId] then
 		return false, "You do not have an ended match to leave"
 	end
 	local matchmakingConfig = type(Config.Matchmaking) == "table" and Config.Matchmaking or nil
@@ -62,33 +62,53 @@ end
 
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
-	local resultRemote = remotes:FindFirstChild("MatchResult") or Instance.new("RemoteEvent")
+	local resultRemote = remotes:FindFirstChild("MatchResult")
+	if resultRemote and not resultRemote:IsA("RemoteEvent") then resultRemote:Destroy(); resultRemote = nil end
+	if not resultRemote then resultRemote = Instance.new("RemoteEvent") end
 	resultRemote.Name, resultRemote.Parent = "MatchResult", remotes
-	local returnRemote = remotes:FindFirstChild("ReturnToLobby") or Instance.new("RemoteFunction")
+	local returnRemote = remotes:FindFirstChild("ReturnToLobby")
+	if returnRemote and not returnRemote:IsA("RemoteFunction") then returnRemote:Destroy(); returnRemote = nil end
+	if not returnRemote then returnRemote = Instance.new("RemoteFunction") end
 	returnRemote.Name, returnRemote.Parent = "ReturnToLobby", remotes
 	returnRemote.OnServerInvoke = Service.ReturnToLobby
 
 	MatchState.MatchStarted:Connect(function()
-		table.clear(endedPlayers)
+		table.clear(settledPlayers)
 	end)
 	MatchState.MatchEnded:Connect(function(finalState, reason)
 		for _, player in ipairs(MatchState.GetParticipants()) do
-			endedPlayers[player.UserId] = true
-			local survived = MatchState.GetDaysSurvived(player)
-			local awarded = 0
-			if survived > 0 and Data.GetProfile(player) then
-				local ok = Data.AddChocoCoins(player, survived)
-				if ok then awarded = survived end
-			end
-			local payload = resultPayload(finalState, reason)
-			payload.DaysSurvived = survived
-			payload.ChocoCoinsAwarded = awarded
-			payload.ChocoCoinsBalance = Data.GetChocoCoins(player) or 0
-			resultRemote:FireClient(player, payload)
+			task.spawn(function()
+				local survived = MatchState.GetDaysSurvived(player)
+				-- A match can end immediately after teleport (for example, a
+				-- zero-health Town Heart). Let the profile's existing retry loop
+				-- finish before deciding whether its permanent day reward can save.
+				if survived > 0 then
+					local deadline = os.clock() + 45
+					while player.Parent == Players and not Data.GetProfile(player)
+						and player:GetAttribute("ProfileLoadFailed") ~= true
+						and os.clock() < deadline do
+						task.wait(0.2)
+					end
+				end
+				if player.Parent ~= Players then return end
+				local awarded = 0
+				if survived > 0 and Data.GetProfile(player) then
+					local ok = Data.AddChocoCoins(player, survived)
+					if ok then awarded = survived end
+				elseif survived > 0 then
+					warn("[ChocoChaos] Match reward could not be settled because the player profile did not load:", player.UserId)
+				end
+				local payload = resultPayload(finalState, reason)
+				payload.DaysSurvived = survived
+				payload.ChocoCoinsAwarded = awarded
+				payload.ChocoCoinsBalance = Data.GetChocoCoins(player) or 0
+				settledPlayers[player.UserId] = true
+				if player.Parent == Players then resultRemote:FireClient(player, payload) end
+			end)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		endedPlayers[player.UserId] = nil
+		settledPlayers[player.UserId] = nil
 		requestTimes[player.UserId] = nil
 	end)
 end

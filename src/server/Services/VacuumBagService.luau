@@ -253,38 +253,43 @@ function Service.Init()
 	zombieFolder = town:WaitForChild("Active Zombies")
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
-		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")
+		local remote = remotes:FindFirstChild(name)
+		if remote and not remote:IsA("RemoteFunction") then remote:Destroy(); remote = nil end
+		if not remote then remote = Instance.new("RemoteFunction") end
 		remote.Name, remote.Parent, remote.OnServerInvoke = name, remotes, callback
 	end
-	resultRemote = remotes:FindFirstChild("CarryEquipmentResult") or Instance.new("RemoteEvent")
+	resultRemote = remotes:FindFirstChild("CarryEquipmentResult")
+	if resultRemote and not resultRemote:IsA("RemoteEvent") then resultRemote:Destroy(); resultRemote = nil end
+	if not resultRemote then resultRemote = Instance.new("RemoteEvent") end
 	resultRemote.Name, resultRemote.Parent = "CarryEquipmentResult", remotes
-	changedRemote = remotes:FindFirstChild("VacuumBagChanged") or Instance.new("RemoteEvent")
+	changedRemote = remotes:FindFirstChild("VacuumBagChanged")
+	if changedRemote and not changedRemote:IsA("RemoteEvent") then changedRemote:Destroy(); changedRemote = nil end
+	if not changedRemote then changedRemote = Instance.new("RemoteEvent") end
 	changedRemote.Name, changedRemote.Parent = "VacuumBagChanged", remotes
 	bind("GetVacuumBagState", Service.GetState)
 	bind("ReleaseVacuumCaptured", Service.ReleaseCaptured)
 
-	local captureRemote = remotes:FindFirstChild("VacuumCapture") or Instance.new("RemoteEvent")
+	local captureRemote = remotes:FindFirstChild("VacuumCapture")
+	if captureRemote and not captureRemote:IsA("RemoteEvent") then captureRemote:Destroy(); captureRemote = nil end
+	if not captureRemote then captureRemote = Instance.new("RemoteEvent") end
 	captureRemote.Name, captureRemote.Parent = "VacuumCapture", remotes
 	captureRemote.OnServerEvent:Connect(function(player)
 		local ok, message = Service.CaptureNearest(player)
 		sendResult(player, ok, message)
 	end)
 
-	MatchState.MatchStarted:Connect(function()
-		for _, player in ipairs(MatchState.GetParticipants()) do listFor(player); publish(player) end
-	end)
+	MatchState.PlayerJoined:Connect(function(player) listFor(player); publish(player) end)
 	MatchState.MatchEnded:Connect(function()
 		for _, player in ipairs(Players:GetPlayers()) do
-			captures[player.UserId] = nil
-			captureCooldowns[player.UserId], releaseCooldowns[player.UserId] = nil, nil
-			captureRequestTimes[player.UserId], releaseRequestTimes[player.UserId] = nil, nil
 			player:SetAttribute("ChocoVacuumCaptureCount", 0)
 		end
-	end)
-	Players.PlayerRemoving:Connect(function(player)
-		captures[player.UserId] = nil
-		captureCooldowns[player.UserId], releaseCooldowns[player.UserId] = nil, nil
-		captureRequestTimes[player.UserId], releaseRequestTimes[player.UserId] = nil, nil
+		-- Captured creatures and cooldowns are match-scoped, not Player-instance
+		-- scoped. Keep them through the five-minute same-server rejoin window.
+		table.clear(captures)
+		table.clear(captureCooldowns)
+		table.clear(releaseCooldowns)
+		table.clear(captureRequestTimes)
+		table.clear(releaseRequestTimes)
 	end)
 	for _, player in ipairs(Players:GetPlayers()) do
 		if active(player) then listFor(player); publish(player) end

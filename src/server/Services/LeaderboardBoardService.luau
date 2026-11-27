@@ -5,6 +5,7 @@ local Service = {}
 
 local function makeRowLabel(rowPart)
 	local gui = rowPart:FindFirstChild("Leaderboard Live Text")
+	if gui and not gui:IsA("SurfaceGui") then gui:Destroy(); gui = nil end
 	if not gui then
 		gui = Instance.new("SurfaceGui")
 		gui.Name = "Leaderboard Live Text"
@@ -15,6 +16,7 @@ local function makeRowLabel(rowPart)
 		gui.Parent = rowPart
 	end
 	local label = gui:FindFirstChild("Entry")
+	if label and not label:IsA("TextLabel") then label:Destroy(); label = nil end
 	if not label then
 		label = Instance.new("TextLabel")
 		label.Name = "Entry"

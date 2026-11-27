@@ -3,7 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.GameConfig)
 
 local Service = {}
-local started, ended = Instance.new("BindableEvent"), Instance.new("BindableEvent")
+local started, ended, playerJoined = Instance.new("BindableEvent"), Instance.new("BindableEvent"), Instance.new("BindableEvent")
 local emptyToken = 0
 local rejoinService
 local state = {
@@ -11,9 +11,9 @@ local state = {
 	IsBloodMoon = false, IsBossNight = false, Participants = {},
 	TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0},
 	MatchCash = {}, CompletedDays = {}, CreatureDrops = {},
-	PlayerChocolate = {}, ChocolateStock = {}, CraftedDefenses = {}, LootedLocations = {},
+	PlayerChocolate = {}, PlayerWeapons = {}, ChocolateStock = {}, CraftedDefenses = {}, LootedLocations = {},
 }
-Service.MatchStarted, Service.MatchEnded = started.Event, ended.Event
+Service.MatchStarted, Service.MatchEnded, Service.PlayerJoined = started.Event, ended.Event, playerJoined.Event
 
 local function copyMap(source)
 	local result = {}
@@ -60,6 +60,27 @@ function Service.GetParticipants()
 	for _, player in pairs(state.Participants) do if player.Parent == Players then table.insert(result, player) end end
 	return result
 end
+function Service.GetPlayerWeapons(player)
+	if not validPlayer(player) then return {} end
+	return table.clone(state.PlayerWeapons[player.UserId] or {})
+end
+function Service.AddPlayerWeapon(player, weaponId)
+	if not isParticipant(player) or not validId(weaponId) then return false, "Invalid player or weapon" end
+	local weapons = state.PlayerWeapons[player.UserId]
+	if not weapons then weapons = {}; state.PlayerWeapons[player.UserId] = weapons end
+	if table.find(weapons, weaponId) then return false, "Weapon is already registered for this match" end
+	table.insert(weapons, weaponId)
+	return true
+end
+function Service.RemovePlayerWeapon(player, weaponId)
+	if not validPlayer(player) or not validId(weaponId) then return false end
+	local weapons = state.PlayerWeapons[player.UserId]
+	local index = weapons and table.find(weapons, weaponId)
+	if not index then return false end
+	table.remove(weapons, index)
+	return true
+end
+
 function Service.GetMatchCash(player)
 	if not validPlayer(player) then return 0 end
 	local balance = state.MatchCash[player.UserId]
@@ -305,6 +326,7 @@ function Service.StartFromTeleport(player)
 			return false
 		end
 	end
+	local alreadyJoined = state.Participants[player.UserId] == player
 	if state.Active then
 		state.Participants[player.UserId] = player
 	else
@@ -312,7 +334,7 @@ function Service.StartFromTeleport(player)
 		state.Day, state.Phase = 1, "Day"
 		state.TeamResources = {Wood = 0, Metal = 0, AmmoBoxes = 0}
 		state.MatchCash, state.CompletedDays, state.CreatureDrops = {}, {}, {}
-		state.PlayerChocolate, state.ChocolateStock, state.CraftedDefenses, state.LootedLocations = {}, {}, {}, {}
+		state.PlayerChocolate, state.PlayerWeapons, state.ChocolateStock, state.CraftedDefenses, state.LootedLocations = {}, {}, {}, {}, {}
 		state.Participants[player.UserId] = player
 		started:Fire(snapshot())
 	end
@@ -324,6 +346,7 @@ function Service.StartFromTeleport(player)
 	player:SetAttribute("MatchDifficulty", state.Difficulty)
 	player:SetAttribute("MatchMode", state.Mode or "")
 	player:SetAttribute("MatchCash", state.MatchCash[player.UserId])
+	if not alreadyJoined then playerJoined:Fire(player) end
 	return true
 end
 function Service.Init(rejoin)

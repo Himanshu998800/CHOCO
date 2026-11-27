@@ -7,6 +7,7 @@ local Service = {}
 local useLocks = {}
 local boostTokens = {}
 local activeBoosts = {}
+local inventoriesByUserId = {}
 
 local function finiteNumber(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
@@ -54,12 +55,29 @@ local function attributeName(itemId)
 	return "Consumable_" .. itemId
 end
 
+local function inventoryFor(player)
+	local inventory = inventoriesByUserId[player.UserId]
+	if not inventory then
+		inventory = {}
+		for itemId in pairs(Config.Items) do
+			local stored = tonumber(player:GetAttribute(attributeName(itemId)))
+			inventory[itemId] = finiteNumber(stored) and math.clamp(math.floor(stored), 0, Config.MaxStack) or 0
+		end
+		inventoriesByUserId[player.UserId] = inventory
+	end
+	return inventory
+end
+
 local function countOf(player, itemId)
-	return math.max(0, math.floor(tonumber(player:GetAttribute(attributeName(itemId))) or 0))
+	local inventory = inventoryFor(player)
+	local count = tonumber(inventory[itemId])
+	return finiteNumber(count) and math.clamp(math.floor(count), 0, Config.MaxStack) or 0
 end
 
 local function setCount(player, itemId, amount)
-	player:SetAttribute(attributeName(itemId), math.clamp(math.floor(amount), 0, Config.MaxStack))
+	local bounded = math.clamp(math.floor(amount), 0, Config.MaxStack)
+	inventoryFor(player)[itemId] = bounded
+	player:SetAttribute(attributeName(itemId), bounded)
 end
 
 function Service.Grant(player, itemId, amount)
@@ -78,9 +96,7 @@ end
 
 function Service.GetInventory(player)
 	local inventory = {}
-	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
-		return inventory
-	end
+	if not isActive(player) then return inventory end
 	for itemId in pairs(Config.Items) do inventory[itemId] = countOf(player, itemId) end
 	return inventory
 end
@@ -291,12 +307,22 @@ end
 function Service.Init()
 	Players.RespawnTime = 20 -- leaves a short, readable window for a teammate revival
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
-	local remote = remotes:FindFirstChild("UseConsumable") or Instance.new("RemoteFunction")
+	local remote = remotes:FindFirstChild("UseConsumable")
+	if remote and not remote:IsA("RemoteFunction") then remote:Destroy(); remote = nil end
+	if not remote then remote = Instance.new("RemoteFunction") end
 	remote.Name, remote.Parent = "UseConsumable", remotes
 	remote.OnServerInvoke = Service.Use
 	local function initialize(player)
-		for itemId in pairs(Config.Items) do
-			if player:GetAttribute(attributeName(itemId)) == nil then setCount(player, itemId, 0) end
+		local inventory = inventoriesByUserId[player.UserId]
+		if inventory then
+			for itemId in pairs(Config.Items) do setCount(player, itemId, inventory[itemId] or 0) end
+		elseif isActive(player) then
+			inventory = inventoryFor(player)
+			for itemId in pairs(Config.Items) do setCount(player, itemId, inventory[itemId] or 0) end
+		else
+			for itemId in pairs(Config.Items) do
+				if player:GetAttribute(attributeName(itemId)) == nil then player:SetAttribute(attributeName(itemId), 0) end
+			end
 		end
 		if player:GetAttribute("ChocoDamageBoostUntil") == nil then player:SetAttribute("ChocoDamageBoostUntil", 0) end
 		if player:GetAttribute("ChocoDamageBoostMultiplier") == nil then player:SetAttribute("ChocoDamageBoostMultiplier", 1) end
@@ -305,6 +331,7 @@ function Service.Init()
 		end
 	end
 	Players.PlayerAdded:Connect(initialize)
+	MatchState.PlayerJoined:Connect(initialize)
 	for _, player in ipairs(Players:GetPlayers()) do initialize(player) end
 	Players.PlayerRemoving:Connect(function(player)
 		useLocks[player] = nil
@@ -318,6 +345,7 @@ function Service.Init()
 			for itemId in pairs(Config.Items) do setCount(player, itemId, 0) end
 			clearPlayerBoosts(player)
 		end
+		table.clear(inventoriesByUserId)
 	end)
 end
 

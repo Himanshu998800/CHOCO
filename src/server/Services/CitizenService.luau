@@ -1,6 +1,7 @@
 -- Town citizens: roam during the day and shelter/disappear at night.
 -- Uses the existing resident display rigs inside NPC Homes; does not clone or replace them.
 local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
 local townRoot = workspace:WaitForChild("ChocoChaos_Phase1"):WaitForChild("Town")
 
 local Service = {}
@@ -139,7 +140,9 @@ function Service.Init(dayNight)
 	dayNight.PhaseChanged:Connect(onPhase)
 	-- Match start may occur after the service has initialized; the next Day phase
 	-- event starts citizen movement. A safe initial day presentation is applied now.
-	onPhase("Day")
+	local initialPhase = Lighting:GetAttribute("ChocoPhase")
+	if initialPhase ~= "Day" and initialPhase ~= "Night" then initialPhase = "Day" end
+	onPhase(initialPhase)
 	local homes = townRoot:FindFirstChild("NPC Homes - loot locations")
 	if homes then
 		homes.DescendantAdded:Connect(function(item)
@@ -147,7 +150,7 @@ function Service.Init(dayNight)
 				task.defer(function()
 					if item.Parent and not residents[item] then
 						residents[item] = capture(item)
-						if game:GetService("Lighting"):GetAttribute("ChocoPhase") == "Night" then
+						if Lighting:GetAttribute("ChocoPhase") == "Night" then
 							hideAtNight(residents[item])
 						else
 							task.spawn(roamDuringDay, residents[item], phaseToken)

@@ -34,7 +34,11 @@ local function inMatch(player)
 	return humanoid ~= nil and humanoid.Health > 0
 end
 local function findHost(model)
-	return model:FindFirstChild("Foundation", true) or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
+	local foundation = model:FindFirstChild("Foundation", true)
+	if foundation and foundation:IsA("BasePart") then return foundation end
+	local primary = model.PrimaryPart
+	if primary and primary:IsA("BasePart") then return primary end
+	return model:FindFirstChildWhichIsA("BasePart", true)
 end
 local function chooseEntry(tableConfig)
 	if type(tableConfig) ~= "table" or type(tableConfig.Entries) ~= "table" then return nil end
@@ -87,6 +91,7 @@ local function grant(player, reward)
 		end
 		return false, "Unknown carry equipment reward"
 	elseif rewardType == "Weapon" then
+		if WeaponRoster.BalanceApproved ~= true then return false, "Weapon rewards are awaiting balance approval" end
 		if type(reward.ToolTemplate) ~= "string" or #reward.ToolTemplate == 0 or #reward.ToolTemplate > 64 then
 			return false, "Weapon reward is not configured"
 		end
@@ -129,6 +134,7 @@ local function grant(player, reward)
 end
 
 function Service.Search(player, model, tableConfig)
+	if Config.BalanceApproved ~= true then return false, "Loot rewards are awaiting owner approval" end
 	if not inMatch(player) then return false, "You are not in an active match" end
 	if typeof(model) ~= "Instance" or not model:IsA("Model") then return false, "Loot location unavailable" end
 	local host = findHost(model)
@@ -156,9 +162,10 @@ function Service.Search(player, model, tableConfig)
 end
 
 local function attachPrompt(model, tableConfig, action)
+	if Config.BalanceApproved ~= true then return end
 	if type(tableConfig) ~= "table" or type(tableConfig.Entries) ~= "table" or #tableConfig.Entries == 0 then return end
 	local host = findHost(model)
-	if not host then return end
+	if not host or not host:IsA("BasePart") then return end
 	local prompt = host:FindFirstChild("ChocoChaosLootPrompt")
 	if prompt then prompt:Destroy() end
 	prompt = Instance.new("ProximityPrompt")
@@ -176,7 +183,9 @@ function Service.Init()
 	local town = root:FindFirstChild("Town")
 	if not town then return end
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
-	resultRemote = remotes:FindFirstChild("LootResult") or Instance.new("RemoteEvent")
+	resultRemote = remotes:FindFirstChild("LootResult")
+	if resultRemote and not resultRemote:IsA("RemoteEvent") then resultRemote:Destroy(); resultRemote = nil end
+	if not resultRemote then resultRemote = Instance.new("RemoteEvent") end
 	resultRemote.Name, resultRemote.Parent = "LootResult", remotes
 
 	local homes = town:FindFirstChild("NPC Homes - loot locations")

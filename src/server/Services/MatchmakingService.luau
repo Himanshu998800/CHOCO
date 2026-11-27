@@ -442,6 +442,7 @@ function Service.Init()
 				join.CanCollide, floor.CanCollide = true, true
 
 				local lastTouch = {}
+				queue.lastTouch = lastTouch
 				local function attemptFromHit(hit)
 					local character = hit and hit:FindFirstAncestorOfClass("Model")
 					local player = character and Players:GetPlayerFromCharacter(character)
@@ -524,6 +525,9 @@ function Service.Init()
 		launchingQueue[player] = nil
 		boundPlayers[player] = nil
 		remoteRequestTimes[player] = nil
+		for _, queue in pairs(queues) do
+			if queue.lastTouch then queue.lastTouch[player] = nil end
+		end
 	end)
 
 	TeleportService.TeleportInitFailed:Connect(function(player, result, message)

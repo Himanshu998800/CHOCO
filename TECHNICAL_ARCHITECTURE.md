@@ -55,7 +55,7 @@ WaveConfig is deliberately empty pending approved spawn counts, rare unlock days
 
 RejoinService uses MemoryStore HashMaps for match sessions and player-to-match mappings. Lobby matchmaking calls ReserveServerAsync, stores the access code server-side, then teleports the queue into that reserved server. MatchStateService registers joined users, tracks active participants, marks the empty timestamp on the final departure, and closes the session after the five-minute window. Rejoin is allowed only while the original server heartbeat is fresh; a restarted server is rejected because the full match state is not persisted/restored yet.
 
-ChocolateProductionService exposes server-validated remotes for processing creature drops, mixing any non-empty combination of processed creature materials into a selected chocolate catalog item, and restocking finished items. There is no recipe finding or unlock state. Zombie templates contribute team-shared creature drops through DropItemId and DropCount attributes. NPC purchases require configured chocolate SaleCoins, CustomerConfig, and a rigged customer template. PayoutBaseMode is GrossPerPlayer with party percentages of 100%, 75%, 60%, and 50%.
+ChocolateProductionService exposes server-validated remotes for processing creature drops, mixing any non-empty combination of processed creature materials into a selected chocolate catalog item, and restocking finished items. There is no recipe finding or unlock state. Zombie templates contribute team-shared creature drops through DropItemId and DropCount attributes. NPC purchases require configured chocolate SaleMatchCash, CustomerConfig, and a rigged customer template. PayoutBaseMode is GrossPerPlayer with party percentages of 100%, 75%, 60%, and 50%.
 
 ShopService validates match membership, proximity to the correct shop, item configuration, match-wallet balance, and weapon template availability. Healing effects and weapon tools are configured through ShopCatalog; it is currently empty. Weapon grants are match-only and marked UnlimitedAmmo.
 
@@ -97,9 +97,9 @@ LeaderboardBoardService runs in the lobby Place, reads the configured OrderedDat
 
 ### Persistent currency contract
 
-PlayerDataService.AddChocoCoins is the single award path for persistent Choco Coins and asynchronously records lifetime earned totals through PlayerStatsService. Refund calls pass recordEarned=false. Chocolate sales, loot, and Daily Spin use this award path. Character Shop and match Healing/Weapon shops use PlayerDataService.TrySpendChocoCoins. The HUD reads the same ChocoCoins player attribute. This flow depends on profile locks/DataStore availability and is untested.
+PlayerDataService.AddChocoCoins is the persistent award path used by match-end settlement only: exactly one permanent Choco Coin per full completed in-game day survived, on defeat or Day 333 victory. It asynchronously records lifetime earned totals through PlayerStatsService. Refund calls pass recordEarned=false. NPC chocolate sales mint temporary Match Shop Cash through MatchStateService; zombie kills, loot, and Daily Spin never grant currency.
 
-Defense repair coin costs also use PlayerDataService.TrySpendChocoCoins, matching the persistent wallet contract.
+Character Shop purchases spend persistent Choco Coins. Match Healing/Weapon shops, Town Heart upgrades, and defense repairs spend temporary Match Shop Cash. The HUD exposes the corresponding wallet attributes. This flow depends on profile locks/DataStore availability and is untested.
 
 
 ### NPC shopper service
@@ -121,7 +121,7 @@ ZombieRosterConfig and BossRosterConfig contain the 45 and 33 candidate identiti
 
 WeaponRosterConfig stores the 16 exact master-prompt display names: Knife; Sword; Desert Eagle; Revolver; Semi-Automatic Pistol; Pump Shotgun; Barrel Shotgun; sk12; ump; m416; akm; p90; minimum; laser gun; rocket launcher; grenade laucher. ShopCatalog.Weapons remains empty until each weapon has an approved ToolTemplate, price, and server-read Damage/Range/FireRate attributes. CombatService already supports the generic Tool contract.
 
-Chocolate sale payout uses GrossPerPlayer: perPlayer = SaleCoins × PartySalePayoutPercent[partySize] / 100. The approved percentages are 100/75/60/50 for party sizes 1/2/3/4. SaleCoins and NPC spawn pacing remain data-configured.
+Chocolate sale payout uses GrossPerPlayer: perPlayer Match Shop Cash = SaleMatchCash × PartySalePayoutPercent[partySize] / 100. The approved percentages are 100/75/60/50 for party sizes 1/2/3/4. SaleMatchCash remain unconfigured; sales cannot pay until approved prices are supplied.
 
 
 ## Full-game source content pipeline — 2026-11-22
@@ -157,3 +157,8 @@ Chocolate sale payout uses GrossPerPlayer: perPlayer = SaleCoins × PartySalePay
 ## Currency boundaries
 
 `PlayerDataService.ChocoCoins` is the permanent profile wallet. `MatchStateService.MatchCash` is a per-match wallet that resets at match start. `ChocolateProductionService.TryCustomerPurchase` is the sole Match Cash minting path and pays only from an NPC chocolate sale. ShopService, TownHeartService, and DefenseService spend Match Cash. Zombie death records kill stats and creature crafting drops only; it never grants currency. Loot and Daily Spin do not grant permanent Choco Coins. DayNightService records each completed survival day once per participant. MatchResultService grants one permanent Choco Coin per completed day on both defeat and victory. PlayerDataService persists the lifetime best completed survival day for the global overhead badge.
+
+
+## Currency decision clarification — 2026-11-27
+
+This section supersedes older planning text in this document that described chocolate sales, loot, kills, Daily Spin, or match shop purchases as persistent Choco Coin activity. NPC chocolate sales pay temporary Match Shop Cash only; the only permanent Choco Coin award is 1 per full completed in-game day survived at match end, on defeat or Day 333 victory. Character Shop spends persistent Choco Coins. Match Healing/Weapon shops, Town Heart upgrades, and defense repairs spend temporary Match Shop Cash. Zombie kills, loot, and Daily Spin never grant currency.

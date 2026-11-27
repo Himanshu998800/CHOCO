@@ -1,9 +1,11 @@
 local PathfindingService = game:GetService("PathfindingService")
 local ServerStorage = game:GetService("ServerStorage")
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MatchState = require(script.Parent.MatchStateService)
 local Production = require(script.Parent.ChocolateProductionService)
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.CustomerConfig)
+local RecipeConfig = require(ReplicatedStorage.ChocoChaosShared.Config.ChocolateRecipeConfig)
 local ProductionConfig = require(ReplicatedStorage.ChocoChaosShared.Config.ChocolateRecipeConfig)
 
 local Service = {}
@@ -86,7 +88,7 @@ local function walkTo(customer, humanoid, root, destination, token)
 end
 
 local function spawnCustomer(itemId, token)
-	if token ~= phaseToken or phase ~= "Day" or not matchIsActive() then return false end
+	if token ~= phaseToken or phase ~= "Day" or not matchIsActive() or RecipeConfig.BalanceApproved ~= true then return false end
 	local templates = ServerStorage:FindFirstChild("ChocoChaosCustomerTemplates")
 	local template = templates and Config.TemplateName and templates:FindFirstChild(Config.TemplateName)
 	local spawnPoint, checkoutPoint, town = getPoints()
@@ -165,7 +167,9 @@ function Service.Init(dayNight)
 		warn("[ChocoChaos] NPC shopper spawning is disabled until CustomerConfig and customer rig assets are configured.")
 		return
 	end
-	phase = "Day"
+	local initialPhase = Lighting:GetAttribute("ChocoPhase")
+	if initialPhase ~= "Day" and initialPhase ~= "Night" then initialPhase = "Day" end
+	phase = initialPhase
 	local _, _, town = getPoints()
 	if town and not town:FindFirstChild("Active Customers") then
 		local folder = Instance.new("Folder")
@@ -182,7 +186,7 @@ function Service.Init(dayNight)
 	task.spawn(function()
 		while true do
 			task.wait(interval)
-			if phase == "Day" and matchIsActive() and activeCount < maximum then
+			if phase == "Day" and matchIsActive() and RecipeConfig.BalanceApproved == true and activeCount < maximum then
 				local itemId = firstStockedItem()
 				if itemId then
 					activeCount += 1

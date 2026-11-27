@@ -26,10 +26,10 @@ local function positionOf(target)
 	if target:IsA("Player") then
 		local character = target.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
-		return root and root.Position
+		return root and root:IsA("BasePart") and root.Position
 	elseif target:IsA("Model") or target:IsA("Folder") then
 		local root = target:IsA("Model") and (target.PrimaryPart or target:FindFirstChild("HumanoidRootPart") or target:FindFirstChildWhichIsA("BasePart")) or target:FindFirstChildWhichIsA("BasePart")
-		return root and root.Position
+		return root and root:IsA("BasePart") and root.Position
 	elseif target:IsA("BasePart") then
 		return target.Position
 	end
@@ -41,7 +41,8 @@ local function targetsFor(town)
 	for _, player in ipairs(MatchState.GetParticipants()) do
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if humanoid and humanoid.Health > 0 and character:FindFirstChild("HumanoidRootPart") then table.insert(targets, player) end
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then table.insert(targets, player) end
 	end
 	local defenses = town:FindFirstChild("Defenses")
 	if defenses then
@@ -121,7 +122,7 @@ local function runAI(zombie, token, town)
 	local damage = tonumber(zombie:GetAttribute("AttackDamage"))
 	local range = tonumber(zombie:GetAttribute("AttackRange"))
 	local cooldown = tonumber(zombie:GetAttribute("AttackCooldown"))
-	if not humanoid or not root or not finiteNumber(damage) or damage <= 0 or not finiteNumber(range) or range <= 0 or not finiteNumber(cooldown) or cooldown <= 0 then
+	if not humanoid or not root or not root:IsA("BasePart") or not finiteNumber(damage) or damage <= 0 or not finiteNumber(range) or range <= 0 or not finiteNumber(cooldown) or cooldown <= 0 then
 		warn("[ChocoChaos] Combat template requires Humanoid, root, AttackDamage, AttackRange, AttackCooldown:", zombie.Name)
 		zombie:Destroy()
 		active[zombie] = nil
@@ -214,7 +215,7 @@ local function spawnOne(name, spawnPosition, token, templateFolderName)
 	local damage = tonumber(clone:GetAttribute("AttackDamage"))
 	local range = tonumber(clone:GetAttribute("AttackRange"))
 	local cooldown = tonumber(clone:GetAttribute("AttackCooldown"))
-	if not root or not humanoid or not finiteNumber(maxHealth) or maxHealth <= 0 or not finiteNumber(speed) or speed <= 0
+	if not root or not root:IsA("BasePart") or not humanoid or not finiteNumber(maxHealth) or maxHealth <= 0 or not finiteNumber(speed) or speed <= 0
 		or not finiteNumber(damage) or damage <= 0 or not finiteNumber(range) or range <= 0 or not finiteNumber(cooldown) or cooldown <= 0 then
 		warn("[ChocoChaos] Template requires HumanoidRootPart, Humanoid, MaxHealth, MoveSpeed, AttackDamage, AttackRange and AttackCooldown:", name)
 		clone:Destroy(); return
@@ -264,6 +265,7 @@ end
 local MAX_WAVE_SPAWNS_PER_NIGHT = 100
 
 local function spawnNight(day, isBloodMoon, isBossNight)
+	if WaveConfig.BalanceApproved ~= true then return end
 	local state = MatchState.GetState()
 	zombieFolder:SetAttribute("IsBloodMoon", isBloodMoon == true)
 	zombieFolder:SetAttribute("IsBossNight", isBossNight == true)
@@ -313,7 +315,7 @@ function Service.CanVacuumCapture(model)
 		or model:GetAttribute("CaptureImmune") == true or model:GetAttribute("IsBoss") == true then return false end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
-	return humanoid ~= nil and humanoid.Health > 0 and root ~= nil
+	return humanoid ~= nil and humanoid.Health > 0 and root ~= nil and root:IsA("BasePart")
 end
 
 function Service.CaptureZombie(model)

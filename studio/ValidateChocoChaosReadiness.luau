@@ -38,16 +38,20 @@ local function requireConfig(configFolder, name)
 	pass("Config module " .. name, "Loaded")
 	return result
 end
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
 local function positiveNumber(value)
-	return type(value) == "number" and value > 0
+	return finiteNumber(value) and value > 0
 end
 local function positiveInteger(value)
 	return positiveNumber(value) and value == math.floor(value)
 end
 local function rigReady(model)
+	local root = model and (model.PrimaryPart or model:FindFirstChild("HumanoidRootPart"))
 	return model and model:IsA("Model")
 		and model:FindFirstChildOfClass("Humanoid") ~= nil
-		and (model.PrimaryPart ~= nil or model:FindFirstChild("HumanoidRootPart") ~= nil)
+		and root ~= nil and root:IsA("BasePart")
 end
 local function modelPartCount(model)
 	local count = 0
@@ -62,7 +66,7 @@ local function combatAttrs(model)
 	local missing = {}
 	for _, attribute in ipairs({"MaxHealth", "MoveSpeed", "AttackDamage", "AttackRange", "AttackCooldown"}) do
 		local value = tonumber(model and model:GetAttribute(attribute))
-		if not value or value <= 0 then table.insert(missing, attribute) end
+		if not finiteNumber(value) or value <= 0 then table.insert(missing, attribute) end
 	end
 	return missing
 end
@@ -109,6 +113,25 @@ if services then
 else
 	block("Rojo server source", "ServerScriptService.ChocoChaosServer.Services is missing")
 end
+
+-- Detect an older saved-place source snapshot that has the service names but
+-- predates the current same-server rejoin inventory contract.
+if services then
+	local matchStateModule = services:FindFirstChild("MatchStateService")
+	if matchStateModule and matchStateModule:IsA("ModuleScript") then
+		local ok, matchStateApi = pcall(require, matchStateModule)
+		if ok and type(matchStateApi.AddPlayerWeapon) == "function"
+			and type(matchStateApi.GetPlayerWeapons) == "function"
+			and typeof(matchStateApi.PlayerJoined) == "RBXScriptSignal" then
+			pass("Current rejoin source contract", "MatchState exposes PlayerJoined and match-weapon restoration APIs")
+		else
+			block("Current rejoin source contract", "Saved-place MatchStateService is older or failed to load; sync the current src/server tree")
+		end
+	else
+		block("Current rejoin source contract", "MatchStateService ModuleScript is missing")
+	end
+end
+
 local clientRoot = StarterPlayer:FindFirstChild("StarterPlayerScripts")
 local clientFolder = clientRoot and clientRoot:FindFirstChild("ChocoChaosClient")
 if clientFolder then
@@ -139,8 +162,10 @@ if town then
 	if zones and countChildren(zones) > 0 then pass("Defense placement zones", tostring(countChildren(zones)) .. " present") else block("Defense placement zones", "No legal placement zones are authored") end
 	local heart = town:FindFirstChild("Town Heart")
 	if heart then
+		local heartRootPart = heart:IsA("BasePart") and heart or heart:FindFirstChildWhichIsA("BasePart", true)
+		if heartRootPart and heartRootPart:IsA("BasePart") then pass("Town Heart health root", "A BasePart is available for health display and upgrade prompt") else block("Town Heart health root", "Town Heart has no BasePart; TownHeartService cannot initialize") end
 		if HeartConfig.StartingHealth == 100 and HeartConfig.MaximumHealth == 1000 then pass("Town Heart baseline", "100 starting HP / 1,000 maximum HP") else block("Town Heart baseline", "Config does not match the approved 100/1,000 HP rule") end
-		if positiveInteger(HeartConfig.UpgradeAmount) and positiveInteger(HeartConfig.UpgradeCost) then pass("Town Heart upgrades", "Increment and cost configured") else block("Town Heart upgrades", "UpgradeAmount and UpgradeCost still need owner approval") end
+		if HeartConfig.UpgradeBalanceApproved == true and positiveInteger(HeartConfig.UpgradeAmount) and positiveInteger(HeartConfig.UpgradeCost) then pass("Town Heart upgrades", "Owner-approved increment and cost configured") else block("Town Heart upgrades", "Upgrade increment/cost remain disabled pending owner approval") end
 	end
 end
 
@@ -344,6 +369,7 @@ for _, entry in ipairs(zombieList) do local rig = zombieTemplates and zombieTemp
 if thinZombieRigs == 0 and missingZombieRigs == 0 then pass("Zombie 3D detail", "All 45 rigs contain multi-part 3D silhouettes") else block("Zombie 3D detail", tostring(thinZombieRigs) .. " rigs have fewer than 12 parts") end
 if missingZombieStats == 0 then pass("Zombie combat attributes", "All templates have required attributes") else block("Zombie combat attributes", tostring(missingZombieStats) .. " templates need health/speed/attack attributes") end
 if type(WaveConfig.Waves) == "table" and next(WaveConfig.Waves) ~= nil then pass("Zombie wave schedule", "Configured") else block("Zombie wave schedule", "ZombieWaveConfig.Waves is empty") end
+if WaveConfig.BalanceApproved == true then pass("Zombie wave approval", "Owner-approved wave schedule") else block("Zombie wave approval", "Zombie waves remain disabled until owner-approved counts and difficulty schedules are supplied") end
 
 local bossList = BossRoster.Bosses or {}
 if #bossList == 33 then pass("Boss roster", "33 identities configured") else block("Boss roster", "Expected 33 roster entries") end
@@ -358,6 +384,7 @@ for _, entry in ipairs(bossList) do local rig = bossTemplates and bossTemplates:
 if thinBossRigs == 0 and missingBossRigs == 0 then pass("Boss 3D detail", "All 33 bosses contain multi-part signature silhouettes") else block("Boss 3D detail", tostring(thinBossRigs) .. " bosses have fewer than 20 parts") end
 if missingBossStats == 0 then pass("Boss combat attributes", "All templates have required attributes") else block("Boss combat attributes", tostring(missingBossStats) .. " templates need health/speed/attack attributes") end
 if type(BossConfig.BossesByDay) == "table" and next(BossConfig.BossesByDay) ~= nil and type(BossConfig.FinalBossId) == "string" then pass("Boss schedule", "Regular and final boss identities configured") else block("Boss schedule", "BossConfig needs boss-day mappings and a final boss ID") end
+if BossConfig.BalanceApproved == true then pass("Boss balance approval", "Owner-approved boss schedule") else block("Boss balance approval", "Boss schedules and stats remain disabled until owner approval") end
 
 local characterCount = 0
 for id, entry in pairs(CharacterCatalog.Characters or {}) do
@@ -368,6 +395,7 @@ for id, entry in pairs(CharacterCatalog.Characters or {}) do
 	if positiveInteger(entry.Price) then pass("Character price " .. id, tostring(entry.Price)) else block("Character price " .. id, "Price not configured") end
 end
 if characterCount == 2 then pass("Character catalog", "Two approved characters") else block("Character catalog", "Expected Chocoman and Chocogolem") end
+if CharacterCatalog.BalanceApproved == true then pass("Character price approval", "Owner-approved character prices") else block("Character price approval", "Character prices and purchases remain disabled until owner approval") end
 
 local customerTemplate = customerTemplates and CustomerConfig.TemplateName and customerTemplates:FindFirstChild(CustomerConfig.TemplateName)
 if rigReady(customerTemplate) then pass("Customer rig", CustomerConfig.TemplateName) else block("Customer rig", "Generated Chocolate Customer template missing") end
@@ -375,8 +403,9 @@ if type(CustomerConfig.SpawnIntervalSeconds) == "number" and CustomerConfig.Spaw
 
 if type(RecipeConfig.CreatureProcessing) == "table" and next(RecipeConfig.CreatureProcessing) ~= nil then pass("Creature processing", "Material outputs configured") else block("Creature processing", "ChocolateRecipeConfig.CreatureProcessing is empty") end
 if positiveInteger(RecipeConfig.MixOutputCount) then pass("Mixer output", tostring(RecipeConfig.MixOutputCount) .. " per mix") else block("Mixer output", "MixOutputCount must be a positive integer") end
-if type(RecipeConfig.SaleCoins) == "table" and next(RecipeConfig.SaleCoins) ~= nil then pass("Chocolate sale prices", "Configured") else block("Chocolate sale prices", "SaleCoins is empty") end
+if type(RecipeConfig.SaleMatchCash) == "table" and next(RecipeConfig.SaleMatchCash) ~= nil then pass("Chocolate sale prices", "Configured") else block("Chocolate sale prices", "SaleMatchCash is empty") end
 if RecipeConfig.PayoutBaseMode == "GrossPerPlayer" then pass("Chocolate sale payout", "GrossPerPlayer 100/75/60/50") else block("Chocolate sale payout", "PayoutBaseMode must be GrossPerPlayer") end
+if RecipeConfig.BalanceApproved == true then pass("Chocolate production approval", "Owner-approved recipes, yields, and sale prices") else block("Chocolate production approval", "Production, NPC sales, and Match Shop Cash payouts remain disabled pending owner approval") end
 
 local chocolateCatalog = ServerStorage:FindFirstChild("ChocoChaosChocolateCatalog")
 local chocolateEntries = ChocolateCatalogConfig.Chocolates or {}
@@ -391,9 +420,17 @@ if missingChocolateModels == 0 and simpleChocolateModels == 0 then pass("Chocola
 
 local weaponList = WeaponRoster.Weapons or {}
 if #weaponList == 20 then pass("Weapon roster", "20 identities configured") else block("Weapon roster", "Expected 20 weapon entries") end
-local missingTools, missingWeaponStats = 0, 0
+local missingTools, missingWeaponStats, invalidWeaponDefinitions = 0, 0, 0
+local weaponIds = {}
 for _, entry in ipairs(weaponList) do
-	local tool = weaponTemplates and weaponTemplates:FindFirstChild(entry.Id)
+	if type(entry) ~= "table" or type(entry.Id) ~= "string" or entry.Id == "" or weaponIds[entry.Id]
+		or not positiveNumber(entry.Damage) or not positiveNumber(entry.Range) or not positiveNumber(entry.FireRate)
+		or type(entry.Class) ~= "string" or entry.Class == "" then
+		invalidWeaponDefinitions += 1
+	else
+		weaponIds[entry.Id] = true
+	end
+	local tool = type(entry) == "table" and type(entry.Id) == "string" and weaponTemplates and weaponTemplates:FindFirstChild(entry.Id)
 	if not tool or not tool:IsA("Tool") or not tool:FindFirstChild("Handle") then
 		missingTools += 1
 	else
@@ -401,30 +438,67 @@ for _, entry in ipairs(weaponList) do
 			missingWeaponStats += 1
 		end
 	end
-	local catalogItem = ShopCatalog.Weapons and ShopCatalog.Weapons[entry.Id]
-	if type(catalogItem) ~= "table" or not positiveInteger(catalogItem.Price) then
-		-- Catalog validation is summarized below; avoid duplicate per-entry warnings.
-	end
 end
+if invalidWeaponDefinitions == 0 then pass("Weapon balance definitions", "All roster entries have finite positive stats and unique IDs") else block("Weapon balance definitions", tostring(invalidWeaponDefinitions) .. " entries have invalid IDs/classes/stats") end
 if missingTools == 0 then pass("Weapon Tool templates", "All 20 present") else block("Weapon Tool templates", tostring(missingTools) .. " of 20 missing") end
 if missingWeaponStats == 0 then pass("Weapon combat attributes", "All 20 configured") else block("Weapon combat attributes", tostring(missingWeaponStats) .. " tools need Damage/Range/FireRate") end
-if type(ShopCatalog.Weapons) == "table" and next(ShopCatalog.Weapons) ~= nil then pass("Weapon shop catalog", "Configured") else block("Weapon shop catalog", "ShopCatalog.Weapons is empty") end
-if type(ShopCatalog.HealingItems) == "table" and next(ShopCatalog.HealingItems) ~= nil then pass("Healing shop catalog", "Configured") else block("Healing shop catalog", "ShopCatalog.HealingItems is empty") end
+local weaponCatalogCount, invalidWeaponCatalog = 0, 0
+for id, item in pairs(type(ShopCatalog.Weapons) == "table" and ShopCatalog.Weapons or {}) do
+	weaponCatalogCount += 1
+	if type(id) ~= "string" or not weaponIds[id] or type(item) ~= "table"
+		or not positiveInteger(item.Price) or item.ToolTemplate ~= id then invalidWeaponCatalog += 1 end
+end
+if weaponCatalogCount == #weaponList and invalidWeaponCatalog == 0 then pass("Weapon shop catalog", "Every roster weapon has one valid price/template entry") else block("Weapon shop catalog", tostring(invalidWeaponCatalog) .. " invalid entries; expected " .. tostring(#weaponList) .. " matching roster entries, found " .. tostring(weaponCatalogCount)) end
+local healingCount, invalidHealing = 0, 0
+for id, item in pairs(type(ShopCatalog.HealingItems) == "table" and ShopCatalog.HealingItems or {}) do
+	healingCount += 1
+	local definition = type(item) == "table" and type(ConsumableConfig.Items) == "table" and ConsumableConfig.Items[item.ConsumableId] or nil
+	if type(id) ~= "string" or type(item) ~= "table" or not positiveInteger(item.Price)
+		or type(item.ConsumableId) ~= "string" or type(definition) ~= "table" then invalidHealing += 1 end
+end
+if healingCount > 0 and invalidHealing == 0 then pass("Healing shop catalog", tostring(healingCount) .. " entries map to valid consumables and prices") else block("Healing shop catalog", tostring(invalidHealing) .. " invalid entries or no configured items") end
+if positiveInteger(ConsumableConfig.MaxStack) and type(ConsumableConfig.Items) == "table" and next(ConsumableConfig.Items) ~= nil then pass("Consumable definitions", "Stack limit and item definitions present") else block("Consumable definitions", "MaxStack or item definitions are missing/invalid") end
 if ShopCatalog.BalanceApproved == true then pass("Shop price approval", "Owner-approved shop catalog") else block("Shop price approval", "Draft weapon/healing prices are fail-closed until owner approval") end
 if WeaponRoster.BalanceApproved == true then pass("Weapon balance approval", "Owner-approved weapon stats") else block("Weapon balance approval", "Draft weapon damage/range/fire-rate values remain disabled") end
 if ConsumableConfig.BalanceApproved == true then pass("Consumable effect approval", "Owner-approved consumable effects") else block("Consumable effect approval", "Draft healing/boost/revive effects remain disabled") end
 
+local function validResourceCosts(costs)
+	if type(costs) ~= "table" or next(costs) == nil then return false end
+	for resource, amount in pairs(costs) do
+		if type(resource) ~= "string" or resource == "" or not positiveInteger(amount) then return false end
+	end
+	return true
+end
 local defenseNames = {"Wooden Fence", "Metal Fence", "Spikes", "Turret", "Advanced Turret"}
-local missingDefenseTemplates = 0
+local missingDefenseTemplates, invalidDefenseRecipes, defenseRecipeCount = 0, 0, 0
 for _, name in ipairs(defenseNames) do
 	local model = defenseTemplates and defenseTemplates:FindFirstChild(name)
 	if not model or not model:IsA("Model") or not model.PrimaryPart then missingDefenseTemplates += 1 end
 end
+for id, recipe in pairs(type(DefenseConfig.Recipes) == "table" and DefenseConfig.Recipes or {}) do
+	defenseRecipeCount += 1
+	if type(id) ~= "string" or not table.find(defenseNames, id) or type(recipe) ~= "table" or type(recipe.Template) ~= "string"
+		or not positiveNumber(recipe.MaxHealth) or not validResourceCosts(recipe.Costs)
+		or not validResourceCosts(recipe.RepairCosts) or not positiveInteger(recipe.RepairMatchCash) then
+		invalidDefenseRecipes += 1
+	elseif recipe.IsTurret == true or id == "Spikes" then
+		if not positiveNumber(recipe.Damage) or not positiveNumber(recipe.Range) or not positiveNumber(recipe.FireRate) then invalidDefenseRecipes += 1 end
+	end
+end
 if missingDefenseTemplates == 0 then pass("Defense templates", "All five planned models present") else block("Defense templates", tostring(missingDefenseTemplates) .. " of 5 missing") end
-if type(DefenseConfig.Recipes) == "table" and next(DefenseConfig.Recipes) ~= nil then pass("Defense recipes", "Configured") else block("Defense recipes", "DefenseConfig.Recipes is empty") end
+if type(DefenseConfig.Recipes) == "table" and defenseRecipeCount == #defenseNames and invalidDefenseRecipes == 0 then pass("Defense recipes", "All five recipes have valid costs, repairs, health, and active damage attributes") else block("Defense recipes", tostring(invalidDefenseRecipes) .. " invalid recipes; expected " .. tostring(#defenseNames) .. ", found " .. tostring(defenseRecipeCount)) end
+if DefenseConfig.TurretAmmoBoxesRequired == 200 then pass("Turret ammo rule", "200 AmmoBoxes per load") else block("Turret ammo rule", "Expected the approved 200 AmmoBoxes per load") end
 if DefenseConfig.BalanceApproved == true then pass("Defense balance approval", "Owner-approved crafting/repair/turret values") else block("Defense balance approval", "Draft defense costs, health, repair and turret values remain disabled") end
 if type(LootConfig.Homes) == "table" and next(LootConfig.Homes) ~= nil then pass("Home loot tables", "Configured") else block("Home loot tables", "LootConfig.Homes is empty") end
+if type(LootConfig.Chests) == "table" and next(LootConfig.Chests) ~= nil then pass("Chest loot tables", "Configured") else block("Chest loot tables", "LootConfig.Chests is empty") end
+if type(LootConfig.AmmoCrates) == "table" and next(LootConfig.AmmoCrates) ~= nil then pass("Ammo crate loot tables", "Configured") else block("Ammo crate loot tables", "LootConfig.AmmoCrates is empty") end
+for _, entry in ipairs({{"Default home", LootConfig.DefaultHome}, {"Default chest", LootConfig.DefaultChest}, {"Default ammo crate", LootConfig.DefaultAmmoCrate}}) do
+	local config = entry[2]
+	if type(config) == "table" and type(config.Entries) == "table" and #config.Entries > 0 then pass(entry[1] .. " rewards", "Entries configured") else block(entry[1] .. " rewards", "Default Entries are empty") end
+end
+if LootConfig.BalanceApproved == true then pass("Loot reward approval", "Owner-approved home/chest/ammo-crate rewards") else block("Loot reward approval", "Loot rewards remain disabled until approved reward types, amounts, and weights are supplied") end
 if type(DailySpinConfig.Rewards) == "table" and #DailySpinConfig.Rewards > 0 then pass("Daily Spin rewards", "Configured") else block("Daily Spin rewards", "DailySpinConfig.Rewards is empty") end
+if DailySpinConfig.BalanceApproved == true and DailySpinConfig.GrantImplementationReady == true then pass("Daily Spin approval", "Owner-approved non-currency reward implementation") else block("Daily Spin approval", "Daily Spin remains disabled until a non-currency reward grant implementation and owner approval are complete") end
 
 
 -- Carry and salvage 3D assets plus their runtime contracts.
@@ -459,6 +533,8 @@ for _, name in ipairs(itemModelNames) do
 	if not model or not model:IsA("Model") or not model.PrimaryPart or modelPartCount(model) < 2 then missingItemModels += 1 end
 end
 if missingItemModels == 0 then pass("Consumable and ammo 3D models", "All seven consumables and the Turret Ammo Box are modeled") else block("Consumable and ammo 3D models", tostring(missingItemModels) .. " of 8 models missing or incomplete") end
+
+if SalvageConfig.BalanceApproved == true then pass("Salvage yield approval", "Owner-approved resource yields") else block("Salvage yield approval", "Salvageable prop yields remain disabled until owner approval") end
 
 local salvageTemplates = ServerStorage:FindFirstChild("ChocoChaosSalvageTemplates")
 local salvageNames = {"WoodenChair", "WoodenTable", "WallPainting", "MetalCan", "MetalLamp", "MetalShelf"}

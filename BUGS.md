@@ -157,3 +157,30 @@
 
 - Added studio/ValidateChocoChaosReadiness.luau to report missing runtime source, map structures, ServerStorage templates, gameplay config values, and PlaceIds.
 - This is a read-only Edit-mode audit, not a gameplay test. It has not been run, so the current blocker count is not yet measured.
+
+
+# Current blocker refresh — 2026-11-27 (supersedes historical entries above)
+
+## Source fixes since 2026-11-22
+- 20 weapon roster/catalog IDs are aligned; the old 16-weapon count is obsolete.
+- CustomerConfig pacing is set to 22 seconds and maximum 3 active customers; sale prices, recipe/material values, and customer rig integration remain outstanding.
+- Town Heart service now resolves the BasePart inside the Folder created by the map generator. Studio validation is still outstanding.
+- Same-server rejoin restores match carry inventory, Sack contents, Vacuum Bag captures/cooldowns, consumable counts, and purchased match weapons. Cross-server/server-restart snapshot restore is not implemented.
+- Draft weapon/shop/consumable/defense values are explicitly fail-closed behind approval flags. Loot and Daily Spin reward tables remain empty.
+
+## Current release blockers
+- Matchmaking MatchPlaceId and LobbyPlaceId remain 0; public matchmaking/return-to-lobby cannot be verified.
+- ZombieWaveConfig.Waves and BossConfig schedules remain empty; no live zombie/boss combat balance is approved.
+- Chocolate production recipes, material yields, sale prices, and NPC customer rig integration remain incomplete.
+- Shop weapon/healing prices and combat/effect balance remain unapproved; all related purchase/use/damage paths are disabled until approval.
+- Defense recipes, placement zones, health/damage/repair values remain draft and disabled.
+- LootConfig, SalvageConfig yields, and DailySpinConfig.Rewards remain empty/disabled pending owner-approved rewards.
+- CharacterCatalog prices/valid character rigs and Town Heart upgrade increment/cost remain missing.
+- Animation IDs and authored action clips remain incomplete.
+- CHOCO_CHAOS.rbxl was last committed on 2026-11-22; current source is not synced into the saved place. The Studio-only passes, source sync, visual inspection, read-only validator, Play tests, multiplayer, DataStore/OrderedDataStore, MemoryStore and Teleport tests remain outstanding.
+
+
+## Saved-place source-version contract check — 2026-11-27
+
+- Extended ValidateChocoChaosReadiness to require the current MatchStateService rejoin API: PlayerJoined signal, AddPlayerWeapon, and GetPlayerWeapons. This catches a saved place that contains the expected service name but still has the older pre-rejoin source snapshot.
+- The validator uses pcall(require) in Edit mode and reports a blocker if the module is missing, outdated, or cannot load. It is still a read-only structural/source-contract check, not a Play test or proof that teleport/inventory restoration works at runtime.

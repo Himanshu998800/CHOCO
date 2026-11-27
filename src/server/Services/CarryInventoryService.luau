@@ -381,10 +381,14 @@ end
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
-		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")
+		local remote = remotes:FindFirstChild(name)
+		if remote and not remote:IsA("RemoteFunction") then remote:Destroy(); remote = nil end
+		if not remote then remote = Instance.new("RemoteFunction") end
 		remote.Name, remote.Parent, remote.OnServerInvoke = name, remotes, callback
 	end
-	local changed = remotes:FindFirstChild("InventoryChanged") or Instance.new("RemoteEvent")
+	local changed = remotes:FindFirstChild("InventoryChanged")
+	if changed and not changed:IsA("RemoteEvent") then changed:Destroy(); changed = nil end
+	if not changed then changed = Instance.new("RemoteEvent") end
 	changed.Name, changed.Parent = "InventoryChanged", remotes
 	bind("GetInventory", Service.GetInventory)
 	bind("SelectInventorySlot", Service.SelectSlot)
@@ -392,7 +396,9 @@ function Service.Init()
 	bind("GetSackStorage", Service.GetSackStorage)
 	bind("StoreSelectedToSack", Service.StoreSelectedToSack)
 	bind("WithdrawFromSack", Service.WithdrawFromSack)
-	local sackChanged = remotes:FindFirstChild("SackStorageChanged") or Instance.new("RemoteEvent")
+	local sackChanged = remotes:FindFirstChild("SackStorageChanged")
+	if sackChanged and not sackChanged:IsA("RemoteEvent") then sackChanged:Destroy(); sackChanged = nil end
+	if not sackChanged then sackChanged = Instance.new("RemoteEvent") end
 	sackChanged.Name, sackChanged.Parent = "SackStorageChanged", remotes
 	local function setupPlayer(player)
 		if not watchedPlayers[player.UserId] then
@@ -419,9 +425,7 @@ function Service.Init()
 			publishSack(player)
 		end
 	end
-	MatchState.MatchStarted:Connect(function()
-		for _, player in ipairs(MatchState.GetParticipants()) do setupPlayer(player) end
-	end)
+	MatchState.PlayerJoined:Connect(setupPlayer)
 	for _, player in ipairs(Players:GetPlayers()) do setupPlayer(player) end
 	Players.PlayerAdded:Connect(setupPlayer)
 	MatchState.MatchEnded:Connect(function()
@@ -439,12 +443,18 @@ function Service.Init()
 				end
 			end
 		end
+		table.clear(inventories)
+		table.clear(selected)
+		table.clear(sackInventories)
+		table.clear(vacuumOwned)
+		table.clear(dropRequestTimes)
 		local folder = workspace:FindFirstChild("ChocoChaosCarryPickups")
 		if folder then folder:ClearAllChildren() end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		inventories[player.UserId], selected[player.UserId], sackInventories[player.UserId] = nil, nil, nil
-		vacuumOwned[player.UserId], watchedPlayers[player.UserId] = nil, nil
+		-- Keep match inventory by UserId while the reserved server's rejoin
+		-- window is open. Only Player-instance listeners/throttles are retired.
+		watchedPlayers[player.UserId] = nil
 		dropRequestTimes[player.UserId] = nil
 	end)
 end

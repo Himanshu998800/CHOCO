@@ -172,3 +172,13 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - Chocolate Shop: detail-only trim and pendant lighting around existing production stations and fixtures.
 - Map: decorative drain grates along the existing road; road footprint and alignment unchanged.
 - Status: source authored and committed; Studio application, visual review, collision clearance and performance inspection remain pending. No Play tests or RBXL edits were performed.
+
+
+## Current authoritative source / saved-place gap — 2026-11-27
+
+- Current source contains 20 matching weapon roster/catalog identities; the historical 16-weapon blocker below is superseded. Draft combat stats and shop prices remain unapproved and fail-closed.
+- NPC customer pacing is configured at 22 seconds / maximum 3 active; customer rig integration and Studio verification remain pending.
+- Loot, Daily Spin, and salvage reward configuration remains empty or disabled pending owner-approved values. Defense and consumable balance flags remain false.
+- Town Heart source now resolves the BasePart inside the generated Town Heart Folder; Studio map verification is still pending.
+- Same-server rejoin source now retains and restores carry/Sack/Vacuum/consumable/weapon match inventory by UserId. It does not survive a server restart.
+- CHOCO_CHAOS.rbxl is tracked at 1,876,969 bytes and its last commit is 2026-11-22. The current source changes have not been synced into that saved place. Do not mark assets, scripts, or map interactions integrated until the existing RBXL is updated and validated in Studio.

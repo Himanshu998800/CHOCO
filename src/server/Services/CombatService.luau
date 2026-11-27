@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MatchState = require(script.Parent.MatchStateService)
+local WeaponRoster = require(ReplicatedStorage.ChocoChaosShared.Config.WeaponRosterConfig)
 local Service = {}
 local lastShot = {}
 
@@ -34,6 +35,7 @@ end
 local hitFeedbackRemote
 
 local function fire(player, toolName, aimDirection)
+	if WeaponRoster.BalanceApproved ~= true then return end
 	if type(toolName) ~= "string" or typeof(aimDirection) ~= "Vector3" then return end
 	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return end
 	local match = MatchState.GetState()
@@ -113,9 +115,13 @@ end
 
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
-	local remote = remotes:FindFirstChild("FireWeapon") or Instance.new("RemoteEvent")
+	local remote = remotes:FindFirstChild("FireWeapon")
+	if remote and not remote:IsA("RemoteEvent") then remote:Destroy(); remote = nil end
+	if not remote then remote = Instance.new("RemoteEvent") end
 	remote.Name, remote.Parent = "FireWeapon", remotes
-	hitFeedbackRemote = remotes:FindFirstChild("WeaponHitConfirmed") or Instance.new("RemoteEvent")
+	hitFeedbackRemote = remotes:FindFirstChild("WeaponHitConfirmed")
+	if hitFeedbackRemote and not hitFeedbackRemote:IsA("RemoteEvent") then hitFeedbackRemote:Destroy(); hitFeedbackRemote = nil end
+	if not hitFeedbackRemote then hitFeedbackRemote = Instance.new("RemoteEvent") end
 	hitFeedbackRemote.Name, hitFeedbackRemote.Parent = "WeaponHitConfirmed", remotes
 	remote.OnServerEvent:Connect(fire)
 	Players.PlayerRemoving:Connect(function(player)

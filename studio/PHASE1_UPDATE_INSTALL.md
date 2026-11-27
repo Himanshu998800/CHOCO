@@ -35,7 +35,7 @@ The creature-rig pass creates generated R6 template models for the 45 zombie ros
 
 The Chocolate Shop pass creates the exact named production stations and customer points used by ChocolateProductionService and NPCShopperService.
 
-The weapon/defense pass creates 16 stylized candy/chocolate Tool templates and five defense Models. It assigns no combat, health, price, or crafting values; those remain disabled until approved config is supplied.
+The weapon/defense pass creates 20 stylized candy/chocolate Tool templates and five defense Models. It assigns no combat, health, price, or crafting values; those remain disabled until approved config is supplied.
 
 ## Approved Town Heart baseline
 
@@ -126,13 +126,13 @@ LootService now skips ProximityPrompt creation unless the matching LootConfig en
 
 ## Consumables, shops, weapon combat, and defense workshop
 
-The runtime source adds `ConsumableService` and `ConsumableConfig`. Match inventory includes Bandage, First Aid Kit, Revival Kit, Healing Potion, Speed Boost Potion, Jump Boost Potion, and Damage Boost Potion. Loot tables can grant these items; the Healing Shop sells them for Match Cash. The Revival Kit revives a nearby eliminated match teammate. All effects and inventory counts are server-authoritative.
+The runtime source adds `ConsumableService` and `ConsumableConfig`. Match inventory includes Bandage, First Aid Kit, Revival Kit, Healing Potion, Speed Boost Potion, Jump Boost Potion, and Damage Boost Potion. The consumable roster and server-authoritative effects are authored, but ConsumableConfig.BalanceApproved remains false; use/grants and healing-shop purchases are disabled until the owner approves effects and prices. LootConfig is empty, so no loot prompt can grant these items. The Revival Kit implementation exists but is disabled with the rest of the consumables.
 
-The weapon roster now includes 20 original stylized candy-fantasy Tools with abstract game stats. Run `studio/GenerateWeaponDefenseTemplates.luau` again in Edit mode after syncing to regenerate the Tool templates with combat attributes and the four added fantasy designs. The client weapon controller sends aim requests; CombatService validates hits on the server. Weapon animation IDs remain blank until authored and published by the owner.
+The weapon roster/catalog contains 20 original stylized candy-fantasy identities. Their combat values are draft and WeaponRosterConfig.BalanceApproved remains false, so CombatService, weapon purchases, and loot weapon grants are fail-closed. Run `studio/GenerateWeaponDefenseTemplates.luau` again in Edit mode after syncing to regenerate the Tool templates with combat attributes and the four added fantasy designs. The client weapon controller sends aim requests; CombatService validates hits on the server. Weapon animation IDs remain blank until authored and published by the owner.
 
 New client interfaces: `ChocoChaosSurvivalHUD.client.luau` (health, day/phase, Match Cash and 1–7 consumable hotbar), `ChocoChaosShopHUD.client.luau` (H = healing shop, G = weapons shop), and `ChocoChaosDefenseHUD.client.luau` (B = defense workshop, craft/place/load turret ammo). These depend on the runtime source being synced with Rojo.
 
-DefenseConfig now includes crafting costs and abstract health/damage/range/fire-rate values for Wooden Fence, Metal Fence, Spikes, Turret and Advanced Turret. House and chest loot tables include consumables, Wood, Metal and AmmoBoxes. Turret ammo loading still consumes 200 team AmmoBoxes per load; each turret shot consumes one loaded box.
+DefenseConfig contains draft costs and abstract health/damage/range/fire-rate values for Wooden Fence, Metal Fence, Spikes, Turret and Advanced Turret, but DefenseConfig.BalanceApproved is false; crafting, placement, repair, spike damage, and turret firing are disabled. LootConfig.Homes/Chests/AmmoCrates and defaults are empty, so there are currently no loot rewards or searchable loot prompts. The approved turret reload rule remains 200 team AmmoBoxes per load; each turret shot consumes one loaded box after defense balance is approved.
 
 The client zombie nameplate shows archetype-colored health bars. All new interfaces and combat flows still require Roblox Studio Play testing; do not mark them verified from source alone.
 
@@ -172,7 +172,7 @@ The roster/catalog now includes Lollipop Hammer, Cocoa Scepter, Gumdrop Bow, and
 
 Run `studio/GenerateCustomerRigTemplates.luau` in Studio Edit mode after syncing source. It creates a generic R15 town customer with a chocolate apron and cap in `ServerStorage/ChocoChaosCustomerTemplates/Chocolate Customer`, and preserves a custom template if one already exists. Customer pacing is configured at 22 seconds with a maximum of 3 active shoppers. The client controller provides procedural walk/eat/happy motion until published animation IDs are assigned.
 
-Rare chest loot now includes a 200 AmmoBoxes reward option, matching the 200-box turret reload requirement, so a single successful ammo drop can reload one turret.
+The 200 AmmoBoxes turret reload requirement is approved, but no chest/ammo-crate loot reward is active: LootConfig remains empty pending owner-approved reward entries.
 
 
 ## Legacy client scripts retired to prevent duplicate input
@@ -229,7 +229,7 @@ Run studio/ValidateChocolateLobbyReady.luau and studio/ValidateChocoChaosReadine
 
 Do not run BuildPhase1.luau, Phase1LobbyReadyPass.luau, or Phase1LobbyChocolateBorderPass.luau on the current saved scene. Do not delete CHOCO_CHAOS.rbxl; it remains the only tracked place checkpoint.
 
-The 8-slice daily wheel is free once per 24 hours and awards a session-only cosmetic glow. It intentionally does not award unapproved persistent Choco Coins or permanent cosmetics. Character Shop purchases remain disabled until character prices and valid character rigs are configured.
+The 8-slice wheel UI is present, but DailySpinConfig.Rewards is empty and Daily Spin remains disabled until the owner approves a reward table. It does not award Choco Coins or permanent cosmetics. Character Shop purchases remain disabled until character prices and valid character rigs are configured.
 
 Source and Studio scripts are ready for owner-side integration, but they are not yet applied to the saved RBXL. The structural validator is read-only; Play-mode checks for proximity prompts, touch queueing, controller navigation, MemoryStore cooldown and animation are still required.
 
@@ -290,3 +290,46 @@ Animation IDs in PresentationConfig remain blank, so the new zombie presentation
 After the existing town/home and shop interaction passes, run `studio/Phase1TownInteriorsAndShopCraftsmanshipPass.luau` in Edit mode. It builds detailed cutaway interiors for the NPC homes and the Gun and Weapons / Healing shops, while adding trim-only details to the existing Chocolate Shop production fixtures. It hides the original solid `House Volume` and shop `Main Volume` blocks but keeps them as references, replacing their visible mass with walk-in room shell parts under an owned, rerunnable detail folder. It does not delete or replace gameplay prompts, loot locations, service stations, shop systems or map placements.
 
 Inspect every house/shop from outside and inside after applying the pass. Confirm that the new walls/floors do not block doors, loot prompts, customer/production interactions or player routes. The script is source-only until executed in Roblox Studio; do not claim the saved place has changed until it is saved from Studio. Do not enter Play mode or replace the saved RBXL as part of this visual-only pass.
+
+
+## Current authoritative source state — 2026-11-27
+
+This section supersedes earlier descriptions in this file where they conflict with the current repository source.
+
+- The latest source is committed on main; it is not yet merged into the tracked CHOCO_CHAOS.rbxl. The tracked RBXL's last recorded change is 2026-11-22, while source hardening continued through 2026-11-27. Do not treat the RBXL as current.
+- The current weapon roster and shop catalog contain 20 matching identities. Weapon stats/prices are draft; shop, combat, and loot weapon paths remain disabled until the owner approves them.
+- Consumable effects/prices, defense recipes/stats, loot rewards, and Daily Spin rewards are fail-closed. Loot tables are empty; no reward should be invented to make the validator pass.
+- NPC shopper pacing is configured at 22 seconds with at most 3 active shoppers. Chocolate sale prices and production recipes/yields remain unapproved.
+- The approved wallet contract is: NPC sales earn temporary Match Shop Cash only; permanent Choco Coins are awarded only at match end, exactly 1 per full completed in-game day survived on defeat or Day 333 victory. Character Shop spends persistent Choco Coins. Match Healing/Weapon shops, Town Heart upgrades, and defense repairs spend temporary Match Shop Cash. Zombie kills, loot, and Daily Spin do not grant currency.
+- Approved persistent profile fields are ChocoCoins, PurchasedCharacters, and BestDaysSurvived. Match-only resources, Match Shop Cash, consumables, Sack/Vacuum Bag contents, captured creatures, and purchased match weapons remain temporary.
+- Same-reserved-server rejoin now restores server-retained carry inventory, Sack contents, Vacuum Bag captures/cooldowns, consumable counts, and purchased match weapons. Full match snapshot restoration after a server restart is not implemented.
+- Before release, source must be synced into the existing map without replacing its Workspace geometry; generated templates/passes must be applied and inspected in Studio Edit mode; the readiness validator must run; then owner-authorized Play/multiplayer/DataStore/Teleport tests are still required.
+- Do not overwrite the tracked RBXL or start Play mode without the owner's explicit authorization.
+
+
+## Saved-place source-version contract check — 2026-11-27
+
+- Extended ValidateChocoChaosReadiness to require the current MatchStateService rejoin API: PlayerJoined signal, AddPlayerWeapon, and GetPlayerWeapons. This catches a saved place that contains the expected service name but still has the older pre-rejoin source snapshot.
+- The validator uses pcall(require) in Edit mode and reports a blocker if the module is missing, outdated, or cannot load. It is still a read-only structural/source-contract check, not a Play test or proof that teleport/inventory restoration works at runtime.
+
+
+## Remaining draft config approval gates — 2026-11-27
+
+- Added explicit false approval flags and runtime gates for zombie wave schedules, boss schedules, loot tables, salvage yields, chocolate production/sale prices, character shop prices, Town Heart upgrade increment/cost, and Daily Spin rewards.
+- ZombieService/BossService will not spawn draft waves/bosses; LootService/SalvageService will not create or process draft rewards; ChocolateProductionService and NPCShopperService will not process production or sales; CharacterShop purchases and Town Heart upgrades remain disabled; Daily Spin status/spin remain disabled.
+- The readiness validator now reports each approval as its own blocker. Existing draft values, empty reward tables, approved customer pacing, and the approved 200 AmmoBoxes turret reload rule are preserved. No new rewards, prices, recipes, schedules, or upgrade values were invented.
+- Static source review only; no Studio, AI, loot, production, NPC, Daily Spin, DataStore, or Play tests were run.
+
+
+## Match Cash terminology and profile UI consistency — 2026-11-27
+
+- Renamed the chocolate sale-price config/state field from SaleCoins to SaleMatchCash so its temporary wallet purpose is explicit. Updated ChocolateProductionService, the production client, and the Studio validator to use the new field.
+- Production sale prices now display MATCH CASH instead of CHOCO COINS, and the Town Heart upgrade prompt names Match Cash because upgrades spend the temporary match wallet. The lobby profile summary now lists Best Days Survived alongside persistent Choco Coins and purchased characters.
+- No payout percentages, prices, or persistent reward rules changed. Static source review only; no UI, NPC sale, Studio, or Play test was run.
+
+
+## Daily Spin implementation-readiness gate — 2026-11-27
+
+- Added a separate DailySpinConfig.GrantImplementationReady flag, currently false. Daily Spin now requires both owner balance approval and a completed reward-grant implementation before status can become ready or a spin can consume cooldown.
+- This reflects the current source truth: grantReward remains a fail-closed stub and no supported non-currency wheel reward has been implemented/approved. The readiness validator reports this separately rather than treating a populated reward table alone as proof of readiness.
+- No reward type, amount, cooldown, or currency source was invented. Static source inspection only; no wheel, DataStore, Studio, or Play test was run.

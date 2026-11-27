@@ -8,6 +8,7 @@ local WeaponRoster = require(ReplicatedStorage.ChocoChaosShared.Config.WeaponRos
 local ConsumableConfig = require(ReplicatedStorage.ChocoChaosShared.Config.ConsumableConfig)
 
 local Service = {}
+local weaponRestoreBound = {}
 local weaponStats = {}
 for _, entry in ipairs(WeaponRoster.Weapons) do
 	if type(entry.Id) == "string" then weaponStats[entry.Id] = entry end
@@ -16,12 +17,16 @@ local function finiteNumber(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
 end
 
-local function active(player)
+local function isInMatch(player)
 	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
 	if type(state) ~= "table" or state.Active ~= true then return false end
 	local participants = MatchState.GetParticipants()
-	if type(participants) ~= "table" or table.find(participants, player) == nil then return false end
+	return type(participants) == "table" and table.find(participants, player) ~= nil
+end
+
+local function active(player)
+	if not isInMatch(player) then return false end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	return humanoid ~= nil and humanoid.Health > 0
@@ -63,6 +68,64 @@ local function validWeaponStats(stats)
 		and finiteNumber(stats.Damage) and stats.Damage > 0
 		and finiteNumber(stats.Range) and stats.Range > 0
 		and finiteNumber(stats.FireRate) and stats.FireRate > 0
+end
+
+local function createWeaponTool(itemId)
+	local item = Catalog.Weapons[itemId]
+	local stats = weaponStats[itemId]
+	if type(item) ~= "table" or type(item.ToolTemplate) ~= "string" or not validWeaponStats(stats) then return nil end
+	local folder = ServerStorage:FindFirstChild("ChocoChaosWeaponTools")
+	local template = folder and folder:FindFirstChild(item.ToolTemplate)
+	if not template or not template:IsA("Tool") then return nil end
+	local ok, tool = pcall(function()
+		local clone = template:Clone()
+		clone:SetAttribute("UnlimitedAmmo", true)
+		clone:SetAttribute("Damage", stats.Damage)
+		clone:SetAttribute("Range", stats.Range)
+		clone:SetAttribute("FireRate", stats.FireRate)
+		clone:SetAttribute("WeaponClass", type(stats.Class) == "string" and stats.Class or "Blaster")
+		clone:SetAttribute("WeaponId", itemId)
+		return clone
+	end)
+	if not ok then
+		warn("[ChocoChaos] Could not prepare match weapon:", itemId, tool)
+		return nil
+	end
+	return tool
+end
+
+local function hasWeaponTool(player, toolName)
+	for _, container in ipairs({player.Character, player:FindFirstChildOfClass("Backpack")}) do
+		if container and container:FindFirstChild(toolName) then return true end
+	end
+	return false
+end
+
+local function restoreMatchWeapons(player)
+	task.spawn(function()
+		local backpack = player:WaitForChild("Backpack", 8)
+		if not backpack or not isInMatch(player) or Catalog.BalanceApproved ~= true or WeaponRoster.BalanceApproved ~= true then return end
+		for _, itemId in ipairs(MatchState.GetPlayerWeapons(player)) do
+			if not isInMatch(player) then return end
+			local item = Catalog.Weapons[itemId]
+			if type(item) == "table" and type(item.ToolTemplate) == "string" and not hasWeaponTool(player, item.ToolTemplate) then
+				local tool = createWeaponTool(itemId)
+				if tool then tool.Parent = backpack end
+			end
+		end
+	end)
+end
+
+local function bindWeaponRestore(player)
+	if not weaponRestoreBound[player] then
+		weaponRestoreBound[player] = true
+		player.CharacterAdded:Connect(function()
+			task.delay(0.25, function()
+				if player.Parent == Players then restoreMatchWeapons(player) end
+			end)
+		end)
+	end
+	restoreMatchWeapons(player)
 end
 
 function Service.GetCatalog()
@@ -122,40 +185,13 @@ function Service.PurchaseWeapon(player, itemId)
 	if type(item) ~= "table" or not validPrice(item.Price) or type(item.ToolTemplate) ~= "string" then
 		return false, "Weapon is not configured"
 	end
-	local folder = ServerStorage:FindFirstChild("ChocoChaosWeaponTools")
-	local template = folder and folder:FindFirstChild(item.ToolTemplate)
-	if not template or not template:IsA("Tool") then return false, "Weapon tool asset is unavailable" end
 	local backpack = player:FindFirstChildOfClass("Backpack")
 	if not backpack then return false, "Player inventory is not ready" end
-	if backpack:FindFirstChild(template.Name) or (player.Character and player.Character:FindFirstChild(template.Name)) then
-		return false, "You already own this weapon in the current match"
-	end
-	local stats = weaponStats[itemId]
-	if not validWeaponStats(stats) then
-		return false, "Weapon combat stats are not configured"
-	end
-	-- Prepare the Tool before charging. A failed clone/configuration must never
-	-- consume the player's match cash.
-	local ok, toolOrError = pcall(function()
-		local tool = template:Clone()
-		tool:SetAttribute("UnlimitedAmmo", true)
-		tool:SetAttribute("Damage", stats.Damage)
-		tool:SetAttribute("Range", stats.Range)
-		tool:SetAttribute("FireRate", stats.FireRate)
-		tool:SetAttribute("WeaponClass", type(stats.Class) == "string" and stats.Class or "Blaster")
-		tool:SetAttribute("WeaponId", itemId)
-		return tool
-	end)
-	if not ok or not toolOrError then
-		warn("[ChocoChaos] Could not prepare shop weapon:", itemId, toolOrError)
-		return false, "Weapon could not be prepared"
-	end
-	local tool = toolOrError
+	if hasWeaponTool(player, item.ToolTemplate) then return false, "You already own this weapon in the current match" end
+	local tool = createWeaponTool(itemId)
+	if not tool then return false, "Weapon tool or combat stats are unavailable" end
 	local paid, message = MatchState.TrySpendMatchCash(player, item.Price)
-	if not paid then
-		tool:Destroy()
-		return false, message
-	end
+	if not paid then tool:Destroy(); return false, message end
 	local parented, parentError = pcall(function() tool.Parent = backpack end)
 	if not parented then
 		tool:Destroy()
@@ -163,17 +199,42 @@ function Service.PurchaseWeapon(player, itemId)
 		warn("[ChocoChaos] Could not deliver purchased weapon:", itemId, parentError)
 		return false, "Weapon could not be added to inventory"
 	end
+	local recorded, recordMessage = MatchState.AddPlayerWeapon(player, itemId)
+	if not recorded then
+		tool:Destroy()
+		MatchState.AddMatchCash(player, item.Price)
+		return false, recordMessage or "Weapon could not be registered for rejoin"
+	end
 	return true, "Weapon purchased"
 end
 
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
-		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")
+		local remote = remotes:FindFirstChild(name)
+		if remote and not remote:IsA("RemoteFunction") then remote:Destroy(); remote = nil end
+		if not remote then remote = Instance.new("RemoteFunction") end
 		remote.Name, remote.Parent, remote.OnServerInvoke = name, remotes, callback
 	end
 	bind("GetShopCatalog", function() return Service.GetCatalog() end)
 	bind("PurchaseHealing", Service.PurchaseHealing)
 	bind("PurchaseWeapon", Service.PurchaseWeapon)
+	MatchState.PlayerJoined:Connect(bindWeaponRestore)
+	MatchState.MatchEnded:Connect(function()
+		for _, player in ipairs(Players:GetPlayers()) do
+			for _, itemId in ipairs(MatchState.GetPlayerWeapons(player)) do
+				local item = Catalog.Weapons[itemId]
+				local toolName = type(item) == "table" and item.ToolTemplate or nil
+				if type(toolName) == "string" then
+					for _, container in ipairs({player.Character, player:FindFirstChildOfClass("Backpack"), player:FindFirstChild("StarterGear")}) do
+						local tool = container and container:FindFirstChild(toolName)
+						if tool and tool:IsA("Tool") then tool:Destroy() end
+					end
+				end
+			end
+		end
+	end)
+	for _, player in ipairs(Players:GetPlayers()) do if isInMatch(player) then bindWeaponRestore(player) end end
+	Players.PlayerRemoving:Connect(function(player) weaponRestoreBound[player] = nil end)
 end
 return Service

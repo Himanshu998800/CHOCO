@@ -235,7 +235,9 @@ end
 
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
-	local findRemote = remotes:FindFirstChild("FindRejoinMatch") or Instance.new("RemoteFunction")
+	local findRemote = remotes:FindFirstChild("FindRejoinMatch")
+	if findRemote and not findRemote:IsA("RemoteFunction") then findRemote:Destroy(); findRemote = nil end
+	if not findRemote then findRemote = Instance.new("RemoteFunction") end
 	findRemote.Name, findRemote.Parent = "FindRejoinMatch", remotes
 	findRemote.OnServerInvoke = function(player)
 		if not validPlayer(player) then return nil, "Player is not connected" end
@@ -252,7 +254,9 @@ function Service.Init()
 			EmptySecondsRemaining = session.EmptySince and math.max(0, Config.Matchmaking.RejoinEmptyServerSeconds - (os.time() - session.EmptySince)) or nil,
 		}
 	end
-	local rejoinRemote = remotes:FindFirstChild("RejoinMatch") or Instance.new("RemoteFunction")
+	local rejoinRemote = remotes:FindFirstChild("RejoinMatch")
+	if rejoinRemote and not rejoinRemote:IsA("RemoteFunction") then rejoinRemote:Destroy(); rejoinRemote = nil end
+	if not rejoinRemote then rejoinRemote = Instance.new("RemoteFunction") end
 	rejoinRemote.Name, rejoinRemote.Parent = "RejoinMatch", remotes
 	rejoinRemote.OnServerInvoke = function(player)
 		if not validPlayer(player) then return false, "Player is not connected" end

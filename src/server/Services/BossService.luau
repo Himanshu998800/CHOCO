@@ -8,6 +8,7 @@ local Service = {}
 local spawnedDays = {}
 
 local function spawnForNight(day, _, isBossNight)
+	if Config.BalanceApproved ~= true then return end
 	local bossId
 	if day == GameConfig.Survival.MaximumDay then
 		bossId = Config.FinalBossId

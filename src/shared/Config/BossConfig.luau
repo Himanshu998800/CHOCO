@@ -3,6 +3,7 @@
 -- Each model must include HumanoidRootPart, Humanoid, MaxHealth, MoveSpeed,
 -- AttackDamage, AttackRange, and AttackCooldown attributes.
 return table.freeze({
+	BalanceApproved = false,
 	Bosses = {},
 	BossesByDay = {},
 	FinalBossId = nil,

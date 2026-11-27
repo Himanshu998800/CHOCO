@@ -83,6 +83,7 @@ local function restoreMaterials(materials)
 end
 
 function Service.ProcessCreatureDrop(player, creatureId)
+	if Config.BalanceApproved ~= true then return false, "Chocolate production is awaiting owner approval" end
 	if not inMatch(player) then return false, "You are not in an active match" end
 	if not nearFacility(player, "Creature Scrapper Bowl") then return false, "Move to the Creature Scrapper" end
 	local definition = Config.CreatureProcessing[creatureId]
@@ -103,6 +104,7 @@ function Service.ProcessCreatureDrop(player, creatureId)
 end
 
 function Service.MixChocolate(player, itemId, ingredients)
+	if Config.BalanceApproved ~= true then return false, "Chocolate production is awaiting owner approval" end
 	if not inMatch(player) then return false, "You are not in an active match" end
 	if not nearFacility(player, "Chocolate Mixer Bowl") then return false, "Move to the Chocolate Mixer" end
 	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 or not hasChocolate(itemId) then return false, "Choose a valid chocolate from the catalog" end
@@ -124,6 +126,7 @@ function Service.MixChocolate(player, itemId, ingredients)
 end
 
 function Service.Restock(player, itemId, amount)
+	if Config.BalanceApproved ~= true then return false, "Chocolate production is awaiting owner approval" end
 	if not inMatch(player) then return false, "You are not in an active match" end
 	if not nearFacility(player, "Chocolate Stock Tables Top") then return false, "Move to the Chocolate Stock Tables" end
 	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 or not hasChocolate(itemId) then
@@ -142,18 +145,19 @@ function Service.Restock(player, itemId, amount)
 end
 
 function Service.TryCustomerPurchase(itemId)
+	if Config.BalanceApproved ~= true then return false, "Chocolate sale prices are awaiting owner approval" end
 	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 then return false, "Invalid customer chocolate" end
 	local state = MatchState.GetState()
 	if type(state) ~= "table" or state.Active ~= true then return false, "No active match" end
 	local players = MatchState.GetParticipants()
 	if #players == 0 then return false, "No active players" end
-	local saleCoins = Config.SaleCoins[itemId]
+	local saleCoins = Config.SaleMatchCash[itemId]
 	if Config.PayoutBaseMode ~= "GrossPerPlayer" then return false, "Payout mode is not configured" end
 	if not validCount(saleCoins) then return false, "Chocolate sale price is not configured" end
 	local percent = Config.PartySalePayoutPercent[#players]
 	if not percent then return false, "Party payout is not configured" end
 	local perPlayer = math.floor(saleCoins * percent / 100)
-	if not validCount(perPlayer) then return false, "Payout is below one Choco Coin" end
+	if not validCount(perPlayer) then return false, "Payout is below one Match Cash" end
 	local consumed, message = MatchState.ConsumeChocolateStock(itemId, 1)
 	if not consumed then return false, message end
 	local paid, payment = MatchState.AddMatchCashToParticipants(players, perPlayer)
@@ -175,7 +179,7 @@ function Service.GetProductionState(player)
 	table.sort(materials, function(a,b) return a.Id < b.Id end)
 	state.MixableMaterials = materials
 	state.AvailableChocolates = getChocolateCatalog()
-	state.SaleCoins = table.clone(Config.SaleCoins)
+	state.SaleMatchCash = table.clone(Config.SaleMatchCash)
 	state.MixOutputCount = Config.MixOutputCount
 	return state
 end
@@ -183,7 +187,9 @@ end
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
-		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")
+		local remote = remotes:FindFirstChild(name)
+		if remote and not remote:IsA("RemoteFunction") then remote:Destroy(); remote = nil end
+		if not remote then remote = Instance.new("RemoteFunction") end
 		remote.Name, remote.Parent, remote.OnServerInvoke = name, remotes, callback
 	end
 	bind("ProcessCreatureDrop", Service.ProcessCreatureDrop)

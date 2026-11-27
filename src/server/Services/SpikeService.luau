@@ -1,15 +1,21 @@
 local RunService = game:GetService("RunService")
 local MatchState = require(script.Parent.MatchStateService)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DefenseConfig = require(ReplicatedStorage.ChocoChaosShared.Config.DefenseConfig)
 
 local Service = {}
 local nextHit = {}
 local scanAccumulator = 0
 
+local function finitePositive(value)
+	return type(value) == "number" and value == value and value > 0 and value < math.huge
+end
+
 local function tick(deltaTime)
 	scanAccumulator += deltaTime
 	if scanAccumulator < 0.25 then return end
 	scanAccumulator = 0
-	if not MatchState.GetState().Active then return end
+	if not MatchState.GetState().Active or DefenseConfig.BalanceApproved ~= true then return end
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = root and root:FindFirstChild("Town")
 	local defenses = town and town:FindFirstChild("Defenses")
@@ -21,7 +27,7 @@ local function tick(deltaTime)
 			local damage = tonumber(trap:GetAttribute("Damage")) or 0
 			local radius = tonumber(trap:GetAttribute("Range")) or 0
 			local interval = 1 / math.max(0.1, tonumber(trap:GetAttribute("FireRate")) or 1)
-			if damage > 0 and radius > 0 then
+			if finitePositive(damage) and finitePositive(radius) and finitePositive(interval) then
 				local center = trap:GetPivot().Position
 				local hitTimes = nextHit[trap]
 				if not hitTimes then hitTimes = {}; nextHit[trap] = hitTimes end

@@ -140,6 +140,7 @@ end
 function Service.Init()
 	local folder = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local remote = folder:FindFirstChild("GetLeaderboard")
+	if remote and not remote:IsA("RemoteFunction") then remote:Destroy(); remote = nil end
 	if not remote then
 		remote = Instance.new("RemoteFunction")
 		remote.Name = "GetLeaderboard"
