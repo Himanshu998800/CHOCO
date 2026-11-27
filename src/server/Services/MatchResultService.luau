@@ -115,6 +115,13 @@ function Service.Init()
 				if player.Parent ~= Players then return end
 				local awarded = 0
 				if survived > 0 and Data.GetProfile(player) then
+					-- A profile may finish loading after earlier day-end callbacks
+					-- already attempted their best-day writes. Backfill the final
+					-- completed-day total before settling permanent match currency.
+					local recordOk, recorded, bestDays, recordMessage = pcall(Data.RecordDaysSurvived, player, survived)
+					if not recordOk or not recorded then
+						warn("[ChocoChaos] Could not backfill the player's best survival-day record:", player.UserId, recordMessage or bestDays or recorded)
+					end
 					local ok = Data.AddChocoCoins(player, survived)
 					if ok then awarded = survived end
 				elseif survived > 0 then
