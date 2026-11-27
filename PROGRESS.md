@@ -1407,3 +1407,9 @@ The requirements above are now recorded as the project's completion and security
 - Fixed `RejoinService` heartbeat handling so a temporary MemoryStore failure no longer permanently stops the reserved-server heartbeat task. The old path exited on the first failed update; after the 60-second freshness window, a healthy live match could then be reported unavailable for rejoin.
 - Heartbeats now log and retry transient update errors on the existing interval. The task still exits when an update succeeds but the session is closed, missing, or owned by a different server. The five-minute empty-server rule and session TTL are unchanged.
 - Static source inspection only; no MemoryStore throttling simulation, teleport, Studio, Play, or multiplayer test was run.
+
+## Reserved-match join registration transient failure recovery — 2026-11-27
+
+- Hardened `RejoinService.MarkPlayerJoined` with up to three attempts when MemoryStore `UpdateAsync` throws, using short bounded backoff. A single transient store error no longer immediately rejects an otherwise valid player teleport into the reserved match server.
+- A successful update that returns no session, has invalid membership, is closed, or belongs to another server remains an immediate rejection; only request errors are retried. Registration remains idempotent when a prior update may have committed despite a failed response.
+- Static source inspection only; no MemoryStore fault injection, teleport, Studio, Play, or multiplayer test was run.
