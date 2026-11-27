@@ -12,6 +12,7 @@ local requestTimes = {}
 local findRequestTimes = {}
 local heartbeatStarted = {}
 local locallyClosedSessions = {}
+local locallyEmptySince = {}
 
 local function copyArray(values)
 	local result = {}
@@ -89,7 +90,10 @@ local function findSession(userId)
 end
 
 function Service.CreateSession(matchId, accessCode, privateServerId, placeId, difficulty, mode, players)
-	if type(matchId) == "string" then locallyClosedSessions[matchId] = nil end
+	if type(matchId) == "string" then
+		locallyClosedSessions[matchId] = nil
+		locallyEmptySince[matchId] = nil
+	end
 	placeId = positiveWhole(placeId)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128
 		or type(accessCode) ~= "string" or accessCode == ""
@@ -136,6 +140,12 @@ function Service.MarkPlayerJoined(matchId, userId, difficulty, mode)
 		or locallyClosedSessions[matchId] == true then
 		return false
 	end
+	local localEmptyAt = locallyEmptySince[matchId]
+	if finiteNumber(localEmptyAt)
+		and os.time() - localEmptyAt > Config.Matchmaking.RejoinEmptyServerSeconds then
+		Service.MarkSessionClosedLocally(matchId)
+		return false
+	end
 	local accepted, result = false, nil
 	local lastError
 	for attempt = 1, 3 do
@@ -175,6 +185,13 @@ function Service.MarkPlayerJoined(matchId, userId, difficulty, mode)
 	-- A successful request with a nil result is a real session/membership
 	-- rejection, not a transient MemoryStore error to retry.
 	if locallyClosedSessions[matchId] or not accepted or result == nil then return false end
+	localEmptyAt = locallyEmptySince[matchId]
+	if finiteNumber(localEmptyAt)
+		and os.time() - localEmptyAt > Config.Matchmaking.RejoinEmptyServerSeconds then
+		Service.MarkSessionClosedLocally(matchId)
+		return false
+	end
+	locallyEmptySince[matchId] = nil
 	if not heartbeatStarted[matchId] then
 		heartbeatStarted[matchId] = true
 		task.spawn(function()
@@ -210,10 +227,21 @@ end
 function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlayer)
 	userId = positiveWhole(userId)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128
-		or not userId or type(remainingUserIds) ~= "table"
+		or not userId or not validIdArray(remainingUserIds, nil, 0, 4)
 		or typeof(departedPlayer) ~= "Instance" or not departedPlayer:IsA("Player")
 		or departedPlayer.UserId ~= userId then
 		return false
+	end
+	-- Keep the empty-server deadline locally even if the MemoryStore update
+	-- below is throttled or unavailable. A newly connected Player instance
+	-- wins over this delayed PlayerRemoving event.
+	local currentPlayer = Players:GetPlayerByUserId(userId)
+	if currentPlayer and currentPlayer ~= departedPlayer then
+		locallyEmptySince[matchId] = nil
+	elseif #remainingUserIds == 0 then
+		locallyEmptySince[matchId] = locallyEmptySince[matchId] or os.time()
+	else
+		locallyEmptySince[matchId] = nil
 	end
 	local ok, err = pcall(function()
 		sessions:UpdateAsync(matchId, function(old)
@@ -246,6 +274,7 @@ end
 function Service.MarkSessionClosedLocally(matchId)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128 then return false end
 	locallyClosedSessions[matchId] = true
+	locallyEmptySince[matchId] = nil
 	return true
 end
 
