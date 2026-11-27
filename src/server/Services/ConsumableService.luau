@@ -4,6 +4,7 @@ local Config = require(ReplicatedStorage.ChocoChaosShared.Config.ConsumableConfi
 local MatchState = require(script.Parent.MatchStateService)
 
 local Service = {}
+local initialRespawnTime = Players.RespawnTime
 local useLocks = {}
 local reviveLocks = {}
 local boostTokens = {}
@@ -328,7 +329,19 @@ local function clearPlayerBoosts(player)
 end
 
 function Service.Init()
-	Players.RespawnTime = 20 -- leaves a short, readable window for a teammate revival
+	local function enableMatchRespawnWindow()
+		Players.RespawnTime = 20 -- leaves a short, readable window for a teammate revival
+	end
+	local function restoreDefaultRespawnTime()
+		Players.RespawnTime = initialRespawnTime
+	end
+	MatchState.MatchStarted:Connect(enableMatchRespawnWindow)
+	MatchState.MatchEnded:Connect(restoreDefaultRespawnTime)
+	local currentMatch = MatchState.GetState()
+	if type(currentMatch) == "table" and currentMatch.Active == true then
+		enableMatchRespawnWindow()
+	end
+
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local remote = remotes:FindFirstChild("UseConsumable")
 	if remote and not remote:IsA("RemoteFunction") then remote:Destroy(); remote = nil end
