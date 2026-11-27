@@ -1700,3 +1700,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - `RejoinService.MarkPlayerJoined` now verifies that the `PrivateServerId` stored when the reserved match was created matches the actual `game.PrivateServerId` of the joining server, in addition to PlaceId, JobId ownership, party capacity, difficulty, mode and user membership. `findSession` also rejects session records missing their private-server identity.
 - This binds the session to the original reserved server instead of relying only on matching teleport metadata and a previously recorded JobId. Static source inspection only; no reserved-server, teleport, MemoryStore or multiplayer test was run.
+
+## Roblox reserved-server routing API migration — 2026-11-27
+
+- Replaced the legacy `ReserveServerAsync` / `ReservedServerAccessCode` flow in matchmaking and rejoin with a server-generated GUID stored as `PrivateServerId` and routed through `TeleportOptions.ReservedServerId`. Match sessions no longer store an access code.
+- Rejoin continues to validate the destination's `game.PrivateServerId`, PlaceId, original JobId, queue mode/difficulty, party capacity, member identity and live heartbeat. The five-minute same-server window and no-restart-snapshot rule remain unchanged.
+- This follows current Roblox Creator Hub guidance, which recommends `GenerateGUID(false)` plus `ReservedServerId`; the legacy access-code APIs remain backward compatible but are no longer recommended for new work. Static source inspection only; no published-experience teleport test was run.
