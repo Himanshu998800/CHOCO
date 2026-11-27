@@ -1519,3 +1519,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 ## Citizen night shelter correction — 2026-11-27
 
 - In `CitizenService`, residents dynamically inserted into the home folder during Night must call `hideAtNight(state, phaseToken)`. The function intentionally rejects missing/stale tokens; omitting the token left newly inserted residents visible. The insertion path now passes the current token. Runtime movement/visibility is still unverified.
+
+
+## Teammate revive concurrency guard — 2026-11-27
+
+- `ConsumableService` now serializes revives by target UserId. Per-source-player use locks alone did not prevent two different teammates from simultaneously attempting to load the same eliminated player's character.
+- The target lock is released after the protected revive operation, including unexpected errors. Keep revival costs/effects fail-closed until owner approval and verify the behavior in authorized multiplayer tests.
