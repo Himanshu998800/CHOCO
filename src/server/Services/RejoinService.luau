@@ -131,27 +131,41 @@ function Service.MarkPlayerJoined(matchId, userId)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128 or not userId then
 		return false
 	end
-	local accepted = false
-	local ok, result = pcall(function()
-		return sessions:UpdateAsync(matchId, function(old)
-			if type(old) ~= "table" or old.Closed then return nil end
-			local validUsers = validIdArray(old.UserIds, nil, 1, 4)
-			if old.ActiveUserIds ~= nil and type(old.ActiveUserIds) ~= "table" then return nil end
-			local activeIds = old.ActiveUserIds or {}
-			local validActive = validIdArray(activeIds, old.UserIds, 0, 4)
-			if not validUsers or not validActive or not table.find(old.UserIds, userId) then return nil end
-			if old.ServerJobId and old.ServerJobId ~= game.JobId then return nil end
-			old.ServerJobId = game.JobId
-			old.ActiveUserIds = activeIds
-			if not table.find(old.ActiveUserIds, userId) then table.insert(old.ActiveUserIds, userId) end
-			old.EmptySince = nil
-			old.LastSeen = os.time()
-			old.LastHeartbeat = os.time()
-			accepted = true
-			return old
-		end, SESSION_TTL)
-	end)
-	if not ok then warn("[ChocoChaos] Could not mark match rejoin presence:", result); return false end
+	local accepted, result = false, nil
+	local lastError
+	for attempt = 1, 3 do
+		accepted = false
+		local ok, updateResult = pcall(function()
+			return sessions:UpdateAsync(matchId, function(old)
+				if type(old) ~= "table" or old.Closed then return nil end
+				local validUsers = validIdArray(old.UserIds, nil, 1, 4)
+				if old.ActiveUserIds ~= nil and type(old.ActiveUserIds) ~= "table" then return nil end
+				local activeIds = old.ActiveUserIds or {}
+				local validActive = validIdArray(activeIds, old.UserIds, 0, 4)
+				if not validUsers or not validActive or not table.find(old.UserIds, userId) then return nil end
+				if old.ServerJobId and old.ServerJobId ~= game.JobId then return nil end
+				old.ServerJobId = game.JobId
+				old.ActiveUserIds = activeIds
+				if not table.find(old.ActiveUserIds, userId) then table.insert(old.ActiveUserIds, userId) end
+				old.EmptySince = nil
+				old.LastSeen = os.time()
+				old.LastHeartbeat = os.time()
+				accepted = true
+				return old
+			end, SESSION_TTL)
+		end)
+		if ok then
+			result = updateResult
+			lastError = nil
+			break
+		end
+		lastError = updateResult
+		warn("[ChocoChaos] Could not mark match rejoin presence (attempt " .. attempt .. "/3):", updateResult)
+		if attempt < 3 then task.wait(attempt) end
+	end
+	if lastError then return false end
+	-- A successful request with a nil result is a real session/membership
+	-- rejection, not a transient MemoryStore error to retry.
 	if not accepted or result == nil then return false end
 	if not heartbeatStarted[matchId] then
 		heartbeatStarted[matchId] = true
