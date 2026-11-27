@@ -364,7 +364,7 @@ function Service.Init(rejoin)
 		if state.Active and rejoinService then
 			local remaining = {}
 			for userId in pairs(state.Participants) do table.insert(remaining, userId) end
-			task.spawn(rejoinService.MarkPlayerLeft, state.MatchId, player.UserId, remaining)
+			task.spawn(rejoinService.MarkPlayerLeft, state.MatchId, player.UserId, remaining, player)
 		end
 		if state.Active and next(state.Participants) == nil then
 			emptyToken += 1
