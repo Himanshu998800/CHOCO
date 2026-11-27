@@ -1525,3 +1525,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - `ConsumableService` now serializes revives by target UserId. Per-source-player use locks alone did not prevent two different teammates from simultaneously attempting to load the same eliminated player's character.
 - The target lock is released after the protected revive operation, including unexpected errors. Keep revival costs/effects fail-closed until owner approval and verify the behavior in authorized multiplayer tests.
+
+
+## Profile-load error terminal state — 2026-11-27
+
+- `PlayerDataService.load` now sets `ProfileLoadFailed=true` if the protected profile acquisition unexpectedly throws while the player remains connected. This allows `MatchResultService` to stop waiting immediately instead of waiting through its 45-second profile polling deadline.
+- Do not treat this as a substitute for DataStore reliability tests; static review only.
