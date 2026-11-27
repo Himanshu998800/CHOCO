@@ -163,8 +163,9 @@ local function launch(queue)
 	if queue.launching or #queue.players == 0 or not queue.difficulty or not queue.started then return end
 	if type(Config.Matchmaking) ~= "table"
 		or not validPlaceId(Config.Matchmaking.MatchPlaceId)
-		or not validPlaceId(Config.Matchmaking.LobbyPlaceId) then
-		queue.error = "MATCH AND LOBBY PLACE IDs REQUIRED • QUEUE IS READY"
+		or not validPlaceId(Config.Matchmaking.LobbyPlaceId)
+		or Config.Matchmaking.MatchPlaceId == Config.Matchmaking.LobbyPlaceId then
+		queue.error = "TWO DISTINCT MATCH AND LOBBY PLACE IDs REQUIRED"
 		publish(queue)
 		return
 	end
