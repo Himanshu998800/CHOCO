@@ -44,7 +44,7 @@ end
 
 local function firstStockedItem()
 	for itemId, count in pairs(MatchState.GetChocolateStock()) do
-		if count > 0 and type(ProductionConfig.SaleCoins[itemId]) == "number" and ProductionConfig.SaleCoins[itemId] > 0 then
+		if count > 0 and type(ProductionConfig.SaleMatchCash[itemId]) == "number" and ProductionConfig.SaleMatchCash[itemId] > 0 then
 			return itemId
 		end
 	end
