@@ -411,3 +411,26 @@ These changes are source-authored and have not been executed in Studio or runtim
 ### Draft balance values and remaining economy blocker
 
 The current source includes draft match-only values in `ShopCatalog`, `ConsumableConfig`, `DefenseConfig`, and `WeaponRosterConfig`. Treat these as iteration defaults, not final owner-approved balance. `ChocolateRecipeConfig.SaleCoins` is still empty, so NPC chocolate sales currently cannot mint Match Cash; therefore shop purchases cannot be exercised through the intended economy yet. Do not invent sale prices or silently treat the draft shop/defense values as approved. Zombie wave schedules, boss schedules, Daily Spin rewards, revive costs, and separate PlaceIds also remain unconfigured.
+
+
+## Owner requirement — complete systems, anti-cheat and asset protection — 2026-11-27
+
+The completion target covers the entire playable game, not only 3D models. Every player-facing feature must be connected end-to-end: lobby/queues, match lifecycle, map interactions, NPCs, loot, creature drops, scrapper, manual mixer, stock tables, customer purchases and payouts, healing inventory/use, weapon purchase/equip/combat, crafting, defenses, Town Heart, zombies, bosses, progression, rewards, persistence, rejoin, settings, HUD, audio, animations, and all shop/collection interfaces.
+
+### Security and exploit-resistance requirements
+
+- Treat every client RemoteEvent/RemoteFunction argument as untrusted. Validate type, bounds, finite numbers/vectors, enum/catalog IDs, ownership, active-match membership, character state, distance, line-of-sight where relevant, cooldown, inventory, wallet, stock, and state transitions on the server.
+- Keep currency, inventory grants/removals, purchase settlement, drops, crafting, damage, health, NPC sales, match results, unlocks, and persistent writes server-authoritative. Client UI and effects are presentation only.
+- Add per-player and per-action rate limits, duplicate-request/idempotency protection, transaction rollback or atomic mutation where multiple values change, and cleanup on PlayerRemoving/MatchEnded.
+- Detect impossible movement, fire cadence, reach, repeated invalid remote calls, unauthorized instance references, and impossible economy/progression changes with conservative server-side checks. Log evidence and use graduated responses; do not punish on a single noisy signal or trust client-reported detections.
+- Never place DataStore/API secrets, privileged tokens, authoritative formulas, private server codes, or security-sensitive configuration in replicated/client files. Keep server-only modules and assets in ServerScriptService/ServerStorage where appropriate.
+- Review every RemoteEvent/RemoteFunction and every server service entry point. Audit DataStore/MemoryStore/Teleport failure paths, profile/session locks, rejoin, duplicate rewards, race conditions, and permission boundaries.
+- Minimize unnecessary replicated assets and metadata; do not expose unused prototypes or server-only content. Keep source maps and asset permissions intentional.
+- Anti-reverse-engineering is a risk-reduction goal, not a guarantee. Roblox clients must receive assets/code needed to render or play, so a determined player may inspect or extract replicated content. Do not promise that client code, meshes, textures, animations, or replicated assets are impossible to copy. Protect valuable logic and secrets by keeping them server-side, limiting replication, using original assets, and avoiding secret material in client code. Obfuscation alone is not security.
+- Maintain a security issue log and static audit checklist. Release is blocked by exploitable currency/inventory duplication, client-authoritative damage/purchases, remote abuse, exposed secrets, or broken profile/session ownership.
+- Do not begin Play, exploit simulation, multiplayer, or Studio tests until the owner explicitly authorizes testing. Static review can proceed meanwhile.
+
+
+### Completion gate addition
+
+The ten phase exit gates are not sufficient for release unless the security and anti-cheat requirements above are also satisfied. Perform a full remote/service/data-flow audit and asset replication review before release. Anti-reverse-engineering claims must remain realistic: protect server logic and secrets, but do not claim replicated client assets can be made extraction-proof.
