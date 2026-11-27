@@ -5,6 +5,7 @@ local MatchState = require(script.Parent.MatchStateService)
 
 local Service = {}
 local useLocks = {}
+local reviveLocks = {}
 local boostTokens = {}
 local activeBoosts = {}
 local inventoriesByUserId = {}
@@ -186,32 +187,54 @@ local function reviveNearby(player, targetUserId)
 	if not userId then return false, "Choose a valid teammate" end
 	local target = Players:GetPlayerByUserId(userId)
 	if not target or target == player or not isActive(target) then return false, "Choose an eliminated teammate" end
-	local sourceCharacter = player.Character
-	local sourceRoot = sourceCharacter and sourceCharacter:FindFirstChild("HumanoidRootPart")
-	local sourceHumanoid = sourceCharacter and sourceCharacter:FindFirstChildOfClass("Humanoid")
-	local targetCharacter = target.Character
-	local targetHumanoid = targetCharacter and targetCharacter:FindFirstChildOfClass("Humanoid")
-	local targetRoot = targetCharacter and targetCharacter:FindFirstChild("HumanoidRootPart")
-	if not sourceRoot or not sourceRoot:IsA("BasePart") or not sourceHumanoid or sourceHumanoid.Health <= 0 then return false, "You must be alive to revive a teammate" end
-	if not targetHumanoid or targetHumanoid.Health > 0 or not targetRoot or not targetRoot:IsA("BasePart") then return false, "That teammate is not eliminated" end
-	if not finiteNumber(sourceRoot.Position.X) or not finiteNumber(sourceRoot.Position.Y) or not finiteNumber(sourceRoot.Position.Z)
-		or not finiteNumber(targetRoot.Position.X) or not finiteNumber(targetRoot.Position.Y) or not finiteNumber(targetRoot.Position.Z)
-		or (sourceRoot.Position - targetRoot.Position).Magnitude > 16 then return false, "Move closer to your teammate" end
-	local ok, err = pcall(function() target:LoadCharacterAsync() end)
-	if not ok then warn("[CHOCO] Revival failed to load character:", err); return false, "Revival could not complete" end
-	local deadline = os.clock() + 8
-	while target.Parent and not target.Character and os.clock() < deadline do task.wait(0.1) end
-	if not isActive(player) or not isActive(target) then return false, "The match ended before revival completed" end
-	local revivedCharacter = target.Character
-	if not revivedCharacter then return false, "Revived character did not finish loading" end
-	local revivedHumanoid = revivedCharacter:FindFirstChildOfClass("Humanoid") or revivedCharacter:WaitForChild("Humanoid", 6)
-	if not revivedHumanoid then return false, "Revived character did not finish loading" end
-	local revivedRoot = revivedCharacter:FindFirstChild("HumanoidRootPart") or revivedCharacter:WaitForChild("HumanoidRootPart", 6)
-	if revivedRoot and sourceRoot.Parent and sourceHumanoid.Health > 0 then
-		revivedCharacter:PivotTo(sourceRoot.CFrame * CFrame.new(4, 0, 0))
+	if reviveLocks[userId] then return false, "That teammate is already being revived" end
+
+	-- A per-target lock prevents two different teammates from concurrently
+	-- loading a new character for the same eliminated player.
+	reviveLocks[userId] = true
+	local ok, success, message = pcall(function()
+		local sourceCharacter = player.Character
+		local sourceRoot = sourceCharacter and sourceCharacter:FindFirstChild("HumanoidRootPart")
+		local sourceHumanoid = sourceCharacter and sourceCharacter:FindFirstChildOfClass("Humanoid")
+		local targetCharacter = target.Character
+		local targetHumanoid = targetCharacter and targetCharacter:FindFirstChildOfClass("Humanoid")
+		local targetRoot = targetCharacter and targetCharacter:FindFirstChild("HumanoidRootPart")
+		if not sourceRoot or not sourceRoot:IsA("BasePart") or not sourceHumanoid or sourceHumanoid.Health <= 0 then
+			return false, "You must be alive to revive a teammate"
+		end
+		if not targetHumanoid or targetHumanoid.Health > 0 or not targetRoot or not targetRoot:IsA("BasePart") then
+			return false, "That teammate is not eliminated"
+		end
+		if not finiteNumber(sourceRoot.Position.X) or not finiteNumber(sourceRoot.Position.Y) or not finiteNumber(sourceRoot.Position.Z)
+			or not finiteNumber(targetRoot.Position.X) or not finiteNumber(targetRoot.Position.Y) or not finiteNumber(targetRoot.Position.Z)
+			or (sourceRoot.Position - targetRoot.Position).Magnitude > 16 then
+			return false, "Move closer to your teammate"
+		end
+		local loadOk, loadError = pcall(function() target:LoadCharacterAsync() end)
+		if not loadOk then
+			warn("[CHOCO] Revival failed to load character:", loadError)
+			return false, "Revival could not complete"
+		end
+		local deadline = os.clock() + 8
+		while target.Parent and not target.Character and os.clock() < deadline do task.wait(0.1) end
+		if not isActive(player) or not isActive(target) then return false, "The match ended before revival completed" end
+		local revivedCharacter = target.Character
+		if not revivedCharacter then return false, "Revived character did not finish loading" end
+		local revivedHumanoid = revivedCharacter:FindFirstChildOfClass("Humanoid") or revivedCharacter:WaitForChild("Humanoid", 6)
+		if not revivedHumanoid then return false, "Revived character did not finish loading" end
+		local revivedRoot = revivedCharacter:FindFirstChild("HumanoidRootPart") or revivedCharacter:WaitForChild("HumanoidRootPart", 6)
+		if revivedRoot and sourceRoot.Parent and sourceHumanoid.Health > 0 then
+			revivedCharacter:PivotTo(sourceRoot.CFrame * CFrame.new(4, 0, 0))
+		end
+		revivedHumanoid.Health = math.max(1, revivedHumanoid.MaxHealth * 0.5)
+		return true, target.DisplayName .. " revived"
+	end)
+	reviveLocks[userId] = nil
+	if not ok then
+		warn("[CHOCO] Revival handler failed unexpectedly:", success)
+		return false, "Revival could not complete"
 	end
-	revivedHumanoid.Health = math.max(1, revivedHumanoid.MaxHealth * 0.5)
-	return true, target.DisplayName .. " revived"
+	return success, message
 end
 
 function Service.Use(player, itemId, targetUserId)
