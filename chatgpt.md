@@ -1035,3 +1035,11 @@ The owner explicitly wants implementation work to continue now, while all gamepl
 - Hardened `CharacterShopService.validPlayer` to verify `typeof(player) == "Instance"` before calling `IsA("Player")`. Malformed non-Instance values passed to the service now fail closed rather than raising a method-indexing error; the existing connected-player requirement remains in place.
 - Character catalog, ownership, purchase/selection behavior, shop distance, prices and progression are unchanged.
 - Source commit: `ce1fab793812ac0f602d0c2b1cc401d6464e6ab6`. Static source inspection only; no Roblox Studio, Play, character shop, DataStore, multiplayer or saved-place tests were performed.
+
+
+## Match shop player and proximity validation — 2026-11-27
+
+- Hardened `src/server/Services/ShopService.luau` so match-shop actions verify the caller is a connected Player, the match state is a valid active state, and the participant collection is valid before proceeding.
+- Shop proximity now validates the player and requested shop name, safely handles Model/BasePart positions, and protects `GetPivot()` so a transiently unavailable or malformed shop fails closed rather than throwing through a purchase remote. The existing 40-stud interaction radius is unchanged.
+- Healing/weapon catalog entries, prices, match-cash rules, consumable grants, weapon stats, inventory behavior and all balance values are unchanged.
+- Source commit: `2718ae175da17ce1289d87f5ada3318042f8e1dd`. Static source inspection only; no Roblox Studio, Play, shop interaction, DataStore, multiplayer or saved-place tests were performed.
