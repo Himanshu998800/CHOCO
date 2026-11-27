@@ -914,3 +914,26 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Hardened `GetInventory` to return an empty inventory for invalid or disconnected callers rather than reading player attributes from an invalid reference.
 - Healing, revive, speed/jump/damage boost effects, item counts, cooldowns, stack limits, and all configured balance values remain unchanged.
 - Source commit: `2e0d99fd9647a0ba1af76fbce34ea1c8a66d59bc`. Static source inspection only; no Roblox Studio, Play, consumable interaction, multiplayer or saved-place tests were performed.
+
+
+## Owner requirement — complete systems, anti-cheat and asset protection — 2026-11-27
+
+The completion target covers the entire playable game, not only 3D models. Every player-facing feature must be connected end-to-end: lobby/queues, match lifecycle, map interactions, NPCs, loot, creature drops, scrapper, manual mixer, stock tables, customer purchases and payouts, healing inventory/use, weapon purchase/equip/combat, crafting, defenses, Town Heart, zombies, bosses, progression, rewards, persistence, rejoin, settings, HUD, audio, animations, and all shop/collection interfaces.
+
+### Security and exploit-resistance requirements
+
+- Treat every client RemoteEvent/RemoteFunction argument as untrusted. Validate type, bounds, finite numbers/vectors, enum/catalog IDs, ownership, active-match membership, character state, distance, line-of-sight where relevant, cooldown, inventory, wallet, stock, and state transitions on the server.
+- Keep currency, inventory grants/removals, purchase settlement, drops, crafting, damage, health, NPC sales, match results, unlocks, and persistent writes server-authoritative. Client UI and effects are presentation only.
+- Add per-player and per-action rate limits, duplicate-request/idempotency protection, transaction rollback or atomic mutation where multiple values change, and cleanup on PlayerRemoving/MatchEnded.
+- Detect impossible movement, fire cadence, reach, repeated invalid remote calls, unauthorized instance references, and impossible economy/progression changes with conservative server-side checks. Log evidence and use graduated responses; do not punish on a single noisy signal or trust client-reported detections.
+- Never place DataStore/API secrets, privileged tokens, authoritative formulas, private server codes, or security-sensitive configuration in replicated/client files. Keep server-only modules and assets in ServerScriptService/ServerStorage where appropriate.
+- Review every RemoteEvent/RemoteFunction and every server service entry point. Audit DataStore/MemoryStore/Teleport failure paths, profile/session locks, rejoin, duplicate rewards, race conditions, and permission boundaries.
+- Minimize unnecessary replicated assets and metadata; do not expose unused prototypes or server-only content. Keep source maps and asset permissions intentional.
+- Anti-reverse-engineering is a risk-reduction goal, not a guarantee. Roblox clients must receive assets/code needed to render or play, so a determined player may inspect or extract replicated content. Do not promise that client code, meshes, textures, animations, or replicated assets are impossible to copy. Protect valuable logic and secrets by keeping them server-side, limiting replication, using original assets, and avoiding secret material in client code. Obfuscation alone is not security.
+- Maintain a security issue log and static audit checklist. Release is blocked by exploitable currency/inventory duplication, client-authoritative damage/purchases, remote abuse, exposed secrets, or broken profile/session ownership.
+- Do not begin Play, exploit simulation, multiplayer, or Studio tests until the owner explicitly authorizes testing. Static review can proceed meanwhile.
+
+
+### Current implementation boundary
+
+The requirements above are now recorded as the project's completion and security acceptance criteria. This documentation update does not itself implement or verify every system. Existing known blockers, missing Studio-generated assets, unconfigured content/economy values, PlaceIds, and deferred runtime tests remain blockers until individually resolved and verified.
