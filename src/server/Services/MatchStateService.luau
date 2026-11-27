@@ -325,7 +325,7 @@ function Service.StartFromTeleport(player)
 	if not validId(matchId) then return false end
 	if state.Active and state.MatchId ~= matchId then return false end
 	if rejoinService then
-		local accepted = rejoinService.MarkPlayerJoined(matchId, player.UserId)
+		local accepted = rejoinService.MarkPlayerJoined(matchId, player.UserId, data.Difficulty, data.Mode)
 		if not accepted then
 			warn("[ChocoChaos] Match join rejected: reserved server session is unavailable or user is not registered", player.UserId)
 			return false
