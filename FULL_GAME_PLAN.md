@@ -439,3 +439,16 @@ The ten phase exit gates are not sufficient for release unless the security and 
 ## Currency decision clarification — 2026-11-27
 
 This section supersedes older planning text in this document that described chocolate sales, loot, kills, Daily Spin, or match shop purchases as persistent Choco Coin activity. NPC chocolate sales pay temporary Match Shop Cash only; the only permanent Choco Coin award is 1 per full completed in-game day survived at match end, on defeat or Day 333 victory. Character Shop spends persistent Choco Coins. Match Healing/Weapon shops, Town Heart upgrades, and defense repairs spend temporary Match Shop Cash. Zombie kills, loot, and Daily Spin never grant currency.
+
+
+## Current source-of-truth addendum — 2026-11-27
+
+This addendum supersedes conflicting historical planning text above where it describes queue controls, countdowns, currency, match timing, or test status. The current implementation contract is:
+
+- Lobby queue UI is screen-GUI-only: Solo/Duo/Trio/Squad capacities 1/2/3/4; the host selects difficulty; Start is accepted only for a full party; the 20-second countdown starts only after Start. GUI actions are Start, Cancel, and Leave. No physical queue status sign or Leave Queue ProximityPrompt is part of the active design.
+- The server ignores repeated Start requests during an active countdown and rejects difficulty changes until the host cancels. The client also disables difficulty controls during countdown.
+- Match day and night are each five minutes. Blood Moon occurs every five days, boss night every ten days, and Day 333 is the victory boundary.
+- NPC chocolate sales award temporary Match Shop Cash only. Permanent Choco Coins are awarded at match end at one per full completed in-game day survived, on defeat or Day 333 victory. Zombie kills, loot, and Daily Spin do not award currency.
+- Persistent fields are limited to ChocoCoins, PurchasedCharacters, and BestDaysSurvived. Match cash, inventories, resources, and match weapons remain temporary.
+- Matchmaking and return-to-lobby remain disabled until their respective PlaceIds are configured. Combat schedules and balance, shop catalogs, rewards, prices, recipes, yields, and upgrade values remain fail-closed until owner-approved values and valid assets exist.
+- Source fixes and static review do not count as runtime verification. Do not run Play tests, publish, or replace the tracked RBXL without explicit owner authorization.
