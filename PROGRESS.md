@@ -1580,3 +1580,8 @@ The requirements above are now recorded as the project's completion and security
 - Hardened `RejoinService.CloseSession` with up to three bounded attempts for the MemoryStore session-close update and each player-to-match mapping cleanup. Local closure still happens synchronously before any yield, so failed storage retries never reopen the session in the running reserved server.
 - Mapping cleanup checks the stored MatchId before removal, preserving a newer match mapping if one has replaced the old value. Failed cleanup is logged and naturally expires with the existing MemoryStore TTL.
 - Static source inspection only; no MemoryStore outage, teleport, Studio, Play, or multiplayer test was run.
+
+## Rejoin lookup current destination validation — 2026-11-27
+
+- `RejoinService.findSession` now requires the stored session PlaceId to equal the currently configured MatchPlaceId and confirms it differs from the configured LobbyPlaceId. A stale MemoryStore mapping cannot route a rejoin into an old or no-longer-configured place.
+- Missing, zero, malformed or identical Match/Lobby PlaceIds remain fail-closed. The current repository values are still zero, so rejoin and launch remain disabled until the two real Roblox Places are configured. Static source inspection only; no teleport or runtime test was run.
