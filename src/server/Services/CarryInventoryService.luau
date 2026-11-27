@@ -347,21 +347,23 @@ function Service.StoreSelectedToSack(player, handSlotIndex)
 			emptyIndex = index
 		end
 	end
-	if destination then
-		if destination.Amount + item.Amount > Config.SackStackLimit then
-			return false, "That Starter Sack stack is full"
-		end
+	if destination and destination.Amount + item.Amount <= Config.SackStackLimit then
+		destination.Amount += item.Amount
 	elseif emptyIndex then
+		-- Keep another same-item stack when the first matching stack is full.
+		-- This mirrors the hand inventory's behavior instead of rejecting a
+		-- valid store operation while unused sack capacity remains.
 		bagSlots[emptyIndex] = {
 			Id = item.Id,
 			Name = item.Name,
 			Category = item.Category,
 			Amount = item.Amount,
 		}
+	elseif destination then
+		return false, "That Starter Sack stack is full"
 	else
 		return false, "Starter Sack is full: six different item slots maximum"
 	end
-	if destination then destination.Amount += item.Amount end
 	handSlots[handSlotIndex] = nil
 	publish(player)
 	publishSack(player)
