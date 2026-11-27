@@ -50,6 +50,19 @@ local function validPlayer(player)
 	return typeof(player) == "Instance" and player:IsA("Player") and player.Parent == Players
 end
 
+local function capacityForMode(modeName)
+	if type(modeName) ~= "string" then return nil end
+	local modes = type(Config.Matchmaking) == "table" and Config.Matchmaking.PadModes or nil
+	if type(modes) ~= "table" then return nil end
+	for _, mode in pairs(modes) do
+		if type(mode) == "table" and mode.Name == modeName
+			and positiveWhole(mode.Capacity) and mode.Capacity <= 4 then
+			return mode.Capacity
+		end
+	end
+	return nil
+end
+
 local function findSession(userId)
 	userId = positiveWhole(userId)
 	if not userId then return nil, "Invalid player identity" end
@@ -102,7 +115,8 @@ function Service.CreateSession(matchId, accessCode, privateServerId, placeId, di
 		or type(privateServerId) ~= "string" or privateServerId == ""
 		or not placeId or type(difficulty) ~= "string" or difficulty == "" or #difficulty > 32
 		or type(mode) ~= "string" or mode == "" or #mode > 32
-		or type(players) ~= "table" or #players < 1 or #players > 4 then
+		or type(players) ~= "table" or #players < 1 or #players > 4
+		or #players ~= capacityForMode(mode) then
 		return false
 	end
 
@@ -136,9 +150,10 @@ end
 
 function Service.MarkPlayerJoined(matchId, userId, difficulty, mode)
 	userId = positiveWhole(userId)
+	local expectedCapacity = capacityForMode(mode)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128 or not userId
 		or type(difficulty) ~= "string" or #difficulty == 0 or #difficulty > 32
-		or type(mode) ~= "string" or #mode == 0 or #mode > 32
+		or not expectedCapacity
 		or locallyClosedSessions[matchId] == true then
 		return false
 	end
@@ -160,7 +175,8 @@ function Service.MarkPlayerJoined(matchId, userId, difficulty, mode)
 				if old.ActiveUserIds ~= nil and type(old.ActiveUserIds) ~= "table" then return nil end
 				local activeIds = old.ActiveUserIds or {}
 				local validActive = validIdArray(activeIds, old.UserIds, 0, 4)
-				if not validUsers or not validActive or not table.find(old.UserIds, userId) then return nil end
+				if not validUsers or #old.UserIds ~= expectedCapacity
+					or not validActive or not table.find(old.UserIds, userId) then return nil end
 				if old.ServerJobId and old.ServerJobId ~= game.JobId then return nil end
 				if tonumber(old.PlaceId) ~= game.PlaceId or old.Difficulty ~= difficulty or old.Mode ~= mode then
 					return nil
