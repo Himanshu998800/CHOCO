@@ -2,26 +2,28 @@
 
 ## Project
 
-Choco Chaos is a Roblox survival game set in a chocolate-themed town. The active place is `CHOCO_CHAOS.rbxl`; Luau build passes and the queue service are kept in `studio/`. The ten-phase roadmap, current progress, asset inventory, design decisions, and technical notes are in the companion Markdown files at the project root.
+CHOCO CHAOS is a Roblox co-op chocolate-town survival game. The repository is source-first: `default.project.json` maps `src/shared`, `src/server`, and `src/client`. The tracked `CHOCO_CHAOS.rbxl` is an older saved-place checkpoint and is not automatically updated by GitHub source changes.
+
+## Current authoritative state — 2026-11-27
+
+- Phase 1 visual foundation and the full-game source are still in progress. Do not claim the game is release-ready until source is synchronized into the existing place, Studio-only asset/map passes are applied, the read-only validator is run, and owner-authorized runtime/multiplayer tests pass.
+- Lobby matchmaking is GUI-only: Solo, Duo, Trio, Squad with capacities 1/2/3/4. Host chooses difficulty, Start requires a full party, and a 20-second countdown begins only after Start. The screen GUI provides Start, Cancel, and Leave; no physical queue status sign or Leave Queue ProximityPrompt is part of the current design.
+- Matchmaking and return-to-lobby remain disabled until their respective PlaceIds are configured in `GameConfig`.
+- Match loop: five-minute day and five-minute night, Blood Moon every five days, boss night every ten days, and Day 333 victory. Zombie/boss schedules and combat balance remain disabled until owner-approved configuration and validated rigs are available.
+- Currency is strictly split: NPC chocolate sales grant temporary Match Shop Cash only. Permanent Choco Coins are awarded at match end at exactly one coin per full completed in-game day survived, on defeat or Day 333 victory. Character Shop spends persistent Choco Coins. Match Healing/Weapon shops, Town Heart upgrades, and defense repairs spend temporary Match Shop Cash. Zombie kills, loot, and Daily Spin never grant currency.
+- Persistent profile allowlist: `ChocoCoins`, `PurchasedCharacters`, and `BestDaysSurvived`. Match cash, inventory, resources, and purchased match weapons are temporary.
+- Rejoin is limited to the original reserved server during its five-minute empty-server window. Same-server in-memory inventory restoration exists in source; full match snapshot recovery after server restart is not implemented.
+- All unapproved prices, rewards, recipes, material yields, combat/effect values, defense costs, and upgrade values must remain fail-closed. Never invent or silently approve balance.
+- Preserve the existing Roblox map. Do not run the blank-place `studio/BuildPhase1.luau` generator against the current place. Apply additive Studio passes only after inspecting their documented scope.
+- Do not start Play tests, publish, or replace the tracked RBXL unless the owner explicitly authorizes it. Static source review is not runtime verification.
 
 ## How to work on this project
 
-- Follow `FULL_GAME_PLAN.md` and finish the active phase before starting the next one.
-- Work on one requested feature at a time. Keep changes targeted; do not replace whole scripts to fix a small bug.
-- The owner wants gameplay testing deferred until requested. Avoid starting a Play session or adding/running tests unless the owner asks.
-- Preserve the existing place and use focused Studio passes. Do not run `studio/BuildPhase1.luau` on the current game; it is a blank-place generator that replaces the Phase 1 root.
-- Save the Studio place after an explicitly requested save or a completed change; keep `CHOCO_CHAOS.rbxl` synchronized with the latest saved `Downloads/Place1.rbxl` when both are available.
-- Keep display-only models clearly separate from gameplay systems. Do not imply that static chocolate, weapon, zombie, or boss displays are functional inventory or combat.
-
-## Current phase and project state
-
-Phase 1, Visual Foundation, is still in progress. The project has a separated town and lobby in one Roblox place. Phase 2 is where separate Roblox places and queue-to-map teleporting are planned.
-
-The lobby is 320 × 280 studs with tiled ground and invisible outer bounds. It has continuous chocolate perimeter walls with no gate, four square game pads, one Choco Bakery, one Character Shop, one Daily Spin pavilion, premium paths, and three floor chocolate displays. All three buildings face into the lobby courtyard. The queue service accepts touch on either a pad or its join plate, tracks up to four players per pad, activates invisible queue walls, updates its status sign, and provides a leave prompt. Queue behavior has not been play-tested.
-
-The town contains 16 furnished NPC homes, three town shops, the Town Heart, and visual creature displays. The 100-design chocolate catalog is stored in `ServerStorage.ChocoChaosChocolateCatalog`; six designs are shown at the bakery counter. The current visual targets are 45 zombie types and 33 boss types. Static lobby display characters are anchored.
-
-The planned match loop has players cooperatively run the Chocolate Shop: process creature drops, mix chocolate, restock the tables, and sell automatically to NPC customers. Players earn points/Choco Coins and can buy healing at the Healing Shop when injured or buy guns from the Gun and Weapons Shop. These game systems are not implemented yet. Use existing Choco Coins as “points” for planning unless the owner asks for a separate score; do not invent prices, healing effects, stock rules, or permanent gun ownership.
+- Read `FULL_GAME_PLAN.md`, `TECHNICAL_ARCHITECTURE.md`, `ASSET_TRACKER.md`, and the latest `PROGRESS.md` before substantial changes.
+- Audit the active source paths and current config contracts before editing. Make small targeted fixes; do not replace entire services for a narrow bug.
+- Prefer one meaningful commit for a coherent batch, and update both `PROGRESS.md` and these project notes whenever a material issue is found or fixed.
+- Do not call display-only models functional inventory, combat, or interactive assets.
+- Keep the readiness validator read-only. It checks source/config/map prerequisites in Edit mode; it does not prove runtime correctness.
 
 ## Useful files
 
@@ -1465,3 +1467,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - The current matchmaking controls are GUI-only: Start, Cancel, Leave, party status, and countdown are rendered in the player's screen GUI. Do not make physical queue status signs or Leave Queue ProximityPrompts a readiness requirement.
 - When updating `studio/ValidateChocoChaosReadiness.luau`, validate the four pad modes/capacities, touch-enabled floor/join plate, a correctly typed `JoinQueuePrompt`, queue boundary walls, pad visuals, and the mapped queue client script. The physical sign is intentionally not part of the current contract.
 - Keep this validator read-only. It is an Edit-mode structural/configuration audit, not proof of live queue, teleport, or multiplayer behavior.
+
+
+## Latest source audit — 2026-11-27
+
+- Fixed `NPCShopperService.firstStockedItem()` to read `ChocolateRecipeConfig.SaleMatchCash`, matching the current config and `ChocolateProductionService.TryCustomerPurchase()`. The stale `SaleCoins` lookup prevented stocked chocolates from being selected for customer purchases even after production balance was approved and configured.
+- The sale table remains empty and `BalanceApproved` remains false pending owner-approved recipe/yield/price values. This fixes the field-contract mismatch only; it does not enable sales or invent economy values.
