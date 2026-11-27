@@ -1487,3 +1487,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Hardened `CarryInventoryService.DropItem()`: a dropped-item ProximityPrompt now independently verifies that the collector is an active, living match participant with a valid HumanoidRootPart within 12 studs of the server-created pickup.
 - This does not trust `ProximityPrompt.Triggered` as proof of proximity, preventing remote prompt invocation from collecting dropped inventory across the map. The existing pickup ownership/claim guard, item contents, and pickup lifetime are unchanged.
 - Static source inspection only; no Studio, exploit simulation, or Play/multiplayer test was run.
+
+
+## Lobby queue prompt proximity validation — 2026-11-27
+
+- Hardened the matchmaking pad's `JoinQueuePrompt.Triggered` handler with a server-side living-character and distance check against the actual join plate before calling the queue join routine.
+- This prevents a client from invoking a ProximityPrompt remotely to join a queue from elsewhere in the lobby. The touch-to-join path, queue capacity, host/difficulty rules, 20-second countdown, and teleport flow are unchanged.
+- Static source inspection only; no Studio, exploit simulation, queue, or multiplayer test was run.
