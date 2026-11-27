@@ -25,7 +25,13 @@ local function finiteVector3(value)
 end
 
 local function isParticipant(player)
-	return MatchState.GetState().Active and table.find(MatchState.GetParticipants(), player) ~= nil
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
+		return false
+	end
+	local state = MatchState.GetState()
+	if type(state) ~= "table" or state.Active ~= true then return false end
+	local participants = MatchState.GetParticipants()
+	return type(participants) == "table" and table.find(participants, player) ~= nil
 end
 
 local function validUpgradeConfig()
