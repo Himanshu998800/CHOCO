@@ -1597,3 +1597,4 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Added a local closed-session flag to `RejoinService`. `CloseSession` now stops the reserved-server heartbeat loop immediately and blocks further local joins for that match ID, even if the MemoryStore close operation is temporarily failing.
 - New reserved sessions clear the local marker before registration. The existing remote `Closed` state, heartbeat freshness rule, membership checks, and five-minute empty-server policy remain unchanged. Static source inspection only; no MemoryStore outage, teleport, Studio, Play, or multiplayer test was run.
+- Join registration also checks the local close signal inside its atomic MemoryStore callback and again before accepting the result, preventing a late in-flight join from being accepted after local match shutdown begins.
