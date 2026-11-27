@@ -380,6 +380,9 @@ function Service.Init(rejoin)
 		if state.Active and rejoinService then
 			local remaining = {}
 			for userId in pairs(state.Participants) do table.insert(remaining, userId) end
+			-- Stamp the empty-server deadline synchronously; only the yielding
+			-- MemoryStore presence update runs in the background.
+			rejoinService.MarkPlayerLeftLocally(state.MatchId, player.UserId, remaining, player)
 			task.spawn(rejoinService.MarkPlayerLeft, state.MatchId, player.UserId, remaining, player)
 		end
 		if state.Active and next(state.Participants) == nil then
