@@ -128,9 +128,11 @@ function Service.CreateSession(matchId, accessCode, privateServerId, placeId, di
 	return true
 end
 
-function Service.MarkPlayerJoined(matchId, userId)
+function Service.MarkPlayerJoined(matchId, userId, difficulty, mode)
 	userId = positiveWhole(userId)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128 or not userId
+		or type(difficulty) ~= "string" or #difficulty == 0 or #difficulty > 32
+		or type(mode) ~= "string" or #mode == 0 or #mode > 32
 		or locallyClosedSessions[matchId] == true then
 		return false
 	end
@@ -147,6 +149,9 @@ function Service.MarkPlayerJoined(matchId, userId)
 				local validActive = validIdArray(activeIds, old.UserIds, 0, 4)
 				if not validUsers or not validActive or not table.find(old.UserIds, userId) then return nil end
 				if old.ServerJobId and old.ServerJobId ~= game.JobId then return nil end
+				if tonumber(old.PlaceId) ~= game.PlaceId or old.Difficulty ~= difficulty or old.Mode ~= mode then
+					return nil
+				end
 				old.ServerJobId = game.JobId
 				old.ActiveUserIds = activeIds
 				if not table.find(old.ActiveUserIds, userId) then table.insert(old.ActiveUserIds, userId) end
