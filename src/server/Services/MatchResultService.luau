@@ -11,6 +11,16 @@ local requestTimes = {}
 local returningPlayers = {}
 local returnFailedRemote
 
+local function configuredLobbyPlaceId()
+	local matchmaking = type(Config.Matchmaking) == "table" and Config.Matchmaking or nil
+	local placeId = matchmaking and tonumber(matchmaking.LobbyPlaceId) or nil
+	if type(placeId) ~= "number" or placeId ~= placeId or placeId <= 0
+		or placeId == math.huge or placeId ~= math.floor(placeId) then
+		return nil
+	end
+	return placeId
+end
+
 local function resultPayload(finalState, reason)
 	local won = reason == "Day333Victory"
 	local title
@@ -30,7 +40,7 @@ local function resultPayload(finalState, reason)
 		Day = tonumber(finalState.Day) or 1,
 		Difficulty = finalState.Difficulty or "Unknown",
 		Mode = finalState.Mode or "Unknown",
-		CanReturnToLobby = tonumber(Config.Matchmaking.LobbyPlaceId) ~= nil and Config.Matchmaking.LobbyPlaceId > 0,
+		CanReturnToLobby = configuredLobbyPlaceId() ~= nil,
 	}
 end
 
@@ -42,10 +52,9 @@ function Service.ReturnToLobby(player)
 	if not settledPlayers[userId] then
 		return false, "You do not have an ended match to leave"
 	end
-	local matchmakingConfig = type(Config.Matchmaking) == "table" and Config.Matchmaking or nil
-	local placeId = matchmakingConfig and tonumber(matchmakingConfig.LobbyPlaceId) or 0
-	if placeId <= 0 then
-		return false, "Lobby PlaceId has not been configured yet"
+	local placeId = configuredLobbyPlaceId()
+	if not placeId then
+		return false, "Lobby PlaceId has not been configured correctly"
 	end
 	local now = os.clock()
 	if returningPlayers[player] then return false, "Return teleport is already in progress" end
