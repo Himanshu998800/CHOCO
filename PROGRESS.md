@@ -1601,3 +1601,10 @@ The requirements above are now recorded as the project's completion and security
 
 - Added a 20-second fallback to the queue launch path. If `TeleportAsync` returns successfully but a player remains connected to the lobby and no matching `TeleportInitFailed` arrives, that specific player is re-added to the queue with a visible timeout message rather than remaining on the deployment screen indefinitely.
 - A per-launch record prevents the fallback from re-adding players already handled by `TeleportInitFailed` or `PlayerRemoving`. The event handler also verifies the target PlaceId before recovering the player. Static source inspection only; no live teleport, timeout, Studio, or multiplayer test was run.
+
+## Teleport request identity and party-level launch completion — 2026-11-27
+
+- Reworked lobby queue launch tracking to keep a queue pad locked while one party's teleports are unresolved. Each party launch has a unique MatchId record, pending players are resolved by PlayerRemoving, matching TeleportInitFailed, or a 20-second timeout, and only after all outcomes are known are failed players requeued. Late failures from an older MatchId cannot alter a newer launch on the same pad.
+- Queue `TeleportInitFailed` now checks the event's original `TeleportOptions:GetTeleportData().MatchId` and target PlaceId before resolving that player's pending launch.
+- Rejoin teleports now include a unique RequestId in addition to the persistent MatchId. The failure handler checks both IDs, so a delayed failure from a prior rejoin attempt cannot unlock the retry state of a newer attempt to the same MatchId/PlaceId.
+- Match return-to-lobby teleports similarly carry a unique RequestId. These are source-only changes; no live teleport or multi-client test has been run.
