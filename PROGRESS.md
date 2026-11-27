@@ -1423,3 +1423,9 @@ The requirements above are now recorded as the project's completion and security
 
 - Hardened `TownHeartService.Upgrade` to require a living Humanoid before checking proximity or spending Match Cash. The previous handler checked active match participation and distance but did not reject an eliminated player's character, unlike the existing crafting, shop, loot, and defense interactions.
 - Upgrade amounts and costs remain closed behind the owner approval flag. Static source inspection only; no ProximityPrompt exploit, Studio, Play, or multiplayer test was run.
+
+## Match return teleport failure feedback — 2026-11-27
+
+- Added an explicit pending-return record and `TeleportInitFailed` handler to `MatchResultService`. A synchronous TeleportAsync error now clears its retry throttle; an asynchronous failure clears the pending state and notifies the affected player through `ReturnToLobbyFailed`.
+- Updated the match-result UI to listen for that failure event and restore its Retry Return button. A sequence guard prevents an earlier asynchronous failure notification from being overwritten by the in-flight RemoteFunction response.
+- Successful teleports, lobby PlaceId gates, and match reward settlement are unchanged. Static source inspection only; no teleport, Studio, Play, or multiplayer test was run.
