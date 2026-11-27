@@ -61,6 +61,7 @@ rejoinFailed.OnClientEvent:Connect(function(message)
 	join.Text = "RETRY REJOIN"
 	join.Active = true
 	details.Text = tostring(message or "Rejoin failed. Please try again.")
+	panel.Visible = true
 end)
 dismiss.Activated:Connect(function() panel.Visible = false end)
 player:GetAttributeChangedSignal("InChocoMatch"):Connect(function()
