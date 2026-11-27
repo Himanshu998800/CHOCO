@@ -1624,3 +1624,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Corrected the read-only readiness validator's success detail for the four queue pads. It now describes screen-GUI Start/Cancel/Leave controls instead of the obsolete phrase “leave prompts”, matching the current GUI-only queue design and the validator's own physical-prompt exclusion check.
 - This is a reporting/documentation consistency fix only; it does not change queue behavior or count as a Studio validation run.
+
+## Zombie AI unexpected-error cleanup — 2026-11-27
+
+- Wrapped each spawned zombie AI task in a protected call. If pathfinding or movement logic raises an unexpected runtime error, the server now removes that zombie from the active set, logs the failure, and destroys its non-functional rig instead of leaving an inert enemy occupying the map.
+- Normal combat, spawn limits, target selection, approved wave configuration, and boss handling are unchanged. Static source inspection only; no pathfinding fault injection, Studio, Play, or multiplayer test was run.
