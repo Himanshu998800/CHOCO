@@ -1494,3 +1494,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Hardened the matchmaking pad's `JoinQueuePrompt.Triggered` handler with a server-side living-character and distance check against the actual join plate before calling the queue join routine.
 - This prevents a client from invoking a ProximityPrompt remotely to join a queue from elsewhere in the lobby. The touch-to-join path, queue capacity, host/difficulty rules, 20-second countdown, and teleport flow are unchanged.
 - Static source inspection only; no Studio, exploit simulation, queue, or multiplayer test was run.
+
+
+## Player profile load serialization — 2026-11-27
+
+- Added a per-Player loading guard around `PlayerDataService` profile acquisition. The startup `GetPlayers()` sweep and `PlayerAdded` event can both observe the same joining player; concurrent DataStore session-lock acquisitions could otherwise race to attach/overwrite the in-memory profile.
+- Profile loading is now serialized per Player and skips duplicate loads once a profile is attached. The existing DataStore session-lock policy, retry schedule, persistent schema, and save behavior are unchanged.
+- Static source review only; no DataStore, Studio, shutdown, or multiplayer test was run.
