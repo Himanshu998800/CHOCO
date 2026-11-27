@@ -1122,3 +1122,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Hardened `HasVacuumBag` to reject invalid, non-Player, and disconnected player references before reading character or backpack state.
 - Sack capacity, stack limits, pickup behavior, item handling, equipment ownership, and balance are unchanged.
 - Source commit: `d85eeba5006580bdf6540d70642c9ffd23a2e42c`. Static source inspection only; no Roblox Studio, Play, inventory interactions, multiplayer, exploit simulation, or saved-place tests were performed.
+
+
+## Loot search participant and target validation — 2026-11-27
+
+- Hardened `LootService.inMatch` to require a real connected Player, valid active match-state table, and valid participant collection before loot can be searched.
+- Hardened `LootService.Search` to validate the supplied target is an Instance Model before calling model methods.
+- Existing 14-stud search distance, location-once-per-match behavior, loot selection, reward validation, grant rollback, and reward balance remain unchanged.
+- Source commit: `c618bb9f8f158c31ba0f8323aefe3cb3b9bb9665`. Static source inspection only; no Roblox Studio, loot interactions, Play, exploit simulation, multiplayer, or saved-place tests were performed.
