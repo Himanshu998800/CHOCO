@@ -1486,3 +1486,8 @@ The requirements above are now recorded as the project's completion and security
 
 - Wrapped each spawned zombie AI task in a protected call. If pathfinding or movement logic raises an unexpected runtime error, the server now removes that zombie from the active set, logs the failure, and destroys its non-functional rig instead of leaving an inert enemy occupying the map.
 - Normal combat, spawn limits, target selection, approved wave configuration, and boss handling are unchanged. Static source inspection only; no pathfinding fault injection, Studio, Play, or multiplayer test was run.
+
+## Match shutdown versus in-flight join race — 2026-11-27
+
+- `MatchStateService.End` now marks the reserved session locally closed synchronously before scheduling the yielding MemoryStore close update. `StartFromTeleport`checks that local closure state again after its MemoryStore join registration returns, before it can initialize or re-add a participant.
+- This closes the gap where a teleport registration already waiting on MemoryStore could resume after match shutdown and recreate ended match state. The remote session-close write, retry/heartbeat handling, and five-minute empty-server policy remain in place. Static source inspection only; no concurrent teleport, MemoryStore, Studio, Play, or multiplayer test was run.
