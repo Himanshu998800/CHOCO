@@ -1501,4 +1501,5 @@ The requirements above are now recorded as the project's completion and security
 
 - `RejoinService` now records the empty-server start time in memory before attempting the MemoryStore presence update. `MarkPlayerJoined` checks that local deadline both before and after the yielding update, rejecting joins at/after the five-minute boundary even when the remote `EmptySince` write was throttled.
 - Empty-server presence writes retry up to three times with bounded backoff. The persistent `EmptySince` timestamp uses the same locally captured start time, and a rejoin from a new Player instance clears the local empty timer so stale disconnect updates cannot restart it. The expiry boundary is consistent at `>= RejoinEmptyServerSeconds`.
+- The local empty-server timestamp is now stamped synchronously by `MatchStateService.PlayerRemoving` before the yielding MemoryStore task is spawned, so task-scheduler delay cannot extend the five-minute rejoin window.
 - This is static source review only; no MemoryStore outage, time-boundary, reconnect, teleport, Studio, Play, or multiplayer test was run.
