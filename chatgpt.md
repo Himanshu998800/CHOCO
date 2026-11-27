@@ -1501,3 +1501,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Added a per-Player loading guard around `PlayerDataService` profile acquisition. The startup `GetPlayers()` sweep and `PlayerAdded` event can both observe the same joining player; concurrent DataStore session-lock acquisitions could otherwise race to attach/overwrite the in-memory profile.
 - Profile loading is now serialized per Player and skips duplicate loads once a profile is attached. The existing DataStore session-lock policy, retry schedule, persistent schema, and save behavior are unchanged.
 - Static source review only; no DataStore, Studio, shutdown, or multiplayer test was run.
+
+
+## Matchmaking countdown guard — 2026-11-27
+
+- The server ignores repeated `Start` actions once a queue countdown is active, so remote spam cannot keep resetting the timer.
+- The server rejects difficulty changes during an active countdown; the queue GUI also disables difficulty buttons until the host cancels.
+- Treat server checks as authoritative. This is source-reviewed only and still requires owner-authorized Studio/multiplayer testing.
