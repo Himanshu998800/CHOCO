@@ -198,10 +198,12 @@ function Service.MarkPlayerJoined(matchId, userId)
 	return true
 end
 
-function Service.MarkPlayerLeft(matchId, userId, remainingUserIds)
+function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlayer)
 	userId = positiveWhole(userId)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128
-		or not userId or type(remainingUserIds) ~= "table" then
+		or not userId or type(remainingUserIds) ~= "table"
+		or typeof(departedPlayer) ~= "Instance" or not departedPlayer:IsA("Player")
+		or departedPlayer.UserId ~= userId then
 		return false
 	end
 	local ok, err = pcall(function()
@@ -212,6 +214,12 @@ function Service.MarkPlayerLeft(matchId, userId, remainingUserIds)
 			local oldActive = old.ActiveUserIds or {}
 			local validActive = validIdArray(oldActive, old.UserIds, 0, 4)
 			if not validUsers or not validActive or not table.find(old.UserIds, userId) then return nil end
+			-- PlayerRemoving updates are asynchronous. If this user has already
+			-- rejoined, never let the departed Player instance mark the new
+			-- connection absent or restart the empty-server timer.
+			local currentPlayer = Players:GetPlayerByUserId(userId)
+			if currentPlayer and currentPlayer ~= departedPlayer then return nil end
+			if old.ServerJobId ~= game.JobId then return nil end
 
 			local active = {}
 			for _, id in ipairs(oldActive) do
