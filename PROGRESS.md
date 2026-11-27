@@ -1369,3 +1369,9 @@ The requirements above are now recorded as the project's completion and security
 - Serialized character purchases per player so overlapping/retried RemoteFunction calls cannot both pass the ownership check and charge for the same character.
 - Purchase lock is released on both normal and unexpected error paths and cleared when the player leaves. Existing price approval, proximity, ownership, rig-availability, and rollback checks remain intact.
 - Static source review only; purchase behavior still needs owner-authorized Studio testing with configured catalog values and character rigs.
+
+
+## Citizen night shelter insertion fix — 2026-11-27
+
+- Fixed a phase-token omission in `CitizenService` for resident models added to the home folder while it is already Night. `hideAtNight` requires the current phase token; without it, the new resident was rejected by its own stale-call guard and remained visible instead of sheltering.
+- Newly added residents now pass the current token, matching the existing phase-refresh path. Static source review only; citizen movement and visibility still require Studio runtime verification.
