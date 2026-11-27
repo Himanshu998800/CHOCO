@@ -969,3 +969,11 @@ The requirements above are now recorded as the project's completion and security
 - The handler now validates the match-state table, requires `Active == true`, and verifies the participant collection is a table containing the caller before processing aim or weapon data.
 - Server raycasts, equipped-tool checks, weapon attributes, fire cadence, damage authority, and all combat balance remain unchanged.
 - Source commit: `308e322993cee1ccf78c2501194b716218f1274d`. Static source inspection only; no Roblox Studio, weapon firing, Play, exploit simulation, multiplayer, or saved-place tests were performed.
+
+
+## Carry inventory participant and equipment validation — 2026-11-27
+
+- Hardened `CarryInventoryService.active` to validate the match-state value and participant collection before checking membership. Invalid state data now fails closed.
+- Hardened `HasVacuumBag` to reject invalid, non-Player, and disconnected player references before reading character or backpack state.
+- Sack capacity, stack limits, pickup behavior, item handling, equipment ownership, and balance are unchanged.
+- Source commit: `d85eeba5006580bdf6540d70642c9ffd23a2e42c`. Static source inspection only; no Roblox Studio, Play, inventory interactions, multiplayer, exploit simulation, or saved-place tests were performed.
