@@ -73,9 +73,14 @@ end
 local function createWeaponTool(itemId)
 	local item = Catalog.Weapons[itemId]
 	local stats = weaponStats[itemId]
-	if type(item) ~= "table" or type(item.ToolTemplate) ~= "string" or not validWeaponStats(stats) then return nil end
+	-- Match ownership is independent of shop price approval. Loot grants use
+	-- the stable weapon roster ID, whose template is the same ID unless the
+	-- optional shop catalog explicitly maps it elsewhere.
+	local templateName = type(item) == "table" and type(item.ToolTemplate) == "string"
+		and item.ToolTemplate or itemId
+	if not validWeaponStats(stats) then return nil end
 	local folder = ServerStorage:FindFirstChild("ChocoChaosWeaponTools")
-	local template = folder and folder:FindFirstChild(item.ToolTemplate)
+	local template = folder and folder:FindFirstChild(templateName)
 	if not template or not template:IsA("Tool") then return nil end
 	local ok, tool = pcall(function()
 		local clone = template:Clone()
@@ -104,11 +109,13 @@ end
 local function restoreMatchWeapons(player)
 	task.spawn(function()
 		local backpack = player:WaitForChild("Backpack", 8)
-		if not backpack or not isInMatch(player) or Catalog.BalanceApproved ~= true or WeaponRoster.BalanceApproved ~= true then return end
+		if not backpack or not isInMatch(player) or WeaponRoster.BalanceApproved ~= true then return end
 		for _, itemId in ipairs(MatchState.GetPlayerWeapons(player)) do
 			if not isInMatch(player) then return end
 			local item = Catalog.Weapons[itemId]
-			if type(item) == "table" and type(item.ToolTemplate) == "string" and not hasWeaponTool(player, item.ToolTemplate) then
+			local templateName = type(item) == "table" and type(item.ToolTemplate) == "string"
+				and item.ToolTemplate or itemId
+			if weaponStats[itemId] and not hasWeaponTool(player, templateName) then
 				local tool = createWeaponTool(itemId)
 				if tool then tool.Parent = backpack end
 			end
