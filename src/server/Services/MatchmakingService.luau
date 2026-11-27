@@ -1,6 +1,6 @@
 -- CHOCO CHAOS — server-authoritative lobby queue pads.
--- Four modes: Solo, Duo, Trio and Squad. Queueing works before PlaceIds are configured;
--- only the final cross-place teleport remains disabled until MatchPlaceId is set.
+-- Four modes: Solo, Duo, Trio and Squad. Local queueing works before PlaceIds are configured;
+-- cross-place launch remains disabled until distinct MatchPlaceId and LobbyPlaceId values are set.
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 local HttpService = game:GetService("HttpService")
