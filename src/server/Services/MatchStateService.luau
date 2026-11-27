@@ -304,7 +304,12 @@ function Service.End(reason)
 	local final = snapshot()
 	state.Active, state.Phase = false, "Ended"
 	emptyToken += 1
-	if rejoinService then task.spawn(rejoinService.CloseSession, state.MatchId) end
+	if rejoinService then
+		-- Block any in-flight/new join from reopening this match before the
+		-- yielding MemoryStore close request is scheduled.
+		rejoinService.MarkSessionClosedLocally(state.MatchId)
+		task.spawn(rejoinService.CloseSession, state.MatchId)
+	end
 	ended:Fire(final, reason or "Ended")
 	for _, player in pairs(state.Participants) do
 		if player.Parent == Players then player:SetAttribute("InChocoMatch", false); player:SetAttribute("MatchEnded", true) end
@@ -330,6 +335,9 @@ function Service.StartFromTeleport(player)
 			warn("[ChocoChaos] Match join rejected: reserved server session is unavailable or user is not registered", player.UserId)
 			return false
 		end
+		-- MarkPlayerJoined yields for MemoryStore. The match may have ended
+		-- while that request was in flight; do not recreate closed match state.
+		if rejoinService.IsSessionLocallyClosed(matchId) then return false end
 	end
 	local alreadyJoined = state.Participants[player.UserId] == player
 	if state.Active then
