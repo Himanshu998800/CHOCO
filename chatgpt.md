@@ -1604,3 +1604,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Added a per-player transaction lock around both match-shop purchase handlers. Overlapping healing/weapon RemoteFunction requests are rejected while one purchase is being processed, and the lock is cleared on normal completion, unexpected exceptions, and PlayerRemoving.
 - Healing grants and weapon ownership registration now run under protected calls. A failed grant/registration triggers the existing Match Cash refund path; weapon delivery failure also destroys the unregistered Tool. Weapon purchases additionally reject an already-registered match weapon even if its Tool is temporarily missing.
 - No shop prices, weapon stats, item effects, or balance approvals were changed. Static source inspection only; no live purchase, rollback, Studio, Play, or multiplayer test was run.
+
+## Match-end survival-stat backfill — 2026-11-27
+
+- Updated match-result settlement to call `PlayerDataService.RecordDaysSurvived` with the final completed-day count after the profile has loaded and before permanent Choco Coin settlement. This recovers the lifetime best-day profile/leaderboard value when earlier day-end callbacks ran before the profile finished loading.
+- The call is protected so a leaderboard storage failure does not block the existing match coin settlement. Reward amount remains exactly one permanent Choco Coin per full completed day survived. Static source inspection only; no DataStore, settlement, Studio, Play, or multiplayer test was run.
