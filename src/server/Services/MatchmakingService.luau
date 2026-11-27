@@ -175,13 +175,15 @@ local function launch(queue)
 	publish(queue)
 	local players = table.clone(queue.players)
 	local matchId = HttpService:GenerateGUID(false)
-	local reserveOk, accessCode, privateServerId = pcall(function()
-		return TeleportService:ReserveServerAsync(Config.Matchmaking.MatchPlaceId)
+	local reserveOk, privateServerId = pcall(function()
+		-- Current Roblox routing uses a server-generated GUID as ReservedServerId.
+		-- The first TeleportAsync creates the reserved server on demand.
+		return HttpService:GenerateGUID(false)
 	end)
-	if not reserveOk then
+	if not reserveOk or type(privateServerId) ~= "string" or privateServerId == "" then
 		queue.launching = false
-		queue.error = "COULD NOT RESERVE MATCH SERVER"
-		warn("[ChocoChaos] ReserveServerAsync failed:", accessCode)
+		queue.error = "COULD NOT CREATE RESERVED SERVER ID"
+		warn("[ChocoChaos] Reserved server ID generation failed:", privateServerId)
 		publish(queue)
 		startCountdown(queue)
 		return
@@ -189,7 +191,6 @@ local function launch(queue)
 
 	local sessionCreated = Rejoin.CreateSession(
 		matchId,
-		accessCode,
 		privateServerId,
 		Config.Matchmaking.MatchPlaceId,
 		queue.difficulty,
@@ -205,7 +206,7 @@ local function launch(queue)
 	end
 
 	local options = Instance.new("TeleportOptions")
-	options.ReservedServerAccessCode = accessCode
+	options.ReservedServerId = privateServerId
 	options:SetTeleportData({
 		Schema = "CHOCO_MATCH_V1",
 		MatchId = matchId,
