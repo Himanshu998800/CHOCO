@@ -1098,3 +1098,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - The handler now safely reads the matchmaking configuration and fails closed when the configuration table is unavailable. The existing ended-match authorization, five-second per-player throttle, configured PlaceId requirement, and protected teleport call remain in place.
 - No PlaceIds, rewards, or gameplay values were changed.
 - Source commit: `92d63b7d36769bd4fab733c0b5d5435c4bf87780`. Static source inspection only; no Roblox Studio, teleport, Play, multiplayer, or saved-place tests were performed.
+
+
+## Town Heart participant validation — 2026-11-27
+
+- Hardened `TownHeartService.isParticipant` to require a real connected Player, a valid active match-state table, and a valid participant collection before Town Heart upgrades can proceed.
+- Invalid or disconnected player references and malformed match-state data now fail closed instead of being dereferenced by the upgrade path.
+- Town Heart health, upgrade costs/amounts, proximity distance, match-cash rules, and defeat behavior are unchanged.
+- Source commit: `685684c8b554c514209a1166fe16261b929e9fe3`. Static source inspection only; no Roblox Studio, Play, upgrade interaction, multiplayer, or saved-place tests were performed.
