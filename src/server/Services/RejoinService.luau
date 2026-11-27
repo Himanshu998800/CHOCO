@@ -139,12 +139,35 @@ function Service.CreateSession(matchId, privateServerId, placeId, difficulty, mo
 		PlaceId = placeId, Difficulty = difficulty, Mode = mode, UserIds = userIds,
 		ActiveUserIds = {}, EmptySince = nil, Closed = false, CreatedAt = os.time(),
 	}
-	local ok, err = pcall(function() sessions:SetAsync(matchId, session, SESSION_TTL) end)
-	if not ok then warn("[ChocoChaos] Could not create rejoin session:", err); return false end
+	local sessionSaved, sessionError = false, nil
+	for attempt = 1, 3 do
+		local ok, err = pcall(function() sessions:SetAsync(matchId, session, SESSION_TTL) end)
+		if ok then
+			sessionSaved = true
+			break
+		end
+		sessionError = err
+		warn("[ChocoChaos] Could not create rejoin session (attempt " .. attempt .. "/3):", err)
+		if attempt < 3 then task.wait(attempt) end
+	end
+	if not sessionSaved then
+		warn("[ChocoChaos] Rejoin session creation exhausted retries:", sessionError)
+		return false
+	end
 	for _, userId in ipairs(userIds) do
-		local mapped, mapError = pcall(function() playerMatches:SetAsync(tostring(userId), matchId, SESSION_TTL) end)
+		local mapped, mapError = false, nil
+		for attempt = 1, 3 do
+			local ok, err = pcall(function() playerMatches:SetAsync(tostring(userId), matchId, SESSION_TTL) end)
+			if ok then
+				mapped = true
+				break
+			end
+			mapError = err
+			warn("[ChocoChaos] Could not map player to match (attempt " .. attempt .. "/3):", userId, err)
+			if attempt < 3 then task.wait(attempt) end
+		end
 		if not mapped then
-			warn("[ChocoChaos] Could not map player to match:", userId, mapError)
+			warn("[ChocoChaos] Player-to-match registration exhausted retries:", userId, mapError)
 			Service.CloseSession(matchId)
 			return false
 		end
