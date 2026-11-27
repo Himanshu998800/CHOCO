@@ -24,10 +24,13 @@ local function finitePosition(part)
 	return finiteNumber(p.X) and finiteNumber(p.Y) and finiteNumber(p.Z)
 end
 local function inMatch(player)
-	if not player or player.Parent ~= Players then return false end
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
-	if not state.Active or table.find(MatchState.GetParticipants(), player) == nil then return false end
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if type(state) ~= "table" or state.Active ~= true then return false end
+	local participants = MatchState.GetParticipants()
+	if type(participants) ~= "table" or table.find(participants, player) == nil then return false end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	return humanoid ~= nil and humanoid.Health > 0
 end
 local function findHost(model)
@@ -127,7 +130,7 @@ end
 
 function Service.Search(player, model, tableConfig)
 	if not inMatch(player) then return false, "You are not in an active match" end
-	if not model or not model:IsA("Model") then return false, "Loot location unavailable" end
+	if typeof(model) ~= "Instance" or not model:IsA("Model") then return false, "Loot location unavailable" end
 	local host = findHost(model)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if not host or not root or not finitePosition(root) or not finitePosition(host) then return false, "Loot location unavailable" end
