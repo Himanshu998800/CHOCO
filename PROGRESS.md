@@ -1596,3 +1596,8 @@ The requirements above are now recorded as the project's completion and security
 
 - Updated `RejoinService.MarkPlayerLeft` so the MemoryStore transform reads the latest locally stamped empty-server timestamp at callback execution time rather than capturing it before retries begin. Several teammates can leave in rapid succession and their yielding storage writes may commit in a different order; the final persistent `EmptySince` now retains the timestamp for the actual last-player departure.
 - Player-instance identity and local deadline checks still prevent stale disconnect tasks from clearing a rejoined player or extending the five-minute window. Static source inspection only; no concurrent departure, MemoryStore, teleport, Studio, Play, or multiplayer test was run.
+
+## Lobby queue teleport timeout recovery — 2026-11-27
+
+- Added a 20-second fallback to the queue launch path. If `TeleportAsync` returns successfully but a player remains connected to the lobby and no matching `TeleportInitFailed` arrives, that specific player is re-added to the queue with a visible timeout message rather than remaining on the deployment screen indefinitely.
+- A per-launch record prevents the fallback from re-adding players already handled by `TeleportInitFailed` or `PlayerRemoving`. The event handler also verifies the target PlaceId before recovering the player. Static source inspection only; no live teleport, timeout, Studio, or multiplayer test was run.
