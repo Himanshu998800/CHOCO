@@ -1455,3 +1455,9 @@ The requirements above are now recorded as the project's completion and security
 - Added a local closed-session flag to `RejoinService`. `CloseSession` now stops the reserved-server heartbeat loop immediately and blocks further local joins for that match ID, even if the MemoryStore close operation is temporarily failing.
 - New reserved sessions clear the local marker before registration. The existing remote `Closed` state, heartbeat freshness rule, membership checks, and five-minute empty-server policy remain unchanged. Static source inspection only; no MemoryStore outage, teleport, Studio, Play, or multiplayer test was run.
 - Join registration also checks the local close signal inside its atomic MemoryStore callback and again before accepting the result, preventing a late in-flight join from being accepted after local match shutdown begins.
+
+## Match-shop purchase serialization and rollback guards — 2026-11-27
+
+- Added a per-player transaction lock around both match-shop purchase handlers. Overlapping healing/weapon RemoteFunction requests are rejected while one purchase is being processed, and the lock is cleared on normal completion, unexpected exceptions, and PlayerRemoving.
+- Healing grants and weapon ownership registration now run under protected calls. A failed grant/registration triggers the existing Match Cash refund path; weapon delivery failure also destroys the unregistered Tool. Weapon purchases additionally reject an already-registered match weapon even if its Tool is temporarily missing.
+- No shop prices, weapon stats, item effects, or balance approvals were changed. Static source inspection only; no live purchase, rollback, Studio, Play, or multiplayer test was run.
