@@ -72,12 +72,32 @@ local function nearCraftingTable(player)
 	return ok and finiteVector3(position) and nearPosition(player, position, 20)
 end
 local function overlapsExistingDefense(sizeOrModel, position, ignoreModel)
-	local newSize = typeof(sizeOrModel) == "Vector3" and sizeOrModel or sizeOrModel:GetExtentsSize()
+	if not finiteVector3(position) then return true end
+	local newSize
+	if typeof(sizeOrModel) == "Vector3" then
+		newSize = sizeOrModel
+	elseif typeof(sizeOrModel) == "Instance" and sizeOrModel:IsA("Model") then
+		local ok, result = pcall(function() return sizeOrModel:GetExtentsSize() end)
+		if not ok then return true end
+		newSize = result
+	else
+		return true
+	end
+	if not finiteVector3(newSize) or newSize.X <= 0 or newSize.Y <= 0 or newSize.Z <= 0 then return true end
 	local _, defenses = getWorld()
-	if not defenses then return false end
+	if not defenses then return true end
 	for _, existing in ipairs(defenses:GetChildren()) do
 		if existing:IsA("Model") and existing ~= ignoreModel then
-			local existingCf, existingSize = existing:GetBoundingBox()
+			-- A malformed or transiently unavailable defense must not make its
+			-- occupied area disappear from the placement check.
+			local ok, existingCf, existingSize = pcall(function()
+				local boundsCFrame, boundsSize = existing:GetBoundingBox()
+				return boundsCFrame, boundsSize
+			end)
+			if not ok or typeof(existingCf) ~= "CFrame" or not finiteVector3(existingCf.Position)
+				or not finiteVector3(existingSize) or existingSize.X <= 0 or existingSize.Y <= 0 or existingSize.Z <= 0 then
+				return true
+			end
 			local delta = existingCf.Position - position
 			local combined = (newSize + existingSize) / 2
 			if math.abs(delta.X) < combined.X + 2 and math.abs(delta.Y) < combined.Y + 2 and math.abs(delta.Z) < combined.Z + 2 then
