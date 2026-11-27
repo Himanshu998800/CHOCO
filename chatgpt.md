@@ -1582,3 +1582,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Enforced the character shop contract in `CharacterShopService`: purchases and character selection now reject active match participants and resolve the shop exclusively from the Lobby folder. The former lookup could fall back to a similarly named Town object and did not independently reject match membership.
 - Character prices, ownership rules, selected-character data, and rig application behavior are unchanged. Static source inspection only; no character purchase, selection, respawn, Studio, Play, or multiplayer test was run.
+
+## Daily Spin lobby-only enforcement — 2026-11-27
+
+- Added an authoritative active-match participant check to `DailySpinService.Spin`. Proximity to the physical Daily Spin Pavilion alone is no longer sufficient for a player still registered in a match to attempt a lobby reward action.
+- Cooldown, reward selection, grant implementation, and balance approval gates are unchanged; Daily Spin remains disabled pending owner-approved non-currency rewards and a completed grant implementation. Static source inspection only; no MemoryStore, exploit, Studio, Play, or multiplayer test was run.
