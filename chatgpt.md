@@ -1669,3 +1669,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Added `capacityForMode` validation to `RejoinService`. Session creation now rejects a party whose size does not exactly match its selected Solo/Duo/Trio/Squad capacity, and reserved-server join registration checks the stored `UserIds` count against the same capacity before accepting a player.
 - This keeps queue mode, full-party admission, and reserved-session membership consistent. No party sizes or queue rules were changed. Static source inspection only; no queue, teleport, Studio, Play, or multiplayer test was run.
+
+## Stale disconnect task versus newer rejoin deadline — 2026-11-27
+
+- Split `RejoinService.MarkPlayerLeftLocally` (synchronous local deadline stamp) from `MarkPlayerLeft` (yielding MemoryStore persistence). The async persistence task now reads the already-stamped local value without recomputing it.
+- This prevents an older delayed PlayerRemoving task from resetting the local five-minute timer after the same user has already rejoined and disconnected again. The current PlayerRemoving path stamps local state before spawning persistence. Static source inspection only; no rapid reconnect or MemoryStore concurrency test was run.
