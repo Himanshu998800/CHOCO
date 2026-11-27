@@ -1728,3 +1728,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - `RejoinService.findSession` now requires the stored session PlaceId to equal the currently configured MatchPlaceId and confirms it differs from the configured LobbyPlaceId. A stale MemoryStore mapping cannot route a rejoin into an old or no-longer-configured place.
 - Missing, zero, malformed or identical Match/Lobby PlaceIds remain fail-closed. The current repository values are still zero, so rejoin and launch remain disabled until the two real Roblox Places are configured. Static source inspection only; no teleport or runtime test was run.
+
+## Reserved-session creation write retries — 2026-11-27
+
+- Added up to three bounded attempts for the initial MemoryStore session record and each player-to-match mapping during `RejoinService.CreateSession`. A temporary throttling/service error no longer immediately aborts registration for a full party.
+- If any player mapping still cannot be written after retries, the service closes the partially created session using the retry-hardened close path and returns failure to matchmaking; it never proceeds with an incomplete mapping set.
+- Static source inspection only; no MemoryStore throttling or reserved-server deployment test was run.
