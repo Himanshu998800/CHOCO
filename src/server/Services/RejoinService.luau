@@ -85,10 +85,14 @@ local function findSession(userId)
 
 	local heartbeat = tonumber(session.LastHeartbeat)
 	local placeId = positiveWhole(session.PlaceId)
+	local matchmaking = type(Config.Matchmaking) == "table" and Config.Matchmaking or nil
+	local configuredMatchPlace = matchmaking and positiveWhole(matchmaking.MatchPlaceId) or nil
+	local configuredLobbyPlace = matchmaking and positiveWhole(matchmaking.LobbyPlaceId) or nil
 	if type(session.ServerJobId) ~= "string" or session.ServerJobId == ""
 		or type(session.PrivateServerId) ~= "string" or session.PrivateServerId == "" or #session.PrivateServerId > 128
 		or not finiteNumber(heartbeat) or os.time() - heartbeat > 60
-		or not placeId then
+		or not placeId or placeId ~= configuredMatchPlace
+		or not configuredLobbyPlace or placeId == configuredLobbyPlace then
 		return nil, "Match server is no longer available"
 	end
 
