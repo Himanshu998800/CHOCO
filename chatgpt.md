@@ -1106,3 +1106,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Invalid or disconnected player references and malformed match-state data now fail closed instead of being dereferenced by the upgrade path.
 - Town Heart health, upgrade costs/amounts, proximity distance, match-cash rules, and defeat behavior are unchanged.
 - Source commit: `685684c8b554c514209a1166fe16261b929e9fe3`. Static source inspection only; no Roblox Studio, Play, upgrade interaction, multiplayer, or saved-place tests were performed.
+
+
+## Weapon fire participant validation — 2026-11-27
+
+- Hardened the `CombatService` weapon-fire remote handler to validate that the caller is a connected Player before reading player properties.
+- The handler now validates the match-state table, requires `Active == true`, and verifies the participant collection is a table containing the caller before processing aim or weapon data.
+- Server raycasts, equipped-tool checks, weapon attributes, fire cadence, damage authority, and all combat balance remain unchanged.
+- Source commit: `308e322993cee1ccf78c2501194b716218f1274d`. Static source inspection only; no Roblox Studio, weapon firing, Play, exploit simulation, multiplayer, or saved-place tests were performed.
