@@ -224,8 +224,16 @@ function Service.DropItem(player, index, amount)
 	prompt.Parent = pickup
 	local claimed = false
 	prompt.Triggered:Connect(function(other)
-		if claimed then return end
+		if claimed or not pickup.Parent or not pickup:IsA("BasePart") then return end
 		if not active(other) then return end
+		local character = other.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if not humanoid or humanoid.Health <= 0 or not root or not root:IsA("BasePart") then return end
+		-- ProximityPrompt.Triggered must not be trusted as proof of distance:
+		-- exploit clients can invoke prompt events without physically reaching them.
+		local distance = (root.Position - pickup.Position).Magnitude
+		if not finiteNumber(distance) or distance > 12 then return end
 		local ok = Service.AddItem(other, slot.Id, slot.Name, slot.Category, amount)
 		if ok then claimed = true; pickup:Destroy() end
 	end)
