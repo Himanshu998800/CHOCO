@@ -337,32 +337,43 @@ function Service.StoreSelectedToSack(player, handSlotIndex)
 	if not Config.StackableCategories[item.Category] then return false, "This item cannot be stored in the Starter Sack" end
 
 	local bagSlots = sackInventory(player)
-	local destination, emptyIndex
+	local matchingStacks, emptySlots = {}, {}
+	local availableCapacity = 0
 	for index = 1, Config.SackSlotCount do
 		local stored = bagSlots[index]
 		if stored and stored.Id == item.Id and stored.Category == item.Category then
-			destination = stored
-			break
-		elseif not stored and not emptyIndex then
-			emptyIndex = index
+			table.insert(matchingStacks, stored)
+			availableCapacity += math.max(0, Config.SackStackLimit - stored.Amount)
+		elseif not stored then
+			table.insert(emptySlots, index)
+			availableCapacity += Config.SackStackLimit
 		end
 	end
-	if destination and destination.Amount + item.Amount <= Config.SackStackLimit then
-		destination.Amount += item.Amount
-	elseif emptyIndex then
-		-- Keep another same-item stack when the first matching stack is full.
-		-- This mirrors the hand inventory's behavior instead of rejecting a
-		-- valid store operation while unused sack capacity remains.
+	if availableCapacity < item.Amount then
+		if #matchingStacks > 0 then return false, "Starter Sack has no remaining space for that stack" end
+		return false, "Starter Sack is full: six different item slots maximum"
+	end
+
+	-- Fill every existing matching stack first, then use empty slots for any
+	-- remaining amount. Capacity is checked before mutation so the hand slot
+	-- is never lost on a failed transfer.
+	local remaining = item.Amount
+	for _, stored in ipairs(matchingStacks) do
+		if remaining <= 0 then break end
+		local add = math.min(remaining, math.max(0, Config.SackStackLimit - stored.Amount))
+		stored.Amount += add
+		remaining -= add
+	end
+	for _, emptyIndex in ipairs(emptySlots) do
+		if remaining <= 0 then break end
+		local add = math.min(remaining, Config.SackStackLimit)
 		bagSlots[emptyIndex] = {
 			Id = item.Id,
 			Name = item.Name,
 			Category = item.Category,
-			Amount = item.Amount,
+			Amount = add,
 		}
-	elseif destination then
-		return false, "That Starter Sack stack is full"
-	else
-		return false, "Starter Sack is full: six different item slots maximum"
+		remaining -= add
 	end
 	handSlots[handSlotIndex] = nil
 	publish(player)
