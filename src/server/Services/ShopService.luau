@@ -231,7 +231,8 @@ function Service.Init()
 		for _, player in ipairs(Players:GetPlayers()) do
 			for _, itemId in ipairs(MatchState.GetPlayerWeapons(player)) do
 				local item = Catalog.Weapons[itemId]
-				local toolName = type(item) == "table" and item.ToolTemplate or nil
+				local toolName = type(item) == "table" and type(item.ToolTemplate) == "string"
+					and item.ToolTemplate or itemId
 				if type(toolName) == "string" then
 					for _, container in ipairs({player.Character, player:FindFirstChildOfClass("Backpack"), player:FindFirstChild("StarterGear")}) do
 						local tool = container and container:FindFirstChild(toolName)
