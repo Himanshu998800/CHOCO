@@ -1587,3 +1587,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Added an authoritative active-match participant check to `DailySpinService.Spin`. Proximity to the physical Daily Spin Pavilion alone is no longer sufficient for a player still registered in a match to attempt a lobby reward action.
 - Cooldown, reward selection, grant implementation, and balance approval gates are unchanged; Daily Spin remains disabled pending owner-approved non-currency rewards and a completed grant implementation. Static source inspection only; no MemoryStore, exploit, Studio, Play, or multiplayer test was run.
+
+## Match-only respawn window scope — 2026-11-27
+
+- Changed `ConsumableService` so the 20-second respawn delay used to allow teammate revives is enabled when a match starts and restored to the server's original `Players.RespawnTime` when the match ends. A lobby-only server no longer inherits the match revival delay.
+- Existing revive eligibility, item use, and match cleanup behavior are unchanged. Static source inspection only; no respawn, revive, Studio, Play, or multiplayer test was run.
