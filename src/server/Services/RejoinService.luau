@@ -429,9 +429,15 @@ function Service.Init()
 	if not rejoinFailedRemote then rejoinFailedRemote = Instance.new("RemoteEvent") end
 	rejoinFailedRemote.Name, rejoinFailedRemote.Parent = "RejoinFailed", remotes
 
-	TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId)
+	TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId, teleportOptions)
 		local pending = pendingRejoins[player]
-		if not pending or pending.PlaceId ~= placeId then return end
+		if not pending or pending.PlaceId ~= placeId or not teleportOptions then return end
+		local dataOk, teleportData = pcall(function() return teleportOptions:GetTeleportData() end)
+		if not dataOk or type(teleportData) ~= "table" or teleportData.MatchId ~= pending.MatchId then
+			-- Ignore a delayed failure from an older rejoin attempt to the same
+			-- PlaceId; the current attempt will resolve from its own event/timeout.
+			return
+		end
 		pendingRejoins[player] = nil
 		requestTimes[player.UserId] = nil
 		warn("[ChocoChaos] Rejoin teleport initialization failed:", player.UserId, result, message)
@@ -474,7 +480,7 @@ function Service.Init()
 		local options = Instance.new("TeleportOptions")
 		options.ReservedServerId = session.PrivateServerId
 		options:SetTeleportData({Schema = "CHOCO_MATCH_V1", MatchId = session.MatchId, Difficulty = session.Difficulty, Mode = session.Mode, IsRejoin = true})
-		local pending = {PlaceId = session.PlaceId}
+		local pending = {PlaceId = session.PlaceId, MatchId = session.MatchId}
 		pendingRejoins[player] = pending
 		local ok, err = pcall(function() TeleportService:TeleportAsync(session.PlaceId, {player}, options) end)
 		if not ok then
