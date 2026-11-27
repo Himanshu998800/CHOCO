@@ -351,6 +351,14 @@ function Service.StartFromTeleport(player)
 		state.Participants[player.UserId] = player
 		started:Fire(snapshot())
 	end
+	-- MatchStarted listeners can synchronously end a newly-created match
+	-- (for example, when the saved Town Heart is already at zero health).
+	-- Do not publish an active participant or initialize match services after
+	-- that end event has already run.
+	if not state.Active or state.MatchId ~= matchId or state.Participants[player.UserId] ~= player
+		or (rejoinService and rejoinService.IsSessionLocallyClosed(matchId)) then
+		return false
+	end
 	emptyToken += 1
 	state.MatchCash[player.UserId] = state.MatchCash[player.UserId] or 0
 	state.CompletedDays[player.UserId] = state.CompletedDays[player.UserId] or {}
