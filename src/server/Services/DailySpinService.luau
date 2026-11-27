@@ -91,13 +91,16 @@ local function chooseReward()
 	local eligible = {}
 	local total = 0
 	for index, reward in ipairs(Config.Rewards) do
-		local amount = type(reward) == "table" and tonumber(reward.Amount) or nil
 		local weight = type(reward) == "table" and reward.Weight or nil
 		local validId = type(reward) == "table"
 			and type(reward.Id) == "string"
 			and #reward.Id > 0
 			and #reward.Id <= 64
-		if validId and reward.Type == "Coins" and positiveWhole(amount)
+		local validNonCurrencyType = type(reward) == "table"
+			and type(reward.Type) == "string"
+			and #reward.Type > 0
+			and reward.Type ~= "Coins"
+		if validId and validNonCurrencyType
 			and finiteNumber(weight) and weight > 0 then
 			local nextTotal = total + weight
 			if finiteNumber(nextTotal) then
