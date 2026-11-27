@@ -156,6 +156,7 @@ end
 function Service.RecordPurchasedCharacter(player, id)
 	local p = profiles[player]
 	if not p or type(id) ~= "string" or not Config.ApprovedCharacters[id] then return false, "Unknown character or profile not loaded" end
+	-- Keep this persistence helper idempotent even if another caller retries.
 	if table.find(p.PurchasedCharacters, id) then return true, "Already owned" end
 	table.insert(p.PurchasedCharacters, id)
 	return true
