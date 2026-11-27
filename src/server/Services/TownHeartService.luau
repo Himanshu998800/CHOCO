@@ -154,7 +154,11 @@ function Service.Upgrade(player)
 	if not isParticipant(player) then return false, "You are not in an active match" end
 	if not heartRoot then return false, "Town Heart is unavailable" end
 	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or humanoid.Health <= 0 then
+		return false, "You must be alive to upgrade the Town Heart"
+	end
 	if not root or not root:IsA("BasePart") or not finiteNumber(Config.PromptDistance) or Config.PromptDistance <= 0
 		or not finiteVector3(root.Position) or not finiteVector3(heartRoot.Position)
 		or (root.Position - heartRoot.Position).Magnitude > Config.PromptDistance then
