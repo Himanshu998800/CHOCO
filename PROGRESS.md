@@ -1547,3 +1547,8 @@ The requirements above are now recorded as the project's completion and security
 
 - Matchmaking now rejects launch if MatchPlaceId and LobbyPlaceId are the same value, even when both are otherwise valid positive integers. The match-result return helper likewise refuses to treat the current Match Place as a valid Lobby destination.
 - This aligns runtime server gates with the existing read-only validator's separate-Place requirement. PlaceIds remain zero/unconfigured. Static source inspection only; no teleport or Studio test was run.
+
+## Master plan party-size and separate-place gates — 2026-11-27
+
+- Updated the current source-of-truth addendum in `FULL_GAME_PLAN.md` to state that MatchPlaceId and LobbyPlaceId must be distinct finite positive integers and that reserved-session creation/join must enforce the selected Solo/Duo/Trio/Squad capacities exactly.
+- This reconciles the master plan with the current MatchmakingService, RejoinService and readiness validator checks. It does not configure either PlaceId or authorize balance values.
