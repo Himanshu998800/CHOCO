@@ -898,3 +898,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Shop proximity now validates the player and requested shop name, safely handles Model/BasePart positions, and protects `GetPivot()` so a transiently unavailable or malformed shop fails closed rather than throwing through a purchase remote. The existing 40-stud interaction radius is unchanged.
 - Healing/weapon catalog entries, prices, match-cash rules, consumable grants, weapon stats, inventory behavior and all balance values are unchanged.
 - Source commit: `2718ae175da17ce1289d87f5ada3318042f8e1dd`. Static source inspection only; no Roblox Studio, Play, shop interaction, DataStore, multiplayer or saved-place tests were performed.
+
+
+## Defense service access and crafting proximity guard — 2026-11-27
+
+- Hardened `DefenseService.active` to require a real connected Player, a valid active match-state table and a valid participant collection before defense actions proceed.
+- Hardened crafting-table proximity so the discovered object must be a Model or BasePart, Model pivot retrieval is protected, and only a finite Vector3 position is accepted. A missing, malformed or transiently unavailable crafting table now fails closed instead of throwing through defense crafting.
+- Existing defense recipes, placement rules, ownership, repair costs, team resources, turret ammunition and gameplay balance are unchanged.
+- Source commit: `9235375addb3af131d06fd6a18eab872d189ed31`. Static source inspection only; no Roblox Studio, Play, defense interaction, multiplayer or saved-place tests were performed.
