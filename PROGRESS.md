@@ -937,3 +937,11 @@ The completion target covers the entire playable game, not only 3D models. Every
 ### Current implementation boundary
 
 The requirements above are now recorded as the project's completion and security acceptance criteria. This documentation update does not itself implement or verify every system. Existing known blockers, missing Studio-generated assets, unconfigured content/economy values, PlaceIds, and deferred runtime tests remain blockers until individually resolved and verified.
+
+
+## Defense placement bounds hardening — 2026-11-27
+
+- Hardened `DefenseService.overlapsExistingDefense` to validate the requested placement and new model bounds before calculating overlap.
+- Protected model-bound retrieval with `pcall`. If an existing defense has malformed, unavailable, non-finite, or zero-sized bounds, placement now fails closed rather than allowing an exception or treating the occupied area as empty.
+- Existing overlap padding, placement zones, defense sizes, ownership, costs, and gameplay balance are unchanged.
+- Source commit: `ed3871bcc4c32b6b45e826d4c1c95161c2a91821`. Static source inspection only; no Roblox Studio, Play, defense interaction, multiplayer, or saved-place tests were performed.
