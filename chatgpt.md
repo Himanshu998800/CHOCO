@@ -1556,3 +1556,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Hardened `RejoinService.MarkPlayerJoined` with up to three attempts when MemoryStore `UpdateAsync` throws, using short bounded backoff. A single transient store error no longer immediately rejects an otherwise valid player teleport into the reserved match server.
 - A successful update that returns no session, has invalid membership, is closed, or belongs to another server remains an immediate rejection; only request errors are retried. Registration remains idempotent when a prior update may have committed despite a failed response.
 - Static source inspection only; no MemoryStore fault injection, teleport, Studio, Play, or multiplayer test was run.
+
+## Loot-location ID contract alignment — 2026-11-27
+
+- Found a validation mismatch: `LootService.Search` accepts location IDs up to 128 characters, but `MatchStateService.MarkLootedLocation` reused the generic 64-character ID validator. Lootable models with IDs 65–128 characters could pass the service check but fail to be marked searched.
+- Updated the match-state loot marker to enforce the same 1–128 character contract. Other IDs retain their existing 64-character limit. Loot rewards remain disabled pending approval. Static source inspection only; no loot, Studio, Play, or multiplayer test was run.
