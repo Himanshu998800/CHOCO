@@ -1651,3 +1651,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Updated the Four matchmaking pads row in `ASSET_TRACKER.md` to specify the 20-second countdown and screen-GUI Start/Cancel/Leave controls, explicitly excluding a physical Leave Queue prompt and requiring distinct Match/Lobby PlaceIds.
 - This removes the remaining tracker wording that could be misread as permission to reintroduce a physical leave prompt. It does not change the map or queue source.
+
+## Lobby rejoin asynchronous teleport failure feedback — 2026-11-27
+
+- Added a `RejoinFailed` RemoteEvent and pending-rejoin tracking to `RejoinService`. A matching `TeleportInitFailed` now clears the pending state and retry throttle and notifies the lobby client.
+- Added a 20-second fallback that restores the retry path if a teleport remains pending without an initialization-failure event. Synchronous failures and PlayerRemoving also clear pending state. The client restores its Retry Rejoin button and status text when the failure event arrives.
+- Static source inspection only; no asynchronous teleport failure, timeout, Studio, Play, or multiplayer test was run.
