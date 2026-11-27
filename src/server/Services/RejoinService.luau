@@ -331,16 +331,30 @@ function Service.IsSessionLocallyClosed(matchId)
 end
 
 function Service.CloseSession(matchId)
+	if type(matchId) ~= "string" or matchId == "" or #matchId > 128 then return false end
 	Service.MarkSessionClosedLocally(matchId)
-	local ok, session = pcall(function()
-		return sessions:UpdateAsync(matchId, function(old)
-			if type(old) ~= "table" then return nil end
-			old.Closed = true
-			old.ClosedAt = os.time()
-			return old
-		end, SESSION_TTL)
-	end)
-	if not ok then warn("[ChocoChaos] Could not close match session:", session); return false end
+
+	local session
+	local lastError
+	for attempt = 1, 3 do
+		local ok, result = pcall(function()
+			return sessions:UpdateAsync(matchId, function(old)
+				if type(old) ~= "table" then return nil end
+				old.Closed = true
+				old.ClosedAt = os.time()
+				return old
+			end, SESSION_TTL)
+		end)
+		if ok then
+			session = result
+			lastError = nil
+			break
+		end
+		lastError = result
+		warn("[ChocoChaos] Could not close match session (attempt " .. attempt .. "/3):", result)
+		if attempt < 3 then task.wait(attempt) end
+	end
+	if lastError then return false end
 	if type(session) == "table" then
 		local validUsers = validIdArray(session.UserIds, nil, 1, 4)
 		if not validUsers then
@@ -348,10 +362,26 @@ function Service.CloseSession(matchId)
 			return true
 		end
 		for _, userId in ipairs(session.UserIds) do
-			pcall(function()
-				local mapped = playerMatches:GetAsync(tostring(userId))
-				if mapped == matchId then playerMatches:RemoveAsync(tostring(userId)) end
-			end)
+			local mappingCleared = false
+			local mappingError
+			for attempt = 1, 3 do
+				local ok, err = pcall(function()
+					local mapped = playerMatches:GetAsync(tostring(userId))
+					if mapped == matchId then
+						playerMatches:RemoveAsync(tostring(userId))
+					end
+				end)
+				if ok then
+					mappingCleared = true
+					break
+				end
+				mappingError = err
+				warn("[ChocoChaos] Could not clear match mapping (attempt " .. attempt .. "/3):", userId, err)
+				if attempt < 3 then task.wait(attempt) end
+			end
+			if not mappingCleared then
+				warn("[ChocoChaos] Stale player-to-match mapping may remain until TTL:", userId, matchId, mappingError)
+			end
 		end
 	end
 	return true
