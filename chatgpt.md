@@ -1531,3 +1531,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - `PlayerDataService.load` now sets `ProfileLoadFailed=true` if the protected profile acquisition unexpectedly throws while the player remains connected. This allows `MatchResultService` to stop waiting immediately instead of waiting through its 45-second profile polling deadline.
 - Do not treat this as a substitute for DataStore reliability tests; static review only.
+
+## Loot weapon rejoin ownership consistency — 2026-11-27
+
+- Found that a weapon granted from a loot reward was placed in the Backpack but was not registered in `MatchStateService`. The same-server rejoin/respawn restoration path therefore restored shop-purchased weapons but silently omitted loot-granted weapons.
+- Loot weapon grants now reject duplicate match ownership, register the weapon ID before delivery, and roll back that registration if Backpack delivery fails. This aligns loot rewards with the existing match-only weapon restoration contract.
+- Loot balance approval and empty reward tables remain unchanged. Static source inspection only; no loot, inventory, respawn, rejoin, Studio, or multiplayer test was run.
