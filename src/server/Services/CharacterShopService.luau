@@ -7,6 +7,7 @@ local Data = require(script.Parent.PlayerDataService)
 local Appearance = require(script.Parent.CharacterAppearanceService)
 
 local Service = {}
+local purchaseBusy = {}
 
 local function finiteNumber(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
@@ -73,27 +74,45 @@ function Service.GetCatalog(player)
 end
 
 function Service.Purchase(player, id)
-	if Catalog.BalanceApproved ~= true then return false, "Character prices are awaiting owner approval" end
 	if not validPlayer(player) then return false, "Player is not connected" end
-	if type(id) ~= "string" or #id == 0 or #id > 64 then return false, "Invalid character selection" end
-	if not nearShop(player) then return false, "Go to the Character Shop" end
-	local item = Catalog.Characters[id]
-	if type(item) ~= "table" or GameConfig.ApprovedCharacters[id] ~= true then return false, "Character is not approved" end
-	if Data.OwnsCharacter(player, id) then return false, "You already own this character" end
-	if not templateReady(item) then return false, "Character rig asset is unavailable" end
-	if not finiteNumber(item.Price) or item.Price <= 0 or item.Price ~= math.floor(item.Price) then return false, "Character price is not configured" end
-	local paid, message = Data.TrySpendChocoCoins(player, item.Price)
-	if not paid then return false, message end
-	local recorded, recordMessage = Data.RecordPurchasedCharacter(player, id)
-	if not recorded then Data.AddChocoCoins(player, item.Price, false); return false, recordMessage end
-	player:SetAttribute("SelectedCharacter", id)
-	local applied = Appearance.Apply(player)
-	if not applied then
-		-- Ownership and payment are committed; keep the selection so the
-		-- CharacterAdded retry can apply it after the character is ready.
-		return true, "Character purchased; appearance will retry when your character is ready"
+	if purchaseBusy[player] then return false, "A character purchase is already processing" end
+	purchaseBusy[player] = true
+
+	-- Serialize purchases per player. RemoteFunction calls can overlap while
+	-- the client retries; without a lock two requests could both pass the
+	-- ownership check and charge the same character twice.
+	local ok, purchased, message = pcall(function()
+		if Catalog.BalanceApproved ~= true then return false, "Character prices are awaiting owner approval" end
+		if type(id) ~= "string" or #id == 0 or #id > 64 then return false, "Invalid character selection" end
+		if not nearShop(player) then return false, "Go to the Character Shop" end
+		local item = Catalog.Characters[id]
+		if type(item) ~= "table" or GameConfig.ApprovedCharacters[id] ~= true then return false, "Character is not approved" end
+		if Data.OwnsCharacter(player, id) then return false, "You already own this character" end
+		if not templateReady(item) then return false, "Character rig asset is unavailable" end
+		if not finiteNumber(item.Price) or item.Price <= 0 or item.Price ~= math.floor(item.Price) then return false, "Character price is not configured" end
+		local paid, payMessage = Data.TrySpendChocoCoins(player, item.Price)
+		if not paid then return false, payMessage end
+		local recorded, recordMessage = Data.RecordPurchasedCharacter(player, id)
+		if not recorded then
+			Data.AddChocoCoins(player, item.Price, false)
+			return false, recordMessage
+		end
+		player:SetAttribute("SelectedCharacter", id)
+		local applied = Appearance.Apply(player)
+		if not applied then
+			-- Ownership and payment are committed; keep the selection so the
+			-- CharacterAdded retry can apply it after the character is ready.
+			return true, "Character purchased; appearance will retry when your character is ready"
+		end
+		return true, "Character purchased"
+	end)
+
+	purchaseBusy[player] = nil
+	if not ok then
+		warn("[ChocoChaos] Character purchase failed unexpectedly:", player.UserId, purchased)
+		return false, "Purchase could not be completed. Please try again."
 	end
-	return true, "Character purchased"
+	return purchased, message
 end
 
 function Service.Select(player, id)
@@ -114,6 +133,9 @@ function Service.Select(player, id)
 end
 
 function Service.Init()
+	Players.PlayerRemoving:Connect(function(player)
+		purchaseBusy[player] = nil
+	end)
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
 		local remote = remotes:FindFirstChild(name)
