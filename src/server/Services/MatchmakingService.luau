@@ -29,6 +29,9 @@ local function allowRemoteRequest(player, action, interval)
 	return true
 end
 local startCountdown
+local finishLaunch
+local resolveLaunchPlayer
+local addPlayer
 
 local remoteFolder = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local function getRemote(name, className)
@@ -219,8 +222,16 @@ local function launch(queue)
 		Queue = queue,
 		MatchId = matchId,
 		PlaceId = Config.Matchmaking.MatchPlaceId,
+		Difficulty = queue.difficulty,
+		Pending = {},
+		FailedPlayers = {},
+		Remaining = #players,
+		Ready = false,
+		Finished = false,
 	}
+	queue.activeLaunch = launchRecord
 	for _, player in ipairs(players) do
+		launchRecord.Pending[player] = true
 		launchingQueue[player] = launchRecord
 	end
 
@@ -229,7 +240,11 @@ local function launch(queue)
 	end)
 	if not ok then
 		Rejoin.CloseSession(matchId)
-		for _, player in ipairs(players) do launchingQueue[player] = nil end
+		for _, player in ipairs(players) do
+			if launchingQueue[player] == launchRecord then launchingQueue[player] = nil end
+			launchRecord.Pending[player] = nil
+		end
+		queue.activeLaunch = nil
 		queue.launching = false
 		queue.error = "DEPLOY FAILED • RETRYING"
 		warn("[ChocoChaos] Match teleport failed:", result)
@@ -240,33 +255,28 @@ local function launch(queue)
 
 	for _, player in ipairs(players) do
 		queueByPlayer[player] = nil
-		player:SetAttribute("ChocoChaosLobbyQueue", nil)
+		if player.Parent == Players then player:SetAttribute("ChocoChaosLobbyQueue", nil) end
 	end
 	queue.players = {}
 	queue.host = nil
 	queue.deadline = nil
 	queue.started = false
 	queue.difficulty = nil
-	queue.launching = false
+	-- Keep the pad locked until every player in this launch has either left,
+	-- failed initialization, or reached the timeout fallback.
+	queue.launching = true
 	queue.token += 1
 	setWalls(queue, false)
+	launchRecord.Ready = true
 	publish(queue)
+	finishLaunch(launchRecord)
 
-	-- If TeleportAsync was accepted but a connected player never leaves and
-	-- Roblox emits no TeleportInitFailed event, recover that player to a lobby
-	-- queue instead of leaving the client stuck on "MATCH IS DEPLOYING...".
 	task.delay(20, function()
-		local recovered = 0
 		for _, player in ipairs(players) do
-			if launchingQueue[player] == launchRecord and player.Parent == Players then
-				launchingQueue[player] = nil
-				queue.launching = false
-				addPlayer(queue, player)
-				queue.error = "TELEPORT TIMED OUT • CHECK YOUR CONNECTION AND RETRY"
-				recovered += 1
+			if launchRecord.Pending[player] then
+				resolveLaunchPlayer(launchRecord, player, player.Parent == Players)
 			end
 		end
-		if recovered > 0 then publish(queue) end
 	end)
 end
 
@@ -287,7 +297,7 @@ startCountdown = function(queue)
 	end)
 end
 
-local function addPlayer(queue, player)
+addPlayer = function(queue, player)
 	-- TeleportInitFailed can arrive after PlayerRemoving; never restore a departed
 	-- Player into a lobby queue or consume a party slot with a stale reference.
 	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
@@ -332,6 +342,40 @@ local function addPlayer(queue, player)
 	publish(queue)
 end
 
+finishLaunch = function(record)
+	if not record or record.Finished or not record.Ready or record.Remaining > 0 then return end
+	record.Finished = true
+	local queue = record.Queue
+	if queue.activeLaunch ~= record then return end
+	queue.activeLaunch = nil
+	queue.launching = false
+
+	if #record.FailedPlayers > 0 then
+		queue.difficulty = record.Difficulty
+		queue.started = false
+		queue.deadline = nil
+		queue.error = nil
+		for _, player in ipairs(record.FailedPlayers) do
+			addPlayer(queue, player)
+		end
+		queue.error = "TELEPORT FAILED • RETURNED TO QUEUE"
+		publish(queue)
+	elseif #queue.players == 0 then
+		queue.error = nil
+	end
+end
+
+resolveLaunchPlayer = function(record, player, failed)
+	if not record or record.Finished or not record.Pending[player] then return end
+	record.Pending[player] = nil
+	record.Remaining = math.max(0, record.Remaining - 1)
+	if launchingQueue[player] == record then launchingQueue[player] = nil end
+	if failed and player.Parent == Players then
+		table.insert(record.FailedPlayers, player)
+	end
+	finishLaunch(record)
+end
+
 local function removePlayer(player, moveOut, force)
 	local queue = queueByPlayer[player]
 	if not queue then return end
@@ -357,7 +401,7 @@ local function removePlayer(player, moveOut, force)
 		queue.started = false
 		queue.difficulty = nil
 		queue.error = nil
-		queue.launching = false
+		queue.launching = queue.activeLaunch ~= nil
 		setWalls(queue, false)
 	elseif wasHost then
 		queue.token += 1
@@ -565,6 +609,8 @@ function Service.Init()
 	Players.PlayerAdded:Connect(bindPlayer)
 	for _, player in ipairs(Players:GetPlayers()) do bindPlayer(player) end
 	Players.PlayerRemoving:Connect(function(player)
+		local pending = launchingQueue[player]
+		if pending then resolveLaunchPlayer(pending, player, false) end
 		removePlayer(player, false, true)
 		launchingQueue[player] = nil
 		boundPlayers[player] = nil
@@ -576,16 +622,9 @@ function Service.Init()
 
 	TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId)
 		local pending = launchingQueue[player]
-		local queue = pending and pending.Queue
-		if not queue or pending.PlaceId ~= placeId then return end
-		launchingQueue[player] = nil
-		queue.launching = false
-		queue.error = nil
-		queue.token += 1
+		if not pending or pending.PlaceId ~= placeId then return end
 		warn("[ChocoChaos] TeleportInitFailed", result, message)
-		addPlayer(queue, player)
-		queue.error = "TELEPORT FAILED • RETURNED TO QUEUE"
-		publish(queue)
+		resolveLaunchPlayer(pending, player, true)
 	end)
 end
 
