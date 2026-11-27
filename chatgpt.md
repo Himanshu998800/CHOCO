@@ -1695,3 +1695,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Updated the current source-of-truth addendum in `FULL_GAME_PLAN.md` to state that MatchPlaceId and LobbyPlaceId must be distinct finite positive integers and that reserved-session creation/join must enforce the selected Solo/Duo/Trio/Squad capacities exactly.
 - This reconciles the master plan with the current MatchmakingService, RejoinService and readiness validator checks. It does not configure either PlaceId or authorize balance values.
+
+## Reserved private-server identity binding — 2026-11-27
+
+- `RejoinService.MarkPlayerJoined` now verifies that the `PrivateServerId` stored when the reserved match was created matches the actual `game.PrivateServerId` of the joining server, in addition to PlaceId, JobId ownership, party capacity, difficulty, mode and user membership. `findSession` also rejects session records missing their private-server identity.
+- This binds the session to the original reserved server instead of relying only on matching teleport metadata and a previously recorded JobId. Static source inspection only; no reserved-server, teleport, MemoryStore or multiplayer test was run.
