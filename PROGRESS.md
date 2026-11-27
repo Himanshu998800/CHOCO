@@ -1327,3 +1327,10 @@ The requirements above are now recorded as the project's completion and security
 - Updated the shopper lookup to `ProductionConfig.SaleMatchCash[itemId]`. This prevents the customer spawner from silently ignoring all stocked products after sale values are eventually configured.
 - Verified by source inspection that `ChocolateRecipeConfig.SaleMatchCash` exists and `ChocolateProductionService.TryCustomerPurchase()` uses the same key. No sale values were added; `BalanceApproved=false` and empty sale tables remain fail-closed.
 - No Studio session, Play test, RBXL modification, or publish was performed. Runtime customer movement/purchase verification remains pending.
+
+
+## Daily Spin currency-rule hardening — 2026-11-27
+
+- Updated `DailySpinService.chooseReward()` so reward eligibility requires a non-empty, owner-defined reward type other than `Coins`, plus a valid ID and positive finite weight. This aligns the selector with the approved rule that Daily Spin must never grant permanent Choco Coins.
+- `grantReward()` remains deliberately fail-closed, and `DailySpinConfig.BalanceApproved` / `GrantImplementationReady` must remain false until a concrete non-currency reward type and server-side grant implementation are owner-approved. No reward types, quantities, or values were invented.
+- This is a safety/contract correction, not completion of Daily Spin. Static source review only; no runtime tests were run.
