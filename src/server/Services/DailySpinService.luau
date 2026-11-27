@@ -5,6 +5,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.DailySpinConfig)
+local MatchState = require(script.Parent.MatchStateService)
 
 local Service = {}
 local cooldowns
@@ -175,6 +176,11 @@ end
 
 function Service.Spin(player)
 	if not validPlayer(player) then return false, "Player is not available" end
+	local match = MatchState.GetState()
+	if type(match) == "table" and match.Active == true
+		and table.find(MatchState.GetParticipants(), player) ~= nil then
+		return false, "Daily Spin is available only in the lobby"
+	end
 	if Config.BalanceApproved ~= true or Config.GrantImplementationReady ~= true then return false, "Daily Spin reward implementation and owner approval are pending" end
 	if not validCooldown() then return false, "Daily Spin cooldown is not configured correctly" end
 	if wheelBusy then return false, "The chocolate wheel is already spinning. Try again in a moment." end
