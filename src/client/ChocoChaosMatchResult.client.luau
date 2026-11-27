@@ -4,6 +4,7 @@ local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local resultRemote = remotes:WaitForChild("MatchResult")
 local returnRemote = remotes:WaitForChild("ReturnToLobby")
+local returnFailedRemote = remotes:WaitForChild("ReturnToLobbyFailed")
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ChocoChaosMatchResult"
@@ -76,10 +77,12 @@ buttonCorner.CornerRadius = UDim.new(0, 10)
 buttonCorner.Parent = returnButton
 
 local canReturn = false
+local returnFailureSequence = 0
 returnButton.Activated:Connect(function()
 	if not canReturn then return end
 	returnButton.Active = false
 	returnButton.Text = "RETURNING..."
+	local failureSequenceAtStart = returnFailureSequence
 	local ok, success, message = pcall(function()
 		return returnRemote:InvokeServer()
 	end)
@@ -87,9 +90,16 @@ returnButton.Activated:Connect(function()
 		status.Text = message or "Return failed. Please try again."
 		returnButton.Text = "RETRY RETURN"
 		returnButton.Active = true
-	else
+	elseif returnFailureSequence == failureSequenceAtStart then
 		status.Text = message or "Returning to lobby..."
 	end
+end)
+
+returnFailedRemote.OnClientEvent:Connect(function(message)
+	returnFailureSequence += 1
+	status.Text = tostring(message or "Could not return to the lobby. Please retry.")
+	returnButton.Text = "RETRY RETURN"
+	returnButton.Active = true
 end)
 
 resultRemote.OnClientEvent:Connect(function(payload)
