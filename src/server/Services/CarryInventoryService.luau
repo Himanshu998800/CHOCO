@@ -69,7 +69,9 @@ end
 local function active(player)
 	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
-	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+	if type(state) ~= "table" or state.Active ~= true then return false end
+	local participants = MatchState.GetParticipants()
+	return type(participants) == "table" and table.find(participants, player) ~= nil
 end
 
 local function inventory(player)
@@ -272,7 +274,7 @@ local function giveVacuumBag(player)
 end
 
 function Service.HasVacuumBag(player, equippedOnly)
-	if not player then return false end
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	if equippedOnly then
 		local character = player.Character
 		local tool = character and character:FindFirstChild(Config.VacuumBagName)
