@@ -456,6 +456,16 @@ function Service.Init()
 				join.Touched:Connect(attemptFromHit)
 				floor.Touched:Connect(attemptFromHit)
 				joinPrompt.Triggered:Connect(function(player)
+					-- Prompt events can be invoked by exploit clients without a real
+					-- interaction. Verify the character is physically beside this pad.
+					if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return end
+					local character = player.Character
+					local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+					local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+					if not humanoid or humanoid.Health <= 0 or not rootPart or not rootPart:IsA("BasePart") then return end
+					local offset = rootPart.Position - join.Position
+					local distance = offset.Magnitude
+					if distance ~= distance or distance == math.huge or distance > joinPrompt.MaxActivationDistance + 4 then return end
 					addPlayer(queue, player)
 				end)
 				registered += 1
