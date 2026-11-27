@@ -13,11 +13,11 @@ return table.freeze({
 	}),
 	Weapons = table.freeze({
 		Knife = table.freeze({Name = "Knife", Price = 15, ToolTemplate = "Knife"}),
-		Sword = table.freeze({Name = "Sword", Price = 25, ToolTemplate = "Sword"}),
 		LollipopHammer = table.freeze({Name = "Lollipop Hammer", Price = 25, ToolTemplate = "LollipopHammer"}),
 		CocoaScepter = table.freeze({Name = "Cocoa Scepter", Price = 76, ToolTemplate = "CocoaScepter"}),
 		GumdropBow = table.freeze({Name = "Gumdrop Bow", Price = 56, ToolTemplate = "GumdropBow"}),
 		MarshmallowBlaster = table.freeze({Name = "Marshmallow Blaster", Price = 45, ToolTemplate = "MarshmallowBlaster"}),
+		Sword = table.freeze({Name = "Sword", Price = 25, ToolTemplate = "Sword"}),
 		DesertEagle = table.freeze({Name = "Desert Eagle", Price = 45, ToolTemplate = "DesertEagle"}),
 		Revolver = table.freeze({Name = "Revolver", Price = 48, ToolTemplate = "Revolver"}),
 		SemiAutomaticPistol = table.freeze({Name = "Semi-Automatic Pistol", Price = 42, ToolTemplate = "SemiAutomaticPistol"}),
@@ -32,9 +32,5 @@ return table.freeze({
 		laserGun = table.freeze({Name = "Laser Gun", Price = 96, ToolTemplate = "laserGun"}),
 		rocketLauncher = table.freeze({Name = "Cocoa Rocket Launcher", Price = 125, ToolTemplate = "rocketLauncher"}),
 		grenadeLaucher = table.freeze({Name = "Candy Grenade Launcher", Price = 118, ToolTemplate = "grenadeLaucher"}),
-		CocoaBurstLauncher = table.freeze({Name = "Cocoa Burst Launcher", Price = 92, ToolTemplate = "CocoaBurstLauncher"}),
-		FrostWand = table.freeze({Name = "Frost Wand", Price = 76, ToolTemplate = "FrostWand"}),
-		CandyBow = table.freeze({Name = "Candy Bow", Price = 56, ToolTemplate = "CandyBow"}),
-		SyrupSprayer = table.freeze({Name = "Syrup Sprayer", Price = 72, ToolTemplate = "SyrupSprayer"}),
 	}),
 })

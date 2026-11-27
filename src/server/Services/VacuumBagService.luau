@@ -13,6 +13,8 @@ local Service = {}
 local captures = {}
 local captureCooldowns = {}
 local releaseCooldowns = {}
+local captureRequestTimes = {}
+local releaseRequestTimes = {}
 local resultRemote
 local changedRemote
 local zombieFolder
@@ -29,7 +31,9 @@ end
 local function active(player)
 	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
-	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+	if type(state) ~= "table" or state.Active ~= true then return false end
+	local participants = MatchState.GetParticipants()
+	return type(participants) == "table" and table.find(participants, player) ~= nil
 end
 
 local function livingRoot(player)
@@ -129,7 +133,11 @@ function Service.CaptureNearest(player)
 	if not active(player) then return false, "You are not in an active match" end
 	if not CarryInventory.HasVacuumBag(player, true) then return false, "Equip the Vacuum Bag first" end
 	local now = os.clock()
-	if now - (captureCooldowns[player.UserId] or 0) < Config.VacuumCooldownSeconds then
+	local lastRequest = captureRequestTimes[player.UserId]
+	if lastRequest and now - lastRequest < 0.5 then return false, "Please wait before trying the Vacuum Bag again" end
+	captureRequestTimes[player.UserId] = now
+	local lastCapture = captureCooldowns[player.UserId]
+	if lastCapture and now - lastCapture < Config.VacuumCooldownSeconds then
 		return false, "Vacuum is recharging"
 	end
 	local list = listFor(player)
@@ -184,8 +192,11 @@ local function safeReleasePosition(player)
 	for _, other in ipairs(MatchState.GetParticipants()) do
 		if other ~= player then
 			local otherRoot = other.Character and other.Character:FindFirstChild("HumanoidRootPart")
-			if otherRoot and (otherRoot.Position - spawnPosition).Magnitude < 8 then
-				return nil, "Move away from your teammates before releasing"
+			if otherRoot then
+				if not otherRoot:IsA("BasePart") or not finiteVector3(otherRoot.Position) then return nil, "Teammate position is unavailable" end
+				local teammateDistance = (otherRoot.Position - spawnPosition).Magnitude
+				if not finiteNumber(teammateDistance) then return nil, "Teammate position is unavailable" end
+				if teammateDistance < 8 then return nil, "Move away from your teammates before releasing" end
 			end
 		end
 	end
@@ -210,11 +221,15 @@ function Service.ReleaseCaptured(player, slotIndex)
 	if not active(player) then return false, "You are not in an active match" end
 	if not CarryInventory.HasVacuumBag(player, false) then return false, "Vacuum Bag is not in your inventory" end
 	slotIndex = tonumber(slotIndex)
-	if not slotIndex or slotIndex ~= math.floor(slotIndex) or slotIndex < 1 or slotIndex > Config.VacuumBagCapacity then
+	if not finiteNumber(slotIndex) or slotIndex ~= math.floor(slotIndex) or slotIndex < 1 or slotIndex > Config.VacuumBagCapacity then
 		return false, "Select a valid Vacuum Bag slot"
 	end
 	local now = os.clock()
-	if now - (releaseCooldowns[player.UserId] or 0) < Config.VacuumReleaseCooldownSeconds then
+	local lastRequest = releaseRequestTimes[player.UserId]
+	if lastRequest and now - lastRequest < 0.5 then return false, "Please wait before releasing another creature" end
+	releaseRequestTimes[player.UserId] = now
+	local lastRelease = releaseCooldowns[player.UserId]
+	if lastRelease and now - lastRelease < Config.VacuumReleaseCooldownSeconds then
 		return false, "Vacuum release is recharging"
 	end
 	local list = listFor(player)
@@ -262,12 +277,14 @@ function Service.Init()
 		for _, player in ipairs(Players:GetPlayers()) do
 			captures[player.UserId] = nil
 			captureCooldowns[player.UserId], releaseCooldowns[player.UserId] = nil, nil
+			captureRequestTimes[player.UserId], releaseRequestTimes[player.UserId] = nil, nil
 			player:SetAttribute("ChocoVacuumCaptureCount", 0)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		captures[player.UserId] = nil
 		captureCooldowns[player.UserId], releaseCooldowns[player.UserId] = nil, nil
+		captureRequestTimes[player.UserId], releaseRequestTimes[player.UserId] = nil, nil
 	end)
 	for _, player in ipairs(Players:GetPlayers()) do
 		if active(player) then listFor(player); publish(player) end

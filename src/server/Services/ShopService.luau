@@ -78,12 +78,12 @@ function Service.GetCatalog()
 		end
 	end
 	for id, item in pairs(Catalog.Weapons) do
-		if type(item) == "table" then
-			local stats = weaponStats[id]
+		local stats = weaponStats[id]
+		if type(item) == "table" and stats and validWeaponStats(stats) then
 			table.insert(result.Weapons, {
 				Id = id, Name = item.Name or id, Price = item.Price,
-				Description = stats and (tostring(stats.Class or "Weapon") .. "  •  Damage " .. tostring(stats.Damage) .. "  •  Range " .. tostring(stats.Range)) or "Match-only weapon",
-				Class = stats and stats.Class or "Weapon",
+				Description = tostring(stats.Class or "Weapon") .. "  •  Damage " .. tostring(stats.Damage) .. "  •  Range " .. tostring(stats.Range),
+				Class = stats.Class or "Weapon",
 			})
 		end
 	end

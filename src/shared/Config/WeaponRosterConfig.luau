@@ -22,9 +22,5 @@ return table.freeze({
 		{Id = "laserGun", Name = "Laser Gun", Damage = 30, Range = 135, FireRate = 4, Class = "Energy"},
 		{Id = "rocketLauncher", Name = "Cocoa Rocket Launcher", Damage = 60, Range = 150, FireRate = 0.55, Class = "HeavyEnergy"},
 		{Id = "grenadeLaucher", Name = "Candy Grenade Launcher", Damage = 48, Range = 120, FireRate = 0.7, Class = "HeavyEnergy"},
-		{Id = "CocoaBurstLauncher", Name = "Cocoa Burst Launcher", Damage = 34, Range = 105, FireRate = 1.5, Class = "Energy"},
-		{Id = "FrostWand", Name = "Frost Wand", Damage = 22, Range = 100, FireRate = 2.4, Class = "Magic"},
-		{Id = "CandyBow", Name = "Candy Bow", Damage = 34, Range = 125, FireRate = 1.0, Class = "Ranged"},
-		{Id = "SyrupSprayer", Name = "Syrup Sprayer", Damage = 11, Range = 42, FireRate = 8.5, Class = "Energy"},
 	},
 })

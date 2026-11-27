@@ -1,4 +1,4 @@
--- Template name and daytime spawn pacing are configured for the generated customer rig.
+-- Owner-approved customer pacing; runtime sales still require approved stock/prices and the rig asset.
 return table.freeze({
 	TemplateName = "Chocolate Customer",
 	SpawnIntervalSeconds = 22,

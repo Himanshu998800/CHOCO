@@ -30,7 +30,9 @@ end
 local function inMatch(player)
 	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
-	if not state.Active or table.find(MatchState.GetParticipants(), player) == nil then return false end
+	if type(state) ~= "table" or state.Active ~= true then return false end
+	local participants = MatchState.GetParticipants()
+	if type(participants) ~= "table" or table.find(participants, player) == nil then return false end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	return humanoid ~= nil and humanoid.Health > 0
@@ -103,7 +105,7 @@ end
 function Service.MixChocolate(player, itemId, ingredients)
 	if not inMatch(player) then return false, "You are not in an active match" end
 	if not nearFacility(player, "Chocolate Mixer Bowl") then return false, "Move to the Chocolate Mixer" end
-	if type(itemId) ~= "string" or not hasChocolate(itemId) then return false, "Choose a valid chocolate from the catalog" end
+	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 or not hasChocolate(itemId) then return false, "Choose a valid chocolate from the catalog" end
 	if not validMaterials(ingredients) then return false, "Choose at least one creature material" end
 	local allowed = getMixableMaterialIds()
 	for materialId in pairs(ingredients) do
@@ -140,7 +142,9 @@ function Service.Restock(player, itemId, amount)
 end
 
 function Service.TryCustomerPurchase(itemId)
-	if not MatchState.GetState().Active then return false, "No active match" end
+	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 then return false, "Invalid customer chocolate" end
+	local state = MatchState.GetState()
+	if type(state) ~= "table" or state.Active ~= true then return false, "No active match" end
 	local players = MatchState.GetParticipants()
 	if #players == 0 then return false, "No active players" end
 	local saleCoins = Config.SaleCoins[itemId]

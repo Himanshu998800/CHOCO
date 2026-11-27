@@ -904,7 +904,7 @@ openPage = function(name)
 	end
 	if name == "DailySpin" then
 		showPage(name, "CHOCOLATE PRIZE WHEEL")
-		addParagraph("One free spin every 24 hours. Odds: 1 coin 70%, 5 coins 27%, 10 coins 2.5%, 25 coins 0.4%, 50 coins 0.09%, and 100 coins 0.01%. Rewards above 5 coins have only a 3% combined chance. Spins are free.", 88)
+		addParagraph("Daily Spin is temporarily paused. Permanent Choco Coins are awarded only at match end, and no non-currency wheel reward has been approved yet.", 88)
 
 		local wheelCard = Instance.new("Frame")
 		wheelCard.Size = UDim2.new(1, -4, 0, 244)
@@ -934,7 +934,7 @@ openPage = function(name)
 		for _, reward in ipairs(DailySpinConfig.Rewards) do
 			table.insert(rewardAmounts, tostring(reward.Amount))
 		end
-		local rewardSummary = text(wheelCard, table.concat(rewardAmounts, "  •  ") .. " CHOCO COINS", 9, COLORS.Muted, Enum.Font.GothamBlack, Enum.TextXAlignment.Center)
+		local rewardSummary = text(wheelCard, #rewardAmounts > 0 and (table.concat(rewardAmounts, "  •  ") .. " REWARDS") or "REWARDS NOT CONFIGURED", 9, COLORS.Muted, Enum.Font.GothamBlack, Enum.TextXAlignment.Center)
 		rewardSummary.AnchorPoint = Vector2.new(0.5, 1)
 		rewardSummary.Position = UDim2.new(0.5, 0, 1, -5)
 		rewardSummary.Size = UDim2.new(1, -16, 0, 24)
@@ -943,7 +943,7 @@ openPage = function(name)
 		local statusLabel = status:FindFirstChildWhichIsA("TextLabel")
 		local spinButton = button(body, "SPIN — FREE", 46, COLORS.Caramel)
 		if #DailySpinConfig.Rewards == 0 then
-			if statusLabel then statusLabel.Text = "THE REWARD LIST IS BEING PREPARED." end
+			if statusLabel then statusLabel.Text = "PAUSED • WAITING FOR AN APPROVED NON-CURRENCY REWARD." end
 			spinButton.Text = "COMING SOON"
 			spinButton.Active = false
 			spinButton.TextTransparency = 0.35

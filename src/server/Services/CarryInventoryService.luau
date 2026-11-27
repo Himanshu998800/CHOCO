@@ -10,6 +10,7 @@ local selected = {}
 local watchedPlayers = {}
 local sackInventories = {}
 local vacuumOwned = {}
+local dropRequestTimes = {}
 
 local function sackInventory(player)
 	local slots = sackInventories[player.UserId]
@@ -151,7 +152,7 @@ end
 
 function Service.RemoveItem(player, id, amount)
 	if not active(player) then return false, "Not in an active match" end
-	if type(id) ~= "string" then return false, "Invalid item id" end
+	if type(id) ~= "string" or #id < 1 or #id > 48 then return false, "Invalid item id" end
 	amount = validAmount(amount)
 	if not amount or amount > Config.SlotCount * Config.StackLimit then return false, "Invalid amount" end
 	local slots = inventory(player)
@@ -204,6 +205,10 @@ function Service.DropItem(player, index, amount)
 	end
 	local dropPosition = root.Position + root.CFrame.LookVector * Config.DropDistance + Vector3.new(0, 2, 0)
 	if not finiteVector3(dropPosition) then return false, "Drop position is unavailable" end
+	local now = os.clock()
+	local lastDrop = dropRequestTimes[player.UserId]
+	if lastDrop and now - lastDrop < 0.5 then return false, "Please wait before dropping another item" end
+	dropRequestTimes[player.UserId] = now
 	local pickup = Instance.new("Part")
 	pickup.Name, pickup.Shape, pickup.Size = "ChocoCarryPickup", Enum.PartType.Ball, Vector3.new(1.4, 1.4, 1.4)
 	pickup.CanCollide, pickup.CanTouch, pickup.CanQuery = true, true, true
@@ -422,6 +427,7 @@ function Service.Init()
 	MatchState.MatchEnded:Connect(function()
 		for _, player in ipairs(Players:GetPlayers()) do
 			inventories[player.UserId], selected[player.UserId], sackInventories[player.UserId], vacuumOwned[player.UserId] = nil, nil, nil, nil
+			dropRequestTimes[player.UserId] = nil
 			player:SetAttribute("ChocoInventorySlotCount", 0)
 			player:SetAttribute("ChocoSackOccupiedSlots", 0)
 			for _, container in pairs({player.Character, player:FindFirstChildOfClass("Backpack"), player:FindFirstChild("StarterGear")}) do
@@ -439,6 +445,7 @@ function Service.Init()
 	Players.PlayerRemoving:Connect(function(player)
 		inventories[player.UserId], selected[player.UserId], sackInventories[player.UserId] = nil, nil, nil
 		vacuumOwned[player.UserId], watchedPlayers[player.UserId] = nil, nil
+		dropRequestTimes[player.UserId] = nil
 	end)
 end
 

@@ -11,6 +11,18 @@ local Rejoin = require(script.Parent.RejoinService)
 local Service = {}
 local queues, queueByPlayer, launchingQueue = {}, {}, {}
 local boundPlayers = {}
+local remoteRequestTimes = {}
+
+local function allowRemoteRequest(player, action, interval)
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
+	local perPlayer = remoteRequestTimes[player]
+	if not perPlayer then perPlayer = {}; remoteRequestTimes[player] = perPlayer end
+	local now = os.clock()
+	local previous = perPlayer[action]
+	if previous and now - previous < interval then return false end
+	perPlayer[action] = now
+	return true
+end
 local startCountdown
 
 local remoteFolder = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
@@ -456,6 +468,7 @@ function Service.Init()
 	end
 
 	chooseDifficulty.OnServerInvoke = function(player, difficulty)
+		if not allowRemoteRequest(player, "difficulty", 0.25) then return false, "Please wait before changing difficulty" end
 		local queue = queueByPlayer[player]
 		if not queue then return false, "Join a queue first" end
 		if queue.host ~= player then return false, "Only the queue host can choose difficulty" end
@@ -474,6 +487,8 @@ function Service.Init()
 	end
 
 	controlQueueRemote.OnServerEvent:Connect(function(player, action)
+		if not allowRemoteRequest(player, "control", 0.25) then return end
+		if type(action) ~= "string" or #action > 16 then return end
 		local queue = queueByPlayer[player]
 		if not queue or queue.host ~= player or queue.launching then return end
 		if action == "Start" then
@@ -498,6 +513,7 @@ function Service.Init()
 	end)
 
 	leaveQueueRemote.OnServerEvent:Connect(function(player)
+		if not allowRemoteRequest(player, "leave", 0.25) then return end
 		removePlayer(player, true)
 	end)
 
@@ -507,6 +523,7 @@ function Service.Init()
 		removePlayer(player, false, true)
 		launchingQueue[player] = nil
 		boundPlayers[player] = nil
+		remoteRequestTimes[player] = nil
 	end)
 
 	TeleportService.TeleportInitFailed:Connect(function(player, result, message)

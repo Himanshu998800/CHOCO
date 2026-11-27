@@ -35,7 +35,7 @@ end
 
 countTagged("ChocoChaosChocolateCatalog", "ChocoChaosUltimate3D", 100, "Chocolate catalog")
 countTagged("ChocoChaosItemModels", "ChocoChaosUltimate3D", 8, "Healing and supply pickups")
-countTagged("ChocoChaosWeaponTools", "ChocoChaosUltimate3D", 24, "Fictional candy-fantasy props")
+countTagged("ChocoChaosWeaponTools", "ChocoChaosUltimate3D", 20, "Fictional candy-fantasy props")
 countTagged("ChocoChaosCharacterTemplates", "ChocoChaosUltimate3D", 2, "Player character templates")
 countTagged("ChocoChaosCustomerTemplates", "ChocoChaosUltimate3D", 1, "Customer rig")
 

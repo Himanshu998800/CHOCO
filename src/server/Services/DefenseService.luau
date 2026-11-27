@@ -58,8 +58,9 @@ local function nearPosition(player, position, distance)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	-- Eliminated participants must not craft, place, move, repair or reload defenses.
-	return humanoid ~= nil and humanoid.Health > 0 and root ~= nil
-		and (root.Position - position).Magnitude <= distance
+	if not humanoid or humanoid.Health <= 0 or not root or not root:IsA("BasePart") or not finiteVector3(root.Position) then return false end
+	local separation = (root.Position - position).Magnitude
+	return finiteNumber(separation) and separation <= distance
 end
 local function nearCraftingTable(player)
 	local town = getWorld()
@@ -323,9 +324,18 @@ function Service.LoadTurret(player, model)
 	if type(recipe) ~= "table" or recipe.IsTurret ~= true then return false, "Selected defense is not a turret" end
 	local required = Config.TurretAmmoBoxesRequired
 	if not finiteNumber(required) or required ~= 200 then return false, "Turret ammo rule is not configured correctly" end
+	local currentAmmo = model:GetAttribute("AmmoBoxes")
+	if type(currentAmmo) ~= "number" or not finiteNumber(currentAmmo)
+		or currentAmmo < 0 or currentAmmo ~= math.floor(currentAmmo) then
+		return false, "Turret ammunition state is invalid"
+	end
+	local newAmmo = currentAmmo + required
+	if not finiteNumber(newAmmo) or newAmmo ~= math.floor(newAmmo) then
+		return false, "Turret ammunition limit reached"
+	end
 	local consumed, message = MatchState.TryConsumeTeamResources({AmmoBoxes = required})
 	if not consumed then return false, message end
-	model:SetAttribute("AmmoBoxes", (tonumber(model:GetAttribute("AmmoBoxes")) or 0) + required)
+	model:SetAttribute("AmmoBoxes", newAmmo)
 	return true, "200 ammo boxes loaded"
 end
 

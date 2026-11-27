@@ -9,22 +9,40 @@ local town
 local busy = {}
 
 local function active(player)
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
-	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+	if type(state) ~= "table" or state.Active ~= true then return false end
+	local participants = MatchState.GetParticipants()
+	return type(participants) == "table" and table.find(participants, player) ~= nil
+end
+
+local function finiteNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
 end
 
 local function near(player, part, distance)
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	return root and part and (root.Position - part.Position).Magnitude <= distance
+	if typeof(part) ~= "Instance" or not part:IsA("BasePart") or not finiteNumber(distance) or distance <= 0 then return false end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or humanoid.Health <= 0 or not root or not root:IsA("BasePart") then return false end
+	if not finiteNumber(root.Position.X) or not finiteNumber(root.Position.Y) or not finiteNumber(root.Position.Z)
+		or not finiteNumber(part.Position.X) or not finiteNumber(part.Position.Y) or not finiteNumber(part.Position.Z) then
+		return false
+	end
+	local magnitude = (root.Position - part.Position).Magnitude
+	return finiteNumber(magnitude) and magnitude <= distance
 end
 
 local function hostOf(model)
-	return model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
+	if typeof(model) ~= "Instance" or not model:IsA("Model") then return nil end
+	local host = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
+	return host and host:IsA("BasePart") and host or nil
 end
 
 function Service.Salvage(player, model)
 	if not active(player) then return false, "You are not in an active match" end
-	if not model or not model:IsA("Model") or not town or not model:IsDescendantOf(town) or model:GetAttribute("Salvageable") ~= true then
+	if typeof(model) ~= "Instance" or not model:IsA("Model") or not town or not model:IsDescendantOf(town) or model:GetAttribute("Salvageable") ~= true then
 		return false, "This object cannot be salvaged"
 	end
 	local id = model:GetAttribute("ScrapId")
@@ -48,18 +66,24 @@ end
 function Service.Deposit(player, scrapper)
 	if not active(player) then return false, "You are not in an active match" end
 	if busy[player.UserId] then return false, "Scrapper is processing your items" end
-	if not scrapper or not scrapper:IsA("Model") or scrapper.Name ~= "ChocoChaosScrapper" or not town or not scrapper:IsDescendantOf(town) then
+	if typeof(scrapper) ~= "Instance" or not scrapper:IsA("Model") or scrapper.Name ~= "ChocoChaosScrapper" or not town or not scrapper:IsDescendantOf(town) then
 		return false, "Town scrapper is unavailable"
 	end
 	local host = hostOf(scrapper)
 	if not host or not near(player, host, Config.ScrapperDistance) then return false, "Move closer to the Town Scrapper" end
 	local inventory = CarryInventory.GetInventory(player)
-	if type(inventory) ~= "table" then return false, "Inventory is unavailable" end
+	if type(inventory) ~= "table" or type(inventory.Slots) ~= "table" then return false, "Inventory is unavailable" end
 
 	local amounts, total = {}, {Wood = 0, Metal = 0}
 	for _, slot in ipairs(inventory.Slots) do
 		if slot and (slot.Category == "Wood" or slot.Category == "Metal") then
-			local entry = amounts[slot.Id] or {Category = slot.Category, Amount = 0}
+			if type(slot.Id) ~= "string" or #slot.Id == 0 or #slot.Id > 48
+				or type(slot.Amount) ~= "number" or not finiteNumber(slot.Amount)
+				or slot.Amount < 1 or slot.Amount ~= math.floor(slot.Amount) then
+					return false, "Inventory contains invalid material data"
+			end
+			local entry = amounts[slot.Id] or {Category = slot.Category, Amount = 0, Name = slot.Name or slot.Id}
+			if entry.Category ~= slot.Category then return false, "Inventory material category is inconsistent" end
 			entry.Amount += slot.Amount
 			amounts[slot.Id] = entry
 			total[slot.Category] += slot.Amount
@@ -78,15 +102,34 @@ function Service.Deposit(player, scrapper)
 			busy[player.UserId] = nil
 			return false, result or "Could not move items into the scrapper"
 		end
-		removed[id] = {Category = entry.Category, Amount = entry.Amount, Name = id}
+		removed[id] = {Category = entry.Category, Amount = entry.Amount, Name = entry.Name or id}
 	end
 
 	local ok, result = true, nil
-	if total.Wood > 0 then ok, result = MatchState.AddTeamResource("Wood", total.Wood) end
-	if ok and total.Metal > 0 then ok, result = MatchState.AddTeamResource("Metal", total.Metal) end
+	local added = {}
+	if total.Wood > 0 then
+		ok, result = MatchState.AddTeamResource("Wood", total.Wood)
+		if ok then added.Wood = total.Wood end
+	end
+	if ok and total.Metal > 0 then
+		ok, result = MatchState.AddTeamResource("Metal", total.Metal)
+		if ok then added.Metal = total.Metal end
+	end
 	if not ok then
+		-- If the second resource fails, remove any first resource already credited
+		-- before restoring the player's carried items. This prevents duplication.
+		local rolledBack, rollbackMessage = true, nil
+		if next(added) ~= nil then rolledBack, rollbackMessage = MatchState.TryConsumeTeamResources(added) end
+		if not rolledBack then
+			warn("[ChocoChaos] Scrapper rollback failed; carried materials remain consumed to prevent duplication:", rollbackMessage)
+			busy[player.UserId] = nil
+			return false, "Deposit could not be rolled back safely. Materials were not restored."
+		end
 		for restoreId, entry in pairs(removed) do
-			CarryInventory.AddItem(player, restoreId, entry.Name, entry.Category, entry.Amount)
+			local restored, restoreMessage = CarryInventory.AddItem(player, restoreId, entry.Name, entry.Category, entry.Amount)
+			if not restored then
+				warn("[ChocoChaos] Scrapper inventory restore failed:", restoreId, restoreMessage)
+			end
 		end
 		busy[player.UserId] = nil
 		return false, result or "Team resource deposit failed"
@@ -143,7 +186,12 @@ function Service.Init()
 	local resultRemote = remotes:FindFirstChild("SalvageResult") or Instance.new("RemoteEvent")
 	resultRemote.Name, resultRemote.Parent = "SalvageResult", remotes
 	for _, descendant in ipairs(town:GetDescendants()) do
-		if descendant:IsA("Model") and descendant:GetAttribute("Salvageable") == true then attachSalvagePrompt(descendant) end
+		if descendant:IsA("Model") and descendant:GetAttribute("Salvageable") == true then
+			local scrapId = descendant:GetAttribute("ScrapId")
+			if type(scrapId) == "string" and type(Config.Items[scrapId]) == "table" then
+				attachSalvagePrompt(descendant)
+			end
+		end
 	end
 	local scrapper = town:FindFirstChild("ChocoChaosScrapper")
 	if scrapper and scrapper:IsA("Model") then attachScrapperPrompt(scrapper) end

@@ -15,7 +15,7 @@ Run these scripts from Roblox Studio **Edit mode** after syncing `default.projec
 3. `studio/GenerateChocolateCatalogModels.luau`
    - Creates all 100 catalog chocolate models in ServerStorage.
 4. `studio/GenerateWeaponDefenseTemplates.luau`
-   - Creates 24 stylized weapon Tools and five defense templates (wood fence, metal fence, spikes, turret and advanced turret).
+   - Creates 20 stylized weapon Tools and five defense templates (wood fence, metal fence, spikes, turret and advanced turret).
 5. `studio/PolishWeaponDefenseVisuals.luau`
    - Adds generated visual trim to the weapon Tools and defense templates.
 6. `studio/GenerateTownLootAndDefenseLayout.luau`
@@ -45,7 +45,7 @@ Run these scripts from Roblox Studio **Edit mode** after syncing `default.projec
 - Confirm each salvage prompt shows the correct item name and yield.
 - Salvage one wood item and one metal item; verify they enter the six-slot inventory only when capacity exists.
 - Use the Town Scrapper; verify only Wood/Metal slots are converted to shared team resources and zombie stacks remain.
-- Confirm all 45 zombie rigs, 33 boss rigs, 24 weapons, five defense templates and 100 chocolate models exist in their expected ServerStorage folders.
+- Confirm all 45 zombie rigs, 33 boss rigs, 20 weapons, five defense templates and 100 chocolate models exist in their expected ServerStorage folders.
 - Run `studio/ValidateChocoChaosReadiness.luau` and resolve blockers. This static audit does not replace multiplayer Play tests.
 
 ## Important status
@@ -97,7 +97,7 @@ Run this only after the Premium Visual Pass and after creature presentation prof
   - Adds decorative road crossing paint, reflective lane edges, storm drains, a manhole and six shallow rainwater reflections to the existing Main Road.
   - Adds rear-wall rainwater pipes, compact exterior utility boxes and condenser details to the existing NPC homes. The home footprint is anchored to each original `House Volume`; the pass does not move the homes or their salvage props.
   - Adds benches, planters with subtle sway, and market wayfinding signs along the outer lobby promenade. Their positions are calculated from the actual `Lobby Floor` CFrame and size, so a layout shift cannot strand them at unrelated world coordinates.
-  - Adds role-specific candy details to generated zombie/boss/character rigs based on `ChocoAnimationProfile`, ornamental candy-tech detail to the 24 fantasy Tools, and foil seals/maker marks to all 100 chocolates and visible kiosk samples.
+  - Adds role-specific candy details to generated zombie/boss/character rigs based on `ChocoAnimationProfile`, ornamental candy-tech detail to the 20 fantasy Tools, and foil seals/maker marks to all 100 chocolates and visible kiosk samples.
   - It owns only its named folders and does not change map dimensions, collidable gameplay objects, weapon stats, combat behavior, economy, loot or zombie stats.
 
 ### Procedural animation and HUD polish in the source tree

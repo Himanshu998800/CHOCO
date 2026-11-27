@@ -76,7 +76,7 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 - Authored studio/GenerateCreatureRigTemplates.luau for 45 zombie templates, 33 boss templates, Chocoman, Chocogolem, and one Chocolate Customer. The pass is not yet executed in Studio.
 - Generated rigs are visual/rig foundations only; they have no combat stats, drops, spawn schedules, boss schedules, or balance attributes. Existing custom templates are preserved.
 - Added TownHeartConfig and updated TownHeartService for 100 starting HP, 1,000 maximum HP, a floating health bar, and a proximity upgrade path. Upgrade increment and price remain open.
-- CustomerConfig now references the generated Chocolate Customer template; spawn interval and active-customer cap remain unset.
+- CustomerConfig uses owner-approved 22-second pacing and a maximum of 3 active shoppers; the generated Chocolate Customer rig is still required in ServerStorage.
 - The Chocolate Shop pass creates the named production stations and customer points expected by the production and shopper services.
 
 
@@ -117,7 +117,7 @@ The Phase1LobbyCollectionsPass weapon display list has been corrected to match W
 
 ## Current gameplay configuration update — 2026-11-22
 
-- `ConsumableConfig` now defines Bandage, First Aid Kit, Revival Kit, Healing Potion, Speed Boost Potion, Jump Boost Potion, and Damage Boost Potion with server-authoritative effects. `ShopCatalog` contains draft Match Cash prices for the seven healing/survival items and all 24 weapon entries; owner balance review remains pending.
+- `ConsumableConfig` now defines Bandage, First Aid Kit, Revival Kit, Healing Potion, Speed Boost Potion, Jump Boost Potion, and Damage Boost Potion with server-authoritative effects. `ShopCatalog` contains draft Match Cash prices for the seven healing/survival items and all 20 weapon entries; owner balance review remains pending.
 - `LootConfig` now contains default home/chest loot tables and an ammo-crate table that grants exactly 200 team AmmoBoxes. The Studio town layout pass creates six rare chest props and four invisible defense build zones; it has not yet been run in the saved place.
 - `DefenseConfig` now defines Wooden Fence, Metal Fence, Spikes, Turret, and Advanced Turret recipes, resource costs, health, repair costs, and turret values. These are draft balance values pending owner review. DefenseService adds placed-defense health bars; TurretService consumes one AmmoBox per shot and requires 200 to reload.
 - `CustomerConfig` is set to a 22-second spawn interval and maximum three active customers, but the generated customer rig is still required in ServerStorage.

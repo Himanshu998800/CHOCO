@@ -181,7 +181,7 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added NPCShopperService with server-side customer rig cloning, pathfinding to the Chocolate Shop checkout, stock detection, and calls into the validated purchase/payout handler.
 - Added Customer Spawn Point and Customer Checkout Point to the incremental Chocolate Shop Studio pass.
 - Removed the old background-only auto-sale timer so stock sales are tied to shopper arrival.
-- CustomerConfig is empty and ServerStorage.ChocoChaosCustomerTemplates has no approved rig yet; the shopper service is intentionally disabled until these are configured.
+- CustomerConfig uses owner-approved 22-second pacing and a maximum of 3 active shoppers; ServerStorage.ChocoChaosCustomerTemplates and approved sale prices/stock are still required before customers can purchase.
 
 
 ### Boss encounter source foundation — 2026-11-22
@@ -228,7 +228,7 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 
 - Added an idempotent Studio rig-generation pass for all 45 zombie roster entries, all 33 boss entries, Chocoman, Chocogolem, and a Chocolate Customer. It preserves custom rigs and deliberately omits combat stats, drops, and schedules. The pass has not yet been executed in Studio.
 - Added TownHeartConfig with the owner-confirmed 100 starting HP and 1,000 maximum HP. TownHeartService now owns the health state, damage, world health bar, and proximity upgrade prompt. Upgrade amount and coin cost remain unset.
-- CustomerConfig now references the generated Chocolate Customer asset; spawn pacing remains unconfigured.
+- CustomerConfig references Chocolate Customer and uses approved 22-second pacing with a maximum of 3 active shoppers; saved-place rig integration and sale prices/stock remain blockers.
 - Added scale-aware spawn positioning for generated zombie/boss/customer rigs.
 - Moved the Settings/Recipes/Inventory HUD into src/client so it is included by the Rojo source mapping.
 - Updated Studio integration notes: source-mapped MatchmakingService and ChocolateShopDoor are authoritative; legacy studio scripts must not be installed as duplicate runtime services.
@@ -340,14 +340,14 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Added `src/shared/Config/SalvageConfig.luau`, `src/server/Services/SalvageService.luau`, and `src/client/ChocoChaosSalvageFeedback.client.luau`.
 - Salvage uses server-checked proximity and one-time claims. Carried Wood/Metal is deposited into the existing shared MatchState team resources at the scrapper; zombie stacks are not deposited.
 - CarryInventoryService now grants the generated Starter Sack Tool when the asset exists and waits briefly for the player's Backpack.
-- Added `studio/3D_ASSET_GENERATION_GUIDE.md` and extended the static readiness audit to check 45 zombies, 33 bosses, 24 weapons, 5 defenses, 100 chocolates, carry tools, item models, salvage props and new services. Corrected stale expected counts (24 weapons and 16 homes).
+- Added `studio/3D_ASSET_GENERATION_GUIDE.md` and extended the static readiness audit to check 45 zombies, 33 bosses, 20 weapons, 5 defenses, 100 chocolates, carry tools, item models, salvage props and new services. Corrected stale expected counts (20 weapons and 16 homes).
 - Important: the Studio generator was committed but NOT run here. The actual generated assets are not confirmed in the live place; no screenshots, Play tests or RBXL save were performed.
 - Still pending: Sack's separate 6-slot storage/upgrades, Vacuum zombie capture/15-slot storage/throw, weapon magazine/reload, mobile combat controls, Town Heart tiers, shop equipment upgrades and final visual/animation review.
 
 
 ### 3D asset generator review — 2026-11-22
 - Hardened the additive generator so it preserves custom models/folders instead of overwriting them. Corrected upright can/lamp cylinder dimensions and per-home furniture pivot heights so generated props rest at the floor and wall paintings sit above it.
-- Updated the readiness audit for all 24 weapon entries, the current 16-home town plan, the six salvage templates, eight pickup models and both carry Tools.
+- Updated the readiness audit for all 20 weapon entries, the current 16-home town plan, the six salvage templates, eight pickup models and both carry Tools.
 - Source review only. Studio execution and visual placement checks are still required before claiming the 3D assets are installed or working in the live place.
 
 
@@ -993,3 +993,113 @@ The requirements above are now recorded as the project's completion and security
 - Hardened customer spawn/checkout point validation to require an actual BasePart before reading its position.
 - Customer cadence, stock selection, pathfinding, purchase behavior, and balance remain unchanged.
 - Source commit: `86678da4cd725ea881c6a6e7d10384776156e361`. Static source inspection only; no Roblox Studio, NPC pathfinding, shop purchase, Play, multiplayer, or saved-place tests were performed.
+
+
+## Daily Spin economy guard — 2026-11-27
+
+- Found a conflict between the configured Daily Spin coin prizes and the later owner-approved economy rule: permanent Choco Coins are awarded only at match end for full in-game days survived; Daily Spin cannot grant permanent coins.
+- Disabled the unapproved coin reward table and removed Daily Spin's dependency on the persistent Choco Coin wallet. The server reward grant now fails closed until an approved non-currency reward is defined.
+- Updated the lobby wheel panel to explain the pause and show an honest "rewards not configured" state instead of advertising coin odds.
+- The 24-hour cooldown and wheel presentation code are retained for a future approved reward set. No prices, odds, rewards, or currency conversions were invented.
+- Static source/document review only. No Studio, Play, DataStore, MemoryStore, multiplayer, or saved-place tests were run.
+
+
+## Scrapper transaction rollback and input validation — 2026-11-27
+
+- Hardened SalvageService's active-match and proximity helpers to require a connected Player, valid active match state/participant list, living character, finite positions, and a valid BasePart target.
+- Added fail-closed Model validation for salvage and scrapper targets, plus validation of carried material slot IDs, categories, and positive whole-number amounts before deposit.
+- Fixed a partial-commit duplication bug: if Wood was credited to team storage but the subsequent Metal credit failed, the old rollback restored the player's carried materials without removing the Wood already credited. The service now reverses every successful team-resource credit before restoring inventory; if that rollback itself fails, it does not restore the carried items and logs the failure to avoid duplication.
+- Preserved original item display names during inventory rollback. No scrap yields, prices, capacity, or gameplay balance were changed.
+- Static source inspection only. No Studio, Play, multiplayer, or saved-place tests were run.
+
+
+## Turret ammunition state validation — 2026-11-27
+
+- Hardened turret loading to require an existing finite, non-negative whole-number AmmoBoxes attribute before consuming team ammunition.
+- The resulting ammunition count is checked for finite whole-number overflow before the 200-box resource charge is committed. Malformed turret state now fails closed instead of being silently treated as zero.
+- The existing 200 AmmoBoxes-per-load rule, turret firing behavior, and balance are unchanged.
+- Static source inspection only. No Studio, Play, multiplayer, or saved-place tests were run.
+
+
+## Revive remote target validation — 2026-11-27
+
+- Added strict positive whole-number UserId validation before resolving a revive target from the client-supplied argument. Invalid, fractional, non-finite, zero, and negative target IDs now fail before the consumable is spent or passed to player lookup.
+- Reuses the validated ID in the revive operation and verifies both source and target HumanoidRootParts are BaseParts before proximity/position operations.
+- Bounded consumable item IDs to 64 characters in the use remote. Existing revive distance, health, inventory, cooldown, and healing/buff values are unchanged.
+- Static source inspection only. No Studio, Play, multiplayer, or saved-place tests were run.
+
+
+## Security audit tracking — 2026-11-27
+
+- Added `SECURITY_AUDIT.md` to keep static review findings, completed hardening, and release blockers in one place.
+- The audit explicitly distinguishes source-reviewed, Studio-generated, saved-place-integrated, and runtime-verified states. It records the unapproved draft balance configs, missing wave/boss/production settings, unconfigured PlaceIds, pending Studio assets, and deferred runtime checks as blockers.
+- The audit is partial and does not certify the complete remote surface or runtime security.
+
+
+## Rejoin membership and lookup hardening — 2026-11-27
+
+- Added strict validation for stored session UserIds and ActiveUserIds arrays: 1–4 unique positive whole-number IDs, contiguous array keys, and active IDs restricted to registered party members.
+- Applied the checks before accepting a rejoin, marking a player joined, or updating player presence on leave. Malformed MemoryStore membership data now fails closed rather than being trusted or carried forward.
+- Guarded closed-session player-map cleanup against malformed UserIds, validated both rejoin remotes' caller state, and added a two-second per-player throttle to FindRejoinMatch to reduce repeated MemoryStore reads. Existing rejoin eligibility, five-minute empty-server window, heartbeat cadence, and teleport destination rules are unchanged.
+- Static source inspection only. No MemoryStore, Teleport, Studio, Play, multiplayer, or saved-place tests were run.
+
+
+## Rejoin validation follow-up — 2026-11-27
+
+- Added an explicit type guard for the optional allowed-user list in the session-array validator and retained fail-closed checks for non-table ActiveUserIds values during both join and leave updates.
+- This prevents malformed MemoryStore records from causing a table lookup exception or being silently normalized into an empty active-user list.
+- Static source inspection only; live MemoryStore/Teleport tests remain deferred.
+
+
+## Daily Spin status remote throttling — 2026-11-27
+
+- Added a short per-player cache and request throttle to GetDailySpinStatus so repeated client calls cannot trigger unbounded MemoryStore reads.
+- Successful reward grants invalidate the cached status, and player-removal cleanup clears throttle/cache state. Spin settlement and the 24-hour cooldown remain MemoryStore-authoritative.
+- The feature remains paused because no non-currency reward has been approved. Static source inspection only; no MemoryStore or runtime tests were run.
+
+
+## Weapon roster and shop consistency — 2026-11-27
+
+- Reconciled the weapon catalog to 20 source entries: the exact 16 master-prompt names plus four later owner-approved fantasy additions. Removed only four undocumented extra entries; no approved IDs or draft values were changed.
+- ShopService omits catalog entries without valid matching roster combat stats, preventing phantom weapons from appearing in the shop.
+- Prices and combat values remain draft and are not release-approved. Studio tool generation and saved-place asset verification remain outstanding.
+- Static source/config review only. No Studio, Play, combat, or saved-place tests were run.
+
+
+## Unapproved loot and salvage defaults disabled; approved customer pacing preserved — 2026-11-27
+
+- Removed unapproved default home/chest/ammo-crate reward tables and their invented weighted chances/amounts. Loot prompts remain absent until an approved non-empty table is configured.
+- Emptied SalvageConfig.Items rather than using unapproved wood/metal yields. SalvageService attaches prompts only to props whose ScrapId exists in the approved config.
+- Preserved owner-approved customer pacing (22-second interval, maximum 3 active shoppers); sale prices/stock and the customer rig remain required for actual purchases.
+- Carry capacities, stack limits, six-slot sack and 15-capacity Vacuum Bag rules were not changed.
+- Static source/config review only. No Studio, Play, economy, NPC pathfinding, or saved-place tests were run.
+
+
+## Readiness validator count correction — 2026-11-27
+
+- Corrected the read-only readiness validator's weapon roster count and combat-attribute summary to expect all 20 approved source entries.
+- No Studio validator execution or Play test was run.
+
+
+## Carry and Vacuum Bag remote throttling — 2026-11-27
+
+- Hardened VacuumBagService's active-match helper and finite slot-index validation; teammate positions are validated before release-distance checks.
+- Added per-player attempt throttles to Vacuum Bag capture/release so failed target searches and blocked release-point checks cannot be spammed into repeated world scans/raycast/overlap work. Successful-action cooldowns remain authoritative and the first action is not delayed by server uptime.
+- Added a per-player dropped-pickup creation throttle, bounded inventory removal IDs, and cleanup on match end/player removal. LobbyHubService now validates the profile remote caller and bounds prompt panel identifiers.
+- Existing six-slot inventory, 12-item stacks, six-slot Starter Sack, 15-capacity Vacuum Bag, capture range, and release behavior were not rebalanced.
+- Static source inspection only. No Studio, Play, exploit simulation, multiplayer, or saved-place tests were run.
+
+
+## Matchmaking remote request throttling — 2026-11-27
+
+- Added connected-player validation and per-player/per-action throttles to difficulty selection, queue Start/Cancel control, and LeaveQueue. Queue control actions are bounded to short string values before processing.
+- Existing host-only checks, full-party/difficulty requirements, countdown tokens, queue capacities, and teleport configuration gates remain unchanged.
+- Throttle state is cleared on PlayerRemoving. Static source inspection only; no queue, teleport, Studio, Play, or multiplayer tests were run.
+
+
+## Production and defense position validation — 2026-11-27
+
+- ChocolateProductionService now validates the active match snapshot and participant array before production actions, bounds mixer/customer chocolate IDs, and rejects malformed customer sale identifiers before stock/payout lookup.
+- DefenseService proximity checks now require a living participant with a valid BasePart root and finite coordinates/distance before craft/place/move/repair/reload range checks.
+- No sale prices, crafting yields/costs, defense costs, or combat balance values were changed.
+- Static source inspection only; no Studio, Play, production, defense, or multiplayer tests were run.

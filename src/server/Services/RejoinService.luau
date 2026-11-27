@@ -9,6 +9,7 @@ local SESSION_TTL = 3 * 24 * 60 * 60
 local sessions = MemoryStoreService:GetHashMap("ChocoChaos_MatchSessions_v1")
 local playerMatches = MemoryStoreService:GetHashMap("ChocoChaos_PlayerMatches_v1")
 local requestTimes = {}
+local findRequestTimes = {}
 local heartbeatStarted = {}
 
 local function copyArray(values)
@@ -26,6 +27,25 @@ local function positiveWhole(value)
 	return number
 end
 
+local function validIdArray(values, allowedIds, minimum, maximum)
+	if type(values) ~= "table" or (allowedIds ~= nil and type(allowedIds) ~= "table") then return false end
+	local seen, count = {}, 0
+	for key, value in pairs(values) do
+		if type(key) ~= "number" or key < 1 or key ~= math.floor(key) then return false end
+		local userId = positiveWhole(value)
+		if not userId or seen[userId] or (allowedIds and not table.find(allowedIds, userId)) then return false end
+		seen[userId] = true
+		count += 1
+	end
+	if count < minimum or count > maximum then return false end
+	for index = 1, count do if values[index] == nil then return false end end
+	return true, seen
+end
+
+local function validPlayer(player)
+	return typeof(player) == "Instance" and player:IsA("Player") and player.Parent == Players
+end
+
 local function findSession(userId)
 	userId = positiveWhole(userId)
 	if not userId then return nil, "Invalid player identity" end
@@ -39,8 +59,11 @@ local function findSession(userId)
 	if not sessionOk or type(session) ~= "table" or session.Closed then
 		return nil, "Match is no longer available"
 	end
-	if type(session.UserIds) ~= "table" or not table.find(session.UserIds, userId) then
-		return nil, "Player is not registered for this match"
+	local validUsers = validIdArray(session.UserIds, nil, 1, 4)
+	local validActive = session.ActiveUserIds == nil
+		or validIdArray(session.ActiveUserIds, session.UserIds, 0, 4)
+	if not validUsers or not validActive or not table.find(session.UserIds, userId) then
+		return nil, "Match session membership data is invalid"
 	end
 
 	local heartbeat = tonumber(session.LastHeartbeat)
@@ -111,14 +134,15 @@ function Service.MarkPlayerJoined(matchId, userId)
 	local accepted = false
 	local ok, result = pcall(function()
 		return sessions:UpdateAsync(matchId, function(old)
-			if type(old) ~= "table" or old.Closed or type(old.UserIds) ~= "table"
-				or not table.find(old.UserIds, userId) then
-				return nil
-			end
-			if old.ServerJobId and old.ServerJobId ~= game.JobId then return nil end
+			if type(old) ~= "table" or old.Closed then return nil end
+			local validUsers = validIdArray(old.UserIds, nil, 1, 4)
 			if old.ActiveUserIds ~= nil and type(old.ActiveUserIds) ~= "table" then return nil end
+			local activeIds = old.ActiveUserIds or {}
+			local validActive = validIdArray(activeIds, old.UserIds, 0, 4)
+			if not validUsers or not validActive or not table.find(old.UserIds, userId) then return nil end
+			if old.ServerJobId and old.ServerJobId ~= game.JobId then return nil end
 			old.ServerJobId = game.JobId
-			old.ActiveUserIds = old.ActiveUserIds or {}
+			old.ActiveUserIds = activeIds
 			if not table.find(old.ActiveUserIds, userId) then table.insert(old.ActiveUserIds, userId) end
 			old.EmptySince = nil
 			old.LastSeen = os.time()
@@ -159,18 +183,16 @@ function Service.MarkPlayerLeft(matchId, userId, remainingUserIds)
 	end
 	local ok, err = pcall(function()
 		sessions:UpdateAsync(matchId, function(old)
-			if type(old) ~= "table" or old.Closed or type(old.UserIds) ~= "table"
-				or not table.find(old.UserIds, userId) then
-				return nil
-			end
+			if type(old) ~= "table" or old.Closed then return nil end
+			local validUsers = validIdArray(old.UserIds, nil, 1, 4)
 			if old.ActiveUserIds ~= nil and type(old.ActiveUserIds) ~= "table" then return nil end
+			local oldActive = old.ActiveUserIds or {}
+			local validActive = validIdArray(oldActive, old.UserIds, 0, 4)
+			if not validUsers or not validActive or not table.find(old.UserIds, userId) then return nil end
 
-			local active, seen = {}, {}
-			for _, id in ipairs(old.ActiveUserIds or {}) do
-				local validId = positiveWhole(id)
-				if not validId or seen[validId] then return nil end
-				seen[validId] = true
-				if validId ~= userId then table.insert(active, validId) end
+			local active = {}
+			for _, id in ipairs(oldActive) do
+				if id ~= userId then table.insert(active, id) end
 			end
 			old.ActiveUserIds = active
 			if #active == 0 then old.EmptySince = os.time() else old.EmptySince = nil end
@@ -192,7 +214,12 @@ function Service.CloseSession(matchId)
 	end)
 	if not ok then warn("[ChocoChaos] Could not close match session:", session); return false end
 	if type(session) == "table" then
-		for _, userId in ipairs(session.UserIds or {}) do
+		local validUsers = validIdArray(session.UserIds, nil, 1, 4)
+		if not validUsers then
+			warn("[ChocoChaos] Closed match has malformed player mappings; cleanup skipped:", matchId)
+			return true
+		end
+		for _, userId in ipairs(session.UserIds) do
 			pcall(function()
 				local mapped = playerMatches:GetAsync(tostring(userId))
 				if mapped == matchId then playerMatches:RemoveAsync(tostring(userId)) end
@@ -211,6 +238,12 @@ function Service.Init()
 	local findRemote = remotes:FindFirstChild("FindRejoinMatch") or Instance.new("RemoteFunction")
 	findRemote.Name, findRemote.Parent = "FindRejoinMatch", remotes
 	findRemote.OnServerInvoke = function(player)
+		if not validPlayer(player) then return nil, "Player is not connected" end
+		local now = os.clock()
+		if findRequestTimes[player.UserId] and now - findRequestTimes[player.UserId] < 2 then
+			return nil, "Please wait before checking for a match again"
+		end
+		findRequestTimes[player.UserId] = now
 		local session, message = findSession(player.UserId)
 		if not session then return nil, message end
 		return {
@@ -222,6 +255,7 @@ function Service.Init()
 	local rejoinRemote = remotes:FindFirstChild("RejoinMatch") or Instance.new("RemoteFunction")
 	rejoinRemote.Name, rejoinRemote.Parent = "RejoinMatch", remotes
 	rejoinRemote.OnServerInvoke = function(player)
+		if not validPlayer(player) then return false, "Player is not connected" end
 		local now = os.clock()
 		if requestTimes[player.UserId] and now - requestTimes[player.UserId] < 5 then return false, "Please wait before retrying" end
 		requestTimes[player.UserId] = now
@@ -234,7 +268,10 @@ function Service.Init()
 		if not ok then warn("[ChocoChaos] Rejoin teleport failed:", err); return false, "Could not rejoin. Try again." end
 		return true
 	end
-	Players.PlayerRemoving:Connect(function(player) requestTimes[player.UserId] = nil end)
+	Players.PlayerRemoving:Connect(function(player)
+		requestTimes[player.UserId] = nil
+		findRequestTimes[player.UserId] = nil
+	end)
 end
 
 return Service

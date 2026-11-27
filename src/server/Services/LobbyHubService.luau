@@ -8,6 +8,10 @@ local Service = {}
 local cache = {}
 local lastRequest = {}
 
+local function validPlayer(player)
+	return typeof(player) == "Instance" and player:IsA("Player") and player.Parent == Players
+end
+
 local function makeProfile(player)
 	local profile = Data.GetProfile(player)
 	if not profile then return nil, "Player profile is still loading" end
@@ -31,6 +35,7 @@ local function makeProfile(player)
 end
 
 function Service.GetProfile(player)
+	if not validPlayer(player) then return nil, "Player is not connected" end
 	local now = os.clock()
 	local cached = cache[player]
 	if cached and now - cached.At < 6 then return cached.Value end
@@ -65,7 +70,7 @@ local function bindLobbyPrompts(remotes, lobby)
 	local function connectPrompt(item)
 		if not item:IsA("ProximityPrompt") or connected[item] then return end
 		local panelName = item:GetAttribute("ChocoOpenPanel")
-		if type(panelName) ~= "string" or panelName == "" then return end
+		if type(panelName) ~= "string" or panelName == "" or #panelName > 64 then return end
 		connected[item] = true
 		item.Triggered:Connect(function(player)
 			if player and player.Parent == Players then

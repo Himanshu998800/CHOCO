@@ -381,7 +381,7 @@ end
 if missingChocolateModels == 0 and simpleChocolateModels == 0 then pass("Chocolate 3D models", "All 100 catalog entries have multi-part 3D models") else block("Chocolate 3D models", tostring(missingChocolateModels) .. " missing; " .. tostring(simpleChocolateModels) .. " have fewer than five 3D parts") end
 
 local weaponList = WeaponRoster.Weapons or {}
-if #weaponList == 24 then pass("Weapon roster", "24 identities configured") else block("Weapon roster", "Expected 24 weapon entries") end
+if #weaponList == 20 then pass("Weapon roster", "20 identities configured") else block("Weapon roster", "Expected 20 weapon entries") end
 local missingTools, missingWeaponStats = 0, 0
 for _, entry in ipairs(weaponList) do
 	local tool = weaponTemplates and weaponTemplates:FindFirstChild(entry.Id)
@@ -397,8 +397,8 @@ for _, entry in ipairs(weaponList) do
 		-- Catalog validation is summarized below; avoid duplicate per-entry warnings.
 	end
 end
-if missingTools == 0 then pass("Weapon Tool templates", "All 24 present") else block("Weapon Tool templates", tostring(missingTools) .. " of 24 missing") end
-if missingWeaponStats == 0 then pass("Weapon combat attributes", "All 16 configured") else block("Weapon combat attributes", tostring(missingWeaponStats) .. " tools need Damage/Range/FireRate") end
+if missingTools == 0 then pass("Weapon Tool templates", "All 20 present") else block("Weapon Tool templates", tostring(missingTools) .. " of 20 missing") end
+if missingWeaponStats == 0 then pass("Weapon combat attributes", "All 20 configured") else block("Weapon combat attributes", tostring(missingWeaponStats) .. " tools need Damage/Range/FireRate") end
 if type(ShopCatalog.Weapons) == "table" and next(ShopCatalog.Weapons) ~= nil then pass("Weapon shop catalog", "Configured") else block("Weapon shop catalog", "ShopCatalog.Weapons is empty") end
 if type(ShopCatalog.HealingItems) == "table" and next(ShopCatalog.HealingItems) ~= nil then pass("Healing shop catalog", "Configured") else block("Healing shop catalog", "ShopCatalog.HealingItems is empty") end
 
@@ -509,10 +509,10 @@ if weaponTemplates then
 		if tool:IsA("Tool") and tool:GetAttribute("ChocoChaosPremiumVisuals") == true then premiumWeaponCount += 1 end
 	end
 end
-if premiumWeaponCount >= 24 then
-	pass("Premium weapon model polish", "All 24 fantasy weapon Tools enhanced")
+if premiumWeaponCount >= 20 then
+	pass("Premium weapon model polish", "All 20 fantasy weapon Tools enhanced")
 else
-	block("Premium weapon model polish", tostring(premiumWeaponCount) .. " of 24 Tools enhanced; run Phase1PremiumVisualPass after weapon generation")
+	block("Premium weapon model polish", tostring(premiumWeaponCount) .. " of 20 Tools enhanced; run Phase1PremiumVisualPass after weapon generation")
 end
 
 local premiumChocolateCount = 0
@@ -614,10 +614,10 @@ if weaponTemplates then
 		if tool:IsA("Tool") and tool:GetAttribute("ChocoChaosRoleVisuals") == true then cinematicWeapons += 1 end
 	end
 end
-if cinematicWeapons >= 24 then
-	pass("Cinematic fantasy weapon models", "All 24 weapon Tools have candy-tech detail")
+if cinematicWeapons >= 20 then
+	pass("Cinematic fantasy weapon models", "All 20 weapon Tools have candy-tech detail")
 else
-	block("Cinematic fantasy weapon models", tostring(cinematicWeapons) .. " of 24 detailed; run Phase1CinematicDetailPass")
+	block("Cinematic fantasy weapon models", tostring(cinematicWeapons) .. " of 20 detailed; run Phase1CinematicDetailPass")
 end
 
 local cinematicChocolates = 0

@@ -5,7 +5,6 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
 local Config = require(ReplicatedStorage.ChocoChaosShared.Config.DailySpinConfig)
-local Data = require(script.Parent.PlayerDataService)
 
 local Service = {}
 local cooldowns
@@ -20,6 +19,8 @@ end
 
 local wheelBusy = false
 local wheelAngleDegrees = 0
+local statusCache = {}
+local statusRequestTimes = {}
 
 local function finiteNumber(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
@@ -61,21 +62,10 @@ local function nearPavilion(player)
 	return finiteNumber(distance) and distance <= 40
 end
 
-local function grantReward(player, reward)
-	if type(reward) ~= "table" or reward.Type ~= "Coins" then
-		return false, "This daily reward is not configured"
-	end
-
-	local amount = tonumber(reward.Amount)
-	if not positiveWhole(amount) then
-		return false, "This coin reward has an invalid amount"
-	end
-
-	-- AddChocoCoins updates the loaded profile and wallet attribute. The normal
-	-- PlayerDataService autosave/leave-save persists the awarded balance.
-	local added, balanceOrMessage = Data.AddChocoCoins(player, amount)
-	if not added then return false, balanceOrMessage end
-	return true, string.format("You won %d Choco Coins! Your balance is %d.", amount, balanceOrMessage)
+local function grantReward(_player, _reward)
+	-- Permanent Choco Coins are match-end-only. No non-currency reward has
+	-- been approved for Daily Spin yet, so fail closed without granting value.
+	return false, "Daily Spin is paused until an approved non-currency reward is configured"
 end
 
 local function status(userId)
@@ -167,7 +157,16 @@ end
 
 function Service.GetStatus(player)
 	if not validPlayer(player) then return nil, "Player is not available" end
-	return status(player.UserId)
+	local now = os.clock()
+	local cached = statusCache[player.UserId]
+	if cached and now - cached.At < 2 then return table.clone(cached.Value) end
+	if statusRequestTimes[player.UserId] and now - statusRequestTimes[player.UserId] < 1 then
+		return cached and table.clone(cached.Value) or nil, "Please wait before refreshing Daily Spin status"
+	end
+	statusRequestTimes[player.UserId] = now
+	local value, message = status(player.UserId)
+	if value then statusCache[player.UserId] = {At = now, Value = value} end
+	return value and table.clone(value) or nil, message
 end
 
 function Service.Spin(player)
@@ -201,6 +200,7 @@ function Service.Spin(player)
 	end
 
 	local granted, message = grantReward(player, reward)
+	if granted then statusCache[player.UserId] = nil end
 	if not granted then
 		pcall(function()
 			cooldowns:UpdateAsync(key, function(old)
@@ -221,6 +221,10 @@ function Service.Spin(player)
 end
 
 function Service.Init()
+	Players.PlayerRemoving:Connect(function(player)
+		statusCache[player.UserId] = nil
+		statusRequestTimes[player.UserId] = nil
+	end)
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 	local function bind(name, callback)
 		local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")

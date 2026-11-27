@@ -44,6 +44,12 @@ local function isActive(player)
 	return type(participants) == "table" and table.find(participants, player) ~= nil
 end
 
+local function validUserId(value)
+	local userId = tonumber(value)
+	if not finiteNumber(userId) or userId < 1 or userId ~= math.floor(userId) then return nil end
+	return userId
+end
+
 local function attributeName(itemId)
 	return "Consumable_" .. itemId
 end
@@ -159,7 +165,9 @@ local function applyTimedBoost(player, humanoid, itemId, definition)
 end
 
 local function reviveNearby(player, targetUserId)
-	local target = tonumber(targetUserId) and Players:GetPlayerByUserId(tonumber(targetUserId))
+	local userId = validUserId(targetUserId)
+	if not userId then return false, "Choose a valid teammate" end
+	local target = Players:GetPlayerByUserId(userId)
 	if not target or target == player or not isActive(target) then return false, "Choose an eliminated teammate" end
 	local sourceCharacter = player.Character
 	local sourceRoot = sourceCharacter and sourceCharacter:FindFirstChild("HumanoidRootPart")
@@ -167,8 +175,8 @@ local function reviveNearby(player, targetUserId)
 	local targetCharacter = target.Character
 	local targetHumanoid = targetCharacter and targetCharacter:FindFirstChildOfClass("Humanoid")
 	local targetRoot = targetCharacter and targetCharacter:FindFirstChild("HumanoidRootPart")
-	if not sourceRoot or not sourceHumanoid or sourceHumanoid.Health <= 0 then return false, "You must be alive to revive a teammate" end
-	if not targetHumanoid or targetHumanoid.Health > 0 or not targetRoot then return false, "That teammate is not eliminated" end
+	if not sourceRoot or not sourceRoot:IsA("BasePart") or not sourceHumanoid or sourceHumanoid.Health <= 0 then return false, "You must be alive to revive a teammate" end
+	if not targetHumanoid or targetHumanoid.Health > 0 or not targetRoot or not targetRoot:IsA("BasePart") then return false, "That teammate is not eliminated" end
 	if not finiteNumber(sourceRoot.Position.X) or not finiteNumber(sourceRoot.Position.Y) or not finiteNumber(sourceRoot.Position.Z)
 		or not finiteNumber(targetRoot.Position.X) or not finiteNumber(targetRoot.Position.Y) or not finiteNumber(targetRoot.Position.Z)
 		or (sourceRoot.Position - targetRoot.Position).Magnitude > 16 then return false, "Move closer to your teammate" end
@@ -191,7 +199,7 @@ end
 
 function Service.Use(player, itemId, targetUserId)
 	if not isActive(player) then return false, "You are not in an active match" end
-	if type(itemId) ~= "string" or not Config.Items[itemId] then return false, "Unknown consumable" end
+	if type(itemId) ~= "string" or #itemId == 0 or #itemId > 64 or not Config.Items[itemId] then return false, "Unknown consumable" end
 	if useLocks[player] then return false, "Wait a moment before using another item" end
 	local definition = Config.Items[itemId]
 	if not validItemDefinition(definition) then return false, "Consumable effect is not configured" end
@@ -209,7 +217,8 @@ function Service.Use(player, itemId, targetUserId)
 		end
 		if definition.Kind == "Damage" and (tonumber(player:GetAttribute("ChocoDamageBoostUntil")) or 0) > os.clock() then return false, "Damage boost is already active" end
 	elseif definition.Kind == "Revive" then
-		local target = tonumber(targetUserId) and Players:GetPlayerByUserId(tonumber(targetUserId))
+		local targetId = validUserId(targetUserId)
+		local target = targetId and Players:GetPlayerByUserId(targetId)
 		local targetHumanoid = target and target.Character and target.Character:FindFirstChildOfClass("Humanoid")
 		if not target or target == player or not isActive(target) or not targetHumanoid or targetHumanoid.Health > 0 then return false, "No eliminated teammate selected" end
 	end
