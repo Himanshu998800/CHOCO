@@ -620,9 +620,16 @@ function Service.Init()
 		end
 	end)
 
-	TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId)
+	TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId, teleportOptions)
 		local pending = launchingQueue[player]
-		if not pending or pending.PlaceId ~= placeId then return end
+		if not pending or pending.PlaceId ~= placeId or not teleportOptions then return end
+		local dataOk, teleportData = pcall(function() return teleportOptions:GetTeleportData() end)
+		if not dataOk or type(teleportData) ~= "table" or teleportData.MatchId ~= pending.MatchId then
+			-- An older failure can arrive after this player has entered a new
+			-- launch for the same PlaceId. Ignore mismatched/missing request IDs;
+			-- the current launch's timeout remains its fallback.
+			return
+		end
 		warn("[ChocoChaos] TeleportInitFailed", result, message)
 		resolveLaunchPlayer(pending, player, true)
 	end)
