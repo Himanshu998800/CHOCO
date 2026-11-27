@@ -4,6 +4,7 @@ local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local findMatch = remotes:WaitForChild("FindRejoinMatch")
 local rejoin = remotes:WaitForChild("RejoinMatch")
+local rejoinFailed = remotes:WaitForChild("RejoinFailed")
 
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "ChocoChaosRejoin", false, 40
@@ -40,17 +41,26 @@ local function check()
 	details.Text = "Mode: " .. tostring(session.Mode) .. "  •  Difficulty: " .. tostring(session.Difficulty) .. (session.EmptySecondsRemaining and ("  •  Rejoin window: " .. session.EmptySecondsRemaining .. "s") or "  •  Team still active")
 	panel.Visible = true
 end
+local rejoinFailureSequence = 0
 join.Activated:Connect(function()
 	join.Active = false
 	join.Text = "CONNECTING..."
+	local failureSequenceAtStart = rejoinFailureSequence
 	local ok, accepted, message = pcall(function() return rejoin:InvokeServer() end)
 	if not ok or not accepted then
 		join.Text = "RETRY REJOIN"
 		join.Active = true
 		details.Text = message or "Rejoin failed. The match may have closed."
-	else
+	elseif rejoinFailureSequence == failureSequenceAtStart then
 		join.Text = "CONNECTING..."
 	end
+end)
+
+rejoinFailed.OnClientEvent:Connect(function(message)
+	rejoinFailureSequence += 1
+	join.Text = "RETRY REJOIN"
+	join.Active = true
+	details.Text = tostring(message or "Rejoin failed. Please try again.")
 end)
 dismiss.Activated:Connect(function() panel.Visible = false end)
 player:GetAttributeChangedSignal("InChocoMatch"):Connect(function()
