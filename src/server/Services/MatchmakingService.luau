@@ -215,8 +215,13 @@ local function launch(queue)
 		ExpectedPartySize = #players,
 		Mode = queue.mode.Name,
 	})
+	local launchRecord = {
+		Queue = queue,
+		MatchId = matchId,
+		PlaceId = Config.Matchmaking.MatchPlaceId,
+	}
 	for _, player in ipairs(players) do
-		launchingQueue[player] = queue
+		launchingQueue[player] = launchRecord
 	end
 
 	local ok, result = pcall(function()
@@ -246,6 +251,23 @@ local function launch(queue)
 	queue.token += 1
 	setWalls(queue, false)
 	publish(queue)
+
+	-- If TeleportAsync was accepted but a connected player never leaves and
+	-- Roblox emits no TeleportInitFailed event, recover that player to a lobby
+	-- queue instead of leaving the client stuck on "MATCH IS DEPLOYING...".
+	task.delay(20, function()
+		local recovered = 0
+		for _, player in ipairs(players) do
+			if launchingQueue[player] == launchRecord and player.Parent == Players then
+				launchingQueue[player] = nil
+				queue.launching = false
+				addPlayer(queue, player)
+				queue.error = "TELEPORT TIMED OUT • CHECK YOUR CONNECTION AND RETRY"
+				recovered += 1
+			end
+		end
+		if recovered > 0 then publish(queue) end
+	end)
 end
 
 startCountdown = function(queue)
@@ -552,9 +574,10 @@ function Service.Init()
 		end
 	end)
 
-	TeleportService.TeleportInitFailed:Connect(function(player, result, message)
-		local queue = launchingQueue[player]
-		if not queue then return end
+	TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId)
+		local pending = launchingQueue[player]
+		local queue = pending and pending.Queue
+		if not queue or pending.PlaceId ~= placeId then return end
 		launchingQueue[player] = nil
 		queue.launching = false
 		queue.error = nil
