@@ -122,13 +122,30 @@ if services then
 		local ok, matchStateApi = pcall(require, matchStateModule)
 		if ok and type(matchStateApi.AddPlayerWeapon) == "function"
 			and type(matchStateApi.GetPlayerWeapons) == "function"
+			and type(matchStateApi.StartFromTeleport) == "function"
 			and typeof(matchStateApi.PlayerJoined) == "RBXScriptSignal" then
-			pass("Current rejoin source contract", "MatchState exposes PlayerJoined and match-weapon restoration APIs")
+			pass("Current rejoin source contract", "MatchState exposes PlayerJoined, teleport registration and match-weapon restoration APIs")
 		else
 			block("Current rejoin source contract", "Saved-place MatchStateService is older or failed to load; sync the current src/server tree")
 		end
 	else
 		block("Current rejoin source contract", "MatchStateService ModuleScript is missing")
+	end
+
+	local rejoinModule = services:FindFirstChild("RejoinService")
+	if rejoinModule and rejoinModule:IsA("ModuleScript") then
+		local rejoinOk, rejoinApi = pcall(require, rejoinModule)
+		if rejoinOk and type(rejoinApi.MarkPlayerJoined) == "function"
+			and type(rejoinApi.MarkPlayerLeftLocally) == "function"
+			and type(rejoinApi.MarkPlayerLeft) == "function"
+			and type(rejoinApi.MarkSessionClosedLocally) == "function"
+			and type(rejoinApi.IsSessionLocallyClosed) == "function" then
+			pass("Current reserved-session lifecycle contract", "RejoinService exposes join, disconnect-deadline and local shutdown guards")
+		else
+			block("Current reserved-session lifecycle contract", "Saved-place RejoinService is older or failed to load; sync the current src/server tree")
+		end
+	else
+		block("Current reserved-session lifecycle contract", "RejoinService ModuleScript is missing")
 	end
 end
 
