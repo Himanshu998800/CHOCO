@@ -1476,3 +1476,8 @@ The requirements above are now recorded as the project's completion and security
 
 - Matchmaking now requires both `MatchPlaceId` and `LobbyPlaceId` to be finite positive integers before reserving a match server. Previously it checked only MatchPlaceId, which could deploy a party into a match with no configured return destination.
 - Match-result payloads and the return handler now use the same positive-integer LobbyPlaceId validation, so malformed numeric values cannot enable a broken return button or reach TeleportAsync. Current configured values remain zero; matchmaking therefore correctly stays disabled. Static source inspection only; no PlaceId setup, teleport, Studio, Play, or multiplayer test was run.
+
+## Readiness report queue-control wording — 2026-11-27
+
+- Corrected the read-only readiness validator's success detail for the four queue pads. It now describes screen-GUI Start/Cancel/Leave controls instead of the obsolete phrase “leave prompts”, matching the current GUI-only queue design and the validator's own physical-prompt exclusion check.
+- This is a reporting/documentation consistency fix only; it does not change queue behavior or count as a Studio validation run.
