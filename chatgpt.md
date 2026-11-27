@@ -1657,3 +1657,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Added a `RejoinFailed` RemoteEvent and pending-rejoin tracking to `RejoinService`. A matching `TeleportInitFailed` now clears the pending state and retry throttle and notifies the lobby client.
 - Added a 20-second fallback that restores the retry path if a teleport remains pending without an initialization-failure event. Synchronous failures and PlayerRemoving also clear pending state. The client restores its Retry Rejoin button and status text when the failure event arrives.
 - Static source inspection only; no asynchronous teleport failure, timeout, Studio, Play, or multiplayer test was run.
+
+## Persistence lease timing and teleport retry fallbacks — 2026-11-27
+
+- Moved profile session-lock timestamp calculation inside the `DataStore.UpdateAsync` callbacks for both acquisition and save/renewal. Slow requests or profile-load retry delays no longer reuse an earlier captured timestamp when deciding whether a different server's lock has expired or when extending this server's lease.
+- Added a 20-second fallback to the match-result return-to-lobby flow. If Roblox neither completes teleport nor emits `TeleportInitFailed`, the pending state and throttle are cleared and the result UI receives its existing retry event.
+- The lobby rejoin failure handler now reopens the rejoin panel as it restores the Retry Rejoin button, including when the player had dismissed the panel while the teleport was pending.
+- Session-lock duration, autosave interval, PlaceId gates, and all progression/reward values are unchanged. Static source inspection only; no DataStore, teleport timeout, Studio, Play, or multiplayer test was run.
