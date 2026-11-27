@@ -162,3 +162,16 @@ Chocolate sale payout uses GrossPerPlayer: perPlayer Match Shop Cash = SaleMatch
 ## Currency decision clarification — 2026-11-27
 
 This section supersedes older planning text in this document that described chocolate sales, loot, kills, Daily Spin, or match shop purchases as persistent Choco Coin activity. NPC chocolate sales pay temporary Match Shop Cash only; the only permanent Choco Coin award is 1 per full completed in-game day survived at match end, on defeat or Day 333 victory. Character Shop spends persistent Choco Coins. Match Healing/Weapon shops, Town Heart upgrades, and defense repairs spend temporary Match Shop Cash. Zombie kills, loot, and Daily Spin never grant currency.
+
+
+## Active source contract addendum — 2026-11-27
+
+The current `chatgpt.md` contract supersedes older historical notes above where they conflict. Current source behavior and constraints:
+
+- Matchmaking is a screen-GUI workflow with Solo/Duo/Trio/Squad capacities 1/2/3/4, host-selected difficulty, full-party Start, and a 20-second countdown after Start. Start, Cancel, and Leave are GUI actions; physical status signs and leave prompts are retired.
+- Server queue controls prevent countdown resets from repeated Start requests and prevent difficulty changes while countdown is active. Client controls mirror these restrictions.
+- Day and night each last five minutes; Blood Moon is every five days; boss night every ten days; Day 333 is the victory boundary.
+- Chocolate sales grant temporary Match Shop Cash only. Permanent Choco Coins settle at one per full completed in-game day survived at match end. Zombie kills, loot, and Daily Spin never mint currency.
+- Only ChocoCoins, PurchasedCharacters, and BestDaysSurvived persist. All match state is temporary; same-server rejoin restoration is supported, but full snapshot recovery after server restart is not.
+- Match PlaceId and Lobby PlaceId are zero/unconfigured, so cross-place matchmaking and return-to-lobby remain disabled. Unapproved gameplay values/configuration stay fail-closed.
+- Preserve the existing map and tracked RBXL. Do not run blank-place generators, Play tests, publish, or replace the binary place without explicit owner authorization. Static source review is not runtime verification.
