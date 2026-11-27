@@ -1082,3 +1082,11 @@ The completion target covers the entire playable game, not only 3D models. Every
 ## Working rule for future continuation
 
 Treat the owner's "continue" as authorization to keep progressing through the whole CHOCO CHAOS completion backlog, not as permission to skip dependencies or testing restrictions. Prioritize end-to-end functional completeness and security alongside visuals. Track each feature as source-authored, generated in Studio, integrated into the saved place, statically reviewed, or runtime-tested; never collapse these into one "done" status.
+
+
+## Defense placement bounds hardening — 2026-11-27
+
+- Hardened `DefenseService.overlapsExistingDefense` to validate the requested placement and new model bounds before calculating overlap.
+- Protected model-bound retrieval with `pcall`. If an existing defense has malformed, unavailable, non-finite, or zero-sized bounds, placement now fails closed rather than allowing an exception or treating the occupied area as empty.
+- Existing overlap padding, placement zones, defense sizes, ownership, costs, and gameplay balance are unchanged.
+- Source commit: `ed3871bcc4c32b6b45e826d4c1c95161c2a91821`. Static source inspection only; no Roblox Studio, Play, defense interaction, multiplayer, or saved-place tests were performed.
