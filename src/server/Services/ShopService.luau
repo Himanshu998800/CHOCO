@@ -17,15 +17,19 @@ local function finiteNumber(value)
 end
 
 local function active(player)
-	if not player or player.Parent ~= Players then return false end
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
-	if not state.Active or table.find(MatchState.GetParticipants(), player) == nil then return false end
+	if type(state) ~= "table" or state.Active ~= true then return false end
+	local participants = MatchState.GetParticipants()
+	if type(participants) ~= "table" or table.find(participants, player) == nil then return false end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	return humanoid ~= nil and humanoid.Health > 0
 end
 
 local function nearShop(player, modelName)
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
+	if type(modelName) ~= "string" or #modelName == 0 or #modelName > 64 then return false end
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
 	local town = root and root:FindFirstChild("Town")
 	local model = town and town:FindFirstChild(modelName)
@@ -33,13 +37,14 @@ local function nearShop(player, modelName)
 	local humanoidRoot = character and character:FindFirstChild("HumanoidRootPart")
 	if not model or not humanoidRoot or not humanoidRoot:IsA("BasePart") then return false end
 	local shopPosition
-	if model:IsA("Model") then
-		shopPosition = model:GetPivot().Position
-	elseif model:IsA("BasePart") then
-		shopPosition = model.Position
-	else
-		return false
-	end
+	local ok = pcall(function()
+		if model:IsA("Model") then
+			shopPosition = model:GetPivot().Position
+		elseif model:IsA("BasePart") then
+			shopPosition = model.Position
+		end
+	end)
+	if not ok or typeof(shopPosition) ~= "Vector3" then return false end
 	local playerPosition = humanoidRoot.Position
 	if not finiteNumber(playerPosition.X) or not finiteNumber(playerPosition.Y) or not finiteNumber(playerPosition.Z)
 		or not finiteNumber(shopPosition.X) or not finiteNumber(shopPosition.Y) or not finiteNumber(shopPosition.Z) then
