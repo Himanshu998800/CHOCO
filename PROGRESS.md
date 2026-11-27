@@ -1471,3 +1471,8 @@ The requirements above are now recorded as the project's completion and security
 
 - Hardened `RejoinService.MarkPlayerJoined` to require the incoming teleport payload's difficulty and mode to match the original reserved-session record, and to require the stored PlaceId to equal the actual server PlaceId. `MatchStateService` now passes those payload fields into the validator.
 - User membership, session closure, server ownership, and local shutdown guards remain required. This prevents a valid session member from registering the same reserved session with mismatched match settings. Static source inspection only; no teleport, PlaceId, Studio, Play, or multiplayer test was run.
+
+## Match and Lobby PlaceId launch gate — 2026-11-27
+
+- Matchmaking now requires both `MatchPlaceId` and `LobbyPlaceId` to be finite positive integers before reserving a match server. Previously it checked only MatchPlaceId, which could deploy a party into a match with no configured return destination.
+- Match-result payloads and the return handler now use the same positive-integer LobbyPlaceId validation, so malformed numeric values cannot enable a broken return button or reach TeleportAsync. Current configured values remain zero; matchmaking therefore correctly stays disabled. Static source inspection only; no PlaceId setup, teleport, Studio, Play, or multiplayer test was run.
