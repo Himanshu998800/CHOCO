@@ -1319,3 +1319,11 @@ The requirements above are now recorded as the project's completion and security
 - Corrected `studio/ValidateChocoChaosReadiness.luau` to match the current owner-approved GUI-only queue design. It no longer treats a physical Queue Status Sign or Leave Queue ProximityPrompt as required; Start, Cancel, Leave, party status, and countdown are handled by the screen GUI.
 - Tightened the join-plate check so `JoinQueuePrompt` must be an actual ProximityPrompt rather than merely an object with the expected name.
 - This removes a false readiness blocker caused by a stale Phase 1 physical-sign expectation while preserving the four-pad, touch, queue-wall, and join-prompt checks. Static source inspection only; the Studio validator has not been executed and no Play test was run.
+
+
+## NPC shopper sale-config contract fix — 2026-11-27
+
+- Fixed `src/server/Services/NPCShopperService.luau`: `firstStockedItem()` referenced the removed `SaleCoins` field while the authoritative `ChocolateRecipeConfig` and purchase payout service use `SaleMatchCash`.
+- Updated the shopper lookup to `ProductionConfig.SaleMatchCash[itemId]`. This prevents the customer spawner from silently ignoring all stocked products after sale values are eventually configured.
+- Verified by source inspection that `ChocolateRecipeConfig.SaleMatchCash` exists and `ChocolateProductionService.TryCustomerPurchase()` uses the same key. No sale values were added; `BalanceApproved=false` and empty sale tables remain fail-closed.
+- No Studio session, Play test, RBXL modification, or publish was performed. Runtime customer movement/purchase verification remains pending.
