@@ -5,7 +5,7 @@ local Stats = require(script.Parent.PlayerStatsService)
 
 local Service = {}
 local store = DataStoreService:GetDataStore(Config.Data.ProfileStoreName)
-local profiles, saving = {}, {}
+local profiles, saving, loading = {}, {}, {}
 local closing = false
 
 local function finiteNumber(value)
@@ -38,7 +38,7 @@ local function ownsSession(meta)
 	return type(meta) == "table" and meta.SessionJobId == game.JobId
 end
 
-local function load(player)
+local function loadProfile(player)
 	local key, now = "Player_" .. player.UserId, os.time()
 	for attempt = 1, Config.Data.ProfileLoadAttempts do
 		local acquired = false
@@ -82,6 +82,22 @@ local function load(player)
 	player:SetAttribute("ProfileLoadFailed", true)
 	warn("[ChocoChaos] Profile lock/load unavailable for", player.UserId)
 	return false
+end
+
+
+-- PlayerAdded and the startup GetPlayers() sweep can both observe the same
+-- joining Player. Serialize profile acquisition so a slower duplicate load
+-- cannot overwrite a profile that has already been used by gameplay.
+local function load(player)
+	if not player or player.Parent ~= Players or loading[player] or profiles[player] then return false end
+	loading[player] = true
+	local ok, result = pcall(loadProfile, player)
+	loading[player] = nil
+	if not ok then
+		warn("[ChocoChaos] Unexpected profile load error", player.UserId, result)
+		return false
+	end
+	return result
 end
 
 local function save(player, releaseLock)
