@@ -22,7 +22,12 @@ local function finiteVector(value)
 end
 
 local function validPoint(part)
-	return part ~= nil and part:IsA("BasePart") and finiteVector(part.Position)
+	return typeof(part) == "Instance" and part:IsA("BasePart") and finiteVector(part.Position)
+end
+
+local function matchIsActive()
+	local state = MatchState.GetState()
+	return type(state) == "table" and state.Active == true
 end
 
 local function getPoints()
@@ -81,7 +86,7 @@ local function walkTo(customer, humanoid, root, destination, token)
 end
 
 local function spawnCustomer(itemId, token)
-	if token ~= phaseToken or phase ~= "Day" or not MatchState.GetState().Active then return false end
+	if token ~= phaseToken or phase ~= "Day" or not matchIsActive() then return false end
 	local templates = ServerStorage:FindFirstChild("ChocoChaosCustomerTemplates")
 	local template = templates and Config.TemplateName and templates:FindFirstChild(Config.TemplateName)
 	local spawnPoint, checkoutPoint, town = getPoints()
@@ -107,7 +112,7 @@ local function spawnCustomer(itemId, token)
 	customer:PivotTo(spawnPoint.CFrame * CFrame.new(0, 2 * rigScale, 0))
 
 	local reached = walkTo(customer, humanoid, root, checkoutPoint.Position, token)
-	if reached and token == phaseToken and phase == "Day" and MatchState.GetState().Active then
+	if reached and token == phaseToken and phase == "Day" and matchIsActive() then
 		customer:SetAttribute("ChocoCustomerAction", "Browse")
 		task.wait(1.2)
 		if token == phaseToken and customer.Parent then
@@ -164,7 +169,7 @@ function Service.Init(dayNight)
 	task.spawn(function()
 		while true do
 			task.wait(interval)
-			if phase == "Day" and MatchState.GetState().Active and activeCount < maximum then
+			if phase == "Day" and matchIsActive() and activeCount < maximum then
 				local itemId = firstStockedItem()
 				if itemId then
 					activeCount += 1
