@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 local Service = {}
+local attachedPlayers = {}
 
 local function badgeFor(days)
 	if days >= 100 then return "👑" end
@@ -11,6 +12,8 @@ local function badgeFor(days)
 end
 
 local function attach(player)
+	if attachedPlayers[player] then return end
+	attachedPlayers[player] = true
 	local currentLabel
 	local function refresh()
 		if currentLabel and currentLabel.Parent then
@@ -50,6 +53,9 @@ end
 function Service.Init()
 	Players.PlayerAdded:Connect(attach)
 	for _, player in ipairs(Players:GetPlayers()) do attach(player) end
+	Players.PlayerRemoving:Connect(function(player)
+		attachedPlayers[player] = nil
+	end)
 end
 
 return Service
