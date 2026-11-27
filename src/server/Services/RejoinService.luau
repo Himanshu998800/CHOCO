@@ -86,9 +86,9 @@ local function findSession(userId)
 	local heartbeat = tonumber(session.LastHeartbeat)
 	local placeId = positiveWhole(session.PlaceId)
 	if type(session.ServerJobId) ~= "string" or session.ServerJobId == ""
-		or type(session.PrivateServerId) ~= "string" or session.PrivateServerId == ""
+		or type(session.PrivateServerId) ~= "string" or session.PrivateServerId == "" or #session.PrivateServerId > 128
 		or not finiteNumber(heartbeat) or os.time() - heartbeat > 60
-		or not placeId or type(session.AccessCode) ~= "string" or session.AccessCode == "" then
+		or not placeId then
 		return nil, "Match server is no longer available"
 	end
 
@@ -105,15 +105,14 @@ local function findSession(userId)
 	return session
 end
 
-function Service.CreateSession(matchId, accessCode, privateServerId, placeId, difficulty, mode, players)
+function Service.CreateSession(matchId, privateServerId, placeId, difficulty, mode, players)
 	if type(matchId) == "string" then
 		locallyClosedSessions[matchId] = nil
 		locallyEmptySince[matchId] = nil
 	end
 	placeId = positiveWhole(placeId)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128
-		or type(accessCode) ~= "string" or accessCode == ""
-		or type(privateServerId) ~= "string" or privateServerId == ""
+		or type(privateServerId) ~= "string" or privateServerId == "" or #privateServerId > 128
 		or not placeId or type(difficulty) ~= "string" or difficulty == "" or #difficulty > 32
 		or type(mode) ~= "string" or mode == "" or #mode > 32
 		or type(players) ~= "table" or #players < 1 or #players > 4
@@ -132,7 +131,7 @@ function Service.CreateSession(matchId, accessCode, privateServerId, placeId, di
 	end
 
 	local session = {
-		MatchId = matchId, AccessCode = accessCode, PrivateServerId = privateServerId,
+		MatchId = matchId, PrivateServerId = privateServerId,
 		PlaceId = placeId, Difficulty = difficulty, Mode = mode, UserIds = userIds,
 		ActiveUserIds = {}, EmptySince = nil, Closed = false, CreatedAt = os.time(),
 	}
@@ -412,7 +411,7 @@ function Service.Init()
 		local session, message = findSession(player.UserId)
 		if not session then requestTimes[player.UserId] = nil; return false, message end
 		local options = Instance.new("TeleportOptions")
-		options.ReservedServerAccessCode = session.AccessCode
+		options.ReservedServerId = session.PrivateServerId
 		options:SetTeleportData({Schema = "CHOCO_MATCH_V1", MatchId = session.MatchId, Difficulty = session.Difficulty, Mode = session.Mode, IsRejoin = true})
 		local pending = {PlaceId = session.PlaceId}
 		pendingRejoins[player] = pending
