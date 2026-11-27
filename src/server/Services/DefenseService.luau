@@ -18,8 +18,11 @@ local function finiteVector3(value)
 		and finiteNumber(value.Z)
 end
 local function active(player)
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then return false end
 	local state = MatchState.GetState()
-	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+	if type(state) ~= "table" or state.Active ~= true then return false end
+	local participants = MatchState.GetParticipants()
+	return type(participants) == "table" and table.find(participants, player) ~= nil
 end
 local function getWorld()
 	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
@@ -61,9 +64,12 @@ end
 local function nearCraftingTable(player)
 	local town = getWorld()
 	local tableModel = town and town:FindFirstChild("Crafting Table", true)
-	if not tableModel then return false end
-	local position = tableModel:IsA("Model") and tableModel:GetPivot().Position or (tableModel:IsA("BasePart") and tableModel.Position)
-	return position ~= nil and nearPosition(player, position, 20)
+	if not tableModel or not (tableModel:IsA("Model") or tableModel:IsA("BasePart")) then return false end
+	local position
+	local ok = pcall(function()
+		position = tableModel:IsA("Model") and tableModel:GetPivot().Position or tableModel.Position
+	end)
+	return ok and finiteVector3(position) and nearPosition(player, position, 20)
 end
 local function overlapsExistingDefense(sizeOrModel, position, ignoreModel)
 	local newSize = typeof(sizeOrModel) == "Vector3" and sizeOrModel or sizeOrModel:GetExtentsSize()
