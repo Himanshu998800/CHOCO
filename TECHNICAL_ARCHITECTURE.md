@@ -175,3 +175,18 @@ The current `chatgpt.md` contract supersedes older historical notes above where 
 - Only ChocoCoins, PurchasedCharacters, and BestDaysSurvived persist. All match state is temporary; same-server rejoin restoration is supported, but full snapshot recovery after server restart is not.
 - Match PlaceId and Lobby PlaceId are zero/unconfigured, so cross-place matchmaking and return-to-lobby remain disabled. Unapproved gameplay values/configuration stay fail-closed.
 - Preserve the existing map and tracked RBXL. Do not run blank-place generators, Play tests, publish, or replace the binary place without explicit owner authorization. Static source review is not runtime verification.
+
+## Reserved-session and persistence hardening — 2026-11-27
+
+The active `RejoinService` contract now includes:
+
+- Session joins validate registered membership, actual `game.PlaceId`, original difficulty/mode, and exact party capacity derived from Solo/Duo/Trio/Squad. Session creation enforces the same capacity mapping.
+- MemoryStore join-registration and empty-server presence updates retry transient request failures with bounded retries. Reserved-server heartbeat updates retry transient errors rather than permanently stopping after one failure.
+- `PlayerRemoving` stamps the local empty-server deadline synchronously before background persistence begins. The five-minute expiry is enforced locally and from the stored `EmptySince` value, including the exact expiry boundary. Older disconnect tasks cannot overwrite a later same-user rejoin/disconnect cycle.
+- Match shutdown marks the session locally closed before the yielding MemoryStore close update. In-flight join registration rechecks that local close state before creating match state. Heartbeat loops also stop on local closure.
+- Lobby rejoin teleports track pending requests and restore the Retry Rejoin UI on asynchronous `TeleportInitFailed` or timeout. Match return-to-lobby uses the same retry feedback pattern.
+- Matchmaking launch requires finite positive integer Match and Lobby PlaceIds; the return UI/handler validates Lobby PlaceId using the same rules. Both values currently remain zero, so cross-place launch/return are intentionally blocked.
+
+`PlayerDataService` computes profile session-lock expiry timestamps inside the `UpdateAsync` transform callbacks for both acquisition and renewal/save. Its lease duration remains 120 seconds and the configured autosave interval remains 60 seconds.
+
+The read-only readiness validator now verifies the current MatchState and RejoinService lifecycle APIs, but has not been run in Studio in this session. These changes are static-source reviewed only; MemoryStore, DataStore, teleport, rejoin, and multiplayer runtime behavior remains unverified.
