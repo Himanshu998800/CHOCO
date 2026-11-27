@@ -1734,3 +1734,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Added up to three bounded attempts for the initial MemoryStore session record and each player-to-match mapping during `RejoinService.CreateSession`. A temporary throttling/service error no longer immediately aborts registration for a full party.
 - If any player mapping still cannot be written after retries, the service closes the partially created session using the retry-hardened close path and returns failure to matchmaking; it never proceeds with an incomplete mapping set.
 - Static source inspection only; no MemoryStore throttling or reserved-server deployment test was run.
+
+## Concurrent disconnect timestamp ordering correction — 2026-11-27
+
+- Updated `RejoinService.MarkPlayerLeft` so the MemoryStore transform reads the latest locally stamped empty-server timestamp at callback execution time rather than capturing it before retries begin. Several teammates can leave in rapid succession and their yielding storage writes may commit in a different order; the final persistent `EmptySince` now retains the timestamp for the actual last-player departure.
+- Player-instance identity and local deadline checks still prevent stale disconnect tasks from clearing a rejoined player or extending the five-minute window. Static source inspection only; no concurrent departure, MemoryStore, teleport, Studio, Play, or multiplayer test was run.
