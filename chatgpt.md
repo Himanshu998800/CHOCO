@@ -1592,3 +1592,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Changed `ConsumableService` so the 20-second respawn delay used to allow teammate revives is enabled when a match starts and restored to the server's original `Players.RespawnTime` when the match ends. A lobby-only server no longer inherits the match revival delay.
 - Existing revive eligibility, item use, and match cleanup behavior are unchanged. Static source inspection only; no respawn, revive, Studio, Play, or multiplayer test was run.
+
+## Local rejoin shutdown signal — 2026-11-27
+
+- Added a local closed-session flag to `RejoinService`. `CloseSession` now stops the reserved-server heartbeat loop immediately and blocks further local joins for that match ID, even if the MemoryStore close operation is temporarily failing.
+- New reserved sessions clear the local marker before registration. The existing remote `Closed` state, heartbeat freshness rule, membership checks, and five-minute empty-server policy remain unchanged. Static source inspection only; no MemoryStore outage, teleport, Studio, Play, or multiplayer test was run.
