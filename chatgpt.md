@@ -1561,3 +1561,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Found a validation mismatch: `LootService.Search` accepts location IDs up to 128 characters, but `MatchStateService.MarkLootedLocation` reused the generic 64-character ID validator. Lootable models with IDs 65–128 characters could pass the service check but fail to be marked searched.
 - Updated the match-state loot marker to enforce the same 1–128 character contract. Other IDs retain their existing 64-character limit. Loot rewards remain disabled pending approval. Static source inspection only; no loot, Studio, Play, or multiplayer test was run.
+
+## Town Heart upgrade living-player validation — 2026-11-27
+
+- Hardened `TownHeartService.Upgrade` to require a living Humanoid before checking proximity or spending Match Cash. The previous handler checked active match participation and distance but did not reject an eliminated player's character, unlike the existing crafting, shop, loot, and defense interactions.
+- Upgrade amounts and costs remain closed behind the owner approval flag. Static source inspection only; no ProximityPrompt exploit, Studio, Play, or multiplayer test was run.
