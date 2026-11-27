@@ -1514,3 +1514,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - `CharacterShopService.Purchase` serializes purchase requests per player, preventing overlapping remote calls from charging twice for one character. It releases the lock after success, expected rejection, or unexpected error, and clears it on PlayerRemoving.
 - `PlayerDataService.RecordPurchasedCharacter` remains idempotent. Keep character prices gated by owner approval and do not infer purchase readiness from source code alone.
+
+
+## Citizen night shelter correction — 2026-11-27
+
+- In `CitizenService`, residents dynamically inserted into the home folder during Night must call `hideAtNight(state, phaseToken)`. The function intentionally rejects missing/stale tokens; omitting the token left newly inserted residents visible. The insertion path now passes the current token. Runtime movement/visibility is still unverified.
