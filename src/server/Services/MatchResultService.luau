@@ -14,8 +14,12 @@ local returnFailedRemote
 local function configuredLobbyPlaceId()
 	local matchmaking = type(Config.Matchmaking) == "table" and Config.Matchmaking or nil
 	local placeId = matchmaking and tonumber(matchmaking.LobbyPlaceId) or nil
+	local matchPlaceId = matchmaking and tonumber(matchmaking.MatchPlaceId) or nil
 	if type(placeId) ~= "number" or placeId ~= placeId or placeId <= 0
-		or placeId == math.huge or placeId ~= math.floor(placeId) then
+		or placeId == math.huge or placeId ~= math.floor(placeId)
+		or type(matchPlaceId) ~= "number" or matchPlaceId ~= matchPlaceId
+		or matchPlaceId <= 0 or matchPlaceId == math.huge
+		or matchPlaceId ~= math.floor(matchPlaceId) or placeId == matchPlaceId then
 		return nil
 	end
 	return placeId
