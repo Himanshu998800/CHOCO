@@ -1434,3 +1434,8 @@ The requirements above are now recorded as the project's completion and security
 
 - Hardened the reserved-server presence cleanup against a rapid disconnect/rejoin race. `MatchStateService` now passes the departing Player instance into `RejoinService.MarkPlayerLeft`; the MemoryStore update skips the stale departure if a different Player instance with the same UserId is already connected, and confirms the update still belongs to this reserved server.
 - This prevents an older asynchronous PlayerRemoving update from marking a newly rejoined player absent or restarting the five-minute empty-server window. Membership and match identity checks remain enforced. Static source inspection only; no rapid reconnect, MemoryStore, teleport, Studio, Play, or multiplayer test was run.
+
+## Character shop lobby-only enforcement — 2026-11-27
+
+- Enforced the character shop contract in `CharacterShopService`: purchases and character selection now reject active match participants and resolve the shop exclusively from the Lobby folder. The former lookup could fall back to a similarly named Town object and did not independently reject match membership.
+- Character prices, ownership rules, selected-character data, and rig application behavior are unchanged. Static source inspection only; no character purchase, selection, respawn, Studio, Play, or multiplayer test was run.
