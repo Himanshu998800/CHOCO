@@ -1572,3 +1572,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Added an explicit pending-return record and `TeleportInitFailed` handler to `MatchResultService`. A synchronous TeleportAsync error now clears its retry throttle; an asynchronous failure clears the pending state and notifies the affected player through `ReturnToLobbyFailed`.
 - Updated the match-result UI to listen for that failure event and restore its Retry Return button. A sequence guard prevents an earlier asynchronous failure notification from being overwritten by the in-flight RemoteFunction response.
 - Successful teleports, lobby PlaceId gates, and match reward settlement are unchanged. Static source inspection only; no teleport, Studio, Play, or multiplayer test was run.
+
+## Same-server rejoin versus stale disconnect ordering — 2026-11-27
+
+- Hardened the reserved-server presence cleanup against a rapid disconnect/rejoin race. `MatchStateService` now passes the departing Player instance into `RejoinService.MarkPlayerLeft`; the MemoryStore update skips the stale departure if a different Player instance with the same UserId is already connected, and confirms the update still belongs to this reserved server.
+- This prevents an older asynchronous PlayerRemoving update from marking a newly rejoined player absent or restarting the five-minute empty-server window. Membership and match identity checks remain enforced. Static source inspection only; no rapid reconnect, MemoryStore, teleport, Studio, Play, or multiplayer test was run.
