@@ -1130,3 +1130,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Hardened `LootService.Search` to validate the supplied target is an Instance Model before calling model methods.
 - Existing 14-stud search distance, location-once-per-match behavior, loot selection, reward validation, grant rollback, and reward balance remain unchanged.
 - Source commit: `c618bb9f8f158c31ba0f8323aefe3cb3b9bb9665`. Static source inspection only; no Roblox Studio, loot interactions, Play, exploit simulation, multiplayer, or saved-place tests were performed.
+
+
+## NPC shopper match-state and point validation — 2026-11-27
+
+- Added a fail-closed match-state helper to `NPCShopperService` and used it before customer spawning, customer purchases, and the day-phase spawn loop.
+- Hardened customer spawn/checkout point validation to require an actual BasePart before reading its position.
+- Customer cadence, stock selection, pathfinding, purchase behavior, and balance remain unchanged.
+- Source commit: `86678da4cd725ea881c6a6e7d10384776156e361`. Static source inspection only; no Roblox Studio, NPC pathfinding, shop purchase, Play, multiplayer, or saved-place tests were performed.
