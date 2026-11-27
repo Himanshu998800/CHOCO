@@ -1394,3 +1394,9 @@ The requirements above are now recorded as the project's completion and security
 - Found that a weapon granted from a loot reward was placed in the Backpack but was not registered in `MatchStateService`. The same-server rejoin/respawn restoration path therefore restored shop-purchased weapons but silently omitted loot-granted weapons.
 - Loot weapon grants now reject duplicate match ownership, register the weapon ID before delivery, and roll back that registration if Backpack delivery fails. This aligns loot rewards with the existing match-only weapon restoration contract.
 - Loot balance approval and empty reward tables remain unchanged. Static source inspection only; no loot, inventory, respawn, rejoin, Studio, or multiplayer test was run.
+
+## Match weapon restoration decoupled from shop pricing approval — 2026-11-27
+
+- Follow-up review found the restoration service still required `ShopCatalog.BalanceApproved` and a shop catalog entry to recreate a match-owned weapon. That incorrectly coupled rejoin/respawn recovery to shop prices, even for a weapon granted by an independently approved loot table.
+- `ShopService` now recreates owned weapons from the approved weapon roster and uses the optional shop template mapping when present, otherwise the stable roster ID. The shop catalog price approval no longer blocks restoration of an already-owned match weapon.
+- Weapon combat approval remains required; shop purchases still require shop price approval, and loot rewards still require loot approval. No balance values or reward gates were opened. Static source inspection only; no weapon, loot, respawn, rejoin, Studio, or multiplayer test was run.
