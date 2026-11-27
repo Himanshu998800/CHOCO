@@ -159,7 +159,7 @@ function Service.MarkPlayerJoined(matchId, userId)
 			while true do
 				task.wait(20)
 				local alive = false
-				local heartbeatOk = pcall(function()
+				local heartbeatOk, heartbeatError = pcall(function()
 					sessions:UpdateAsync(matchId, function(old)
 						if type(old) ~= "table" or old.Closed or old.ServerJobId ~= game.JobId then return nil end
 						old.LastHeartbeat = os.time()
@@ -167,7 +167,16 @@ function Service.MarkPlayerJoined(matchId, userId)
 						return old
 					end, SESSION_TTL)
 				end)
-				if not heartbeatOk or not alive then break end
+				if not heartbeatOk then
+					-- MemoryStore can throttle or fail transiently. Keep retrying so
+					-- one temporary service fault does not permanently disable rejoin
+					-- for an otherwise healthy reserved match server.
+					warn("[ChocoChaos] Match rejoin heartbeat failed; retrying:", matchId, heartbeatError)
+				elseif not alive then
+					-- A successful update with no matching live session means this
+					-- server no longer owns an open rejoin session.
+					break
+				end
 			end
 			heartbeatStarted[matchId] = nil
 		end)
