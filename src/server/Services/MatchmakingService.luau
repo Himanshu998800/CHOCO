@@ -487,6 +487,7 @@ function Service.Init()
 			return false, "Invalid difficulty"
 		end
 		if queue.launching then return false, "Match is deploying" end
+		if queue.started then return false, "Cancel the countdown before changing difficulty" end
 
 		queue.difficulty = difficulty
 		queue.error = nil
@@ -503,6 +504,8 @@ function Service.Init()
 		local queue = queueByPlayer[player]
 		if not queue or queue.host ~= player or queue.launching then return end
 		if action == "Start" then
+			-- A repeated client request must not reset the active countdown.
+			if queue.started then return end
 			if not queue.difficulty then
 				sendError(player, queue.index, queue.mode, "SELECT A DIFFICULTY FIRST", queue)
 				return
