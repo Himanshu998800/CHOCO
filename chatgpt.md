@@ -1706,3 +1706,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Replaced the legacy `ReserveServerAsync` / `ReservedServerAccessCode` flow in matchmaking and rejoin with a server-generated GUID stored as `PrivateServerId` and routed through `TeleportOptions.ReservedServerId`. Match sessions no longer store an access code.
 - Rejoin continues to validate the destination's `game.PrivateServerId`, PlaceId, original JobId, queue mode/difficulty, party capacity, member identity and live heartbeat. The five-minute same-server window and no-restart-snapshot rule remain unchanged.
 - This follows current Roblox Creator Hub guidance, which recommends `GenerateGUID(false)` plus `ReservedServerId`; the legacy access-code APIs remain backward compatible but are no longer recommended for new work. Static source inspection only; no published-experience teleport test was run.
+
+## Starter Sack overflow-stack placement correction — 2026-11-27
+
+- Fixed `CarryInventoryService.StoreSelectedToSack`: when a matching sack stack was full but an empty sack slot remained, the item is now placed into that empty slot as a second stack rather than incorrectly rejecting the store operation.
+- Existing six-slot capacity, 12-item stack limit, item category rules, and server-owned inventory accounting are unchanged. Static source inspection only; no inventory, respawn, Studio, Play, or multiplayer test was run.
