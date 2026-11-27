@@ -13,6 +13,8 @@ local findRequestTimes = {}
 local heartbeatStarted = {}
 local locallyClosedSessions = {}
 local locallyEmptySince = {}
+local pendingRejoins = {}
+local rejoinFailedRemote
 
 local function copyArray(values)
 	local result = {}
@@ -333,6 +335,22 @@ end
 
 function Service.Init()
 	local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
+	rejoinFailedRemote = remotes:FindFirstChild("RejoinFailed")
+	if rejoinFailedRemote and not rejoinFailedRemote:IsA("RemoteEvent") then rejoinFailedRemote:Destroy(); rejoinFailedRemote = nil end
+	if not rejoinFailedRemote then rejoinFailedRemote = Instance.new("RemoteEvent") end
+	rejoinFailedRemote.Name, rejoinFailedRemote.Parent = "RejoinFailed", remotes
+
+	TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId)
+		local pending = pendingRejoins[player]
+		if not pending or pending.PlaceId ~= placeId then return end
+		pendingRejoins[player] = nil
+		requestTimes[player.UserId] = nil
+		warn("[ChocoChaos] Rejoin teleport initialization failed:", player.UserId, result, message)
+		if player.Parent == Players and rejoinFailedRemote then
+			rejoinFailedRemote:FireClient(player, "Could not rejoin the match. Please retry.")
+		end
+	end)
+
 	local findRemote = remotes:FindFirstChild("FindRejoinMatch")
 	if findRemote and not findRemote:IsA("RemoteFunction") then findRemote:Destroy(); findRemote = nil end
 	if not findRemote then findRemote = Instance.new("RemoteFunction") end
@@ -358,21 +376,40 @@ function Service.Init()
 	rejoinRemote.Name, rejoinRemote.Parent = "RejoinMatch", remotes
 	rejoinRemote.OnServerInvoke = function(player)
 		if not validPlayer(player) then return false, "Player is not connected" end
+		if pendingRejoins[player] then return false, "Rejoin teleport is already in progress" end
 		local now = os.clock()
 		if requestTimes[player.UserId] and now - requestTimes[player.UserId] < 5 then return false, "Please wait before retrying" end
 		requestTimes[player.UserId] = now
 		local session, message = findSession(player.UserId)
-		if not session then return false, message end
+		if not session then requestTimes[player.UserId] = nil; return false, message end
 		local options = Instance.new("TeleportOptions")
 		options.ReservedServerAccessCode = session.AccessCode
 		options:SetTeleportData({Schema = "CHOCO_MATCH_V1", MatchId = session.MatchId, Difficulty = session.Difficulty, Mode = session.Mode, IsRejoin = true})
+		local pending = {PlaceId = session.PlaceId}
+		pendingRejoins[player] = pending
 		local ok, err = pcall(function() TeleportService:TeleportAsync(session.PlaceId, {player}, options) end)
-		if not ok then warn("[ChocoChaos] Rejoin teleport failed:", err); return false, "Could not rejoin. Try again." end
+		if not ok then
+			pendingRejoins[player] = nil
+			requestTimes[player.UserId] = nil
+			warn("[ChocoChaos] Rejoin teleport failed:", err)
+			return false, "Could not rejoin. Try again."
+		end
+		-- Fail open to a retry button if a teleport hangs without reporting a
+		-- TeleportInitFailed event. PlayerRemoving clears successful teleports.
+		task.delay(20, function()
+			if pendingRejoins[player] ~= pending then return end
+			pendingRejoins[player] = nil
+			requestTimes[player.UserId] = nil
+			if player.Parent == Players and rejoinFailedRemote then
+				rejoinFailedRemote:FireClient(player, "Rejoin timed out. Please retry.")
+			end
+		end)
 		return true
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		requestTimes[player.UserId] = nil
 		findRequestTimes[player.UserId] = nil
+		pendingRejoins[player] = nil
 	end)
 end
 
