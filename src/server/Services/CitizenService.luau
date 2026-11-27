@@ -151,7 +151,10 @@ function Service.Init(dayNight)
 					if item.Parent and not residents[item] then
 						residents[item] = capture(item)
 						if Lighting:GetAttribute("ChocoPhase") == "Night" then
-							hideAtNight(residents[item])
+							-- New residents must use the current phase token just like
+							-- residents discovered during the phase refresh. Without it,
+							-- hideAtNight rejects the call and leaves the model visible.
+							hideAtNight(residents[item], phaseToken)
 						else
 							task.spawn(roamDuringDay, residents[item], phaseToken)
 						end
