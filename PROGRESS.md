@@ -1401,3 +1401,9 @@ The requirements above are now recorded as the project's completion and security
 - `ShopService` now recreates owned weapons from the approved weapon roster and uses the optional shop template mapping when present, otherwise the stable roster ID. The shop catalog price approval no longer blocks restoration of an already-owned match weapon.
 - Weapon combat approval remains required; shop purchases still require shop price approval, and loot rewards still require loot approval. No balance values or reward gates were opened. Static source inspection only; no weapon, loot, respawn, rejoin, Studio, or multiplayer test was run.
 - Match-end cleanup uses the same template fallback, so a loot weapon restored without a shop-catalog mapping is still removed when the temporary match ends.
+
+## Reserved-match heartbeat transient failure recovery — 2026-11-27
+
+- Fixed `RejoinService` heartbeat handling so a temporary MemoryStore failure no longer permanently stops the reserved-server heartbeat task. The old path exited on the first failed update; after the 60-second freshness window, a healthy live match could then be reported unavailable for rejoin.
+- Heartbeats now log and retry transient update errors on the existing interval. The task still exits when an update succeeds but the session is closed, missing, or owned by a different server. The five-minute empty-server rule and session TTL are unchanged.
+- Static source inspection only; no MemoryStore throttling simulation, teleport, Studio, Play, or multiplayer test was run.
