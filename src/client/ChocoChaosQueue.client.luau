@@ -145,7 +145,7 @@ local function makeDifficultyButton(difficulty, index)
 	caption.TextSize = 10
 	caption.Parent = button
 	button.Activated:Connect(function()
-		if not currentQueued or not currentHost then return end
+		if not currentQueued or not currentHost or currentStarted then return end
 		status.Text = "SETTING " .. string.upper(difficulty) .. "..."
 		local ok, accepted, message = pcall(function()
 			return chooseDifficulty:InvokeServer(difficulty)
@@ -288,11 +288,11 @@ cameraConnection = Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(b
 
 local function updateDifficultyButtons()
 	for _, button in pairs(difficultyButtons) do
-		button.Active = currentQueued and currentHost
-		button.AutoButtonColor = currentQueued and currentHost
+		button.Active = currentQueued and currentHost and not currentStarted
+		button.AutoButtonColor = currentQueued and currentHost and not currentStarted
 		button.TextTransparency = 0
 		local caption = button:FindFirstChild("DifficultyCaption")
-		if caption then caption.TextTransparency = currentQueued and currentHost and 0 or 0.48 end
+		if caption then caption.TextTransparency = currentQueued and currentHost and not currentStarted and 0 or 0.48 end
 	end
 	leaveButton.NextSelectionUp = currentHost and difficultyButtons.Insane or leaveButton
 	startButton.Visible = currentQueued and currentHost and not currentStarted
