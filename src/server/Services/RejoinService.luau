@@ -11,6 +11,7 @@ local playerMatches = MemoryStoreService:GetHashMap("ChocoChaos_PlayerMatches_v1
 local requestTimes = {}
 local findRequestTimes = {}
 local heartbeatStarted = {}
+local locallyClosedSessions = {}
 
 local function copyArray(values)
 	local result = {}
@@ -88,6 +89,7 @@ local function findSession(userId)
 end
 
 function Service.CreateSession(matchId, accessCode, privateServerId, placeId, difficulty, mode, players)
+	locallyClosedSessions[matchId] = nil
 	placeId = positiveWhole(placeId)
 	if type(matchId) ~= "string" or matchId == "" or #matchId > 128
 		or type(accessCode) ~= "string" or accessCode == ""
@@ -128,7 +130,8 @@ end
 
 function Service.MarkPlayerJoined(matchId, userId)
 	userId = positiveWhole(userId)
-	if type(matchId) ~= "string" or matchId == "" or #matchId > 128 or not userId then
+	if type(matchId) ~= "string" or matchId == "" or #matchId > 128 or not userId
+		or locallyClosedSessions[matchId] == true then
 		return false
 	end
 	local accepted, result = false, nil
@@ -170,8 +173,9 @@ function Service.MarkPlayerJoined(matchId, userId)
 	if not heartbeatStarted[matchId] then
 		heartbeatStarted[matchId] = true
 		task.spawn(function()
-			while true do
+			while not locallyClosedSessions[matchId] do
 				task.wait(20)
+				if locallyClosedSessions[matchId] then break end
 				local alive = false
 				local heartbeatOk, heartbeatError = pcall(function()
 					sessions:UpdateAsync(matchId, function(old)
@@ -235,6 +239,11 @@ function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlaye
 end
 
 function Service.CloseSession(matchId)
+	if type(matchId) == "string" and matchId ~= "" and #matchId <= 128 then
+		-- Stop local heartbeat/rejoin handling immediately, even when the
+		-- MemoryStore close request is temporarily unavailable.
+		locallyClosedSessions[matchId] = true
+	end
 	local ok, session = pcall(function()
 		return sessions:UpdateAsync(matchId, function(old)
 			if type(old) ~= "table" then return nil end
