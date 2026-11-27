@@ -906,3 +906,11 @@ Continue Phase 1 with the remaining visual review and the requested zombie/boss 
 - Hardened crafting-table proximity so the discovered object must be a Model or BasePart, Model pivot retrieval is protected, and only a finite Vector3 position is accepted. A missing, malformed or transiently unavailable crafting table now fails closed instead of throwing through defense crafting.
 - Existing defense recipes, placement rules, ownership, repair costs, team resources, turret ammunition and gameplay balance are unchanged.
 - Source commit: `9235375addb3af131d06fd6a18eab872d189ed31`. Static source inspection only; no Roblox Studio, Play, defense interaction, multiplayer or saved-place tests were performed.
+
+
+## Consumable service access validation — 2026-11-27
+
+- Hardened `ConsumableService.isActive` to require a real connected Player, a valid active match-state table, and a valid participant collection before granting or using match consumables.
+- Hardened `GetInventory` to return an empty inventory for invalid or disconnected callers rather than reading player attributes from an invalid reference.
+- Healing, revive, speed/jump/damage boost effects, item counts, cooldowns, stack limits, and all configured balance values remain unchanged.
+- Source commit: `2e0d99fd9647a0ba1af76fbce34ea1c8a66d59bc`. Static source inspection only; no Roblox Studio, Play, consumable interaction, multiplayer or saved-place tests were performed.
