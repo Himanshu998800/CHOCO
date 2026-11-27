@@ -1646,3 +1646,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Empty-server presence writes retry up to three times with bounded backoff. The persistent `EmptySince` timestamp uses the same locally captured start time, and a rejoin from a new Player instance clears the local empty timer so stale disconnect updates cannot restart it. The expiry boundary is consistent at `>= RejoinEmptyServerSeconds`.
 - The local empty-server timestamp is now stamped synchronously by `MatchStateService.PlayerRemoving` before the yielding MemoryStore task is spawned, so task-scheduler delay cannot extend the five-minute rejoin window.
 - This is static source review only; no MemoryStore outage, time-boundary, reconnect, teleport, Studio, Play, or multiplayer test was run.
+
+## Asset tracker queue-control alignment — 2026-11-27
+
+- Updated the Four matchmaking pads row in `ASSET_TRACKER.md` to specify the 20-second countdown and screen-GUI Start/Cancel/Leave controls, explicitly excluding a physical Leave Queue prompt and requiring distinct Match/Lobby PlaceIds.
+- This removes the remaining tracker wording that could be misread as permission to reintroduce a physical leave prompt. It does not change the map or queue source.
