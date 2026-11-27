@@ -1458,3 +1458,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - The Studio readiness validator now checks all three loot categories (home, chest, ammo crate) and each default fallback entry table, not just home loot. A partially populated loot config can no longer look ready while chest/ammo-crate rewards are still missing.
 - Current loot tables/defaults remain intentionally empty and blocked pending owner-approved reward types, amounts, and weights. Static source inspection only; the validator has not been executed in Studio.
+
+
+## Readiness audit maintenance — 2026-11-27
+
+- The current matchmaking controls are GUI-only: Start, Cancel, Leave, party status, and countdown are rendered in the player's screen GUI. Do not make physical queue status signs or Leave Queue ProximityPrompts a readiness requirement.
+- When updating `studio/ValidateChocoChaosReadiness.luau`, validate the four pad modes/capacities, touch-enabled floor/join plate, a correctly typed `JoinQueuePrompt`, queue boundary walls, pad visuals, and the mapped queue client script. The physical sign is intentionally not part of the current contract.
+- Keep this validator read-only. It is an Edit-mode structural/configuration audit, not proof of live queue, teleport, or multiplayer behavior.
