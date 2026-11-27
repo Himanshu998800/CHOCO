@@ -1334,3 +1334,10 @@ The requirements above are now recorded as the project's completion and security
 - Updated `DailySpinService.chooseReward()` so reward eligibility requires a non-empty, owner-defined reward type other than `Coins`, plus a valid ID and positive finite weight. This aligns the selector with the approved rule that Daily Spin must never grant permanent Choco Coins.
 - `grantReward()` remains deliberately fail-closed, and `DailySpinConfig.BalanceApproved` / `GrantImplementationReady` must remain false until a concrete non-currency reward type and server-side grant implementation are owner-approved. No reward types, quantities, or values were invented.
 - This is a safety/contract correction, not completion of Daily Spin. Static source review only; no runtime tests were run.
+
+
+## Dropped-item pickup distance validation — 2026-11-27
+
+- Hardened `CarryInventoryService.DropItem()`: a dropped-item ProximityPrompt now independently verifies that the collector is an active, living match participant with a valid HumanoidRootPart within 12 studs of the server-created pickup.
+- This does not trust `ProximityPrompt.Triggered` as proof of proximity, preventing remote prompt invocation from collecting dropped inventory across the map. The existing pickup ownership/claim guard, item contents, and pickup lifetime are unchanged.
+- Static source inspection only; no Studio, exploit simulation, or Play/multiplayer test was run.
