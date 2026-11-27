@@ -140,7 +140,7 @@ function Service.MarkPlayerJoined(matchId, userId)
 		accepted = false
 		local ok, updateResult = pcall(function()
 			return sessions:UpdateAsync(matchId, function(old)
-				if type(old) ~= "table" or old.Closed then return nil end
+				if locallyClosedSessions[matchId] or type(old) ~= "table" or old.Closed then return nil end
 				local validUsers = validIdArray(old.UserIds, nil, 1, 4)
 				if old.ActiveUserIds ~= nil and type(old.ActiveUserIds) ~= "table" then return nil end
 				local activeIds = old.ActiveUserIds or {}
@@ -169,7 +169,7 @@ function Service.MarkPlayerJoined(matchId, userId)
 	if lastError then return false end
 	-- A successful request with a nil result is a real session/membership
 	-- rejection, not a transient MemoryStore error to retry.
-	if not accepted or result == nil then return false end
+	if locallyClosedSessions[matchId] or not accepted or result == nil then return false end
 	if not heartbeatStarted[matchId] then
 		heartbeatStarted[matchId] = true
 		task.spawn(function()
