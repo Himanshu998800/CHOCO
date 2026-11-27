@@ -1508,3 +1508,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - The server ignores repeated `Start` actions once a queue countdown is active, so remote spam cannot keep resetting the timer.
 - The server rejects difficulty changes during an active countdown; the queue GUI also disables difficulty buttons until the host cancels.
 - Treat server checks as authoritative. This is source-reviewed only and still requires owner-authorized Studio/multiplayer testing.
+
+
+## Character purchase transaction guard — 2026-11-27
+
+- `CharacterShopService.Purchase` serializes purchase requests per player, preventing overlapping remote calls from charging twice for one character. It releases the lock after success, expected rejection, or unexpected error, and clears it on PlayerRemoving.
+- `PlayerDataService.RecordPurchasedCharacter` remains idempotent. Keep character prices gated by owner approval and do not infer purchase readiness from source code alone.
