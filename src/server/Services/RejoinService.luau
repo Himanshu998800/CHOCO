@@ -266,8 +266,16 @@ function Service.MarkPlayerLeftLocally(matchId, userId, remainingUserIds, depart
 end
 
 function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlayer)
-	if not Service.MarkPlayerLeftLocally(matchId, userId, remainingUserIds, departedPlayer) then return false end
 	userId = positiveWhole(userId)
+	if type(matchId) ~= "string" or matchId == "" or #matchId > 128
+		or not userId or not validIdArray(remainingUserIds, nil, 0, 4)
+		or typeof(departedPlayer) ~= "Instance" or not departedPlayer:IsA("Player")
+		or departedPlayer.UserId ~= userId then
+		return false
+	end
+	-- The local deadline was already stamped synchronously by PlayerRemoving.
+	-- Do not recompute it here: this persistence task may run after a newer
+	-- same-user reconnect/disconnect cycle has already updated local state.
 	local emptyAt = locallyEmptySince[matchId]
 	local lastError
 	for attempt = 1, 3 do
