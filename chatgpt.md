@@ -1473,3 +1473,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Fixed `NPCShopperService.firstStockedItem()` to read `ChocolateRecipeConfig.SaleMatchCash`, matching the current config and `ChocolateProductionService.TryCustomerPurchase()`. The stale `SaleCoins` lookup prevented stocked chocolates from being selected for customer purchases even after production balance was approved and configured.
 - The sale table remains empty and `BalanceApproved` remains false pending owner-approved recipe/yield/price values. This fixes the field-contract mismatch only; it does not enable sales or invent economy values.
+
+
+## Daily Spin currency-rule hardening — 2026-11-27
+
+- Updated `DailySpinService.chooseReward()` so reward eligibility requires a non-empty, owner-defined reward type other than `Coins`, plus a valid ID and positive finite weight. This aligns the selector with the approved rule that Daily Spin must never grant permanent Choco Coins.
+- `grantReward()` remains deliberately fail-closed, and `DailySpinConfig.BalanceApproved` / `GrantImplementationReady` must remain false until a concrete non-currency reward type and server-side grant implementation are owner-approved. No reward types, quantities, or values were invented.
+- This is a safety/contract correction, not completion of Daily Spin. Static source review only; no runtime tests were run.
