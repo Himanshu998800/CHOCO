@@ -1375,3 +1375,10 @@ The requirements above are now recorded as the project's completion and security
 
 - Fixed a phase-token omission in `CitizenService` for resident models added to the home folder while it is already Night. `hideAtNight` requires the current phase token; without it, the new resident was rejected by its own stale-call guard and remained visible instead of sheltering.
 - Newly added residents now pass the current token, matching the existing phase-refresh path. Static source review only; citizen movement and visibility still require Studio runtime verification.
+
+
+## Teammate revive concurrency guard — 2026-11-27
+
+- Added a per-target revive lock in `ConsumableService`. Two different living teammates could previously pass their own per-player item-use locks and concurrently call `LoadCharacterAsync()` for the same eliminated teammate.
+- The target lock now serializes that operation and is released after successful revival, validation rejection, or an unexpected error. The existing per-user item-use lock and item refund-on-failure behavior remain in place.
+- Static source review only; no Studio or multiplayer revive test was run.
