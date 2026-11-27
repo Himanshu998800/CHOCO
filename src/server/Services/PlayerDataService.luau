@@ -39,11 +39,12 @@ local function ownsSession(meta)
 end
 
 local function loadProfile(player)
-	local key, now = "Player_" .. player.UserId, os.time()
+	local key = "Player_" .. player.UserId
 	for attempt = 1, Config.Data.ProfileLoadAttempts do
 		local acquired = false
 		local ok, result = pcall(function()
 			return store:UpdateAsync(key, function(old)
+				local now = os.time()
 				old = type(old) == "table" and old or {}
 				local meta = type(old.Meta) == "table" and old.Meta or {}
 				local expiresAt = tonumber(meta.SessionExpiresAt)
@@ -110,9 +111,9 @@ local function save(player, releaseLock)
 	if not profile or saving[player] then return false end
 	saving[player] = true
 	local snapshot = {ChocoCoins = profile.ChocoCoins, BestDaysSurvived = profile.BestDaysSurvived, PurchasedCharacters = table.clone(profile.PurchasedCharacters)}
-	local now = os.time()
 	local ok, result = pcall(function()
 		return store:UpdateAsync("Player_" .. player.UserId, function(old)
+			local now = os.time()
 			old = type(old) == "table" and old or {}
 			if not ownsSession(old.Meta) then return nil end
 			return {SchemaVersion = Config.Data.ProfileSchemaVersion, Data = snapshot, Meta = releaseLock and {SessionJobId = nil, SessionExpiresAt = 0} or {SessionJobId = game.JobId, SessionExpiresAt = now + Config.Data.SessionLockSeconds}}
