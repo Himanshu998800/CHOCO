@@ -86,6 +86,7 @@ local function findSession(userId)
 	local heartbeat = tonumber(session.LastHeartbeat)
 	local placeId = positiveWhole(session.PlaceId)
 	if type(session.ServerJobId) ~= "string" or session.ServerJobId == ""
+		or type(session.PrivateServerId) ~= "string" or session.PrivateServerId == ""
 		or not finiteNumber(heartbeat) or os.time() - heartbeat > 60
 		or not placeId or type(session.AccessCode) ~= "string" or session.AccessCode == "" then
 		return nil, "Match server is no longer available"
@@ -177,6 +178,10 @@ function Service.MarkPlayerJoined(matchId, userId, difficulty, mode)
 				local validActive = validIdArray(activeIds, old.UserIds, 0, 4)
 				if not validUsers or #old.UserIds ~= expectedCapacity
 					or not validActive or not table.find(old.UserIds, userId) then return nil end
+				if type(old.PrivateServerId) ~= "string" or old.PrivateServerId == ""
+					or game.PrivateServerId == "" or old.PrivateServerId ~= game.PrivateServerId then
+					return nil
+				end
 				if old.ServerJobId and old.ServerJobId ~= game.JobId then return nil end
 				if tonumber(old.PlaceId) ~= game.PlaceId or old.Difficulty ~= difficulty or old.Mode ~= mode then
 					return nil
