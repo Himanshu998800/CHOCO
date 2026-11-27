@@ -81,7 +81,7 @@ local function findSession(userId)
 		if not finiteNumber(emptySince) or emptySince < 0 then
 			return nil, "Match session data is invalid"
 		end
-		if os.time() - emptySince > Config.Matchmaking.RejoinEmptyServerSeconds then
+		if os.time() - emptySince >= Config.Matchmaking.RejoinEmptyServerSeconds then
 			task.spawn(Service.CloseSession, matchId)
 			return nil, "Rejoin window has expired"
 		end
@@ -142,8 +142,9 @@ function Service.MarkPlayerJoined(matchId, userId, difficulty, mode)
 	end
 	local localEmptyAt = locallyEmptySince[matchId]
 	if finiteNumber(localEmptyAt)
-		and os.time() - localEmptyAt > Config.Matchmaking.RejoinEmptyServerSeconds then
+		and os.time() - localEmptyAt >= Config.Matchmaking.RejoinEmptyServerSeconds then
 		Service.MarkSessionClosedLocally(matchId)
+		task.spawn(Service.CloseSession, matchId)
 		return false
 	end
 	local accepted, result = false, nil
@@ -187,8 +188,9 @@ function Service.MarkPlayerJoined(matchId, userId, difficulty, mode)
 	if locallyClosedSessions[matchId] or not accepted or result == nil then return false end
 	localEmptyAt = locallyEmptySince[matchId]
 	if finiteNumber(localEmptyAt)
-		and os.time() - localEmptyAt > Config.Matchmaking.RejoinEmptyServerSeconds then
+		and os.time() - localEmptyAt >= Config.Matchmaking.RejoinEmptyServerSeconds then
 		Service.MarkSessionClosedLocally(matchId)
+		task.spawn(Service.CloseSession, matchId)
 		return false
 	end
 	locallyEmptySince[matchId] = nil
@@ -243,32 +245,43 @@ function Service.MarkPlayerLeft(matchId, userId, remainingUserIds, departedPlaye
 	else
 		locallyEmptySince[matchId] = nil
 	end
-	local ok, err = pcall(function()
-		sessions:UpdateAsync(matchId, function(old)
-			if type(old) ~= "table" or old.Closed then return nil end
-			local validUsers = validIdArray(old.UserIds, nil, 1, 4)
-			if old.ActiveUserIds ~= nil and type(old.ActiveUserIds) ~= "table" then return nil end
-			local oldActive = old.ActiveUserIds or {}
-			local validActive = validIdArray(oldActive, old.UserIds, 0, 4)
-			if not validUsers or not validActive or not table.find(old.UserIds, userId) then return nil end
-			-- PlayerRemoving updates are asynchronous. If this user has already
-			-- rejoined, never let the departed Player instance mark the new
-			-- connection absent or restart the empty-server timer.
-			local currentPlayer = Players:GetPlayerByUserId(userId)
-			if currentPlayer and currentPlayer ~= departedPlayer then return nil end
-			if old.ServerJobId ~= game.JobId then return nil end
+	local emptyAt = locallyEmptySince[matchId]
+	local lastError
+	for attempt = 1, 3 do
+		local ok, updateResult = pcall(function()
+			return sessions:UpdateAsync(matchId, function(old)
+				if type(old) ~= "table" or old.Closed then return nil end
+				local validUsers = validIdArray(old.UserIds, nil, 1, 4)
+				if old.ActiveUserIds ~= nil and type(old.ActiveUserIds) ~= "table" then return nil end
+				local oldActive = old.ActiveUserIds or {}
+				local validActive = validIdArray(oldActive, old.UserIds, 0, 4)
+				if not validUsers or not validActive or not table.find(old.UserIds, userId) then return nil end
+				-- PlayerRemoving updates are asynchronous. If this user has already
+				-- rejoined, never let the departed Player instance mark the new
+				-- connection absent or restart the empty-server timer.
+				local currentPlayer = Players:GetPlayerByUserId(userId)
+				if currentPlayer and currentPlayer ~= departedPlayer then return nil end
+				if old.ServerJobId ~= game.JobId then return nil end
 
-			local active = {}
-			for _, id in ipairs(oldActive) do
-				if id ~= userId then table.insert(active, id) end
-			end
-			old.ActiveUserIds = active
-			if #active == 0 then old.EmptySince = os.time() else old.EmptySince = nil end
-			old.LastSeen = os.time()
-			return old
-		end, SESSION_TTL)
-	end)
-	if not ok then warn("[ChocoChaos] Could not update empty match timer:", err) end
+				local active = {}
+				for _, id in ipairs(oldActive) do
+					if id ~= userId then table.insert(active, id) end
+				end
+				old.ActiveUserIds = active
+				if #active == 0 then old.EmptySince = emptyAt or os.time() else old.EmptySince = nil end
+				old.LastSeen = os.time()
+				return old
+			end, SESSION_TTL)
+		end)
+		if ok then
+			lastError = nil
+			break
+		end
+		lastError = updateResult
+		warn("[ChocoChaos] Could not update empty match timer (attempt " .. attempt .. "/3):", updateResult)
+		if attempt < 3 then task.wait(attempt) end
+	end
+	if lastError then warn("[ChocoChaos] Empty-server timer remains local after MemoryStore retries:", matchId, lastError) end
 end
 
 function Service.MarkSessionClosedLocally(matchId)
