@@ -31,8 +31,17 @@ local function validItemDefinition(definition)
 end
 
 local function isActive(player)
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
+		return false
+	end
+
 	local state = MatchState.GetState()
-	return state.Active and table.find(MatchState.GetParticipants(), player) ~= nil
+	if type(state) ~= "table" or state.Active ~= true then
+		return false
+	end
+
+	local participants = MatchState.GetParticipants()
+	return type(participants) == "table" and table.find(participants, player) ~= nil
 end
 
 local function attributeName(itemId)
@@ -62,6 +71,9 @@ end
 
 function Service.GetInventory(player)
 	local inventory = {}
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
+		return inventory
+	end
 	for itemId in pairs(Config.Items) do inventory[itemId] = countOf(player, itemId) end
 	return inventory
 end
