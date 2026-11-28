@@ -244,15 +244,26 @@ function Service.Init()
 	game:BindToClose(function()
 		closing = true
 		local pending = 0
+		local deadline = os.clock() + 25
 		for player in pairs(profiles) do
 			pending += 1
 			task.spawn(function()
-				while saving[player] do task.wait(0.1) end
-				save(player, true)
+				while saving[player] and os.clock() < deadline do task.wait(0.1) end
+				local saved = false
+				for attempt = 1, 3 do
+					if not profiles[player] or os.clock() >= deadline then break end
+					if save(player, true) then
+						saved = true
+						break
+					end
+					if os.clock() + attempt * 2 < deadline then task.wait(attempt * 2) end
+				end
+				if not saved and profiles[player] then
+					warn("[ChocoChaos] Shutdown could not flush profile before deadline", player.UserId)
+				end
 				pending -= 1
 			end)
 		end
-		local deadline = os.clock() + 25
 		while pending > 0 and os.clock() < deadline do task.wait(0.1) end
 	end)
 end
