@@ -150,6 +150,12 @@ refresh = function()
 		refreshing = false
 		return
 	end
+	if state.ProductionAvailable ~= true then
+		status.Text = "Chocolate production is paused until its balance settings are approved."
+		makeRow("PRODUCTION PAUSED  •  Waiting for owner approval of recipes, material yields and sale prices.", nil)
+		refreshing = false
+		return
+	end
 	for _, material in ipairs(state.MixableMaterials or {}) do
 		selectedIngredients[material.Id] = math.min(selectedIngredients[material.Id] or 0, material.Count)
 		if selectedIngredients[material.Id] <= 0 then selectedIngredients[material.Id] = nil end
