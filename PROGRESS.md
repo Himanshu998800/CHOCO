@@ -1732,3 +1732,9 @@ The requirements above are now recorded as the project's completion and security
 - Unified the per-player lock across character purchases and selections so overlapping RemoteFunction calls cannot interleave character ownership, appearance application, and preferred-character persistence.
 - Added bounded error handling around selection so the lock is always released and failed preference persistence restores the prior selection where possible.
 - No catalog prices, ownership rules, approved character list, or currency values changed. Static source inspection only; Studio and multiplayer runtime tests remain outstanding.
+
+
+## Lobby-only citizen presentation guard — 2026-11-28
+
+- Updated `ChocoChaosCitizenPresentation.client.luau` to detect the optional Town/NPC Homes hierarchy before connecting its resident animation loop. The same client source is mapped into both Lobby and Match Places; the Lobby intentionally has no Town, so the script now exits cleanly there instead of yielding indefinitely on `WaitForChild`.
+- Match Place resident animation discovery and joint motion are unchanged. Static source inspection only; no Roblox Studio, animation, Play, or multiplayer test was run.
