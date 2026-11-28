@@ -2,7 +2,7 @@
 -- Uses the existing resident display rigs inside NPC Homes; does not clone or replace them.
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
-local townRoot = workspace:WaitForChild("ChocoChaos_Phase1"):WaitForChild("Town")
+local townRoot
 
 local Service = {}
 local residents = {}
@@ -135,6 +135,12 @@ end
 
 function Service.Init(dayNight)
 	if running then return end
+	local worldRoot = workspace:FindFirstChild("ChocoChaos_Phase1")
+	townRoot = worldRoot and worldRoot:FindFirstChild("Town")
+	if not townRoot then
+		warn("[ChocoChaos] CitizenService: Town folder unavailable; citizen presentation is disabled in this Place.")
+		return
+	end
 	running = true
 	refreshResidents()
 	dayNight.PhaseChanged:Connect(onPhase)
