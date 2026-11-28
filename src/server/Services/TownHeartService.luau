@@ -177,8 +177,13 @@ function Service.Upgrade(player)
 end
 
 function Service.Init()
-	local root = workspace:WaitForChild("ChocoChaos_Phase1")
-	heartModel = root:WaitForChild("Town"):WaitForChild("Town Heart")
+	local root = workspace:FindFirstChild("ChocoChaos_Phase1")
+	local town = root and root:FindFirstChild("Town")
+	heartModel = town and town:FindFirstChild("Town Heart")
+	if not heartModel then
+		warn("[ChocoChaos] Town Heart model is missing; Town Heart gameplay is disabled in this Place.")
+		return
+	end
 	heartRoot = heartModel:IsA("BasePart") and heartModel or heartModel:FindFirstChildWhichIsA("BasePart", true)
 	if not heartRoot or not heartRoot:IsA("BasePart") then
 		warn("[ChocoChaos] Town Heart has no BasePart; health service is disabled.")
