@@ -1,7 +1,11 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local town = workspace:WaitForChild("ChocoChaos_Phase1"):WaitForChild("Town")
-local zombies = town:WaitForChild("Active Zombies")
+
+-- Zombie nameplates are Match-only; skip initialization in the Town-free Lobby.
+local world = workspace:FindFirstChild("ChocoChaos_Phase1")
+local town = world and world:FindFirstChild("Town")
+local zombies = town and town:FindFirstChild("Active Zombies")
+if not zombies then return end
 local active = {}
 
 local COLORS = {
