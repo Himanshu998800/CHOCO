@@ -1894,3 +1894,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - `ChocoChaosBossHealth.client.luau` now checks for the optional Town/Active Zombies hierarchy and exits before creating its GUI in the Lobby Place.
 - `ChocoChaosPresentation.client.luau` now checks the same hierarchy at startup and exits before creating a permanent RenderStepped listener when running in the Lobby. Its Match Place watcher uses the already-validated folder rather than yielding through `WaitForChild`.
 - Zombie/boss presentation behavior in the Match Place is otherwise unchanged. Static source inspection only; no Roblox Studio, animation, Play, or multiplayer test was run.
+
+
+## Match-only shop and zombie-nameplate guards — 2026-11-28
+
+- `ChocoChaosShop.client.luau` now checks for the optional Town hierarchy and exits in the Lobby Place before creating Match-only shop UI or waiting on Match remotes.
+- `ChocoChaosZombieHealth.client.luau` now checks for the optional Town/Active Zombies folder and exits in the Lobby before creating nameplate listeners.
+- Match Place shop and nameplate behavior is unchanged. Static source inspection only; no Studio or runtime test was run.
