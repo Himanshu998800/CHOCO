@@ -6,8 +6,11 @@ local RunService = game:GetService("RunService")
 local ChocolateUI = require(script.Parent:WaitForChild("ChocoChaosChocolateUI"))
 
 local player = Players.LocalPlayer
-local root = workspace:WaitForChild("ChocoChaos_Phase1")
-local town = root:WaitForChild("Town")
+
+-- Match-only shop UI; the Lobby Place has no Town hierarchy.
+local root = workspace:FindFirstChild("ChocoChaos_Phase1")
+local town = root and root:FindFirstChild("Town")
+if not town then return end
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local getCatalog = remotes:WaitForChild("GetShopCatalog")
 local buyHealing = remotes:WaitForChild("PurchaseHealing")
