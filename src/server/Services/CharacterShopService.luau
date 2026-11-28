@@ -124,27 +124,49 @@ end
 
 function Service.Select(player, id)
 	if not validPlayer(player) then return false, "Player is not connected" end
-	if type(id) ~= "string" or #id == 0 or #id > 64 then return false, "Invalid character selection" end
-	local item = Catalog.Characters[id]
-	if type(item) ~= "table" or not Data.OwnsCharacter(player, id) then return false, "Character is not owned" end
-	if not nearShop(player) then return false, "Go to the Character Shop" end
-	if not templateReady(item) then return false, "Character rig asset is unavailable" end
-	local previousSelection = player:GetAttribute("SelectedCharacter")
-	player:SetAttribute("SelectedCharacter", id)
-	local ok, message = Appearance.Apply(player)
-	if not ok then
-		player:SetAttribute("SelectedCharacter", previousSelection)
-		return false, message
-	end
-	local preferred, preferenceMessage = Data.SetPreferredCharacter(player, id)
-	if not preferred then
-		player:SetAttribute("SelectedCharacter", previousSelection)
-		if type(previousSelection) == "string" then
-			Appearance.Apply(player)
+	if purchaseBusy[player] then return false, "Another character shop action is already processing" end
+	purchaseBusy[player] = true
+
+	-- Purchases and selections share one per-player mutation lock. A selection
+	-- can yield while applying a rig or saving the preference; without the lock,
+	-- overlapping selections can leave the live appearance and saved preference
+	-- pointing at different characters.
+	local ok, selected, message = pcall(function()
+		if type(id) ~= "string" or #id == 0 or #id > 64 then
+			return false, "Invalid character selection"
 		end
-		return false, preferenceMessage
+		local item = Catalog.Characters[id]
+		if type(item) ~= "table" or not Data.OwnsCharacter(player, id) then
+			return false, "Character is not owned"
+		end
+		if not nearShop(player) then return false, "Go to the Character Shop" end
+		if not templateReady(item) then return false, "Character rig asset is unavailable" end
+
+		local previousSelection = player:GetAttribute("SelectedCharacter")
+		player:SetAttribute("SelectedCharacter", id)
+		local applied, applyMessage = Appearance.Apply(player)
+		if not applied then
+			player:SetAttribute("SelectedCharacter", previousSelection)
+			return false, applyMessage
+		end
+
+		local preferred, preferenceMessage = Data.SetPreferredCharacter(player, id)
+		if not preferred then
+			player:SetAttribute("SelectedCharacter", previousSelection)
+			if type(previousSelection) == "string" then
+				pcall(Appearance.Apply, player)
+			end
+			return false, preferenceMessage
+		end
+		return true, "Character selected"
+	end)
+
+	purchaseBusy[player] = nil
+	if not ok then
+		warn("[ChocoChaos] Character selection failed unexpectedly:", player.UserId, selected)
+		return false, "Selection could not be completed. Please try again."
 	end
-	return true, "Character selected"
+	return selected, message
 end
 
 function Service.Init()
