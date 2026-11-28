@@ -100,9 +100,34 @@ local LeaderboardConfig = requireConfig(configFolder, "LeaderboardConfig")
 local world = Workspace:FindFirstChild("ChocoChaos_Phase1")
 local town = world and world:FindFirstChild("Town")
 local lobby = world and world:FindFirstChild("Lobby")
+local placeConfig = type(GameConfig.Matchmaking) == "table" and GameConfig.Matchmaking or {}
+local matchPlaceId = positiveInteger(placeConfig.MatchPlaceId) and placeConfig.MatchPlaceId or nil
+local lobbyPlaceId = positiveInteger(placeConfig.LobbyPlaceId) and placeConfig.LobbyPlaceId or nil
+local splitPlacesConfigured = matchPlaceId ~= nil and lobbyPlaceId ~= nil and matchPlaceId ~= lobbyPlaceId
+local placeRole = "combined"
+if splitPlacesConfigured then
+	if game.PlaceId == matchPlaceId then
+		placeRole = "match"
+	elseif game.PlaceId == lobbyPlaceId then
+		placeRole = "lobby"
+	else
+		placeRole = "unknown"
+		block("Current PlaceId context", "Run this validator inside the configured Match Place or Lobby Place")
+	end
+end
+local needsTown = placeRole ~= "lobby"
+local needsLobby = placeRole ~= "match"
 if world then pass("Phase 1 world root", "Found") else block("Phase 1 world root", "Workspace.ChocoChaos_Phase1 is missing") end
-if town then pass("Town map", "Found") else block("Town map", "Missing") end
-if lobby then pass("Lobby map", "Found") else block("Lobby map", "Missing") end
+if needsTown then
+	if town then pass("Town map", "Found") else block("Town map", "Missing from the current Match/combined Place") end
+else
+	pass("Town map", "Validated in the configured Match Place; not required in this Lobby Place")
+end
+if needsLobby then
+	if lobby then pass("Lobby map", "Found") else block("Lobby map", "Missing from the current Lobby/combined Place") end
+else
+	pass("Lobby map", "Validated in the configured Lobby Place; not required in this Match Place")
+end
 
 local sourceRoot = ServerScriptService:FindFirstChild("ChocoChaosServer")
 local services = sourceRoot and sourceRoot:FindFirstChild("Services")
@@ -163,7 +188,7 @@ else
 	block("Rojo client source", "StarterPlayerScripts.ChocoChaosClient is missing")
 end
 
-if town then
+if town and needsTown then
 	for _, name in ipairs({"Chocolate Shop", "Healing Shop", "Gun and Weapons Shop", "Town Heart", "Crafting Table", "Open Gate Arch"}) do
 		if town:FindFirstChild(name, true) then pass("Town landmark " .. name, "Present") else block("Town landmark " .. name, "Missing") end
 	end
@@ -186,7 +211,7 @@ if town then
 	end
 end
 
-if lobby then
+if lobby and needsLobby then
 	local pads = lobby:FindFirstChild("Square Game Pads - Touch Queues")
 	local expectedModes = {"Solo", "Duo", "Trio", "Squad"}
 	local expectedCapacities = {1, 2, 3, 4}
@@ -632,7 +657,7 @@ else
 	block("Premium chocolate model polish", tostring(premiumChocolateCount) .. " of 100 catalog models enhanced; run Phase1PremiumVisualPass after chocolate generation")
 end
 
-local premiumHomes = town and town:FindFirstChild("NPC Homes - loot locations")
+local premiumHomes = needsTown and town and town:FindFirstChild("NPC Homes - loot locations")
 if premiumHomes then
 	local missingPremiumHomes = 0
 	for _, home in ipairs(premiumHomes:GetChildren()) do
@@ -647,7 +672,7 @@ if premiumHomes then
 	end
 end
 
-if lobby then
+if lobby and needsLobby then
 	local marketDressing = lobby:FindFirstChild("ChocoChaosPremiumMarketDressing")
 	local entranceHeader = marketDressing and marketDressing:FindFirstChild("Lobby Entrance Header")
 	local kiosk = lobby:FindFirstChild("Choco Bakery Kiosk")
