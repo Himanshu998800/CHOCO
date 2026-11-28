@@ -1656,3 +1656,10 @@ The requirements above are now recorded as the project's completion and security
 - Removed a duplicate ChocolateRecipeConfig require from NPCShopperService; the service now uses one local config reference for sale-price eligibility and the production approval gate.
 - No customer pacing, sale values, stock handling, or payout behavior changed.
 - Static source inspection only; Roblox Studio pathfinding, customer animation, sale, and multiplayer tests remain outstanding.
+
+
+## Lobby-only bootstrap safety — 2026-11-28
+
+- Removed the module-load-time Town `WaitForChild` from `CitizenService`. Town lookup now occurs only when the service is initialized, and a missing Town cleanly disables citizen presentation for that Place.
+- This unblocks the shared Bootstrap require chain in the intended separate Lobby Place, where Town is not required. The Match Place path still initializes residents normally when its Town folder exists.
+- Static source review only. Roblox Studio sync, validator, Play, multiplayer, and cross-Place teleport tests remain outstanding.
