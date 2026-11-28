@@ -1862,3 +1862,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 ### Chocolate Factory mobile panel sizing
 - Added a viewport-aware `UIScale` to the production panel so its 620×500 design scales down on narrow screens while retaining the desktop layout.
 - Camera/viewport listeners are disconnected when the GUI is destroyed. This is a client presentation change only; production and balance rules are unchanged.
+
+## Profile load/disconnect race guard — 2026-11-28
+
+- Hardened the same-server profile recovery path for a disconnect that happens while the initial DataStore load is still yielding. PlayerRemoving now waits for the in-flight load to finish before deciding whether there is a profile to flush or a departed marker to clear.
+- The prior-profile lookup now excludes the joining Player instance itself, preventing a concurrent disconnect from making its own load wait on its own loading flag. Only a distinct older Player instance with the same UserId is treated as a previous session.
+- This preserves the existing fail-closed reconnect behavior and does not change the profile schema or approved data fields. Static source inspection only; no DataStore, disconnect/rejoin, Studio, or multiplayer test was run.
