@@ -1715,3 +1715,7 @@ The requirements above are now recorded as the project's completion and security
 - `ChocolateProductionService.GetProductionState` now exposes `ProductionAvailable` from the authoritative balance-approval flag.
 - The production client displays a clear paused message and omits processing, mixing and restocking controls while approval is pending. Server-side action gates remain authoritative and unchanged.
 - No recipes, yields, sale prices, payouts or other balance values were invented or approved.
+
+### Chocolate Factory mobile panel sizing
+- Added a viewport-aware `UIScale` to the production panel so its 620×500 design scales down on narrow screens while retaining the desktop layout.
+- Camera/viewport listeners are disconnected when the GUI is destroyed. This is a client presentation change only; production and balance rules are unchanged.
