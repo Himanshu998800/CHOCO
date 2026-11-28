@@ -591,11 +591,15 @@ for _, name in ipairs(salvageNames) do
 end
 if missingSalvageTemplates == 0 then pass("Salvageable furniture templates", "Six wood/metal prop templates match configured yields") else block("Salvageable furniture templates", tostring(missingSalvageTemplates) .. " of 6 templates missing or misconfigured") end
 
-local scrapper = town and town:FindFirstChild("ChocoChaosScrapper")
-if scrapper and scrapper:IsA("Model") and scrapper.PrimaryPart and scrapper:FindFirstChildWhichIsA("ProximityPrompt", true) then
-	pass("Town Scrapper 3D model", "Machine, PrimaryPart and interaction prompt present")
+if needsTown then
+	local scrapper = town and town:FindFirstChild("ChocoChaosScrapper")
+	if scrapper and scrapper:IsA("Model") and scrapper.PrimaryPart and scrapper:FindFirstChildWhichIsA("ProximityPrompt", true) then
+		pass("Town Scrapper 3D model", "Machine, PrimaryPart and interaction prompt present")
+	else
+		block("Town Scrapper 3D model", "Run GenerateCarryAndSalvageModels to create the scrapper model and prompt")
+	end
 else
-	block("Town Scrapper 3D model", "Run GenerateCarryAndSalvageModels to create the scrapper model and prompt")
+	pass("Town Scrapper 3D model", "Validated in the configured Match Place; not required in this Lobby Place")
 end
 
 if homes then
