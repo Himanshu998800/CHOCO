@@ -1875,3 +1875,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Character purchases and character selections now share the same per-player mutation lock. A selection can yield while applying a character rig or saving the preferred-character field; overlapping selection/purchase calls could otherwise interleave and leave the live appearance inconsistent with the saved preference or currency transaction.
 - Selection now releases the lock on unexpected errors and attempts to restore the previous appearance when preference persistence fails. Existing ownership, shop-distance, approved-price and approved-character checks remain unchanged.
 - Static source inspection only; no Roblox Studio, rig-application, DataStore, latency, or multiplayer test was run.
+
+
+## Lobby-only client presentation guard — 2026-11-28
+
+- `ChocoChaosCitizenPresentation.client.luau` is mapped to both the Lobby and Match Places. It now uses optional hierarchy lookups and exits when the Town/NPC Homes folder is absent, avoiding an indefinitely yielding LocalScript in the intentionally Town-free Lobby Place.
+- Match Place resident animation behavior is unchanged. Static source inspection only; Studio/runtime tests remain outstanding.
