@@ -1756,3 +1756,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - Hardened `PlayerDataService.save`: a transient DataStore request error still retains the in-memory profile for later retry, but a successful `UpdateAsync` that returns nil means this server no longer owns the profile session lock. That path now drops the writable in-memory profile, clears the published wallet/best-day attributes, and sets `ProfileLoaded=false` plus `ProfileSessionLost=true` while the player remains connected.
 - This prevents a stale server from continuing to accept permanent wallet or character-data changes that it cannot safely persist after another server has acquired the profile. The service does not clear or overwrite the newer server's stored profile. Static source inspection only; no DataStore lock contention, failover, autosave, Studio, or multiplayer test was run.
+
+## Rejoin lookup transient read recovery — 2026-11-28
+
+- Hardened `RejoinService.findSession` so transient MemoryStore `GetAsync` failures for either the player-to-match mapping or the match session are retried up to three times with short bounded backoff. Previously one request error was reported as if no recent match existed or the match were unavailable, which could hide the rejoin offer.
+- A successful read that returns no mapping, a missing session, or a closed session remains a normal unavailable result; only thrown service errors are retried and reported as temporary. Static source inspection only; no MemoryStore fault injection, teleport, Studio, Play, or multiplayer test was run.
