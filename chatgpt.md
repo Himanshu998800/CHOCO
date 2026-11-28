@@ -1918,3 +1918,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Reviewed CharacterShopService, CharacterAppearanceService, CharacterCatalog, and PlayerDataService. Character purchases/selections share a per-player mutation lock; ownership, approval, template readiness, lobby proximity, and profile state are checked server-side. Selection rolls back its in-memory preference and attempts to restore the previous appearance if persistence fails. Catalog pricing remains fail-closed while balance approval is false.
 - Confirmed the legacy standalone character-shop client is an intentional no-op because the hub GUI owns the current panel; it does not create a duplicate window.
 - No source changes were justified by this review. No Studio/runtime tests or DataStore tests were run. Character rig templates, owner-approved prices, and real persistence verification remain required before the character shop can be signed off.
+
+
+## Lobby profile cache consistency fix — 2026-11-28
+
+- Updated `src/server/Services/LobbyHubService.luau` so its six-second cache continues to reuse the slower lifetime leaderboard lookups but refreshes live profile fields (Choco Coins, best days survived, selected character) from the authoritative in-memory profile before returning cached data.
+- This prevents a recent character purchase/selection or match settlement from leaving the lobby Records panel stale for the remainder of the cache window. If the authoritative profile is unavailable, the stale cached profile is discarded instead of being returned.
+- Source commit: `8d196636bbd4df1e56c05ad086a7eb1aeb02d05d`. Refetched the committed source and verified the live-field refresh is present. Static verification only; no Roblox runtime test was run.
