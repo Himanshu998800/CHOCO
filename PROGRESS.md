@@ -1702,3 +1702,6 @@ The requirements above are now recorded as the project's completion and security
 - Extended PlayerDataService BindToClose handling to retry failed profile saves up to three times with bounded backoff inside the existing 25-second shutdown budget.
 - Each successful shutdown write still saves the complete approved profile and releases the session lease in the same UpdateAsync operation. Failures are logged if the shutdown deadline expires; the server does not claim an unsaved profile was flushed.
 - Static source inspection only; no Roblox shutdown, DataStore outage, Studio, or multiplayer test was run.
+
+
+- Same-server reconnect protection: a new Player instance now waits for any departed instance of the same UserId to finish its pending profile load/save and release the previous lease before loading a fresh profile. If the old snapshot cannot be safely flushed within a bounded wait, the new profile load fails closed rather than allowing stale and fresh caches to overwrite each other.
