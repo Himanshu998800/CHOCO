@@ -152,8 +152,10 @@ function Service.RecordDaysSurvived(player, day)
 		profile.BestDaysSurvived = day
 		player:SetAttribute("BestDaysSurvived", day)
 	end
-	local recorded, message = Stats.RecordDaysSurvived(player, day)
-	return recorded, profile.BestDaysSurvived, message
+	-- The profile is the authoritative best-day record. Do not yield the
+	-- settlement path on the secondary OrderedDataStore leaderboard write.
+	task.spawn(Stats.RecordDaysSurvived, player, day)
+	return true, profile.BestDaysSurvived
 end
 function Service.GetChocoCoins(player) local p = profiles[player]; return p and p.ChocoCoins end
 function Service.AddChocoCoins(player, amount, recordEarned)
