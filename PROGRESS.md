@@ -1738,3 +1738,9 @@ The requirements above are now recorded as the project's completion and security
 
 - Updated `ChocoChaosCitizenPresentation.client.luau` to detect the optional Town/NPC Homes hierarchy before connecting its resident animation loop. The same client source is mapped into both Lobby and Match Places; the Lobby intentionally has no Town, so the script now exits cleanly there instead of yielding indefinitely on `WaitForChild`.
 - Match Place resident animation discovery and joint motion are unchanged. Static source inspection only; no Roblox Studio, animation, Play, or multiplayer test was run.
+
+
+## Lobby-only customer presentation guard — 2026-11-28
+
+- Updated `ChocoChaosCustomerPresentation.client.luau` to detect the optional Town/Active Customers hierarchy before attaching customer animation listeners. The source is mapped into both Places, while the Lobby intentionally has no customer folder; the script now exits cleanly there rather than waiting indefinitely.
+- Match Place customer animation behavior is unchanged. Static source inspection only; no Studio, animation, Play, or multiplayer test was run.
