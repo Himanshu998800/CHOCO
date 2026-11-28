@@ -1881,3 +1881,9 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - `ChocoChaosCitizenPresentation.client.luau` is mapped to both the Lobby and Match Places. It now uses optional hierarchy lookups and exits when the Town/NPC Homes folder is absent, avoiding an indefinitely yielding LocalScript in the intentionally Town-free Lobby Place.
 - Match Place resident animation behavior is unchanged. Static source inspection only; Studio/runtime tests remain outstanding.
+
+
+## Lobby-only customer presentation guard — 2026-11-28
+
+- `ChocoChaosCustomerPresentation.client.luau` is shared by the Lobby and Match Places, but the `Active Customers` folder exists only in the Match Place. It now checks the optional Town/customer hierarchy and exits cleanly in the Lobby instead of yielding indefinitely.
+- Match Place customer animation loading, state transitions, and fallback joint animation are unchanged. Static source inspection only; no Roblox Studio, animation asset, Play, or multiplayer test was run.
