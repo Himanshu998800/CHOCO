@@ -1767,3 +1767,11 @@ The requirements above are now recorded as the project's completion and security
 - Confirmed current `GameConfig` still has `MatchPlaceId = 0` and `LobbyPlaceId = 0`; cross-place matchmaking/return remains disabled until the owner creates and supplies both PlaceIds.
 - Reviewed the source-first Studio integration checklist. The asset generators, latest source sync into the existing place, read-only readiness validator, visual inspection, DataStore/OrderedDataStore checks, and authorized multiplayer/runtime verification remain outstanding. The tracked `.rbxl` checkpoint was not modified.
 - This was a static repository audit only. No Studio session, Play test, publish, or binary-place generation occurred.
+
+
+## Follow-up audit — 2026-11-28 (lobby and character ownership)
+
+- Reviewed the current server-authoritative matchmaking queue and its screen-GUI client. Host-only difficulty selection and Start/Cancel controls are validated server-side; Start requires a full queue, the countdown is token-cancelled when party membership changes, and teleport failure/timeout paths restore eligible connected players without retaining departed Player instances. No confirmed queue defect was found in this static pass.
+- Reviewed CharacterShopService, CharacterAppearanceService, CharacterCatalog, and PlayerDataService. Character purchases/selections share a per-player mutation lock; ownership, approval, template readiness, lobby proximity, and profile state are checked server-side. Selection rolls back its in-memory preference and attempts to restore the previous appearance if persistence fails. Catalog pricing remains fail-closed while balance approval is false.
+- Confirmed the legacy standalone character-shop client is an intentional no-op because the hub GUI owns the current panel; it does not create a duplicate window.
+- No source changes were justified by this review. No Studio/runtime tests or DataStore tests were run. Character rig templates, owner-approved prices, and real persistence verification remain required before the character shop can be signed off.
