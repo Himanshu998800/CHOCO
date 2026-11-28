@@ -1684,3 +1684,11 @@ The requirements above are now recorded as the project's completion and security
 - Refactored the hand-inventory HUD to render the complete state payload already returned by SelectInventorySlot and already pushed through InventoryChanged.
 - Removed the extra GetInventory RemoteFunction request after every slot selection, drop, and InventoryChanged event. This avoids redundant client/server round trips while preserving the initial inventory fetch and server-authoritative snapshots.
 - Static source inspection only; no Roblox Studio, Play, latency, or multiplayer test was run.
+
+
+## Departed profile save recovery — 2026-11-28
+
+- Fixed a disconnect-save loss path in PlayerDataService. Previously PlayerRemoving attempted one final DataStore save and then discarded the in-memory profile even when the request failed transiently.
+- Disconnect now makes up to three bounded save attempts. If storage is still unavailable, the profile remains in the server cache for the existing autosave worker to retry instead of being discarded.
+- A later successful autosave detects the departed-player marker, writes the profile and releases that player's session lease in the same UpdateAsync operation, then clears the retained cache. A confirmed session-ownership loss still discards the stale writable cache.
+- Approved profile fields and currency rules are unchanged. Static source inspection only; no DataStore outage simulation, disconnect/rejoin, Studio, or multiplayer test was run.
