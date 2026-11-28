@@ -168,7 +168,9 @@ flushPriorProfile = function(player)
 	for attempt = 1, 3 do
 		local priorPlayer
 		for candidate in pairs(departed) do
-			if candidate.UserId == player.UserId then
+			-- The joining Player itself can become departed while this load is
+			-- waiting. Only a different, older Player instance is a prior session.
+			if candidate ~= player and candidate.UserId == player.UserId then
 				priorPlayer = candidate
 				break
 			end
@@ -259,7 +261,10 @@ function Service.Init()
 	for _, player in ipairs(Players:GetPlayers()) do task.spawn(load, player) end
 	Players.PlayerRemoving:Connect(function(player)
 		departed[player] = true
-		while saving[player] do task.wait(0.1) end
+		-- A disconnect can race the initial DataStore load before a profile is
+		-- attached. Wait for that load to either release its lease or publish a
+		-- profile before deciding there is nothing left to flush.
+		while loading[player] or saving[player] do task.wait(0.1) end
 		local saved = false
 		for attempt = 1, 3 do
 			if not profiles[player] then break end
