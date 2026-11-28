@@ -742,11 +742,11 @@ local function openHome()
 	showPage("Home", "WELCOME TO THE CHOCOLATE TOWN")
 	addHeading("YOUR LOBBY")
 	addHeroCard()
-	addParagraph("Explore the chocolate bakery, visit the Character Shop, check your records, and claim one free daily chocolate-wheel reward. Join a team using the four physical game pads in the plaza.", 78)
+	addParagraph("Explore the chocolate bakery, visit the Character Shop, and check your records. Daily rewards are currently paused. Join a team using the four physical game pads in the plaza.", 78)
 	addHeading("HOW TO PLAY")
 	addParagraph("Walk onto a Solo, Duo, Trio, or Squad pad to join its queue. Use the Leave Queue prompt to step out. The party host chooses the difficulty on the queue panel.", 70)
 	addRow("CHOCOLATE BAKERY", "Browse the 100 chocolate designs.", "OPEN COLLECTION", function() openPage("Collection") end)
-	addRow("DAILY CHOCOLATE WHEEL", "One free spin every 24 hours.", "OPEN WHEEL", function() openPage("DailySpin") end)
+	addRow("DAILY REWARDS", "Daily rewards are currently paused.", "VIEW STATUS", function() openPage("DailySpin") end)
 	addRow("PLAYER RECORD", "Your saved coins and lifetime records.", "VIEW RECORD", function() openPage("Records") end)
 	addRow("GLOBAL LEADERBOARDS", "Top players across all servers.", "VIEW RANKINGS", function() openPage("Leaderboard") end)
 	addRow("SETTINGS", "Master audio and interface preferences.", "SETTINGS", function() openPage("Settings") end)
@@ -905,6 +905,10 @@ openPage = function(name)
 	if name == "DailySpin" then
 		showPage(name, "CHOCOLATE PRIZE WHEEL")
 		addParagraph("Daily Spin is temporarily paused. Permanent Choco Coins are awarded only at match end, and no non-currency wheel reward has been approved yet.", 88)
+		if #DailySpinConfig.Rewards == 0 then
+			addParagraph("There are no active daily rewards right now. Permanent Choco Coins are earned through completed matches.", 62)
+			return
+		end
 
 		local wheelCard = Instance.new("Frame")
 		wheelCard.Size = UDim2.new(1, -4, 0, 244)
@@ -1218,7 +1222,7 @@ local navItems = {
 	{"RECORD", "Records"},
 	{"RANKINGS", "Leaderboard"},
 	{"SHOP", "Characters"},
-	{"FREE WHEEL", "DailySpin"},
+	{"REWARDS", "DailySpin"},
 	{"CHOCOLATE", "Collection"},
 	{"INVENTORY", "Inventory"},
 	{"SETTINGS", "Settings"},
@@ -1242,7 +1246,7 @@ for index, item in ipairs(navItems) do
 	local variant = "bonbon"
 	if item[2] == "Records" or item[2] == "Leaderboard" then variant = "medal"
 	elseif item[2] == "Characters" then variant = "mascot"
-	elseif item[2] == "DailySpin" then variant = "wheel"
+	elseif item[2] == "DailySpin" then variant = "medal"
 	elseif item[2] == "Collection" then variant = "bonbon"
 	elseif item[2] == "Inventory" then variant = "coin"
 	elseif item[2] == "Settings" then variant = "golem" end
