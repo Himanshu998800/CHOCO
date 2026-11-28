@@ -1901,3 +1901,12 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - `ChocoChaosShop.client.luau` now checks for the optional Town hierarchy and exits in the Lobby Place before creating Match-only shop UI or waiting on Match remotes.
 - `ChocoChaosZombieHealth.client.luau` now checks for the optional Town/Active Zombies folder and exits in the Lobby before creating nameplate listeners.
 - Match Place shop and nameplate behavior is unchanged. Static source inspection only; no Studio or runtime test was run.
+
+
+## Latest source audit — 2026-11-28
+
+- Verified the server bootstrap only calls `LootService.Init` and `VacuumBagService.Init` inside the Town-present branch. Their Town/Active Zombies waits therefore do not execute in a Lobby-only place; no patch was justified.
+- The current repository tree has 150 entries and contains no tracked GitHub Actions workflow, Luau test/spec files, or lint/build configuration. README documents a local Rojo build command, but no Rojo build or automated tests were run in this audit.
+- Current `GameConfig` still has `MatchPlaceId = 0` and `LobbyPlaceId = 0`. Owner must create/configure the separate places before cross-place matchmaking and lobby return can be validated.
+- Remaining integration gates: merge latest source into the existing Studio place without replacing its map, run the documented Edit-mode asset generators, run the read-only readiness validator, inspect generated assets, verify DataStore/OrderedDataStore behavior, and complete authorized runtime/multiplayer tests.
+- The binary `CHOCO_CHAOS.rbxl` remains an older checkpoint and was not regenerated or overwritten. Static review is not runtime verification; project is not release-ready.
