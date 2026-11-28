@@ -100,6 +100,9 @@ local LeaderboardConfig = requireConfig(configFolder, "LeaderboardConfig")
 local world = Workspace:FindFirstChild("ChocoChaos_Phase1")
 local town = world and world:FindFirstChild("Town")
 local lobby = world and world:FindFirstChild("Lobby")
+-- These references are shared by checks later in this script; keep them in
+-- the validator's outer scope rather than shadowing them inside Place branches.
+local homes, scrapper, cinematicHomes
 local placeConfig = type(GameConfig.Matchmaking) == "table" and GameConfig.Matchmaking or {}
 local matchPlaceId = positiveInteger(placeConfig.MatchPlaceId) and placeConfig.MatchPlaceId or nil
 local lobbyPlaceId = positiveInteger(placeConfig.LobbyPlaceId) and placeConfig.LobbyPlaceId or nil
@@ -192,7 +195,7 @@ if town and needsTown then
 	for _, name in ipairs({"Chocolate Shop", "Healing Shop", "Gun and Weapons Shop", "Town Heart", "Crafting Table", "Open Gate Arch"}) do
 		if town:FindFirstChild(name, true) then pass("Town landmark " .. name, "Present") else block("Town landmark " .. name, "Missing") end
 	end
-	local homes = town:FindFirstChild("NPC Homes - loot locations")
+	homes = town:FindFirstChild("NPC Homes - loot locations")
 	if homes and countChildren(homes) >= 16 then pass("NPC homes", tostring(countChildren(homes)) .. " present") else block("NPC homes", "Expected at least 16 furnished homes") end
 	local shop = town:FindFirstChild("Chocolate Shop")
 	local upgrade = shop and shop:FindFirstChild("Chocolate Shop Phase1 Upgrade")
@@ -592,7 +595,7 @@ end
 if missingSalvageTemplates == 0 then pass("Salvageable furniture templates", "Six wood/metal prop templates match configured yields") else block("Salvageable furniture templates", tostring(missingSalvageTemplates) .. " of 6 templates missing or misconfigured") end
 
 if needsTown then
-	local scrapper = town and town:FindFirstChild("ChocoChaosScrapper")
+	scrapper = town and town:FindFirstChild("ChocoChaosScrapper")
 	if scrapper and scrapper:IsA("Model") and scrapper.PrimaryPart and scrapper:FindFirstChildWhichIsA("ProximityPrompt", true) then
 		pass("Town Scrapper 3D model", "Machine, PrimaryPart and interaction prompt present")
 	else
@@ -767,7 +770,7 @@ else
 end
 
 if needsTown then
-	local cinematicHomes = town and town:FindFirstChild("NPC Homes - loot locations")
+	cinematicHomes = town and town:FindFirstChild("NPC Homes - loot locations")
 	if cinematicHomes then
 		local missingUtilityDetails = 0
 		for _, home in ipairs(cinematicHomes:GetChildren()) do
@@ -940,10 +943,14 @@ if cinematicHomes then
 	end
 end
 
-if scrapper and scrapper:GetAttribute("ChocoChaosRoleVisuals") == true then
-	pass("Cinematic Town Scrapper finish", "Scrapper sign and status jewels are present")
+if needsTown then
+	if scrapper and scrapper:GetAttribute("ChocoChaosRoleVisuals") == true then
+		pass("Cinematic Town Scrapper finish", "Scrapper sign and status jewels are present")
+	else
+		block("Cinematic Town Scrapper finish", "Run Phase1CinematicDetailPass after the carry/salvage generator")
+	end
 else
-	block("Cinematic Town Scrapper finish", "Run Phase1CinematicDetailPass after the carry/salvage generator")
+	pass("Cinematic Town Scrapper finish", "Town-only finish is validated in the configured Match Place")
 end
 
 local legacyQueue = ServerScriptService:FindFirstChild("ChocoChaosLobbyQueueService")
