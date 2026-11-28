@@ -1853,3 +1853,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - The lobby home page no longer advertises a free daily wheel reward while the feature is paused.
 - Navigation labels the page as Rewards rather than Free Wheel, and the page exits before constructing an interactive wheel when no rewards are configured.
 - This keeps the current no-reward state clear and avoids presenting an inactive wheel as playable. No reward values or currency rules were changed.
+
+### Chocolate Factory paused-state clarity
+- `ChocolateProductionService.GetProductionState` now exposes `ProductionAvailable` from the authoritative balance-approval flag.
+- The production client displays a clear paused message and omits processing, mixing and restocking controls while approval is pending. Server-side action gates remain authoritative and unchanged.
+- No recipes, yields, sale prices, payouts or other balance values were invented or approved.
