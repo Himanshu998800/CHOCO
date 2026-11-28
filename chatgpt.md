@@ -1820,3 +1820,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Fixed the character shop selection not surviving a rejoin. The existing approved `PurchasedCharacters` profile field now stores the preferred character first in its owned-character list; selecting a different owned character moves it to the front, and a newly purchased character becomes the initial preference.
 - The existing appearance-load path already applies the first owned character after profile load, so the preference now survives the existing autosave/departure save flow without adding a new persistent field or changing the approved profile schema.
 - Character ownership, prices, catalog availability, and character rigs are unchanged. Static source review only; no DataStore, character-swap, Studio, Play, or multiplayer test was run.
+
+
+## Carry HUD duplicate state-fetch removal — 2026-11-28
+
+- Refactored the hand-inventory HUD to render the complete state payload already returned by SelectInventorySlot and already pushed through InventoryChanged.
+- Removed the extra GetInventory RemoteFunction request after every slot selection, drop, and InventoryChanged event. This avoids redundant client/server round trips while preserving the initial inventory fetch and server-authoritative snapshots.
+- Static source inspection only; no Roblox Studio, Play, latency, or multiplayer test was run.
