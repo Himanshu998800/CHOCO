@@ -183,9 +183,23 @@ end
 function Service.RecordPurchasedCharacter(player, id)
 	local p = profiles[player]
 	if not p or type(id) ~= "string" or not Config.ApprovedCharacters[id] then return false, "Unknown character or profile not loaded" end
-	-- Keep this persistence helper idempotent even if another caller retries.
+	-- The first owned-character entry is the saved appearance preference.
+	-- A newly purchased character becomes the default selection on this account.
 	if table.find(p.PurchasedCharacters, id) then return true, "Already owned" end
-	table.insert(p.PurchasedCharacters, id)
+	table.insert(p.PurchasedCharacters, 1, id)
+	return true
+end
+function Service.SetPreferredCharacter(player, id)
+	local p = profiles[player]
+	if not p or type(id) ~= "string" or not Config.ApprovedCharacters[id] then
+		return false, "Unknown character or profile not loaded"
+	end
+	local index = table.find(p.PurchasedCharacters, id)
+	if not index then return false, "Character is not owned" end
+	if index ~= 1 then
+		table.remove(p.PurchasedCharacters, index)
+		table.insert(p.PurchasedCharacters, 1, id)
+	end
 	return true
 end
 function Service.Init()
