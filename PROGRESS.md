@@ -1663,3 +1663,10 @@ The requirements above are now recorded as the project's completion and security
 - Removed the module-load-time Town `WaitForChild` from `CitizenService`. Town lookup now occurs only when the service is initialized, and a missing Town cleanly disables citizen presentation for that Place.
 - This unblocks the shared Bootstrap require chain in the intended separate Lobby Place, where Town is not required. The Match Place path still initializes residents normally when its Town folder exists.
 - Static source review only. Roblox Studio sync, validator, Play, multiplayer, and cross-Place teleport tests remain outstanding.
+
+
+## Match Place missing-landmark startup safety — 2026-11-28
+
+- Replaced the Town Heart service's unbounded map `WaitForChild` chain with guarded `FindFirstChild` lookups and a clear warning/early return when the Town Heart model is absent.
+- Prevents one missing map landmark from yielding the Match Place bootstrap before the remaining gameplay services initialize. The readiness validator remains responsible for flagging the missing Town Heart as a blocker.
+- No gameplay values or Town Heart mechanics changed. Static source review only; Studio and runtime tests remain outstanding.
