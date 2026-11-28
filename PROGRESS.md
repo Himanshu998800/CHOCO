@@ -1725,3 +1725,10 @@ The requirements above are now recorded as the project's completion and security
 - PlayerRemoving now waits for an in-flight initial profile load as well as an in-flight save before deciding whether the departing Player has a profile to flush. This closes a gap where an early disconnect could clear the departed marker before the load finished acquiring/releasing its session lease.
 - Same-server prior-profile lookup ignores the joining Player instance itself and waits only for a distinct departed instance with the same UserId, avoiding a self-wait if the current player disconnects while its load is running.
 - No profile fields, persistence schema, currency rules, or gameplay balance changed. Static source inspection only; DataStore and multiplayer runtime tests remain outstanding.
+
+
+## Character shop mutation serialization — 2026-11-28
+
+- Unified the per-player lock across character purchases and selections so overlapping RemoteFunction calls cannot interleave character ownership, appearance application, and preferred-character persistence.
+- Added bounded error handling around selection so the lock is always released and failed preference persistence restores the prior selection where possible.
+- No catalog prices, ownership rules, approved character list, or currency values changed. Static source inspection only; Studio and multiplayer runtime tests remain outstanding.
