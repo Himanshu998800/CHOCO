@@ -1695,3 +1695,10 @@ The requirements above are now recorded as the project's completion and security
 
 
 - Follow-up cleanup: the departed marker is cleared when no profile was acquired or the session lease was already lost during a concurrent join/disconnect, avoiding a stale Player-instance entry.
+
+
+## Shutdown profile save retries — 2026-11-28
+
+- Extended PlayerDataService BindToClose handling to retry failed profile saves up to three times with bounded backoff inside the existing 25-second shutdown budget.
+- Each successful shutdown write still saves the complete approved profile and releases the session lease in the same UpdateAsync operation. Failures are logged if the shutdown deadline expires; the server does not claim an unsaved profile was flushed.
+- Static source inspection only; no Roblox shutdown, DataStore outage, Studio, or multiplayer test was run.
