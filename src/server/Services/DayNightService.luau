@@ -78,7 +78,9 @@ local function loop(myToken)
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 			if humanoid and humanoid.Health > 0 then
 				matchState.RecordDaySurvived(player, day)
-					task.spawn(Data.RecordDaysSurvived, player, day)
+				-- This updates the authoritative profile synchronously; only the
+				-- secondary global leaderboard write is scheduled asynchronously.
+				Data.RecordDaysSurvived(player, day)
 			end
 		end
 		day += 1
