@@ -1868,3 +1868,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Hardened the same-server profile recovery path for a disconnect that happens while the initial DataStore load is still yielding. PlayerRemoving now waits for the in-flight load to finish before deciding whether there is a profile to flush or a departed marker to clear.
 - The prior-profile lookup now excludes the joining Player instance itself, preventing a concurrent disconnect from making its own load wait on its own loading flag. Only a distinct older Player instance with the same UserId is treated as a previous session.
 - This preserves the existing fail-closed reconnect behavior and does not change the profile schema or approved data fields. Static source inspection only; no DataStore, disconnect/rejoin, Studio, or multiplayer test was run.
+
+
+## Character shop mutation serialization — 2026-11-28
+
+- Character purchases and character selections now share the same per-player mutation lock. A selection can yield while applying a character rig or saving the preferred-character field; overlapping selection/purchase calls could otherwise interleave and leave the live appearance inconsistent with the saved preference or currency transaction.
+- Selection now releases the lock on unexpected errors and attempts to restore the previous appearance when preference persistence fails. Existing ownership, shop-distance, approved-price and approved-character checks remain unchanged.
+- Static source inspection only; no Roblox Studio, rig-application, DataStore, latency, or multiplayer test was run.
