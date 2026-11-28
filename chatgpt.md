@@ -1792,3 +1792,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Added a 64-entry ceiling to `ChocolateProductionService.validMaterials` so client-supplied mixer ingredient tables are rejected once they exceed the bounded material-key count.
 - This limits validation and downstream team-resource consumption work for malformed oversized RemoteFunction payloads. Existing valid material IDs, quantities, recipes, prices, and economy behavior are unchanged.
 - Static source review only; no Luau execution, Roblox Studio, Play, or multiplayer test was run.
+
+
+## NPC shopper config dependency cleanup — 2026-11-28
+
+- Removed a duplicate ChocolateRecipeConfig require from NPCShopperService; the service now uses one local config reference for sale-price eligibility and the production approval gate.
+- No customer pacing, sale values, stock handling, or payout behavior changed.
+- Static source inspection only; Roblox Studio pathfinding, customer animation, sale, and multiplayer tests remain outstanding.
