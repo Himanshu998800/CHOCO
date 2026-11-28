@@ -1751,3 +1751,8 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Queue `TeleportInitFailed` now checks the event's original `TeleportOptions:GetTeleportData().MatchId` and target PlaceId before resolving that player's pending launch.
 - Rejoin teleports now include a unique RequestId in addition to the persistent MatchId. The failure handler checks both IDs, so a delayed failure from a prior rejoin attempt cannot unlock the retry state of a newer attempt to the same MatchId/PlaceId.
 - Match return-to-lobby teleports similarly carry a unique RequestId. These are source-only changes; no live teleport or multi-client test has been run.
+
+## Profile session ownership loss handling — 2026-11-28
+
+- Hardened `PlayerDataService.save`: a transient DataStore request error still retains the in-memory profile for later retry, but a successful `UpdateAsync` that returns nil means this server no longer owns the profile session lock. That path now drops the writable in-memory profile, clears the published wallet/best-day attributes, and sets `ProfileLoaded=false` plus `ProfileSessionLost=true` while the player remains connected.
+- This prevents a stale server from continuing to accept permanent wallet or character-data changes that it cannot safely persist after another server has acquired the profile. The service does not clear or overwrite the newer server's stored profile. Static source inspection only; no DataStore lock contention, failover, autosave, Studio, or multiplayer test was run.
