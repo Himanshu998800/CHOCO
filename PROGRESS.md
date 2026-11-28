@@ -1623,3 +1623,9 @@ The requirements above are now recorded as the project's completion and security
 
 - Updated `LobbyHubService.GetProfile` to check `ProfileSessionLost` and `ProfileLoadFailed` before returning its six-second cache. It now drops any cached wallet/profile payload and returns a specific recoverable status when the underlying `PlayerDataService` profile is unavailable.
 - This keeps the lobby panel from briefly presenting stale Choco Coin or best-day values after the profile session lock is lost, and distinguishes a terminal load failure from an ordinary still-loading profile. Static source inspection only; no DataStore contention, UI, Studio, or multiplayer test was run.
+
+## Immediate loaded-profile match reward settlement — 2026-11-28
+
+- Made `PlayerDataService.RecordDaysSurvived` update the authoritative in-memory profile synchronously and schedule only the secondary OrderedDataStore leaderboard write asynchronously. This keeps the best-day value available to the profile save without yielding the match settlement path on a separate leaderboard service.
+- Updated `MatchResultService` to settle immediately when a player's profile is already loaded at match end: it backfills the final best-day value, applies the permanent one-coin-per-completed-day award, and marks the result settled before sending the result UI. Players whose profile is still loading retain the bounded 45-second load wait; `ProfileSessionLost` now ends that wait immediately alongside other terminal load failures.
+- Static source inspection only; no DataStore contention, disconnect-at-settlement, reward, Studio, Play, or multiplayer test was run.
