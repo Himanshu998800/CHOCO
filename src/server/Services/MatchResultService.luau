@@ -131,43 +131,56 @@ function Service.Init()
 		table.clear(settledPlayers)
 		table.clear(returningPlayers)
 	end)
+	local function settlePlayer(player, finalState, reason, survived)
+		if player.Parent ~= Players then return end
+		local awarded = 0
+		if survived > 0 and Data.GetProfile(player) then
+			-- Backfill the authoritative profile first. This helper updates the
+			-- profile synchronously; only its secondary leaderboard write yields.
+			local recordOk, recorded, bestDays = pcall(Data.RecordDaysSurvived, player, survived)
+			if not recordOk or not recorded then
+				warn("[ChocoChaos] Could not backfill the player's best survival-day record:", player.UserId, bestDays or recorded)
+			end
+			local awardOk, awardResult = Data.AddChocoCoins(player, survived)
+			if awardOk then
+				awarded = survived
+			else
+				warn("[ChocoChaos] Match survival reward could not be applied:", player.UserId, awardResult)
+			end
+		elseif survived > 0 then
+			warn("[ChocoChaos] Match reward could not be settled because the player profile did not load:", player.UserId)
+		end
+		local payload = resultPayload(finalState, reason)
+		payload.DaysSurvived = survived
+		payload.ChocoCoinsAwarded = awarded
+		payload.ChocoCoinsBalance = Data.GetChocoCoins(player) or 0
+		settledPlayers[player.UserId] = true
+		if player.Parent == Players then resultRemote:FireClient(player, payload) end
+	end
+
 	MatchState.MatchEnded:Connect(function(finalState, reason)
 		for _, player in ipairs(MatchState.GetParticipants()) do
-			task.spawn(function()
-				local survived = MatchState.GetDaysSurvived(player)
-				-- A match can end immediately after teleport (for example, a
-				-- zero-health Town Heart). Let the profile's existing retry loop
-				-- finish before deciding whether its permanent day reward can save.
-				if survived > 0 then
-					local deadline = os.clock() + 45
-					while player.Parent == Players and not Data.GetProfile(player)
-						and player:GetAttribute("ProfileLoadFailed") ~= true
-						and os.clock() < deadline do
-						task.wait(0.2)
+			local survived = MatchState.GetDaysSurvived(player)
+			-- Settle immediately when the profile is already available so an
+			-- immediate disconnect cannot race the permanent survival award.
+			if player.Parent == Players and (survived <= 0 or Data.GetProfile(player)) then
+				settlePlayer(player, finalState, reason, survived)
+			else
+				task.spawn(function()
+					-- A match can end just after teleport, before the profile's
+					-- normal retry loop finishes. Wait only for that load path.
+					if survived > 0 then
+						local deadline = os.clock() + 45
+						while player.Parent == Players and not Data.GetProfile(player)
+							and player:GetAttribute("ProfileLoadFailed") ~= true
+							and player:GetAttribute("ProfileSessionLost") ~= true
+							and os.clock() < deadline do
+							task.wait(0.2)
+						end
 					end
-				end
-				if player.Parent ~= Players then return end
-				local awarded = 0
-				if survived > 0 and Data.GetProfile(player) then
-					-- A profile may finish loading after earlier day-end callbacks
-					-- already attempted their best-day writes. Backfill the final
-					-- completed-day total before settling permanent match currency.
-					local recordOk, recorded, bestDays, recordMessage = pcall(Data.RecordDaysSurvived, player, survived)
-					if not recordOk or not recorded then
-						warn("[ChocoChaos] Could not backfill the player's best survival-day record:", player.UserId, recordMessage or bestDays or recorded)
-					end
-					local ok = Data.AddChocoCoins(player, survived)
-					if ok then awarded = survived end
-				elseif survived > 0 then
-					warn("[ChocoChaos] Match reward could not be settled because the player profile did not load:", player.UserId)
-				end
-				local payload = resultPayload(finalState, reason)
-				payload.DaysSurvived = survived
-				payload.ChocoCoinsAwarded = awarded
-				payload.ChocoCoinsBalance = Data.GetChocoCoins(player) or 0
-				settledPlayers[player.UserId] = true
-				if player.Parent == Players then resultRemote:FireClient(player, payload) end
-			end)
+					settlePlayer(player, finalState, reason, survived)
+				end)
+			end
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
