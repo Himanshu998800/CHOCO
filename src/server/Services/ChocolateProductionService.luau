@@ -22,8 +22,12 @@ local function validMaterials(materials)
 	if type(materials) ~= "table" then return false end
 	local count = 0
 	for id, amount in pairs(materials) do
-		if type(id) ~= "string" or #id == 0 or #id > 64 or not validCount(amount) then return false end
 		count += 1
+		-- Remote mixer requests must stay bounded. The current creature roster
+		-- is smaller than this ceiling, while malformed oversized payloads are
+		-- rejected before they can trigger unbounded validation/consumption work.
+		if count > 64 then return false end
+		if type(id) ~= "string" or #id == 0 or #id > 64 or not validCount(amount) then return false end
 	end
 	return count > 0
 end
