@@ -762,115 +762,123 @@ else
 	block("Cinematic chocolate foil details", tostring(cinematicChocolates) .. " of 100 models upgraded")
 end
 
-local cinematicHomes = town and town:FindFirstChild("NPC Homes - loot locations")
-if cinematicHomes then
-	local missingUtilityDetails = 0
-	for _, home in ipairs(cinematicHomes:GetChildren()) do
-		if home:IsA("Model") and not home:FindFirstChild("ChocoChaos Cinematic Utility Dressing") then
-			missingUtilityDetails += 1
-		end
-	end
-	if missingUtilityDetails == 0 then
-		pass("Cinematic NPC home utilities", "Every home has rainwater and exterior service dressing")
-	else
-		block("Cinematic NPC home utilities", tostring(missingUtilityDetails) .. " homes need Phase1CinematicDetailPass")
-	end
-end
-
-local roadDressing = town and town:FindFirstChild("ChocoChaos Cinematic Road Dressing")
-if roadDressing and countChildren(roadDressing) >= 20 then
-	pass("Cinematic road details", tostring(countChildren(roadDressing)) .. " crossing/road/utility details")
-else
-	block("Cinematic road details", "Crosswalk, storm drains and manhole detail are missing")
-end
-
-local lobbyDressing = lobby and lobby:FindFirstChild("ChocoChaos Cinematic Lobby Dressing")
-if lobbyDressing
-	and lobbyDressing:FindFirstChild("Cocoa Market Bench Seat")
-	and lobbyDressing:FindFirstChild("Market Wayfinding Enamel Board") then
-	pass("Cinematic lobby promenade", "Benches, planters and wayfinding signs are present")
-else
-	block("Cinematic lobby promenade", "Run Phase1CinematicDetailPass to dress the side promenades")
-end
-
--- Check lobby dressing against either the legacy floor part or the final tiled ground mosaic.
-local lobbyFloor = lobby and lobby:FindFirstChild("Lobby Floor")
-local lobbyFrame, lobbySize
-if lobbyFloor and lobbyFloor:IsA("BasePart") then
-	lobbyFrame, lobbySize = lobbyFloor.CFrame, lobbyFloor.Size
-else
-	local mosaic = lobby and lobby:FindFirstChild("Bake Or Die Lobby Ground Mosaic")
-	local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
-	local topY, thickness, tileCount = -math.huge, nil, 0
-	if mosaic then
-		for _, tile in ipairs(mosaic:GetChildren()) do
-			if tile:IsA("BasePart") and tile:GetAttribute("LobbyGroundTile") == true then
-				minX = math.min(minX, tile.Position.X - tile.Size.X / 2)
-				maxX = math.max(maxX, tile.Position.X + tile.Size.X / 2)
-				minZ = math.min(minZ, tile.Position.Z - tile.Size.Z / 2)
-				maxZ = math.max(maxZ, tile.Position.Z + tile.Size.Z / 2)
-				topY = math.max(topY, tile.Position.Y + tile.Size.Y / 2)
-				thickness = thickness or tile.Size.Y
-				tileCount += 1
+if needsTown then
+	local cinematicHomes = town and town:FindFirstChild("NPC Homes - loot locations")
+	if cinematicHomes then
+		local missingUtilityDetails = 0
+		for _, home in ipairs(cinematicHomes:GetChildren()) do
+			if home:IsA("Model") and not home:FindFirstChild("ChocoChaos Cinematic Utility Dressing") then
+				missingUtilityDetails += 1
 			end
 		end
-	end
-	if tileCount >= 100 then
-		lobbySize = Vector3.new(maxX - minX, thickness or 6, maxZ - minZ)
-		lobbyFrame = CFrame.new((minX + maxX) / 2, topY - lobbySize.Y / 2, (minZ + maxZ) / 2)
-	end
-end
-
-if lobbyDressing and lobbyFrame and lobbySize then
-	local outsideFloor = 0
-	for _, item in ipairs(lobbyDressing:GetDescendants()) do
-		if item:IsA("BasePart") then
-			local localCf = lobbyFrame:ToObjectSpace(item.CFrame)
-			local xExtent = math.abs(localCf.RightVector.X) * item.Size.X / 2
-				+ math.abs(localCf.UpVector.X) * item.Size.Y / 2
-				+ math.abs(localCf.LookVector.X) * item.Size.Z / 2
-			local zExtent = math.abs(localCf.RightVector.Z) * item.Size.X / 2
-				+ math.abs(localCf.UpVector.Z) * item.Size.Y / 2
-				+ math.abs(localCf.LookVector.Z) * item.Size.Z / 2
-			if math.abs(localCf.Position.X) + xExtent > lobbySize.X / 2 - 1
-				or math.abs(localCf.Position.Z) + zExtent > lobbySize.Z / 2 - 1 then
-				outsideFloor += 1
-			end
+		if missingUtilityDetails == 0 then
+			pass("Cinematic NPC home utilities", "Every home has rainwater and exterior service dressing")
+		else
+			block("Cinematic NPC home utilities", tostring(missingUtilityDetails) .. " homes need Phase1CinematicDetailPass")
 		end
 	end
-	if outsideFloor == 0 then
-		pass("Lobby perimeter placement", "All cinematic lobby props stay inside the installed floor/mosaic bounds")
+
+	local roadDressing = town and town:FindFirstChild("ChocoChaos Cinematic Road Dressing")
+	if roadDressing and countChildren(roadDressing) >= 20 then
+		pass("Cinematic road details", tostring(countChildren(roadDressing)) .. " crossing/road/utility details")
 	else
-		block("Lobby perimeter placement", tostring(outsideFloor) .. " decorative parts extend beyond the lobby ground bounds; reposition them")
+		block("Cinematic road details", "Crosswalk, storm drains and manhole detail are missing")
+	end
+
+	local puddleCount = 0
+	if roadDressing then
+		for _, item in ipairs(roadDressing:GetChildren()) do
+			if item.Name == "Rainwater Asphalt Reflection" then puddleCount += 1 end
+		end
+	end
+	if puddleCount >= 6 then
+		pass("Rain-darkened road finish", tostring(puddleCount) .. " shallow reflective puddle details")
+	else
+		block("Rain-darkened road finish", "Apply the updated Phase1CinematicDetailPass to add six road-edge puddle reflections")
 	end
 else
-	block("Lobby perimeter placement", "Lobby ground floor/mosaic or cinematic lobby dressing is missing")
+	pass("Cinematic town details", "Town-only dressing is validated in the configured Match Place")
 end
 
-local puddleCount = 0
-if roadDressing then
-	for _, item in ipairs(roadDressing:GetChildren()) do
-		if item.Name == "Rainwater Asphalt Reflection" then puddleCount += 1 end
+if needsLobby then
+	local lobbyDressing = lobby and lobby:FindFirstChild("ChocoChaos Cinematic Lobby Dressing")
+	if lobbyDressing
+		and lobbyDressing:FindFirstChild("Cocoa Market Bench Seat")
+		and lobbyDressing:FindFirstChild("Market Wayfinding Enamel Board") then
+		pass("Cinematic lobby promenade", "Benches, planters and wayfinding signs are present")
+	else
+		block("Cinematic lobby promenade", "Run Phase1CinematicDetailPass to dress the side promenades")
 	end
-end
-if puddleCount >= 6 then
-	pass("Rain-darkened road finish", tostring(puddleCount) .. " shallow reflective puddle details")
-else
-	block("Rain-darkened road finish", "Apply the updated Phase1CinematicDetailPass to add six road-edge puddle reflections")
-end
 
-local roleFoilSampleCount = 0
-local kioskForSamples = lobby and lobby:FindFirstChild("Choco Bakery Kiosk")
-local sampleModels = kioskForSamples and kioskForSamples:FindFirstChild("Chocolate Counter Samples")
-if sampleModels then
-	for _, model in ipairs(sampleModels:GetChildren()) do
-		if model:IsA("Model") and model:GetAttribute("ChocoChaosRoleVisuals") == true then roleFoilSampleCount += 1 end
+	-- Check lobby dressing against either the legacy floor part or the final tiled ground mosaic.
+	local lobbyFloor = lobby and lobby:FindFirstChild("Lobby Floor")
+	local lobbyFrame, lobbySize
+	if lobbyFloor and lobbyFloor:IsA("BasePart") then
+		lobbyFrame, lobbySize = lobbyFloor.CFrame, lobbyFloor.Size
+	else
+		local mosaic = lobby and lobby:FindFirstChild("Bake Or Die Lobby Ground Mosaic")
+		local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
+		local topY, thickness, tileCount = -math.huge, nil, 0
+		if mosaic then
+			for _, tile in ipairs(mosaic:GetChildren()) do
+				if tile:IsA("BasePart") and tile:GetAttribute("LobbyGroundTile") == true then
+					minX = math.min(minX, tile.Position.X - tile.Size.X / 2)
+					maxX = math.max(maxX, tile.Position.X + tile.Size.X / 2)
+					minZ = math.min(minZ, tile.Position.Z - tile.Size.Z / 2)
+					maxZ = math.max(maxZ, tile.Position.Z + tile.Size.Z / 2)
+					topY = math.max(topY, tile.Position.Y + tile.Size.Y / 2)
+					thickness = thickness or tile.Size.Y
+					tileCount += 1
+				end
+			end
+		end
+		if tileCount >= 100 then
+			lobbySize = Vector3.new(maxX - minX, thickness or 6, maxZ - minZ)
+			lobbyFrame = CFrame.new((minX + maxX) / 2, topY - lobbySize.Y / 2, (minZ + maxZ) / 2)
+		end
 	end
-end
-if roleFoilSampleCount > 0 then
-	pass("Cinematic visible chocolate samples", tostring(roleFoilSampleCount) .. " lobby samples have foil seals")
+
+	if lobbyDressing and lobbyFrame and lobbySize then
+		local outsideFloor = 0
+		for _, item in ipairs(lobbyDressing:GetDescendants()) do
+			if item:IsA("BasePart") then
+				local localCf = lobbyFrame:ToObjectSpace(item.CFrame)
+				local xExtent = math.abs(localCf.RightVector.X) * item.Size.X / 2
+					+ math.abs(localCf.UpVector.X) * item.Size.Y / 2
+					+ math.abs(localCf.LookVector.X) * item.Size.Z / 2
+				local zExtent = math.abs(localCf.RightVector.Z) * item.Size.X / 2
+					+ math.abs(localCf.UpVector.Z) * item.Size.Y / 2
+					+ math.abs(localCf.LookVector.Z) * item.Size.Z / 2
+				if math.abs(localCf.Position.X) + xExtent > lobbySize.X / 2 - 1
+					or math.abs(localCf.Position.Z) + zExtent > lobbySize.Z / 2 - 1 then
+					outsideFloor += 1
+				end
+			end
+		end
+		if outsideFloor == 0 then
+			pass("Lobby perimeter placement", "All cinematic lobby props stay inside the installed floor/mosaic bounds")
+		else
+			block("Lobby perimeter placement", tostring(outsideFloor) .. " decorative parts extend beyond the lobby ground bounds; reposition them")
+		end
+	else
+		block("Lobby perimeter placement", "Lobby ground floor/mosaic or cinematic lobby dressing is missing")
+	end
+
+	local roleFoilSampleCount = 0
+	local kioskForSamples = lobby and lobby:FindFirstChild("Choco Bakery Kiosk")
+	local sampleModels = kioskForSamples and kioskForSamples:FindFirstChild("Chocolate Counter Samples")
+	if sampleModels then
+		for _, model in ipairs(sampleModels:GetChildren()) do
+			if model:IsA("Model") and model:GetAttribute("ChocoChaosRoleVisuals") == true then roleFoilSampleCount += 1 end
+		end
+	end
+	if roleFoilSampleCount > 0 then
+		pass("Cinematic visible chocolate samples", tostring(roleFoilSampleCount) .. " lobby samples have foil seals")
+	else
+		block("Cinematic visible chocolate samples", "Run Phase1CinematicDetailPass after the bakery sample models exist")
+	end
 else
-	block("Cinematic visible chocolate samples", "Run Phase1CinematicDetailPass after the bakery sample models exist")
+	pass("Cinematic lobby details", "Lobby-only dressing is validated in the configured Lobby Place")
 end
 
 local cinematicPickupCount = 0
