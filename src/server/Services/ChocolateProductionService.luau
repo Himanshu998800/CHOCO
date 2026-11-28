@@ -181,6 +181,7 @@ function Service.GetProductionState(player)
 		table.insert(materials, {Id = materialId, Count = state.TeamResources[materialId] or 0})
 	end
 	table.sort(materials, function(a,b) return a.Id < b.Id end)
+	state.ProductionAvailable = Config.BalanceApproved == true
 	state.MixableMaterials = materials
 	state.AvailableChocolates = getChocolateCatalog()
 	state.SaleMatchCash = table.clone(Config.SaleMatchCash)
