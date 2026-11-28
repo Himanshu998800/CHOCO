@@ -1705,3 +1705,8 @@ The requirements above are now recorded as the project's completion and security
 
 
 - Same-server reconnect protection: a new Player instance now waits for any departed instance of the same UserId to finish its pending profile load/save and release the previous lease before loading a fresh profile. If the old snapshot cannot be safely flushed within a bounded wait, the new profile load fails closed rather than allowing stale and fresh caches to overwrite each other.
+
+### Lobby daily-rewards UI accuracy
+- The lobby home page no longer advertises a free daily wheel reward while the feature is paused.
+- Navigation labels the page as Rewards rather than Free Wheel, and the page exits before constructing an interactive wheel when no rewards are configured.
+- This keeps the current no-reward state clear and avoids presenting an inactive wheel as playable. No reward values or currency rules were changed.
