@@ -68,13 +68,37 @@ local function findSession(userId)
 	userId = positiveWhole(userId)
 	if not userId then return nil, "Invalid player identity" end
 
-	local ok, matchId = pcall(function() return playerMatches:GetAsync(tostring(userId)) end)
-	if not ok or type(matchId) ~= "string" or matchId == "" or #matchId > 128 then
+	local matchId, mapError
+	for attempt = 1, 3 do
+		local ok, value = pcall(function() return playerMatches:GetAsync(tostring(userId)) end)
+		if ok then
+			matchId = value
+			mapError = nil
+			break
+		end
+		mapError = value
+		warn("[ChocoChaos] Rejoin player mapping lookup failed (attempt " .. attempt .. "/3):", userId, value)
+		if attempt < 3 then task.wait(attempt) end
+	end
+	if mapError then return nil, "Rejoin service is temporarily unavailable. Please retry." end
+	if type(matchId) ~= "string" or matchId == "" or #matchId > 128 then
 		return nil, "No recent match found"
 	end
 
-	local sessionOk, session = pcall(function() return sessions:GetAsync(matchId) end)
-	if not sessionOk or type(session) ~= "table" or session.Closed then
+	local session, sessionError
+	for attempt = 1, 3 do
+		local ok, value = pcall(function() return sessions:GetAsync(matchId) end)
+		if ok then
+			session = value
+			sessionError = nil
+			break
+		end
+		sessionError = value
+		warn("[ChocoChaos] Rejoin session lookup failed (attempt " .. attempt .. "/3):", matchId, value)
+		if attempt < 3 then task.wait(attempt) end
+	end
+	if sessionError then return nil, "Rejoin service is temporarily unavailable. Please retry." end
+	if type(session) ~= "table" or session.Closed then
 		return nil, "Match is no longer available"
 	end
 	local validUsers = validIdArray(session.UserIds, nil, 1, 4)
