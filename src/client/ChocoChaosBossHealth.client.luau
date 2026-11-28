@@ -2,9 +2,12 @@ local TweenService = game:GetService("TweenService")
 local Players = game:GetService("Players")
 
 local player = Players.LocalPlayer
-local world = workspace:WaitForChild("ChocoChaos_Phase1")
-local town = world:WaitForChild("Town")
-local zombies = town:WaitForChild("Active Zombies")
+
+-- This client script is shared by both Places; boss rigs exist only in Match.
+local world = workspace:FindFirstChild("ChocoChaos_Phase1")
+local town = world and world:FindFirstChild("Town")
+local zombies = town and town:FindFirstChild("Active Zombies")
+if not zombies then return end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ChocoChaosBossHealth"
