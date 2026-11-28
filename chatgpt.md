@@ -1887,3 +1887,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 
 - `ChocoChaosCustomerPresentation.client.luau` is shared by the Lobby and Match Places, but the `Active Customers` folder exists only in the Match Place. It now checks the optional Town/customer hierarchy and exits cleanly in the Lobby instead of yielding indefinitely.
 - Match Place customer animation loading, state transitions, and fallback joint animation are unchanged. Static source inspection only; no Roblox Studio, animation asset, Play, or multiplayer test was run.
+
+
+## Match-only zombie presentation guards — 2026-11-28
+
+- `ChocoChaosBossHealth.client.luau` now checks for the optional Town/Active Zombies hierarchy and exits before creating its GUI in the Lobby Place.
+- `ChocoChaosPresentation.client.luau` now checks the same hierarchy at startup and exits before creating a permanent RenderStepped listener when running in the Lobby. Its Match Place watcher uses the already-validated folder rather than yielding through `WaitForChild`.
+- Zombie/boss presentation behavior in the Match Place is otherwise unchanged. Static source inspection only; no Roblox Studio, animation, Play, or multiplayer test was run.
