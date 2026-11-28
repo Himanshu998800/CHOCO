@@ -3,8 +3,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("ChocoChaosShared").Config.PresentationConfig)
 
-local town = workspace:WaitForChild("ChocoChaos_Phase1"):WaitForChild("Town")
-local customerFolder = town:WaitForChild("Active Customers")
+-- This LocalScript is mapped into both Places. Customer rigs exist only
+-- in the Match Place; the Town-free Lobby should not yield on this hierarchy.
+local worldRoot = workspace:FindFirstChild("ChocoChaos_Phase1")
+local town = worldRoot and worldRoot:FindFirstChild("Town")
+local customerFolder = town and town:FindFirstChild("Active Customers")
+if not customerFolder then return end
+
 local active = {}
 
 local function validId(value)
