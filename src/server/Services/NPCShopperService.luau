@@ -141,7 +141,9 @@ local function spawnCustomer(itemId, token)
 		return reached
 	end)
 
-	if customer.Parent then customer:Destroy() end
+	-- Destroy the clone even if rig validation failed before it was
+	-- parented into the active-customer folder.
+	customer:Destroy()
 	activeCustomers[customer] = nil
 	if not ok then
 		warn("[ChocoChaos] Customer lifecycle failed; clone was cleaned up:", reachedOrError)
