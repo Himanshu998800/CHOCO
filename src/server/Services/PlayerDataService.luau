@@ -229,6 +229,10 @@ function Service.Init()
 			-- Do not discard unsaved progress. The regular autosave loop keeps
 			-- retrying this departed profile and releases its session lock on success.
 			warn("[ChocoChaos] Retaining departed profile for autosave recovery", player.UserId)
+		elseif not profiles[player] then
+			-- The load may have been cancelled while its DataStore request was
+			-- in flight, or the session lease may already have been lost.
+			departed[player] = nil
 		end
 	end)
 	task.spawn(function()
