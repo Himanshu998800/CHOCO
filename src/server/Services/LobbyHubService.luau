@@ -36,6 +36,14 @@ end
 
 function Service.GetProfile(player)
 	if not validPlayer(player) then return nil, "Player is not connected" end
+	if player:GetAttribute("ProfileSessionLost") == true then
+		cache[player] = nil
+		return nil, "Your profile session is no longer owned by this server. Rejoin to reload your saved data."
+	end
+	if player:GetAttribute("ProfileLoadFailed") == true then
+		cache[player] = nil
+		return nil, "Your saved profile could not be loaded. Please rejoin and try again."
+	end
 	local now = os.clock()
 	local cached = cache[player]
 	if cached and now - cached.At < 6 then return cached.Value end
