@@ -55,18 +55,23 @@ local function toast(message)
 	label.Text = tostring(message)
 end
 
+local function renderInventory(data)
+	if type(data) ~= "table" or type(data.Slots) ~= "table" then return end
+	current = data
+	for i = 1, 6 do
+		local slot = current.Slots[i]
+		local button = slots[i]
+		if button then
+			button.Text = slot and (slot.Name .. "\n×" .. tostring(slot.Amount)) or ("EMPTY\n" .. tostring(i))
+			button.BackgroundColor3 = (current.SelectedSlot == i) and Color3.fromRGB(137, 87, 54) or Color3.fromRGB(68, 44, 43)
+		end
+	end
+end
+
 local function requestInventory()
 	local ok, result = pcall(function() return getInventory:InvokeServer() end)
 	if ok and type(result) == "table" then
-		current = result
-		for i = 1, 6 do
-			local slot = current.Slots[i]
-			local button = slots[i]
-			if button then
-				button.Text = slot and (slot.Name .. "\n×" .. tostring(slot.Amount)) or ("EMPTY\n" .. tostring(i))
-				button.BackgroundColor3 = (current.SelectedSlot == i) and Color3.fromRGB(137, 87, 54) or Color3.fromRGB(68, 44, 43)
-			end
-		end
+		renderInventory(result)
 	end
 end
 
@@ -74,8 +79,11 @@ local function choose(index)
 	if busy or player:GetAttribute("InChocoMatch") ~= true then return end
 	busy = true
 	local ok, success, result = pcall(function() return selectSlot:InvokeServer(index) end)
-	if ok and success and type(result) == "table" then current = result else toast(ok and result or "Inventory connection failed") end
-	requestInventory()
+	if ok and success and type(result) == "table" then
+		renderInventory(result)
+	else
+		toast(ok and result or "Inventory connection failed")
+	end
 	busy = false
 end
 
@@ -87,7 +95,7 @@ local function dropSelected()
 	busy = true
 	local ok, success, message = pcall(function() return dropItem:InvokeServer(index, slot.Amount) end)
 	toast(ok and (message or (success and "Dropped" or "Drop failed")) or "Drop connection failed")
-	requestInventory()
+	-- The server publishes InventoryChanged after a successful drop.
 	busy = false
 end
 
@@ -120,12 +128,7 @@ dropCorner.CornerRadius = UDim.new(0, 8)
 dropCorner.Parent = drop
 drop.Activated:Connect(dropSelected)
 
-changed.OnClientEvent:Connect(function(data)
-	if type(data) == "table" then
-		current = data
-		requestInventory()
-	end
-end)
+changed.OnClientEvent:Connect(renderInventory)
 
 UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or UserInputService:GetFocusedTextBox() then return end
