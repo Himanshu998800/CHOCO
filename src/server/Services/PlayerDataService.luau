@@ -5,7 +5,7 @@ local Stats = require(script.Parent.PlayerStatsService)
 
 local Service = {}
 local store = DataStoreService:GetDataStore(Config.Data.ProfileStoreName)
-local profiles, saving, loading = {}, {}, {}
+local profiles, saving, loading, departed = {}, {}, {}, {}
 local closing = false
 
 local function finiteNumber(value)
@@ -111,18 +111,21 @@ local function save(player, releaseLock)
 	if not profile or saving[player] then return false end
 	saving[player] = true
 	local snapshot = {ChocoCoins = profile.ChocoCoins, BestDaysSurvived = profile.BestDaysSurvived, PurchasedCharacters = table.clone(profile.PurchasedCharacters)}
+	-- A departed player's retained in-memory profile must be flushed and have
+	-- its lease released by the next successful autosave as well.
+	local shouldReleaseLock = releaseLock == true or departed[player] == true
 	local ok, result = pcall(function()
 		return store:UpdateAsync("Player_" .. player.UserId, function(old)
 			local now = os.time()
 			old = type(old) == "table" and old or {}
 			if not ownsSession(old.Meta) then return nil end
-			return {SchemaVersion = Config.Data.ProfileSchemaVersion, Data = snapshot, Meta = releaseLock and {SessionJobId = nil, SessionExpiresAt = 0} or {SessionJobId = game.JobId, SessionExpiresAt = now + Config.Data.SessionLockSeconds}}
+			return {SchemaVersion = Config.Data.ProfileSchemaVersion, Data = snapshot, Meta = shouldReleaseLock and {SessionJobId = nil, SessionExpiresAt = 0} or {SessionJobId = game.JobId, SessionExpiresAt = now + Config.Data.SessionLockSeconds}}
 		end)
 	end)
 	saving[player] = nil
 	if not ok then
-		-- A request-level DataStore error may be transient; retain the profile
-		-- and let the next autosave / departure save retry normally.
+		-- Keep the cached profile after a transient failure. A departed player's
+		-- autosave worker can retry it and release the lease after a later success.
 		warn("[ChocoChaos] Profile save failed", player.UserId, result)
 		return false
 	end
@@ -131,6 +134,7 @@ local function save(player, releaseLock)
 		-- session lock. Keeping this cache writable would let the player earn
 		-- permanent currency that this server can no longer safely persist.
 		profiles[player] = nil
+		departed[player] = nil
 		if player.Parent == Players then
 			player:SetAttribute("ProfileLoaded", false)
 			player:SetAttribute("ProfileSessionLost", true)
@@ -139,6 +143,10 @@ local function save(player, releaseLock)
 		end
 		warn("[ChocoChaos] Profile session ownership was lost; disabled further profile writes for", player.UserId)
 		return false
+	end
+	if departed[player] then
+		profiles[player] = nil
+		departed[player] = nil
 	end
 	return true
 end
@@ -206,9 +214,22 @@ function Service.Init()
 	Players.PlayerAdded:Connect(load)
 	for _, player in ipairs(Players:GetPlayers()) do task.spawn(load, player) end
 	Players.PlayerRemoving:Connect(function(player)
+		departed[player] = true
 		while saving[player] do task.wait(0.1) end
-		save(player, true)
-		profiles[player] = nil
+		local saved = false
+		for attempt = 1, 3 do
+			if not profiles[player] then break end
+			if save(player, true) then
+				saved = true
+				break
+			end
+			if profiles[player] then task.wait(attempt * 2) end
+		end
+		if not saved and profiles[player] then
+			-- Do not discard unsaved progress. The regular autosave loop keeps
+			-- retrying this departed profile and releases its session lock on success.
+			warn("[ChocoChaos] Retaining departed profile for autosave recovery", player.UserId)
+		end
 	end)
 	task.spawn(function()
 		while not closing do
