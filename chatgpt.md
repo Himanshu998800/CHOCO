@@ -1910,3 +1910,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Current `GameConfig` still has `MatchPlaceId = 0` and `LobbyPlaceId = 0`. Owner must create/configure the separate places before cross-place matchmaking and lobby return can be validated.
 - Remaining integration gates: merge latest source into the existing Studio place without replacing its map, run the documented Edit-mode asset generators, run the read-only readiness validator, inspect generated assets, verify DataStore/OrderedDataStore behavior, and complete authorized runtime/multiplayer tests.
 - The binary `CHOCO_CHAOS.rbxl` remains an older checkpoint and was not regenerated or overwritten. Static review is not runtime verification; project is not release-ready.
+
+
+## Follow-up audit — 2026-11-28 (lobby and character ownership)
+
+- Reviewed the current server-authoritative matchmaking queue and its screen-GUI client. Host-only difficulty selection and Start/Cancel controls are validated server-side; Start requires a full queue, the countdown is token-cancelled when party membership changes, and teleport failure/timeout paths restore eligible connected players without retaining departed Player instances. No confirmed queue defect was found in this static pass.
+- Reviewed CharacterShopService, CharacterAppearanceService, CharacterCatalog, and PlayerDataService. Character purchases/selections share a per-player mutation lock; ownership, approval, template readiness, lobby proximity, and profile state are checked server-side. Selection rolls back its in-memory preference and attempts to restore the previous appearance if persistence fails. Catalog pricing remains fail-closed while balance approval is false.
+- Confirmed the legacy standalone character-shop client is an intentional no-op because the hub GUI owns the current panel; it does not create a duplicate window.
+- No source changes were justified by this review. No Studio/runtime tests or DataStore tests were run. Character rig templates, owner-approved prices, and real persistence verification remain required before the character shop can be signed off.
