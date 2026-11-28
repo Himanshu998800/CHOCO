@@ -35,6 +35,26 @@ panel.BackgroundColor3, panel.Visible, panel.Parent = cocoa, false, gui
 local panelCorner = Instance.new("UICorner"); panelCorner.CornerRadius = UDim.new(0, 14); panelCorner.Parent = panel
 local panelStroke = Instance.new("UIStroke"); panelStroke.Color, panelStroke.Thickness = gold, 2; panelStroke.Parent = panel
 
+-- Keep the fixed-size factory panel inside narrow phone/tablet viewports.
+local panelScale = Instance.new("UIScale")
+panelScale.Parent = panel
+local viewportConnection
+local cameraConnection
+local function bindViewport()
+	if viewportConnection then viewportConnection:Disconnect(); viewportConnection = nil end
+	local camera = workspace.CurrentCamera
+	if not camera then return end
+	local function updateScale()
+		if not panel.Parent then return end
+		local viewport = camera.ViewportSize
+		panelScale.Scale = math.clamp(math.min(viewport.X / 660, viewport.Y / 540), 0.45, 1)
+	end
+	updateScale()
+	viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+end
+bindViewport()
+cameraConnection = workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindViewport)
+
 local title = Instance.new("TextLabel")
 title.Position, title.Size = UDim2.fromOffset(16, 8), UDim2.new(1, -72, 0, 30)
 title.BackgroundTransparency, title.TextColor3 = 1, gold
@@ -227,3 +247,7 @@ open.Activated:Connect(function()
 	if panel.Visible then refresh() end
 end)
 close.Activated:Connect(function() panel.Visible = false end)
+gui.Destroying:Connect(function()
+	if viewportConnection then viewportConnection:Disconnect() end
+	if cameraConnection then cameraConnection:Disconnect() end
+end)
