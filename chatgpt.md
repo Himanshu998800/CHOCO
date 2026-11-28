@@ -1774,3 +1774,14 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Static source inspection only; no DataStore contention, disconnect-at-settlement, reward, Studio, Play, or multiplayer test was run.
 
 - `DayNightService` now calls the non-yielding profile best-day updater directly at each sunrise instead of scheduling that primary profile update as a separate task. The profile attribute/cache is updated during the sunrise pass; the secondary OrderedDataStore leaderboard write remains asynchronous.
+
+## Place-aware readiness validator and scope corrections — 2026-11-28
+
+- Updated `studio/ValidateChocoChaosReadiness.luau` to identify whether it is running in the configured Match Place, Lobby Place, or an intentionally combined/unconfigured place. Town checks now run in the Match Place, lobby pad/building/perimeter checks run in the Lobby Place, and the existing combined-map requirement remains when distinct PlaceIds are not configured.
+- Gated the later cinematic Town/Lobby detail checks and Town Scrapper checks by Place role. Fixed validator variable scope so NPC home, Town Scrapper, and cinematic home references remain available to their later checks instead of being shadowed inside conditional blocks.
+- This is a read-only validator change; it has not been run in Roblox Studio and does not prove that either Place has the required assets or that runtime behavior works.
+
+## NPC shopper incomplete-template cleanup — 2026-11-28
+
+- `NPCShopperService` now destroys its cloned customer model on every completion/error path, including when the clone fails Humanoid/root validation before being parented into the Active Customers folder. Previously the cleanup guarded destruction on `customer.Parent`, leaving an invalid unparented clone allocated after validation failure.
+- Customer pacing, movement, sale behavior, and configuration approval gates are unchanged. Static source inspection only; no Studio, pathfinding, customer rig, or gameplay test was run.
