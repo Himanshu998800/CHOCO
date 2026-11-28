@@ -46,7 +46,20 @@ function Service.GetProfile(player)
 	end
 	local now = os.clock()
 	local cached = cache[player]
-	if cached and now - cached.At < 6 then return cached.Value end
+	if cached then
+		-- Leaderboard totals are cached briefly to avoid repeated OrderedDataStore
+		-- reads, but live profile fields can change after a purchase or match
+		-- settlement. Refresh those fields before returning the cached record.
+		local currentProfile = Data.GetProfile(player)
+		if not currentProfile then
+			cache[player] = nil
+			return nil, "Player profile is still loading"
+		end
+		cached.Value.ChocoCoins = currentProfile.ChocoCoins
+		cached.Value.BestDaysSurvived = currentProfile.BestDaysSurvived
+		cached.Value.SelectedCharacter = player:GetAttribute("SelectedCharacter") or "Default Avatar"
+		if now - cached.At < 6 then return cached.Value end
+	end
 	if lastRequest[player] and now - lastRequest[player] < 1.5 then
 		return cached and cached.Value or nil, "Please wait before refreshing your record"
 	end
