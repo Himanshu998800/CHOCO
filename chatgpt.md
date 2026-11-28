@@ -1806,3 +1806,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Fixed `CitizenService` so requiring the module no longer blocks on `Workspace.ChocoChaos_Phase1.Town` being present. The service now resolves the Town folder inside `Init` and exits cleanly with a warning when the current Place is lobby-only.
 - This prevents the top-level `Bootstrap.server` require chain from yielding forever before it can initialize lobby matchmaking, character shop, Daily Spin gates, lobby profile UI, and leaderboard boards in a separate Lobby Place without a Town map.
 - Match Place citizen behavior is unchanged. Static source review only; no Roblox Studio, Play, multiplayer, or teleport test was run.
+
+
+## Match Place missing-landmark startup safety — 2026-11-28
+
+- Changed `TownHeartService.Init` to resolve the Phase 1 root, Town folder, and Town Heart with non-yielding lookups. If the Town Heart model is missing, the service now warns and returns instead of waiting forever.
+- This matters because TownHeart initializes early in the Match Place bootstrap sequence; a missing landmark previously could stall initialization of zombie, boss, production, combat, defense, loot, salvage, and other gameplay services. The readiness validator still correctly treats the missing landmark as a release blocker.
+- Town Heart health, damage, upgrades, and defeat behaviour are unchanged when the model exists. Static source review only; no Roblox Studio, Play, multiplayer, or map validation test was run.
