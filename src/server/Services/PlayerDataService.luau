@@ -86,13 +86,22 @@ local function loadProfile(player)
 end
 
 
+local flushPriorProfile
+
 -- PlayerAdded and the startup GetPlayers() sweep can both observe the same
 -- joining Player. Serialize profile acquisition so a slower duplicate load
 -- cannot overwrite a profile that has already been used by gameplay.
 local function load(player)
 	if not player or player.Parent ~= Players or loading[player] or profiles[player] then return false end
 	loading[player] = true
-	local ok, result = pcall(loadProfile, player)
+	local ok, result = pcall(function()
+		if not flushPriorProfile(player) then
+			if player.Parent == Players then player:SetAttribute("ProfileLoadFailed", true) end
+			warn("[ChocoChaos] Previous session data is still waiting to save; refusing overlapping profile load", player.UserId)
+			return false
+		end
+		return loadProfile(player)
+	end)
 	loading[player] = nil
 	if not ok then
 		warn("[ChocoChaos] Unexpected profile load error", player.UserId, result)
@@ -147,6 +156,41 @@ local function save(player, releaseLock)
 	if departed[player] then
 		profiles[player] = nil
 		departed[player] = nil
+	end
+	return true
+end
+
+
+-- A rapid same-server rejoin must not load an older DataStore snapshot while
+-- the departed Player instance still has unsaved changes in this server cache.
+flushPriorProfile = function(player)
+	local deadline = os.clock() + 15
+	for attempt = 1, 3 do
+		local priorPlayer
+		for candidate in pairs(departed) do
+			if candidate.UserId == player.UserId then
+				priorPlayer = candidate
+				break
+			end
+		end
+		if not priorPlayer then return true end
+		if loading[priorPlayer] then
+			while loading[priorPlayer] and os.clock() < deadline do task.wait(0.1) end
+		elseif profiles[priorPlayer] then
+			while saving[priorPlayer] and os.clock() < deadline do task.wait(0.1) end
+			if not profiles[priorPlayer] then
+				departed[priorPlayer] = nil
+			elseif save(priorPlayer, true) then
+				return true
+			end
+			if os.clock() + attempt * 2 < deadline then task.wait(attempt * 2) end
+		else
+			departed[priorPlayer] = nil
+		end
+		if os.clock() >= deadline then break end
+	end
+	for candidate in pairs(departed) do
+		if candidate.UserId == player.UserId then return false end
 	end
 	return true
 end
