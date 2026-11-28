@@ -1642,3 +1642,10 @@ The requirements above are now recorded as the project's completion and security
 
 - `NPCShopperService` now destroys its cloned customer model on every completion/error path, including when the clone fails Humanoid/root validation before being parented into the Active Customers folder. Previously the cleanup guarded destruction on `customer.Parent`, leaving an invalid unparented clone allocated after validation failure.
 - Customer pacing, movement, sale behavior, and configuration approval gates are unchanged. Static source inspection only; no Studio, pathfinding, customer rig, or gameplay test was run.
+
+
+## Bounded chocolate mixer request validation — 2026-11-28
+
+- Added a 64-entry ceiling to `ChocolateProductionService.validMaterials` so client-supplied mixer ingredient tables are rejected once they exceed the bounded material-key count.
+- This limits validation and downstream team-resource consumption work for malformed oversized RemoteFunction payloads. Existing valid material IDs, quantities, recipes, prices, and economy behavior are unchanged.
+- Static source review only; no Luau execution, Roblox Studio, Play, or multiplayer test was run.
