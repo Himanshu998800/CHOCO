@@ -1618,3 +1618,8 @@ The requirements above are now recorded as the project's completion and security
 
 - Hardened `RejoinService.findSession` so transient MemoryStore `GetAsync` failures for either the player-to-match mapping or the match session are retried up to three times with short bounded backoff. Previously one request error was reported as if no recent match existed or the match were unavailable, which could hide the rejoin offer.
 - A successful read that returns no mapping, a missing session, or a closed session remains a normal unavailable result; only thrown service errors are retried and reported as temporary. Static source inspection only; no MemoryStore fault injection, teleport, Studio, Play, or multiplayer test was run.
+
+## Lobby profile cache invalidation after session loss — 2026-11-28
+
+- Updated `LobbyHubService.GetProfile` to check `ProfileSessionLost` and `ProfileLoadFailed` before returning its six-second cache. It now drops any cached wallet/profile payload and returns a specific recoverable status when the underlying `PlayerDataService` profile is unavailable.
+- This keeps the lobby panel from briefly presenting stale Choco Coin or best-day values after the profile session lock is lost, and distinguishes a terminal load failure from an ordinary still-loading profile. Static source inspection only; no DataStore contention, UI, Studio, or multiplayer test was run.
