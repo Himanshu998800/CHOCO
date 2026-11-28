@@ -136,6 +136,14 @@ function Service.Select(player, id)
 		player:SetAttribute("SelectedCharacter", previousSelection)
 		return false, message
 	end
+	local preferred, preferenceMessage = Data.SetPreferredCharacter(player, id)
+	if not preferred then
+		player:SetAttribute("SelectedCharacter", previousSelection)
+		if type(previousSelection) == "string" then
+			Appearance.Apply(player)
+		end
+		return false, preferenceMessage
+	end
 	return true, "Character selected"
 end
 
