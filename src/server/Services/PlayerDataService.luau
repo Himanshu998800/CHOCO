@@ -120,7 +120,26 @@ local function save(player, releaseLock)
 		end)
 	end)
 	saving[player] = nil
-	if not ok or result == nil then warn("[ChocoChaos] Profile save failed", player.UserId, result); return false end
+	if not ok then
+		-- A request-level DataStore error may be transient; retain the profile
+		-- and let the next autosave / departure save retry normally.
+		warn("[ChocoChaos] Profile save failed", player.UserId, result)
+		return false
+	end
+	if result == nil then
+		-- UpdateAsync returned nil because this server no longer owns the
+		-- session lock. Keeping this cache writable would let the player earn
+		-- permanent currency that this server can no longer safely persist.
+		profiles[player] = nil
+		if player.Parent == Players then
+			player:SetAttribute("ProfileLoaded", false)
+			player:SetAttribute("ProfileSessionLost", true)
+			player:SetAttribute("ChocoCoins", nil)
+			player:SetAttribute("BestDaysSurvived", nil)
+		end
+		warn("[ChocoChaos] Profile session ownership was lost; disabled further profile writes for", player.UserId)
+		return false
+	end
 	return true
 end
 
