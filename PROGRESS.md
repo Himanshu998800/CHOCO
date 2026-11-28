@@ -1692,3 +1692,6 @@ The requirements above are now recorded as the project's completion and security
 - Disconnect now makes up to three bounded save attempts. If storage is still unavailable, the profile remains in the server cache for the existing autosave worker to retry instead of being discarded.
 - A later successful autosave detects the departed-player marker, writes the profile and releases that player's session lease in the same UpdateAsync operation, then clears the retained cache. A confirmed session-ownership loss still discards the stale writable cache.
 - Approved profile fields and currency rules are unchanged. Static source inspection only; no DataStore outage simulation, disconnect/rejoin, Studio, or multiplayer test was run.
+
+
+- Follow-up cleanup: the departed marker is cleared when no profile was acquired or the session lease was already lost during a concurrent join/disconnect, avoiding a stale Player-instance entry.
