@@ -4,6 +4,12 @@ local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("ChocoChaosShared").Config.PresentationConfig)
 
+-- Zombie presentation is Match-only. Avoid an idle RenderStepped listener in Lobby.
+local worldRoot = workspace:FindFirstChild("ChocoChaos_Phase1")
+local townRoot = worldRoot and worldRoot:FindFirstChild("Town")
+local zombieFolder = townRoot and townRoot:FindFirstChild("Active Zombies")
+if not zombieFolder then return end
+
 local activeTracks = {}
 local warnedProfiles = {}
 
@@ -388,10 +394,7 @@ local function watchFolder(folder)
 end
 
 local function watchTown()
-	local world = workspace:WaitForChild("ChocoChaos_Phase1")
-	local town = world:WaitForChild("Town")
-	local folder = town:WaitForChild("Active Zombies")
-	watchFolder(folder)
+	watchFolder(zombieFolder)
 end
 
 RunService.RenderStepped:Connect(function()
