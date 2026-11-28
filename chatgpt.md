@@ -1799,3 +1799,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Removed a duplicate ChocolateRecipeConfig require from NPCShopperService; the service now uses one local config reference for sale-price eligibility and the production approval gate.
 - No customer pacing, sale values, stock handling, or payout behavior changed.
 - Static source inspection only; Roblox Studio pathfinding, customer animation, sale, and multiplayer tests remain outstanding.
+
+
+## Lobby-only bootstrap safety — 2026-11-28
+
+- Fixed `CitizenService` so requiring the module no longer blocks on `Workspace.ChocoChaos_Phase1.Town` being present. The service now resolves the Town folder inside `Init` and exits cleanly with a warning when the current Place is lobby-only.
+- This prevents the top-level `Bootstrap.server` require chain from yielding forever before it can initialize lobby matchmaking, character shop, Daily Spin gates, lobby profile UI, and leaderboard boards in a separate Lobby Place without a Town map.
+- Match Place citizen behavior is unchanged. Static source review only; no Roblox Studio, Play, multiplayer, or teleport test was run.
