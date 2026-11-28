@@ -1,6 +1,12 @@
 local RunService = game:GetService("RunService")
-local town = workspace:WaitForChild("ChocoChaos_Phase1"):WaitForChild("Town")
-local homes = town:WaitForChild("NPC Homes - loot locations")
+
+-- This presentation script is mapped into both Places. The lobby intentionally
+-- has no Town model, so exit cleanly there instead of waiting forever.
+local worldRoot = workspace:FindFirstChild("ChocoChaos_Phase1")
+local town = worldRoot and worldRoot:FindFirstChild("Town")
+local homes = town and town:FindFirstChild("NPC Homes - loot locations")
+if not homes then return end
+
 local states = {}
 
 local function isResident(model)
