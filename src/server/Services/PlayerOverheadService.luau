@@ -25,7 +25,9 @@ local function attach(player)
 	local function onCharacter(character)
 		local humanoid = character:WaitForChild("Humanoid", 10)
 		local head = character:WaitForChild("Head", 10)
-		if not humanoid or not head then return end
+		-- CharacterAdded callbacks can yield while a newer respawn begins.
+		-- Never attach an overhead label to a character that is no longer current.
+		if not humanoid or not head or player.Character ~= character or not character.Parent then return end
 		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 		local old = head:FindFirstChild("ChocoDaysOverhead")
 		if old then old:Destroy() end
