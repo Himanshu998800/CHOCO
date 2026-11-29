@@ -1956,3 +1956,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Only bounded, non-empty string IDs are returned. Invalid rows remain unavailable; valid rows retain the existing price, approval, ownership, and rig checks. Missing/invalid display names safely fall back to the character ID.
 - Source commit: `0d3d7e1d8a4dcc3999cf5ed7800d7ed5a4aee963`.
 - Static source verification only. No Studio catalog UI, purchase, persistence, or multiplayer runtime test was run.
+
+
+## Mobile responsiveness for match return and rejoin panels — 2026-11-29
+
+- Added viewport-aware UIScale handling to the match-result card and rejoin prompt so their fixed-layout panels fit narrow phone screens and short viewports.
+- Both scripts now respond to viewport-size changes and camera replacement, and disconnect their viewport/camera listeners when their ScreenGui is destroyed.
+- Source commits: MatchResult `a96ed226e5234b17a6d4ef33bf251bb6b15a7a0e`; Rejoin `35c0494abfb293303390c4f24534ceee1e48e5c9`.
+- Refetched both files and verified UIScale, viewport listeners, and cleanup handlers are present. No Roblox Studio device-emulation or live teleport/rejoin test was run.
