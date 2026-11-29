@@ -1948,3 +1948,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Compared all 28 server service names required by the readiness validator against the tracked service tree: none are missing.
 - Confirmed `default.project.json` maps the shared, server, and client source roots to the expected Roblox services. No GitHub Actions workflow or tracked Luau test/lint configuration is present, so repository-side automated Luau validation is not currently available.
 - This is a repository inventory/static consistency check only. It does not prove Luau syntax validity, Studio installation, generated asset readiness, or runtime behavior. No source code changed in this audit.
+
+
+## Character catalog malformed-row guard — 2026-11-29
+
+- Hardened `CharacterShopService.GetCatalog` so a malformed non-table catalog entry or invalid character key cannot throw while the lobby requests the full catalog.
+- Only bounded, non-empty string IDs are returned. Invalid rows remain unavailable; valid rows retain the existing price, approval, ownership, and rig checks. Missing/invalid display names safely fall back to the character ID.
+- Source commit: `0d3d7e1d8a4dcc3999cf5ed7800d7ed5a4aee963`.
+- Static source verification only. No Studio catalog UI, purchase, persistence, or multiplayer runtime test was run.
