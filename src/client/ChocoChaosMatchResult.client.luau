@@ -1,5 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local resultRemote = remotes:WaitForChild("MatchResult")
@@ -12,6 +14,28 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 100
 gui.Enabled = true
 gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Scale the fixed-layout result card down on narrow phones and short screens.
+local uiScale = Instance.new("UIScale")
+uiScale.Parent = gui
+local function updateScale()
+	local camera = Workspace.CurrentCamera
+	if not camera then return end
+	local viewport = camera.ViewportSize
+	uiScale.Scale = math.clamp(math.min(viewport.X / 520, viewport.Y / 320), 0.62, 1)
+end
+local viewportConnection
+local cameraConnection
+local function bindCamera()
+	if viewportConnection then viewportConnection:Disconnect(); viewportConnection = nil end
+	local camera = Workspace.CurrentCamera
+	if camera then
+		updateScale()
+		viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+	end
+end
+bindCamera()
+cameraConnection = Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
 
 local panel = Instance.new("Frame")
 panel.Name = "ResultPanel"
@@ -117,4 +141,10 @@ resultRemote.OnClientEvent:Connect(function(payload)
 		status.Text = "The match result is saved for this session. Lobby teleport will be enabled after the Lobby PlaceId is set."
 	end
 	panel.Visible = true
+end)
+
+
+gui.Destroying:Connect(function()
+	if viewportConnection then viewportConnection:Disconnect() end
+	if cameraConnection then cameraConnection:Disconnect() end
 end)
