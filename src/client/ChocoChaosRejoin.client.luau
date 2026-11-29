@@ -1,5 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("ChocoChaosRemotes")
 local findMatch = remotes:WaitForChild("FindRejoinMatch")
@@ -9,6 +11,29 @@ local rejoinFailed = remotes:WaitForChild("RejoinFailed")
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "ChocoChaosRejoin", false, 40
 gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Keep the rejoin prompt within narrow phone viewports.
+local uiScale = Instance.new("UIScale")
+uiScale.Parent = gui
+local function updateScale()
+	local camera = Workspace.CurrentCamera
+	if not camera then return end
+	local viewport = camera.ViewportSize
+	uiScale.Scale = math.clamp(math.min(viewport.X / 430, viewport.Y / 170), 0.62, 1)
+end
+local viewportConnection
+local cameraConnection
+local function bindCamera()
+	if viewportConnection then viewportConnection:Disconnect(); viewportConnection = nil end
+	local camera = Workspace.CurrentCamera
+	if camera then
+		updateScale()
+		viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+	end
+end
+bindCamera()
+cameraConnection = Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
+
 local panel = Instance.new("Frame")
 panel.AnchorPoint, panel.Position, panel.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 18), UDim2.fromOffset(390, 126)
 panel.BackgroundColor3, panel.Visible, panel.Parent = Color3.fromRGB(53, 31, 29), false, gui
@@ -69,3 +94,8 @@ player:GetAttributeChangedSignal("InChocoMatch"):Connect(function()
 end)
 player.CharacterAdded:Connect(function() task.delay(2, check) end)
 task.delay(2, check)
+
+gui.Destroying:Connect(function()
+	if viewportConnection then viewportConnection:Disconnect() end
+	if cameraConnection then cameraConnection:Disconnect() end
+end)
