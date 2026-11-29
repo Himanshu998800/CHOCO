@@ -184,3 +184,23 @@
 
 - Extended ValidateChocoChaosReadiness to require the current MatchStateService rejoin API: PlayerJoined signal, AddPlayerWeapon, and GetPlayerWeapons. This catches a saved place that contains the expected service name but still has the older pre-rejoin source snapshot.
 - The validator uses pcall(require) in Edit mode and reports a blocker if the module is missing, outdated, or cannot load. It is still a read-only structural/source-contract check, not a Play test or proof that teleport/inventory restoration works at runtime.
+
+
+## Release-path follow-up audit — 2026-11-29
+
+- Re-reviewed MatchStateService day completion and match-end ordering, DayNightService phase transitions, MatchResultService reward settlement, PlayerDataService profile save/lease handling, NPCShopperService customer lifecycle, DailySpinService fail-closed reward grant, SalvageService transactions, and DefenseService ownership/placement checks.
+- Confirmed completed survival days are recorded once per participant at the end of each full night; match settlement awards one permanent Choco Coin per recorded completed day and records the lifetime best-day value in the profile. Partial days are not counted.
+- Confirmed the customer purchase path is server-side and can only pay temporary Match Shop Cash from stocked chocolate when sale-price configuration is approved. The current recipe/sale config remains unapproved and empty, so customer sales do not mint cash yet.
+- Confirmed Daily Spin currently fails closed: the grant implementation is intentionally a stub, and status/spin are gated by both owner approval and implementation readiness. No cooldown is consumed when the grant fails; this remains unavailable rather than pretending rewards work.
+- Confirmed salvage checks the selected model is a descendant of the live Town, verifies configured yield attributes, marks it claimed before inventory grant, and rolls back on a failed grant. Scrapper deposits remove carried materials before crediting team resources and attempt rollback on a failed resource credit.
+- Confirmed defense placement/movement requires a server-owned placed model, approved configuration, a legal placement zone, proximity, and overlap checks; crafting/repair/load remain blocked until approval.
+- No new confirmed source defect justified a code change in this pass. No balance flags, reward tables, prices, yields, or schedules were enabled. Static review only; no Luau parser, Roblox Studio, DataStore, MemoryStore, Teleport, Play, or multiplayer execution was performed.
+
+## Remaining release blockers — reaffirmed 2026-11-29
+
+- Apply and inspect the additive Studio passes in the documented order; merge the current Rojo source into the existing place without replacing Workspace geometry; save the updated place.
+- Run the read-only readiness validator in the configured Edit-mode place context and resolve every reported source/map/template/config blocker.
+- Obtain owner-approved values and assets for production recipes/yields/sale prices, zombie waves and combat stats, boss schedules/stats, weapon/consumable balance, defense recipes/health/repair/turret stats, loot/salvage rewards, Daily Spin non-currency rewards, character prices/rigs, and Town Heart upgrades.
+- Configure distinct valid Lobby and Match PlaceIds before enabling cross-place launch/return. Enable required Roblox API services and verify the experience's DataStore/MemoryStore permissions.
+- Complete owner-authorized runtime, mobile/gamepad UI, multiplayer, persistence, teleport/rejoin, economy, combat, and performance tests; then generate and verify the final saved place file.
+- These are not tasks that can be truthfully completed from repository source alone. No release-ready claim is made.
