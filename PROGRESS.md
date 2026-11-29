@@ -1858,3 +1858,13 @@ The requirements above are now recorded as the project's completion and security
 - Configure distinct valid Lobby and Match PlaceIds before enabling cross-place launch/return. Enable required Roblox API services and verify the experience's DataStore/MemoryStore permissions.
 - Complete owner-authorized runtime, mobile/gamepad UI, multiplayer, persistence, teleport/rejoin, economy, combat, and performance tests; then generate and verify the final saved place file.
 - These are not tasks that can be truthfully completed from repository source alone. No release-ready claim is made.
+
+
+## Lobby, profile, and rejoin audit — 2026-11-29
+
+- Reviewed LobbyHubService, MatchmakingService, RejoinService, MatchStateService, MatchResultService, PlayerDataService, LeaderboardService, LeaderboardBoardService, CharacterShopService, CharacterAppearanceService, the queue/rejoin client panels, and Bootstrap service initialization.
+- Confirmed queue membership, host-only difficulty/start controls, party-capacity checks, prompt proximity checks, request throttling, and the configured 20-second countdown are enforced by the server. The queue UI receives state from server events rather than trusting client-supplied party state.
+- Confirmed the match launch and rejoin paths use the same generated ReservedServerId, with match membership/session checks stored through MemoryStore. Roblox Creator documentation confirms this GUID-based ReservedServerId pattern is the current supported routing method. This is source/API review only; the actual teleport path has not been executed.
+- Confirmed profile acquisition uses a DataStore session lease, duplicate loads are serialized, failed saves retain recoverable in-memory data, and a lost lease disables further profile writes. Character purchase transactions validate ownership, approval, proximity, and rig availability, with a refund path if ownership recording fails.
+- Confirmed match-end settlement is separated from lobby rejoin UI, and leaderboard reads/writes are rate-limited or serialized per player/key. No confirmed defect was found in these reviewed paths, so no gameplay source was changed.
+- No Luau compiler/analyzer, Rojo CLI, or Roblox Studio runtime is available in this execution environment. No parser, DataStore, MemoryStore, teleport, Play, controller/mobile, or multiplayer test was run. Do not treat static inspection as a successful build or release test.
