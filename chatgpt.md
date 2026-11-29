@@ -1939,3 +1939,12 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Updated `CharacterShopService.GetCatalog` so a character is marked available only when its configured price is a finite positive whole number, matching the server-side purchase validator.
 - Invalid, fractional, missing, or non-finite prices are now omitted from the display payload and cannot make the lobby UI present a misleading BUY action. Character ownership/selection and all balance values remain unchanged.
 - Source commit: `a9ac7b5adfe418567ad9aaac192f6fd800d894db`. Static source verification only; no Studio UI, purchase, DataStore, or multiplayer test was run.
+
+
+## Repository source-map consistency audit — 2026-11-29
+
+- Compared `Bootstrap.server.luau` service requires against the tracked `src/server/Services` tree: all 29 required service modules exist.
+- Compared all 19 config modules referenced by `ValidateChocoChaosReadiness.luau` against `src/shared/Config`: none are missing.
+- Compared all 28 server service names required by the readiness validator against the tracked service tree: none are missing.
+- Confirmed `default.project.json` maps the shared, server, and client source roots to the expected Roblox services. No GitHub Actions workflow or tracked Luau test/lint configuration is present, so repository-side automated Luau validation is not currently available.
+- This is a repository inventory/static consistency check only. It does not prove Luau syntax validity, Studio installation, generated asset readiness, or runtime behavior. No source code changed in this audit.
