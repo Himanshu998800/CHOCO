@@ -1932,3 +1932,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Updated `src/server/Services/PlayerOverheadService.luau` to verify that a character is still the player's current, parented character after the bounded Humanoid/Head waits complete.
 - This prevents a delayed `CharacterAdded` callback from a previous respawn attaching the days-survived BillboardGui to an obsolete character or replacing the active label reference.
 - Source commit: `f9243b9c2acae8fd56a6c446270a4b03aeb27584`. Static source verification only; no Roblox Studio respawn or multiplayer runtime test was run.
+
+
+## Character catalog availability validation — 2026-11-29
+
+- Updated `CharacterShopService.GetCatalog` so a character is marked available only when its configured price is a finite positive whole number, matching the server-side purchase validator.
+- Invalid, fractional, missing, or non-finite prices are now omitted from the display payload and cannot make the lobby UI present a misleading BUY action. Character ownership/selection and all balance values remain unchanged.
+- Source commit: `a9ac7b5adfe418567ad9aaac192f6fd800d894db`. Static source verification only; no Studio UI, purchase, DataStore, or multiplayer test was run.
