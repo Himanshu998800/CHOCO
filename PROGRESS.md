@@ -1829,3 +1829,12 @@ The requirements above are now recorded as the project's completion and security
 - The UI now disconnects the old viewport listener, binds the replacement camera, updates scale immediately, and cleans up both camera connections when the GUI is destroyed.
 - Source commit: `ff458442a6f43d68dc054f11e34a9ae1d8161a96`.
 - Static refetch verification only; no Studio camera replacement, device emulation, or live UI test was run.
+
+
+## Carry, Vacuum Bag, and match transaction audit — 2026-11-29
+
+- Reviewed the active source implementations for CarryInventoryService, VacuumBagService, ZombieService capture/release, MatchStateService, MatchmakingService, ShopService, ChocolateProductionService, and Bootstrap initialization.
+- Confirmed the Starter Sack and hand inventory remain match-scoped and server-owned; sack transfers validate capacity before removing the hand stack, and drops validate server-side character state/position with a bounded request rate and a proximity check before pickup.
+- Confirmed Vacuum Bag capture requires the equipped tool, active match membership, an eligible visible zombie in range, capacity, and cooldown. Release checks a safe ground position, town bounds, teammate spacing, obstructions, and the active-zombie ceiling before recreating the rig. Captured state remains same-server/match scoped.
+- Confirmed Healing/Weapon shop transactions use temporary Match Shop Cash and remain gated by owner-approved balance configuration. Chocolate processing, mixing, restocking, and customer sales remain fail-closed while the production balance configuration is unapproved.
+- No confirmed source defect justified a code change in this pass. No prices, recipes, material yields, combat values, or rewards were changed. This was static inspection only; no Luau execution, Studio session, Play test, DataStore test, teleport test, or multiplayer test was run.
