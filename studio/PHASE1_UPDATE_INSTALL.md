@@ -223,7 +223,7 @@ For the current lobby scene, apply the lobby passes in this exact order in Edit 
 
 The final 3D lobby pass keeps the single Premium Cocoa Stone Footpaths network and removes the old path folders / detached wheel spur. It adds the physical prize wheel inside Daily Spin Pavilion, three live 10-row leaderboard boards, building interaction prompts, and the welcome sign. It moves LobbySpawn to (900, 1.5, -270), inside the continuous south chocolate wall. This replaces the previous outside spawn position.
 
-Then sync the entire src tree with default.project.json. ChocoChaosHubGui is the single lobby UI. The old ChocoChaosCharacterShop and ChocoChaosDailySpin LocalScripts are retired no-op compatibility files; do not re-enable their former duplicate windows. ChocoChaosHud is now the match-only Match Cash / day-phase HUD. ChocoChaosShop remains the match-only Healing Shop / Weapon Armory UI.
+Then sync the entire src tree with default.project.json. ChocoChaosHubGui is the single lobby UI. The old ChocoChaosCharacterShop and ChocoChaosDailySpin LocalScripts are retired no-op compatibility files; do not re-enable their former duplicate windows. ChocoChaosHud is a retired no-op compatibility stub; its duplicate Match Cash / day-phase display is consolidated into ChocoChaosSurvivalHUD. Do not enable a second match HUD. ChocoChaosShop remains the match-only Healing Shop / Weapon Armory UI.
 
 Run studio/ValidateChocolateLobbyReady.luau and studio/ValidateChocoChaosReadiness.luau in Edit mode after source sync. The new lobby validator checks the interior spawn, 3D welcome sign, one path network, queue pads, physical wheel, live leaderboard boards, and source-mapped scripts.
 

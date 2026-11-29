@@ -2011,3 +2011,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Confirmed profile acquisition uses a DataStore session lease, duplicate loads are serialized, failed saves retain recoverable in-memory data, and a lost lease disables further profile writes. Character purchase transactions validate ownership, approval, proximity, and rig availability, with a refund path if ownership recording fails.
 - Confirmed match-end settlement is separated from lobby rejoin UI, and leaderboard reads/writes are rate-limited or serialized per player/key. No confirmed defect was found in these reviewed paths, so no gameplay source was changed.
 - No Luau compiler/analyzer, Rojo CLI, or Roblox Studio runtime is available in this execution environment. No parser, DataStore, MemoryStore, teleport, Play, controller/mobile, or multiplayer test was run. Do not treat static inspection as a successful build or release test.
+
+
+## Duplicate match HUD cleanup — 2026-11-29
+
+- Compared the active client UI scripts and install guide. Both ChocoChaosHud and ChocoChaosSurvivalHUD were creating separate live Match Cash/day-phase displays, while SurvivalHUD already owns the health meter, boost indicators, and consumable hotbar.
+- Retired ChocoChaosHud as a no-op compatibility stub, keeping its mapped filename so old place references do not become confusing. The active ChocoChaosSurvivalHUD remains the single match status/health/hotbar interface.
+- Updated ValidateChocoChaosReadiness so it no longer treats the retired duplicate HUD as a required active client module, and corrected the Studio install guide to state the single-HUD ownership.
+- This is a source-level UI deduplication. No Studio sync, Luau parsing, mobile/gamepad visual test, or Play test was available; verify the single SurvivalHUD after source sync.
