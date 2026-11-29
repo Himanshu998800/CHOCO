@@ -133,8 +133,8 @@ assert(chocolateUI and chocolateUI:IsA("ModuleScript"),
 	"BLOCKER: shared 3D Chocolate UI ModuleScript has not been synced")
 assert(clientRoot:FindFirstChild("ChocoChaosShop"),
 	"BLOCKER: chocolate-styled Healing/Weapon shop LocalScript has not been synced")
-assert(clientRoot:FindFirstChild("ChocoChaosHud"),
-	"BLOCKER: chocolate-styled match HUD LocalScript has not been synced")
+assert(clientRoot:FindFirstChild("ChocoChaosSurvivalHUD"),
+	"BLOCKER: active chocolate match HUD (SurvivalHUD) has not been synced")
 local serverRoot = ServerScriptService:FindFirstChild("ChocoChaosServer")
 local services = serverRoot and serverRoot:FindFirstChild("Services")
 assert(services and services:FindFirstChild("LobbyHubService"),

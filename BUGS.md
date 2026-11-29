@@ -223,3 +223,9 @@
 - Matchmaking's developer-generated GUID assigned to TeleportOptions.ReservedServerId is consistent with current Roblox Creator Hub guidance; the same ID is stored for the rejoin session. This is a static API-contract check, not a live teleport verification.
 - Ordinary zombie nameplates skip boss-tagged models; the separate boss HUD is responsible for boss health display. Runtime concurrency and visual behavior remain unverified.
 - No new confirmed source bug was found in this pass. All existing release blockers remain, especially separate PlaceIds, authored assets/configuration, Studio source sync, saved-place validation, and live service/gameplay tests.
+
+
+## Readiness validator stale HUD assertion — fixed 2026-11-29
+
+- `studio/ValidateChocolateLobbyReady.luau` previously required the retired `ChocoChaosHud` compatibility stub. Since the active match interface is `ChocoChaosSurvivalHUD`, this could incorrectly accept a place with no active match HUD.
+- Updated the assertion to require `ChocoChaosSurvivalHUD`. Confirm the validator passes in Studio after syncing the latest source.

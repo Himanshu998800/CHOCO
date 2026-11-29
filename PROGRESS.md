@@ -1895,3 +1895,10 @@ The requirements above are now recorded as the project's completion and security
 - Verified that matchmaking's generated GUID + TeleportOptions.ReservedServerId + same-ID rejoin session design matches the current Roblox Creator Hub reserved-server guidance.
 - Confirmed the ordinary zombie nameplate skips boss-tagged rigs while the dedicated boss HUD handles IsBoss rigs. Actual timing and presentation still need Studio validation.
 - No balance/economy settings or gameplay source were changed. No Luau parser, Studio, live teleport/rejoin, persistence, Play, or multiplayer test was available.
+
+
+## Lobby validator HUD ownership correction — 2026-11-29
+
+- Fixed a stale `ValidateChocolateLobbyReady` check that looked for the retired no-op `ChocoChaosHud` rather than the active `ChocoChaosSurvivalHUD` LocalScript.
+- The validator now checks the actual active match HUD, consistent with the main readiness validator and source install guide. This closes a false-positive gap in lobby acceptance checks.
+- No runtime code or Workspace content changed; validator execution in Studio remains outstanding.

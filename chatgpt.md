@@ -2039,3 +2039,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Reviewed zombie/boss health presentation ownership: ordinary zombie nameplates explicitly skip boss-tagged models, while the separate boss HUD handles IsBoss models. Runtime timing, concurrent boss spawn behavior, and visual performance still require Studio observation.
 - No gameplay balance, combat, reward, or economy values were changed. No confirmed source defect justified a code change in this pass.
 - Static source inspection only. No Luau parse, Studio sync, live teleport, rejoin, Play, DataStore/MemoryStore, mobile/gamepad, or multiplayer test was performed.
+
+
+## Lobby validator HUD ownership correction — 2026-11-29
+
+- Found a stale assertion in `studio/ValidateChocolateLobbyReady.luau`: it required `ChocoChaosHud` as the active match HUD even though that script was retired to a no-op compatibility stub when the live match HUD was consolidated into `ChocoChaosSurvivalHUD`.
+- Updated the read-only lobby validator to require `ChocoChaosSurvivalHUD`, matching the current active client module and the main readiness validator. The old stub is no longer treated as the gameplay HUD.
+- This prevents the lobby acceptance script from falsely passing when only the retired stub is present and the real match HUD is missing.
+- No runtime gameplay, map geometry, balance, or saved place was changed. Studio execution is still required to verify the validator against the synced place.
