@@ -1902,3 +1902,11 @@ The requirements above are now recorded as the project's completion and security
 - Fixed a stale `ValidateChocolateLobbyReady` check that looked for the retired no-op `ChocoChaosHud` rather than the active `ChocoChaosSurvivalHUD` LocalScript.
 - The validator now checks the actual active match HUD, consistent with the main readiness validator and source install guide. This closes a false-positive gap in lobby acceptance checks.
 - No runtime code or Workspace content changed; validator execution in Studio remains outstanding.
+
+
+## Queue panel ownership consistency — fixed 2026-11-29
+
+- The lobby readiness validator incorrectly required a physical Queue Status Sign with a LeaveQueuePrompt, even though the current queue UX places Start, Cancel, and Leave in the on-screen queue panel. Removed that obsolete physical-sign/leave-prompt requirement while retaining checks for the touch-enabled pad, join plate, JoinQueuePrompt, and correct queue mode.
+- Updated the lobby hub's How to Play text to direct players to the on-screen LEAVE QUEUE control instead of a physical Leave Queue prompt.
+- MatchmakingService still supports both touch-to-join and a validated JoinQueuePrompt on the join plate; only the obsolete physical leave control was removed from the readiness contract.
+- This is a source/documentation consistency fix. It does not alter queue gameplay, pads, countdowns, or the saved Roblox place. Studio sync and structural/runtime verification remain outstanding.

@@ -79,11 +79,11 @@ for index, mode in ipairs({"Solo", "Duo", "Trio", "Squad"}) do
 	assert(pad, "BLOCKER: missing " .. mode .. " queue pad")
 	local floor = pad:FindFirstChild("Square Pad Floor")
 	local join = pad:FindFirstChild("Touch to Join " .. index)
-	local sign = pad:FindFirstChild("Queue Status Sign")
 	assert(floor and floor:IsA("BasePart") and floor.CanTouch, "BLOCKER: " .. mode .. " floor cannot be touched")
 	assert(join and join:IsA("BasePart") and join.CanTouch, "BLOCKER: " .. mode .. " join plate cannot be touched")
 	assert(join:FindFirstChild("JoinQueuePrompt"), "BLOCKER: " .. mode .. " has no Join Queue prompt")
-	assert(sign and sign:FindFirstChild("LeaveQueuePrompt"), "BLOCKER: " .. mode .. " has no Leave Queue prompt")
+-- Queue status, Start, Cancel, and Leave controls are screen-GUI only.
+	-- A physical status sign/leave prompt is intentionally not required.
 	assert(pad:GetAttribute("QueueMode") == mode, "BLOCKER: " .. mode .. " mode attribute is wrong")
 end
 

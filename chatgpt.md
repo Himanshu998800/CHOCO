@@ -2047,3 +2047,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Updated the read-only lobby validator to require `ChocoChaosSurvivalHUD`, matching the current active client module and the main readiness validator. The old stub is no longer treated as the gameplay HUD.
 - This prevents the lobby acceptance script from falsely passing when only the retired stub is present and the real match HUD is missing.
 - No runtime gameplay, map geometry, balance, or saved place was changed. Studio execution is still required to verify the validator against the synced place.
+
+
+## Queue panel ownership consistency — fixed 2026-11-29
+
+- The lobby readiness validator incorrectly required a physical Queue Status Sign with a LeaveQueuePrompt, even though the current queue UX places Start, Cancel, and Leave in the on-screen queue panel. Removed that obsolete physical-sign/leave-prompt requirement while retaining checks for the touch-enabled pad, join plate, JoinQueuePrompt, and correct queue mode.
+- Updated the lobby hub's How to Play text to direct players to the on-screen LEAVE QUEUE control instead of a physical Leave Queue prompt.
+- MatchmakingService still supports both touch-to-join and a validated JoinQueuePrompt on the join plate; only the obsolete physical leave control was removed from the readiness contract.
+- This is a source/documentation consistency fix. It does not alter queue gameplay, pads, countdowns, or the saved Roblox place. Studio sync and structural/runtime verification remain outstanding.
