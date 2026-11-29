@@ -1782,3 +1782,10 @@ The requirements above are now recorded as the project's completion and security
 - Updated `src/server/Services/LobbyHubService.luau` so its six-second cache continues to reuse the slower lifetime leaderboard lookups but refreshes live profile fields (Choco Coins, best days survived, selected character) from the authoritative in-memory profile before returning cached data.
 - This prevents a recent character purchase/selection or match settlement from leaving the lobby Records panel stale for the remainder of the cache window. If the authoritative profile is unavailable, the stale cached profile is discarded instead of being returned.
 - Source commit: `8d196636bbd4df1e56c05ad086a7eb1aeb02d05d`. Refetched the committed source and verified the live-field refresh is present. Static verification only; no Roblox runtime test was run.
+
+
+## Player overhead respawn race guard — 2026-11-29
+
+- Updated `src/server/Services/PlayerOverheadService.luau` to verify that a character is still the player's current, parented character after the bounded Humanoid/Head waits complete.
+- This prevents a delayed `CharacterAdded` callback from a previous respawn attaching the days-survived BillboardGui to an obsolete character or replacing the active label reference.
+- Source commit: `f9243b9c2acae8fd56a6c446270a4b03aeb27584`. Static source verification only; no Roblox Studio respawn or multiplayer runtime test was run.
