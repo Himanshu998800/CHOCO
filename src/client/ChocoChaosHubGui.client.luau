@@ -1306,11 +1306,21 @@ local function updateScale()
 	sizeConstraint.MinSize = compact and Vector2.new(270, 260) or Vector2.new(290, 270)
 	updateCoinBalance()
 end
-updateScale()
-if workspace.CurrentCamera then
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+local viewportConnection
+local cameraConnection
+local function bindCamera()
+	if viewportConnection then
+		viewportConnection:Disconnect()
+		viewportConnection = nil
+	end
+	local camera = workspace.CurrentCamera
+	if camera then
+		updateScale()
+		viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+	end
 end
-workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(updateScale)
+bindCamera()
+cameraConnection = workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
 
 local function focusFirst()
 	if not panel.Visible then
@@ -1372,4 +1382,10 @@ linkTabFocus()
 
 openHome()
 panel.Visible = false
+
+gui.Destroying:Connect(function()
+	if viewportConnection then viewportConnection:Disconnect() end
+	if cameraConnection then cameraConnection:Disconnect() end
+end)
+
 return gui
