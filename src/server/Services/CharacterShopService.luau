@@ -70,10 +70,15 @@ function Service.GetCatalog(player)
 	if not validPlayer(player) then return {} end
 	local result = {}
 	for id, item in pairs(Catalog.Characters) do
+		local price = type(item) == "table" and item.Price or nil
+		local validPrice = finiteNumber(price) and price > 0 and price == math.floor(price)
 		table.insert(result, {
-			Id = id, Name = item.Name or id, Price = item.Price,
+			Id = id, Name = item.Name or id, Price = validPrice and price or nil,
 			Owned = Data.OwnsCharacter(player, id),
-			Available = Catalog.BalanceApproved == true and GameConfig.ApprovedCharacters[id] == true and templateReady(item) == true,
+			-- Match the purchase validator so the UI never offers BUY for an
+			-- approved rig whose price is missing, fractional, or non-finite.
+			Available = Catalog.BalanceApproved == true and GameConfig.ApprovedCharacters[id] == true
+				and validPrice and templateReady(item) == true,
 		})
 	end
 	table.sort(result, function(a,b) return a.Name < b.Name end)
