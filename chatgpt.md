@@ -38,7 +38,7 @@ CHOCO CHAOS is a Roblox co-op chocolate-town survival game. The repository is so
 
 ## Latest owner-approved Phase 1 additions — 2026-11-22
 
-- Queue pads are four distinct modes: Pad 1 Solo (1 player), Pad 2 Duo (2), Pad 3 Trio (3), and Pad 4 Squad (4). Each starts a 20-second countdown when its first player joins. The floating BillboardGui is attached to the physical pad; touching the pad or join plate is still the join action. Players leave through the existing ProximityPrompt.
+- Queue pads are four distinct modes: Pad 1 Solo (1 player), Pad 2 Duo (2), Pad 3 Trio (3), and Pad 4 Squad (4). Touching the pad or join plate joins the queue; the accessible Join Queue prompt on the join plate is also supported. The 20-second countdown starts only after the host presses Start on the screen GUI. Players use the screen-GUI Leave control; no physical Leave Queue prompt or status sign is required.
 - Queue countdown completion currently displays a ready state only. Match teleporting is still a Phase 2 task; do not claim a match starts until that system exists.
 - Expand the town from 16 to 24 furnished NPC homes, refine the main road, give the Town Heart a clear plaza, and connect the main Chocolate Shop entrance to its forecourt.
 - The main Chocolate Shop gets an actual open doorway, hinged open/close door, framed glass windows, and interior display fixtures.
@@ -55,7 +55,7 @@ The owner now wants the complete game's source implemented in GitHub before gene
 
 Source structure: default.project.json maps src/shared, src/server, and src/client. Server systems are server-authoritative. Keep the ten-phase feature dependencies as the implementation guide, but source work can proceed without generating a binary place between phases.
 
-Current source systems: player profile persistence for lobby Choco Coins and purchased characters; global leaderboards for days survived, zombie kills, and lifetime Choco Coins earned; teleport-data match initialization; five-minute day/five-minute night cycle; Blood Moon cadence every five days; boss-night flag every ten days; Day 333 victory boundary; four touch queues with four-player capacity, 30-second countdown, host-selected difficulty, and reserved-server launch contract.
+Current source systems: player profile persistence for lobby Choco Coins and purchased characters; global leaderboards for days survived, zombie kills, and lifetime Choco Coins earned; teleport-data match initialization; five-minute day/five-minute night cycle; Blood Moon cadence every five days; boss-night flag every ten days; Day 333 victory boundary; four touch queues with capacities 1/2/3/4, a host-started 20-second countdown, host-selected difficulty, and reserved-server launch contract.
 
 Matchmaking is disabled until Config.Matchmaking.MatchPlaceId is set. The previous studio queue service is deprecated and must not be installed alongside the source MatchmakingService. Gameplay testing remains deferred until explicitly requested. Do not invent unapproved prices, effects, material yields, crafting costs, weapon balance, or rewards.
 

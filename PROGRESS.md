@@ -1910,3 +1910,10 @@ The requirements above are now recorded as the project's completion and security
 - Updated the lobby hub's How to Play text to direct players to the on-screen LEAVE QUEUE control instead of a physical Leave Queue prompt.
 - MatchmakingService still supports both touch-to-join and a validated JoinQueuePrompt on the join plate; only the obsolete physical leave control was removed from the readiness contract.
 - This is a source/documentation consistency fix. It does not alter queue gameplay, pads, countdowns, or the saved Roblox place. Studio sync and structural/runtime verification remain outstanding.
+
+
+## Project-note queue contract cleanup — 2026-11-29
+
+- Corrected two older project-note paragraphs that still described a join-triggered countdown, a physical Leave Queue ProximityPrompt, and a 30-second/four-player queue. The current source contract is Solo/Duo/Trio/Squad capacities 1/2/3/4, a host-started 20-second countdown, and screen-GUI Start/Cancel/Leave controls.
+- The accessible Join Queue prompt on each join plate remains supported alongside touch-to-join; only the physical leave prompt/status sign is obsolete.
+- No runtime behavior changed. This documentation-only correction aligns the project handoff notes with MatchmakingService, GameConfig, and the current queue UI.
