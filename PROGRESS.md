@@ -1887,3 +1887,11 @@ The requirements above are now recorded as the project's completion and security
 - Confirmed resident and customer presentation is cosmetic-only, exits early when the Town hierarchy is absent, and cleans up per-model animation state when models are removed. Actual pathing, animation quality, and performance still require Studio observation.
 - Fixed the concrete duplicate match status UI in commit c5dee1d: ChocoChaosHud is now a no-op compatibility stub, SurvivalHUD is the single active match status/health/hotbar UI, and the read-only validator/install guide reflect that ownership.
 - No combat, loot, wave, reward, or economy values were enabled or changed. Static review only; no Luau parse, Studio sync, Play test, DataStore/MemoryStore, or multiplayer test was performed.
+
+
+## Client/server interaction and matchmaking routing audit — 2026-11-29
+
+- Cross-checked the active queue, match-result, carry inventory, shop, crafting, production, loot-result, and rejoin client remote references against their corresponding server service declarations. No missing handler or naming mismatch was confirmed in the reviewed paths.
+- Verified that matchmaking's generated GUID + TeleportOptions.ReservedServerId + same-ID rejoin session design matches the current Roblox Creator Hub reserved-server guidance.
+- Confirmed the ordinary zombie nameplate skips boss-tagged rigs while the dedicated boss HUD handles IsBoss rigs. Actual timing and presentation still need Studio validation.
+- No balance/economy settings or gameplay source were changed. No Luau parser, Studio, live teleport/rejoin, persistence, Play, or multiplayer test was available.

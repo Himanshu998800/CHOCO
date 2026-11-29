@@ -215,3 +215,11 @@
 - Confirmed resident and customer presentation is cosmetic-only, exits early when the Town hierarchy is absent, and cleans up per-model animation state when models are removed. Actual pathing, animation quality, and performance still require Studio observation.
 - Fixed the concrete duplicate match status UI in commit c5dee1d: ChocoChaosHud is now a no-op compatibility stub, SurvivalHUD is the single active match status/health/hotbar UI, and the read-only validator/install guide reflect that ownership.
 - No combat, loot, wave, reward, or economy values were enabled or changed. Static review only; no Luau parse, Studio sync, Play test, DataStore/MemoryStore, or multiplayer test was performed.
+
+
+## Client/server contract audit — 2026-11-29
+
+- Reviewed the client/server remote contracts for queue state/difficulty/leave/control, match result/return, inventory, shop, crafting/defense, chocolate production, loot feedback, and rejoin. No missing server declaration or mismatched remote name was confirmed in these paths.
+- Matchmaking's developer-generated GUID assigned to TeleportOptions.ReservedServerId is consistent with current Roblox Creator Hub guidance; the same ID is stored for the rejoin session. This is a static API-contract check, not a live teleport verification.
+- Ordinary zombie nameplates skip boss-tagged models; the separate boss HUD is responsible for boss health display. Runtime concurrency and visual behavior remain unverified.
+- No new confirmed source bug was found in this pass. All existing release blockers remain, especially separate PlaceIds, authored assets/configuration, Studio source sync, saved-place validation, and live service/gameplay tests.

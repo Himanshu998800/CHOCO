@@ -2030,3 +2030,12 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Confirmed resident and customer presentation is cosmetic-only, exits early when the Town hierarchy is absent, and cleans up per-model animation state when models are removed. Actual pathing, animation quality, and performance still require Studio observation.
 - Fixed the concrete duplicate match status UI in commit c5dee1d: ChocoChaosHud is now a no-op compatibility stub, SurvivalHUD is the single active match status/health/hotbar UI, and the read-only validator/install guide reflect that ownership.
 - No combat, loot, wave, reward, or economy values were enabled or changed. Static review only; no Luau parse, Studio sync, Play test, DataStore/MemoryStore, or multiplayer test was performed.
+
+
+## Client/server interaction and matchmaking routing audit — 2026-11-29
+
+- Cross-checked the active queue, match-result, carry inventory, shop, crafting, production, loot-result, and rejoin client remote references against their corresponding server service declarations. The reviewed client/server remote names and expected RemoteEvent/RemoteFunction interaction patterns are aligned; no missing handler or naming mismatch was confirmed in this pass.
+- Rechecked MatchmakingService reserved-server routing against current Roblox Creator Hub documentation. The service generates a GUID, assigns it to TeleportOptions.ReservedServerId, and reuses that same identifier in the rejoin session record. This is the documented current GUID-based reserved-server pattern; ReserveServerAsync/access-code migration is not required for this path.
+- Reviewed zombie/boss health presentation ownership: ordinary zombie nameplates explicitly skip boss-tagged models, while the separate boss HUD handles IsBoss models. Runtime timing, concurrent boss spawn behavior, and visual performance still require Studio observation.
+- No gameplay balance, combat, reward, or economy values were changed. No confirmed source defect justified a code change in this pass.
+- Static source inspection only. No Luau parse, Studio sync, live teleport, rejoin, Play, DataStore/MemoryStore, mobile/gamepad, or multiplayer test was performed.
