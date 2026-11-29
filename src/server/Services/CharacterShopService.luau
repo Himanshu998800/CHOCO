@@ -70,16 +70,23 @@ function Service.GetCatalog(player)
 	if not validPlayer(player) then return {} end
 	local result = {}
 	for id, item in pairs(Catalog.Characters) do
-		local price = type(item) == "table" and item.Price or nil
-		local validPrice = finiteNumber(price) and price > 0 and price == math.floor(price)
-		table.insert(result, {
-			Id = id, Name = item.Name or id, Price = validPrice and price or nil,
-			Owned = Data.OwnsCharacter(player, id),
-			-- Match the purchase validator so the UI never offers BUY for an
-			-- approved rig whose price is missing, fractional, or non-finite.
-			Available = Catalog.BalanceApproved == true and GameConfig.ApprovedCharacters[id] == true
-				and validPrice and templateReady(item) == true,
-		})
+		-- Keep a malformed draft catalog row from breaking the entire lobby
+		-- catalog response. Invalid rows remain visible but cannot be purchased.
+		if type(id) == "string" and #id > 0 and #id <= 64 then
+			local validItem = type(item) == "table"
+			local price = validItem and item.Price or nil
+			local validPrice = finiteNumber(price) and price > 0 and price == math.floor(price)
+			local name = validItem and type(item.Name) == "string" and item.Name ~= "" and item.Name or id
+			table.insert(result, {
+				Id = id, Name = name, Price = validPrice and price or nil,
+				Owned = Data.OwnsCharacter(player, id),
+				-- Match the purchase validator so the UI never offers BUY for an
+				-- approved rig whose price is missing, fractional, or non-finite.
+				Available = validItem and Catalog.BalanceApproved == true
+					and GameConfig.ApprovedCharacters[id] == true
+					and validPrice and templateReady(item) == true,
+			})
+		end
 	end
 	table.sort(result, function(a,b) return a.Name < b.Name end)
 	return result
