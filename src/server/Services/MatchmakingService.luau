@@ -312,6 +312,16 @@ addPlayer = function(queue, player)
 		end
 		return
 	end
+
+	-- A successful TeleportAsync call can leave a player in this lobby briefly
+	-- while Roblox resolves the transfer. Do not let that player join a second
+	-- queue before the original launch either completes or is resolved as failed.
+	local pendingLaunch = launchingQueue[player]
+	if pendingLaunch and pendingLaunch.Pending and pendingLaunch.Pending[player] then
+		sendError(player, queue.index, queue.mode, "MATCH IS DEPLOYING", pendingLaunch.Queue)
+		return
+	end
+
 	if queue.launching then
 		sendError(player, queue.index, queue.mode, "MATCH IS DEPLOYING")
 		return

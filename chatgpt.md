@@ -2055,3 +2055,10 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Updated the lobby hub's How to Play text to direct players to the on-screen LEAVE QUEUE control instead of a physical Leave Queue prompt.
 - MatchmakingService still supports both touch-to-join and a validated JoinQueuePrompt on the join plate; only the obsolete physical leave control was removed from the readiness contract.
 - This is a source/documentation consistency fix. It does not alter queue gameplay, pads, countdowns, or the saved Roblox place. Studio sync and structural/runtime verification remain outstanding.
+
+
+## Pending teleport queue isolation — fixed 2026-11-29
+
+- Found a matchmaking race: after TeleportAsync returns successfully, the lobby clears normal queue membership while it waits for each player's transfer result. A player who remained in the lobby could touch a different pad during that pending window and join a second queue before the first launch was resolved.
+- Updated MatchmakingService.addPlayer to reject new queue admission while that player is still marked pending in a launch record. The existing resolution path clears the pending marker before re-adding a player after a confirmed/timeout failure, so legitimate retry-to-queue behavior remains available.
+- This guard is server-side and does not change the 20-second queue countdown, party capacities, difficulty selection, or teleport destination. Static source review only; Roblox TeleportService timing and multi-client behavior still require Studio testing.

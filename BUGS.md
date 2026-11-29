@@ -244,3 +244,10 @@
 - Corrected two older project-note paragraphs that still described a join-triggered countdown, a physical Leave Queue ProximityPrompt, and a 30-second/four-player queue. The current source contract is Solo/Duo/Trio/Squad capacities 1/2/3/4, a host-started 20-second countdown, and screen-GUI Start/Cancel/Leave controls.
 - The accessible Join Queue prompt on each join plate remains supported alongside touch-to-join; only the physical leave prompt/status sign is obsolete.
 - No runtime behavior changed. This documentation-only correction aligns the project handoff notes with MatchmakingService, GameConfig, and the current queue UI.
+
+
+## Pending teleport queue isolation — fixed 2026-11-29
+
+- Found a matchmaking race: after TeleportAsync returns successfully, the lobby clears normal queue membership while it waits for each player's transfer result. A player who remained in the lobby could touch a different pad during that pending window and join a second queue before the first launch was resolved.
+- Updated MatchmakingService.addPlayer to reject new queue admission while that player is still marked pending in a launch record. The existing resolution path clears the pending marker before re-adding a player after a confirmed/timeout failure, so legitimate retry-to-queue behavior remains available.
+- This guard is server-side and does not change the 20-second queue countdown, party capacities, difficulty selection, or teleport destination. Static source review only; Roblox TeleportService timing and multi-client behavior still require Studio testing.
