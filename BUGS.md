@@ -204,3 +204,14 @@
 - Configure distinct valid Lobby and Match PlaceIds before enabling cross-place launch/return. Enable required Roblox API services and verify the experience's DataStore/MemoryStore permissions.
 - Complete owner-authorized runtime, mobile/gamepad UI, multiplayer, persistence, teleport/rejoin, economy, combat, and performance tests; then generate and verify the final saved place file.
 - These are not tasks that can be truthfully completed from repository source alone. No release-ready claim is made.
+
+
+## Combat support, loot, and ambient presentation audit — 2026-11-29
+
+- Reviewed TurretService, SpikeService, LootService, BossService, CitizenService, DayNightService, customer/resident client presentation, and the main lobby hub UI.
+- Confirmed turret and spike damage loops are disabled while DefenseConfig.BalanceApproved is false; turret ammunition is consumed only after a valid target is found and damaged. The loops use bounded scan intervals and clean up stale per-model cooldown state.
+- Confirmed loot prompts are not created while LootConfig is unapproved or a table has no entries. Searches validate active match membership, proximity, model presence, and one-time location claims; failed grants release the claim. Weapon loot is gated by WeaponRoster approval and records match weapon ownership before delivery with rollback on failure.
+- Confirmed boss spawning is gated by BossConfig approval and configured schedule/template entries; current empty schedules do not silently spawn placeholder bosses. Day/night milestones remain 5-day blood moons and 10-day boss nights, with the Day 333 end boundary.
+- Confirmed resident and customer presentation is cosmetic-only, exits early when the Town hierarchy is absent, and cleans up per-model animation state when models are removed. Actual pathing, animation quality, and performance still require Studio observation.
+- Fixed the concrete duplicate match status UI in commit c5dee1d: ChocoChaosHud is now a no-op compatibility stub, SurvivalHUD is the single active match status/health/hotbar UI, and the read-only validator/install guide reflect that ownership.
+- No combat, loot, wave, reward, or economy values were enabled or changed. Static review only; no Luau parse, Studio sync, Play test, DataStore/MemoryStore, or multiplayer test was performed.
