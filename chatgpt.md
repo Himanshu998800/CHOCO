@@ -1964,3 +1964,11 @@ Treat the owner's "continue" as authorization to keep progressing through the wh
 - Both scripts now respond to viewport-size changes and camera replacement, and disconnect their viewport/camera listeners when their ScreenGui is destroyed.
 - Source commits: MatchResult `a96ed226e5234b17a6d4ef33bf251bb6b15a7a0e`; Rejoin `35c0494abfb293303390c4f24534ceee1e48e5c9`.
 - Refetched both files and verified UIScale, viewport listeners, and cleanup handlers are present. No Roblox Studio device-emulation or live teleport/rejoin test was run.
+
+
+## Lobby UI camera replacement scaling fix — 2026-11-29
+
+- Fixed a confirmed lifecycle issue in `ChocoChaosHubGui.client.luau`: the viewport scaling handler previously subscribed only to the camera present at startup. If Roblox replaced CurrentCamera, the lobby UI could stop adapting to the new viewport and retain a listener on the old camera.
+- The UI now disconnects the old viewport listener, binds the replacement camera, updates scale immediately, and cleans up both camera connections when the GUI is destroyed.
+- Source commit: `ff458442a6f43d68dc054f11e34a9ae1d8161a96`.
+- Static refetch verification only; no Studio camera replacement, device emulation, or live UI test was run.
